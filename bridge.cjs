@@ -1,0 +1,21 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert'),{webcrypto}=require('crypto');
+const source=fs.readFileSync(require('path').join(__dirname,'../rai-auto33-draft-bridge.js'),'utf8');
+const store=new Map();let writes=0;
+const ctx=vm.createContext({console,crypto:webcrypto,URL,URLSearchParams,TextEncoder,TextDecoder,Response,Request,Headers,AbortSignal,AbortController,setTimeout,clearTimeout,atob,fetch:async()=>{throw Error('Live requests forbidden')}});
+vm.runInContext(source.replace('export default {','globalThis.worker = {'),ctx);
+ctx.env={KH_NEWS_OP_KEY:'fixture-only-key',KOROVA_NEWS:{get:async k=>store.get(k)||null,put:async(k,v)=>{store.set(k,v);writes++}}};
+(async()=>{
+let denied=await vm.runInContext("worker.fetch(new Request('https://test.workers.dev/?type=mobile_drafts'),env,{})",ctx);assert.equal(denied.status,403);
+ctx.item={key:'fixture-source',link:'https://www.bbc.com/sport/football/news',ts:Date.now(),officialSourceText:'x'.repeat(300)};ctx.art={title:'عنوان مسودة للاختبار',html:'<p>اختبار</p>',sourceUrl:ctx.item.link,labels:['أخبار']};
+const one=await vm.runInContext('mobileQueue33_(env,item,art)',ctx),two=await vm.runInContext('mobileQueue33_(env,item,art)',ctx);assert.equal(one.id,two.id);assert(two.existing);assert.equal(writes,2);
+let list=await vm.runInContext('mobileList33_(env)',ctx);assert.equal(list.drafts.length,1);assert.equal(list.drafts[0].requiresVerification,true);
+ctx.id=one.id;
+await assert.rejects(vm.runInContext("mobileAck33_(env,{id,url:'https://evil.example/post.html'})",ctx),/غير صالح/);
+vm.runInContext('markSeen=async()=>{};seenFlush=async()=>{};',ctx);
+await vm.runInContext("mobileAck33_(env,{id,url:'https://korovasa.blogspot.com/2026/10/test.html'})",ctx);
+list=await vm.runInContext('mobileList33_(env)',ctx);assert.equal(list.drafts.length,0);
+let ack=await vm.runInContext("mobileAck33_(env,{id,url:'https://korovasa.blogspot.com/2026/10/test.html'})",ctx);assert(ack.alreadyAcknowledged);
+const run=source.slice(source.indexOf('async function runTick'),source.indexOf('async function note'));
+assert(!run.includes('await publish(env'));assert(run.includes('await mobileQueue33_'));
+console.log('PASS header authentication, durable queue, duplicate suppression, review-required marker, ack URL restriction, idempotent ack, no news publish call');
+})().catch(e=>{console.error(e);process.exit(1)});
