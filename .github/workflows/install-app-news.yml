@@ -37,6 +37,7 @@ jobs:
       - run: npm ci --include=dev
       - run: npm run typecheck
       - run: npm run build
+      - run: npx tsc lib/persistence.ts --outDir tests/.compiled --module commonjs --target ES2022 --moduleResolution node --esModuleInterop --skipLibCheck
       - run: node tests/news-pipeline.cjs && node tests/bridge.cjs && node tests/persistence.cjs
       - name: Commit tested app-side pipeline
         shell: bash
