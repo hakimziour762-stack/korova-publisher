@@ -1,0 +1,53 @@
+name: Enable automatic Korova draft sync
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  enable-auto-pull:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Enable foreground automatic draft pulling
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          page = Path('app/page.tsx')
+          server = Path('lib/server.ts')
+          p = page.read_text()
+          s = server.read_text()
+          if "import {useEffect,useRef,useState} from 'react';" not in p:
+              p = p.replace("import {useEffect,useState} from 'react';", "import {useEffect,useRef,useState} from 'react';")
+          state = "[install,setInstall]=useState<any>(null);"
+          if 'const autoSyncLock=useRef(false);' not in p:
+              if state not in p: raise SystemExit('Expected app state anchor not found; no changes made.')
+              p = p.replace(state, state + 'const autoSyncLock=useRef(false);', 1)
+          effect = " useEffect(()=>{if(!authenticated||demo)return;let stopped=false;let timer:ReturnType<typeof setInterval>;const pull=async()=>{if(stopped||document.visibilityState!=='visible'||autoSyncLock.current)return;autoSyncLock.current=true;try{const j=await request('sync',{});if(stopped)return;await refresh();if(j.count)notice('وصلت '+j.count+' مسودات جديدة تلقائيًا.');}catch(e){if(!stopped)notice('تعذر السحب التلقائي: '+(e as Error).message);}finally{autoSyncLock.current=false;}};const onVisible=()=>{if(document.visibilityState==='visible')void pull();};void pull();timer=setInterval(()=>void pull(),120000);document.addEventListener('visibilitychange',onVisible);return()=>{stopped=true;clearInterval(timer);document.removeEventListener('visibilitychange',onVisible);};},[authenticated,demo]);\n"
+          toast = " useEffect(()=>{if(toast){const t=setTimeout(()=>setToast(''),6000);return()=>clearTimeout(t);}},[toast]);"
+          if 'const pull=async()=>{if(stopped||document.visibilityState' not in p:
+              if toast not in p: raise SystemExit('Expected toast effect anchor not found; no changes made.')
+              p = p.replace(toast, effect + toast, 1)
+          event = 'event(db,`سُحبت ${count} مسودات جديدة من راي.`);'
+          if 'if(count)event(db,`سُحبت ${count} مسودات جديدة من راي.`);' not in s:
+              if event not in s: raise SystemExit('Expected sync event anchor not found; no changes made.')
+              s = s.replace(event, 'if(count)' + event, 1)
+          page.write_text(p)
+          server.write_text(s)
+          PY
+          git diff --check
+      - name: Commit automatic sync change
+        shell: bash
+        run: |
+          if git diff --quiet; then
+            echo 'Automatic sync is already enabled.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add app/page.tsx lib/server.ts
+          git commit -m 'Enable automatic draft sync while desk is open'
+          git push origin main
