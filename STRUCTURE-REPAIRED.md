@@ -1,0 +1,1 @@
+Project folders restored. Application is now at repository root. In Render leave Root Directory EMPTY. Use the root render.yaml Blueprint. No deployment or publishing has been performed by this repair. Never put secrets in this repository.

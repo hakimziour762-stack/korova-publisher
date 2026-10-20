@@ -1,0 +1,8 @@
+node_modules/
+.next/
+.publisher-data/
+.env
+.env.local
+.env.production
+*.tsbuildinfo
+tests/.compiled/

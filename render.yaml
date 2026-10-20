@@ -1,7 +1,6 @@
 services:
   - type: web
     name: korova-publisher
-    rootDir: korova-publisher
     runtime: node
     plan: free
     region: frankfurt
