@@ -1,0 +1,91 @@
+name: Fix Korova project folders
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore project paths
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          mapping = {
+            'page.tsx': 'app/page.tsx',
+            'layout.tsx': 'app/layout.tsx',
+            'globals.css': 'app/globals.css',
+            'route.ts': 'app/api/[...path]/route.ts',
+            'server.ts': 'lib/server.ts',
+            'persistence.ts': 'lib/persistence.ts',
+            'sw.js': 'public/sw.js',
+            'manifest.webmanifest': 'public/manifest.webmanifest',
+            'icon-192.png': 'public/icon-192.png',
+            'icon-512.png': 'public/icon-512.png',
+            'arabic-font.woff2': 'public/arabic-font.woff2',
+            'FONT-LICENSE.txt': 'public/FONT-LICENSE.txt',
+            'bridge.cjs': 'tests/bridge.cjs',
+            'persistence.cjs': 'tests/persistence.cjs',
+          }
+          required = ['package.json', 'package-lock.json', 'next.config.ts', 'tsconfig.json', 'postcss.config.mjs']
+          missing = [p for p in required if not Path(p).is_file()]
+          missing += [src for src,dst in mapping.items() if not Path(src).is_file() and not Path(dst).is_file()]
+          if missing:
+            raise SystemExit('Missing files; no changes saved: ' + ', '.join(missing))
+          for src,dst in mapping.items():
+            a,b=Path(src),Path(dst)
+            if a.exists() and b.exists() and a.read_bytes()!=b.read_bytes():
+              raise SystemExit('Conflicting copies; stopped safely: '+dst)
+          for src,dst in mapping.items():
+            a,b=Path(src),Path(dst)
+            if not a.exists(): continue
+            b.parent.mkdir(parents=True,exist_ok=True)
+            if b.exists(): a.unlink()
+            else: shutil.move(str(a),str(b))
+          for name in ['env.example','.env.example']:
+            p=Path(name)
+            if p.exists():
+              # Environment examples are optional; never read or print credentials.
+              break
+          Path('.gitignore').write_text('node_modules/\n.next/\n.publisher-data/\n.env\n.env.local\n.env.production\n*.tsbuildinfo\ntests/.compiled/\n')
+          # The project is now at repository root: no Root Directory is needed.
+          Path('render.yaml').write_text('''services:
+            - type: web
+              name: korova-publisher
+              runtime: node
+              plan: free
+              region: frankfurt
+              buildCommand: npm ci --include=dev && npm run build
+              startCommand: npm run start:render
+              healthCheckPath: /api/health
+              envVars:
+                - key: NODE_ENV
+                  value: production
+                - key: NEXT_TELEMETRY_DISABLED
+                  value: "1"
+                - key: REQUIRE_DATABASE
+                  value: "1"
+                - key: APP_ENCRYPTION_KEY
+                  generateValue: true
+                - key: ADMIN_PASSWORD
+                  sync: false
+                - key: DATABASE_URL
+                  sync: false
+          ''')
+          Path('STRUCTURE-REPAIRED.md').write_text('Project folders restored. Application is now at repository root. In Render leave Root Directory EMPTY. Use the root render.yaml Blueprint. No deployment or publishing has been performed by this repair. Never put secrets in this repository.\n')
+          print('Folders restored. Render Root Directory must be empty.')
+          PY
+      - name: Save repaired structure
+        run: |
+          git config user.name "Korova folder repair"
+          git config user.email "korova-repair@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Restore app lib public and tests folders"
+            git push
+          else
+            echo "Structure is already correct."
+          fi
