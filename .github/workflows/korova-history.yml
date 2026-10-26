@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Preview writes no Blogger post; publish creates one post"
+        description: "Preview only, or publish one Blogger draft"
         required: true
         default: preview
         type: choice
@@ -12,13 +12,9 @@ on:
           - preview
           - publish
       topic:
-        description: "Optional exact topic from HISTORY_TOPICS"
+        description: "Optional exact topic, for example: ريال مدريد"
         required: false
         type: string
-  schedule:
-    # GitHub cron is UTC. Four opportunities per day, one article per run.
-    # Scheduled runs stay disabled until KOROVA_HISTORY_ENABLED=1.
-    - cron: "23 1,7,13,19 * * *"
 
 permissions:
   contents: read
@@ -31,13 +27,12 @@ jobs:
   history:
     runs-on: ubuntu-latest
     timeout-minutes: 18
-    if: ${{ github.event_name == 'workflow_dispatch' || vars.KOROVA_HISTORY_ENABLED == '1' }}
     env:
       HISTORY_AI_PROVIDER: ${{ vars.HISTORY_AI_PROVIDER }}
       HISTORY_AI_MODEL: ${{ vars.HISTORY_AI_MODEL }}
       HISTORY_MAX_ATTEMPTS: ${{ vars.HISTORY_MAX_ATTEMPTS }}
-      HISTORY_PUBLISH_LIVE: ${{ vars.HISTORY_PUBLISH_LIVE || '0' }}
-            HISTORY_BLOG_ID: ${{ vars.HISTORY_BLOG_ID || vars.KH_NEWS_BLOG_ID || secrets.KH_NEWS_BLOG_ID || secrets.BLOG_ID || '5853455550669758392' }}
+      HISTORY_PUBLISH_LIVE: "0"
+      HISTORY_BLOG_ID: "5853455550669758392"
       NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
@@ -56,12 +51,13 @@ jobs:
       - name: Run offline tests
         run: node --test .github/workflows/history-articles.test.mjs
 
-      - name: Run preview or publish one article
+      - name: Run preview or create one draft
         shell: bash
+        env:
+          MODE: ${{ inputs.mode }}
+          TOPIC: ${{ inputs.topic }}
         run: |
           set -euo pipefail
-          MODE="${{ inputs.mode || 'publish' }}"
-          TOPIC="${{ inputs.topic }}"
           if [ "$MODE" = "publish" ]; then
             if [ -n "$TOPIC" ]; then
               node .github/workflows/history-articles.mjs --publish --topic "$TOPIC"
