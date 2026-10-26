@@ -27,7 +27,7 @@ export const HISTORY_CFG = Object.freeze({
   imageCount: 3,
   maxAttempts: 6,
   maxWriterAttempts: 3,
-  requestTimeoutMs: 25_000,
+  requestTimeoutMs: 180_000,
   previewFile: "history-preview.html",
 });
 
@@ -324,7 +324,7 @@ function temporaryError(error) {
 }
 
 export async function fetchJson(url, options = {}) {
-  const retries = options.retries ?? 3;
+  const retries = options.retries ?? 1;
   let lastError;
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
