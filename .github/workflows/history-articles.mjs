@@ -647,7 +647,11 @@ export async function createBloggerClient(env = process.env, fetcher = fetchJson
           searchDescription: article.description.slice(0, 150),
         }),
       });
-      if (!data.url) throw new Error("Blogger لم يرجع رابط المقال.");
+      if (!data.id && !data.url) throw new Error("Blogger لم يرجع معرف المقال أو رابطه.");
+      return {
+        ...data,
+        url: data.url || `https://www.blogger.com/blog/post/edit/${encodeURIComponent(blogId)}/${encodeURIComponent(data.id)}`,
+      };
       return data;
     },
   };
