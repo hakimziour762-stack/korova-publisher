@@ -204,9 +204,14 @@ function parseBlocks(text) {
 }
 
 function numberSet(value) {
-  return new Set(normalizeDigits(value).match(/\d{1,4}/g) || []);
+  let text = normalizeDigits(value);
+  for (let guard = 0; guard < 4; guard++) {
+    const compact = text.replace(/(\d)[,\u066C\u202F\u00A0](?=\d{3}(?:\D|$))/g, "$1");
+    if (compact === text) break;
+    text = compact;
+  }
+  return new Set((text.match(/\d+(?:[.,]\d+)?/g) || []).map(n => n.replace(",", ".")));
 }
-
 function comparisonWords(value) {
   return normalized(value).replace(/[^\p{L}\p{N}]+/gu, " ").split(/\s+/).filter(Boolean);
 }
@@ -236,7 +241,7 @@ export function validateGeneratedText(text, factsPacket, sourceRaw = factsPacket
   const headings = blocks.filter(x => x.kind === "h2" || x.kind === "h3").length;
   const paragraphs = blocks.filter(x => x.kind === "p").length;
   if (headings < 2 || paragraphs < 5) return { ok: false, reason: "البنية تحتاج عنوانين و5 فقرات على الأقل", words };
-  const sourceNumbers = numberSet(factsPacket);
+  const sourceNumbers = numberSet(sourceRaw);
   const unknown = [...numberSet(value)].filter(n => !sourceNumbers.has(n));
   if (unknown.length) return { ok: false, reason: `أرقام خارج دفتر الوقائع: ${unknown.slice(0, 6).join("، ")}`, words, unknown };
   if (hasCopiedPhrase(sourceRaw, value)) return { ok: false, reason: "مقطع منسوخ من المصدر", words };
@@ -492,9 +497,11 @@ function aiPrompt(topic, facts, feedback = "") {
   const system = "أنت كاتب رياضي عربي في كوروفا. تكتب بالعربية الفصحى بأسلوب أصلي واضح. " +
     "لا تختلق أي واقعة أو اسم أو رقم أو اقتباس، ولا تنسخ من المصدر. استعمل دفتر الوقائع وحده.";
   const user = `الموضوع: ${topic.name}\nالنوع: ${topic.type}\n\n` +
-    `اكتب ملفًا تاريخيًا أصليًا لا يقل عن ${HISTORY_CFG.minWords} كلمة. ` +
+    `اكتب ملفًا تاريخيًا أصليًا بين 1000 و1200 كلمة، وتجاوز 950 كلمة حتى لا يقترب من حد ${HISTORY_CFG.minWords} كلمة. ` +
     "استعمل عناوين ## و###، وخمس فقرات على الأقل، مع مدخل وتسلسل زمني وقراءة تحليلية للسياق. " +
     "هذا ليس خبرًا عن اليوم. لا تضف معلومات خارج دفتر الوقائع، ولا تذكر تعليمات الكتابة أو ويكيبيديا داخل النص. " +
+    "كل سنة أو رقم أو إحصائية تكتبها يجب أن تكون موجودة في دفتر الوقائع؛ إذا لم تجدها فاحذف الفكرة الرقمية ولا تستعمل معرفتك العامة. " +
+    "اربط الأرقام والتصنيفات بسنواتها، ولا تقدّم بيانات قديمة بصيغة «حاليًا». " +
     "لا تضع روابط أو HTML أو Markdown code fences.\n\n" +
     `دفتر الوقائع:\n${facts.packet}` +
     (feedback ? `\n\nرفضت المسودة السابقة لهذا السبب: ${feedback}. أعد كتابة مسودة جديدة وصحح السبب.` : "");
