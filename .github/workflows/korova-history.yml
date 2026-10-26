@@ -4,17 +4,17 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Preview only, or publish one Blogger draft"
+        description: "Publish six live articles, or write six HTML previews"
         required: true
-        default: preview
+        default: publish
         type: choice
         options:
-          - preview
           - publish
-      topic:
-        description: "Optional exact topic, for example: ريال مدريد"
-        required: false
-        type: string
+          - preview
+  schedule:
+    # 06:23 in Algeria/Lagos (UTC+1).
+    # Scheduled runs need KOROVA_HISTORY_ENABLED=1.
+    - cron: "23 5 * * *"
 
 permissions:
   contents: read
@@ -26,12 +26,13 @@ concurrency:
 jobs:
   history:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 60
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.KOROVA_HISTORY_ENABLED == '1' }}
     env:
       HISTORY_AI_PROVIDER: ${{ vars.HISTORY_AI_PROVIDER }}
       HISTORY_AI_MODEL: ${{ vars.HISTORY_AI_MODEL }}
-      HISTORY_MAX_ATTEMPTS: ${{ vars.HISTORY_MAX_ATTEMPTS }}
       HISTORY_PUBLISH_LIVE: "1"
+      HISTORY_DAILY_PER_CATEGORY: "4"
       HISTORY_BLOG_ID: "5853455550669758392"
       NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -48,35 +49,29 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run offline tests
+      - name: Test the existing history module
         run: node --test .github/workflows/history-articles.test.mjs
 
-      - name: Run preview or create one draft
+      - name: Check the daily module
+        run: node --check .github/workflows/history-daily.mjs
+
+      - name: Publish six articles or write six previews
         shell: bash
         env:
-          MODE: ${{ inputs.mode }}
-          TOPIC: ${{ inputs.topic }}
+          MODE: ${{ inputs.mode || 'publish' }}
         run: |
           set -euo pipefail
-          if [ "$MODE" = "publish" ]; then
-            if [ -n "$TOPIC" ]; then
-              node .github/workflows/history-articles.mjs --publish --topic "$TOPIC"
-            else
-              node .github/workflows/history-articles.mjs --publish
-            fi
+          if [ "$MODE" = "preview" ]; then
+            node .github/workflows/history-daily.mjs --preview
           else
-            if [ -n "$TOPIC" ]; then
-              node .github/workflows/history-articles.mjs --preview --topic "$TOPIC"
-            else
-              node .github/workflows/history-articles.mjs --preview
-            fi
+            node .github/workflows/history-daily.mjs --publish
           fi
 
-      - name: Upload preview HTML
-        if: ${{ always() && hashFiles('history-preview.html') != '' }}
+      - name: Upload six preview HTML files
+        if: ${{ always() && hashFiles('history-preview-*.html') != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: korova-history-preview
-          path: history-preview.html
+          name: korova-history-daily-previews
+          path: history-preview-*.html
           if-no-files-found: ignore
           retention-days: 7
