@@ -1,0 +1,733 @@
+#!/usr/bin/env node
+/**
+ * KOROVA HISTORY ARTICLES — GitHub Actions / Node.js
+ * --------------------------------------------------
+ * ملف مستقل تمامًا: لا Apps Script ولا Google Sheets ولا Cloudflare Worker.
+ * يقرأ صفحة ويكيبيديا العربية المطابقة، يبني دفتر وقائع، يطلب كتابة أصلية،
+ * وينشر عبر Blogger API فقط عند استعمال --publish.
+ *
+ * الاستعمال:
+ *   node worker/history-articles.mjs --preview
+ *   node worker/history-articles.mjs --publish
+ *   node worker/history-articles.mjs --preview --topic "رابح ماجر"
+ *
+ * الأسرار في البيئة، وليست في الكود:
+ *   NVIDIA_API_KEY أو GEMINI_API_KEY
+ *   GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET + GOOGLE_REFRESH_TOKEN للنشر
+ *   HISTORY_BLOG_ID (أو KH_NEWS_BLOG_ID) للنشر
+ *
+ * لا توجد تبعيات npm. Node 22 يكفي لأن fetch مدمج فيه.
+ */
+
+import { writeFile as fsWriteFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+
+export const HISTORY_CFG = Object.freeze({
+  minWords: 800,
+  imageCount: 3,
+  maxAttempts: 6,
+  maxWriterAttempts: 3,
+  requestTimeoutMs: 25_000,
+  previewFile: "history-preview.html",
+});
+
+export const HISTORY_TOPICS = [
+  { name: "ريال مدريد", type: "نادي" },
+  { name: "برشلونة", type: "نادي" },
+  { name: "ليفربول", type: "نادي" },
+  { name: "أياكس أمستردام", type: "نادي" },
+  { name: "مولودية الجزائر", type: "نادي" },
+  { name: "شبيبة القبائل", type: "نادي" },
+  { name: "وفاق سطيف", type: "نادي" },
+  { name: "النادي الأهلي", type: "نادي" },
+  { name: "نادي بورتو", type: "نادي" },
+  { name: "نادي بنفيكا", type: "نادي" },
+  { name: "كأس العالم لكرة القدم", type: "بطولة", aliases: ["كأس العالم"] },
+  { name: "دوري أبطال أوروبا", type: "بطولة" },
+  { name: "كأس أمم أفريقيا", type: "بطولة", aliases: ["كأس الأمم الإفريقية", "كأس الأمم الأفريقية"] },
+  { name: "كوبا أمريكا", type: "بطولة" },
+  { name: "دوري أبطال أفريقيا", type: "بطولة" },
+  { name: "كأس العالم للأندية", type: "بطولة" },
+  { name: "الدوري الإنجليزي الممتاز", type: "بطولة" },
+  { name: "الدوري الإسباني", type: "بطولة", aliases: ["لا ليغا"] },
+  { name: "رابح ماجر", type: "لاعب" },
+  { name: "لخضر بلومي", type: "لاعب" },
+  { name: "زين الدين زيدان", type: "لاعب" },
+  { name: "دييغو مارادونا", type: "لاعب" },
+  { name: "بيليه", type: "لاعب" },
+  { name: "يوهان كرويف", type: "لاعب" },
+  { name: "فرانز بكنباور", type: "لاعب" },
+  { name: "جورج ويا", type: "لاعب" },
+  { name: "صامويل إيتو", type: "لاعب" },
+  { name: "ديدييه دروغبا", type: "لاعب" },
+  { name: "أليكس فيرغسون", type: "مدرب" },
+  { name: "أرسين فينغر", type: "مدرب" },
+  { name: "كارلو أنشيلوتي", type: "مدرب" },
+  { name: "بيب غوارديولا", type: "مدرب" },
+  { name: "جوزيه مورينيو", type: "مدرب" },
+  { name: "جمال بلماضي", type: "مدرب" },
+  { name: "حرب كرة القدم", type: "قصة" },
+  { name: "كارثة ميونخ الجوية", type: "قصة" },
+  { name: "فضيحة خيخون", type: "قصة" },
+  { name: "يد مارادونا", type: "قصة", aliases: ["يد مارادونا 1986"] },
+  { name: "ملحمة إسطنبول 2005", type: "قصة", aliases: ["نهائي إسطنبول 2005", "نهائي دوري أبطال أوروبا 2005"] },
+  { name: "معجزة ليستر سيتي 2016", type: "قصة", aliases: ["معجزة ليستر سيتي"] },
+  { name: "معجزة بيرن 1954", type: "قصة" },
+  { name: "مباراة الجزائر وألمانيا 1982", type: "قصة" },
+  { name: "زائير وركلة 1974", type: "قصة" },
+  { name: "مباراة 149-0 في مدغشقر", type: "قصة" },
+  { name: "أستراليا وساموا الأمريكية 31-0", type: "قصة" },
+  { name: "غانا والأوروغواي 2010", type: "قصة" },
+  { name: "قضية كالتشيوبولي", type: "قصة" },
+  { name: "هدف إنجلترا 1966", type: "قصة" },
+];
+
+const TYPE_LABELS = {
+  "نادي": "أندية",
+  "بطولة": "بطولات",
+  "لاعب": "لاعبون",
+  "مدرب": "مدربون",
+  "قصة": "قصص تاريخية",
+};
+
+const TITLE_SUFFIX = {
+  "نادي": "تاريخ النادي ومحطاته",
+  "بطولة": "تاريخ البطولة ومحطاتها",
+  "لاعب": "المسيرة والمحطات",
+  "مدرب": "المسيرة التدريبية",
+  "قصة": "القصة والمحطات الموثقة",
+};
+
+const GENERIC_IMAGE_RX = /Madeira_2018|Bronze_statue_of_a_football|football[-_+ ]stadium[-_+ ]match|football[-_+ ]players[-_+ ]action|images\.pexels\.com|[?&]type=cover(?:&|$)/i;
+const JUNK_IMAGE_RX = /(?:^|[^a-z])(logo|logos|crest|badge|flag|flags|kit|kits|jersey|icon|emblem|map|maps|diagram|chart|graph|infographic|statistics|standings|ranking|poster|stamp|signature|autograph|trophy|medal|screenshot|advert|merch|stock)(?:[^a-z]|$)|شعار|علم|خريطة|رسم بياني|إحصائي|لافطة|تمثال/i;
+
+export function cleanText(value) {
+  return String(value ?? "")
+    .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\[([^\]]+)\]\([^\)]+\)/g, "$1")
+    .replace(/\[\d+\]/g, " ")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, " ")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+function normalized(value) {
+  return cleanText(value)
+    .normalize("NFKD")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[إأآٱ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .toLowerCase();
+}
+
+export function normalizeDigits(value) {
+  return String(value ?? "")
+    .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+}
+
+export function entityKey(value) {
+  const first = cleanText(value).split(/[:|—–\-⭐🌟✨]/)[0];
+  return normalized(first)
+    .replace(/\b(?:نادي|المنتخب|منتخب|كرة القدم|fc|cf)\b/gi, " ")
+    .replace(/[^\p{L}\p{N}]+/gu, "");
+}
+
+export function wordCount(value) {
+  const text = cleanText(value);
+  return text ? text.split(/\s+/).filter(Boolean).length : 0;
+}
+
+export function historyTitle(topic) {
+  const suffix = TITLE_SUFFIX[topic.type] || TITLE_SUFFIX["قصة"];
+  return `ملف تاريخي عن ${topic.name}: ${suffix}`.slice(0, 90);
+}
+
+function historyDescription(topic) {
+  return `ملف تاريخي أصلي عن ${topic.name}: محطات وسياق كروي من دفتر وقائع موثق، مع صور مرتبطة بالموضوع.`.slice(0, 150);
+}
+
+function historyLabels(topic) {
+  return ["مقالات", "KOROVA أصلي", TYPE_LABELS[topic.type] || "كرة القدم", "كرة القدم", topic.name].slice(0, 5);
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[ch]));
+}
+
+function escapeAttr(value) {
+  return escapeHtml(value).replace(/`/g, "&#96;");
+}
+
+function richText(value) {
+  return escapeHtml(value).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+}
+
+function parseBlocks(text) {
+  const blocks = [];
+  for (const rawLine of String(text || "").replace(/\r/g, "").split("\n")) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const heading = line.match(/^(#{2,3})\s+(.+)$/);
+    if (heading) {
+      blocks.push({ kind: heading[1].length === 2 ? "h2" : "h3", text: heading[2].trim() });
+      continue;
+    }
+    if (/^>\s*/.test(line)) {
+      blocks.push({ kind: "quote", text: line.replace(/^>\s*/, "") });
+      continue;
+    }
+    /* كل سطر فقرة: بعض الموديلات لا تترك سطرًا فارغًا بين الفقرات. */
+    if (line.length <= 1000) {
+      blocks.push({ kind: "p", text: line });
+    } else {
+      const pieces = line.split(/(?<=[.!؟])\s+/);
+      let piece = "";
+      for (const sentence of pieces) {
+        if (piece && (piece + " " + sentence).length > 900) {
+          blocks.push({ kind: "p", text: piece });
+          piece = sentence;
+        } else {
+          piece = piece ? `${piece} ${sentence}` : sentence;
+        }
+      }
+      if (piece) blocks.push({ kind: "p", text: piece });
+    }
+  }
+  return blocks;
+}
+
+function numberSet(value) {
+  return new Set(normalizeDigits(value).match(/\d{1,4}/g) || []);
+}
+
+function comparisonWords(value) {
+  return normalized(value).replace(/[^\p{L}\p{N}]+/gu, " ").split(/\s+/).filter(Boolean);
+}
+
+function hasCopiedPhrase(source, generated, length = 12) {
+  const sourceWords = comparisonWords(source);
+  const generatedWords = comparisonWords(generated);
+  if (sourceWords.length < length || generatedWords.length < length) return false;
+  const phrases = new Set();
+  for (let i = 0; i <= sourceWords.length - length; i++) {
+    phrases.add(sourceWords.slice(i, i + length).join(" "));
+  }
+  for (let i = 0; i <= generatedWords.length - length; i++) {
+    if (phrases.has(generatedWords.slice(i, i + length).join(" "))) return true;
+  }
+  return false;
+}
+
+export function validateGeneratedText(text, factsPacket, sourceRaw = factsPacket) {
+  const value = String(text || "").trim();
+  const words = wordCount(value);
+  if (words < HISTORY_CFG.minWords) return { ok: false, reason: `النص ${words}/${HISTORY_CFG.minWords} كلمة`, words };
+  if (/<[a-z][^>]*>/i.test(value) || /```|https?:\/\//i.test(value)) {
+    return { ok: false, reason: "النص يحتوي HTML أو رابطًا أو كتلة كود", words };
+  }
+  const blocks = parseBlocks(value);
+  const headings = blocks.filter(x => x.kind === "h2" || x.kind === "h3").length;
+  const paragraphs = blocks.filter(x => x.kind === "p").length;
+  if (headings < 2 || paragraphs < 5) return { ok: false, reason: "البنية تحتاج عنوانين و5 فقرات على الأقل", words };
+  const sourceNumbers = numberSet(factsPacket);
+  const unknown = [...numberSet(value)].filter(n => !sourceNumbers.has(n));
+  if (unknown.length) return { ok: false, reason: `أرقام خارج دفتر الوقائع: ${unknown.slice(0, 6).join("، ")}`, words, unknown };
+  if (hasCopiedPhrase(sourceRaw, value)) return { ok: false, reason: "مقطع منسوخ من المصدر", words };
+  return { ok: true, words, headings, paragraphs };
+}
+
+function sourceSentences(text) {
+  const clean = cleanText(text).replace(/\s+/g, " ").trim();
+  if (!clean) return [];
+  return clean.split(/(?<=[.!؟])\s+/).map(x => x.trim()).filter(s => {
+    if (s.length < 45 || s.length > 430) return false;
+    if (/https?:|==|المراجع|وصلات خارجية|انظر أيضًا|انظر ايضا/i.test(s)) return false;
+    return /(?:1[89]\d{2}|20[0-2]\d)|كرة\s*القدم|نادي|منتخب|مباراة|بطولة|كأس|دوري|هدف|لاعب|مدرب|تأسس|حرب|فوز|تتويج/.test(s);
+  }).slice(0, 18).map(s => s.slice(0, 340));
+}
+
+export function extractFacts(topic, wiki) {
+  const raw = cleanText(wiki.text).slice(0, 30_000);
+  if (wordCount(raw) < 60) throw new Error("المصدر أقل من 60 كلمة؛ لا توجد مادة كافية.");
+  const sentences = sourceSentences(raw);
+  const lines = [
+    `الموضوع: ${topic.name}`,
+    `النوع: ${topic.type}`,
+    `الصفحة المطابقة: ${wiki.pageTitle}`,
+    "الوقائع التالية من الصفحة المطابقة فقط؛ لا تضف خارجها:",
+    ...sentences.map(s => `- ${s}`),
+  ];
+  const packet = lines.join("\n");
+  if (wordCount(packet) < 45) throw new Error("دفتر الوقائع غير كافٍ؛ يُتخطى الموضوع.");
+  return { raw, packet, sentenceCount: sentences.length };
+}
+
+function imageFileFromUrl(value) {
+  let file = String(value || "").split("/").pop().split("?")[0].replace(/^\d+px-/, "");
+  try { file = decodeURIComponent(file); } catch { /* keep encoded name */ }
+  return file;
+}
+
+function imageKey(file) {
+  return normalized(file).replace(/\.(?:jpe?g|png|webp)$/i, "").replace(/\(?cropped\)?/gi, "").replace(/[\s_]+/g, " ").trim();
+}
+
+function isJunkImage(file) {
+  return JUNK_IMAGE_RX.test(String(file || "")) || /\.(?:svg|gif|pdf|webm|mp4|ogg)$/i.test(String(file || ""));
+}
+
+function entityTokens(value) {
+  const stop = /^(?:نادي|منتخب|فريق|كرة|القدم|الدوري|بطولة|كأس|club|team|football|soccer|fc|cf|ac|as|league|cup|the|and|of|de|del|la|le)$/;
+  return normalized(value).replace(/[^\p{L}\p{N}]+/gu, " ").split(/\s+/)
+    .filter(w => w.length >= 3 && !stop.test(w)).filter((w, i, a) => a.indexOf(w) === i);
+}
+
+function strictFileMatch(file, topic, englishTitle) {
+  const normalizedFile = normalized(file).replace(/\.(?:jpe?g|png|webp)$/i, "");
+  const groups = [entityTokens(topic.name), entityTokens(englishTitle)];
+  return groups.some(tokens => {
+    if (!tokens.length) return false;
+    if (topic.type === "لاعب" || topic.type === "مدرب") {
+      return normalizedFile.includes(tokens[tokens.length - 1]);
+    }
+    const hits = tokens.filter(token => normalizedFile.includes(token)).length;
+    return tokens.length === 1 ? hits === 1 : hits >= 2;
+  });
+}
+
+export function cleanImages(images, limit = HISTORY_CFG.imageCount) {
+  const output = [], seen = new Set();
+  for (const item of images || []) {
+    const url = String(typeof item === "string" ? item : item?.url || "").trim();
+    const file = String(typeof item === "string" ? imageFileFromUrl(url) : item?.file || imageFileFromUrl(url));
+    if (!/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//i.test(url)) continue;
+    if (GENERIC_IMAGE_RX.test(url) || isJunkImage(file)) continue;
+    const key = imageKey(file);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    output.push({ url, file });
+    if (output.length >= limit) break;
+  }
+  return output;
+}
+
+function temporaryError(error) {
+  const status = Number(error?.status || 0);
+  return status === 429 || status >= 500 || /429|quota|rate\s*limit|timeout|network|HTTP\s+5\d\d/i.test(String(error?.message || error));
+}
+
+export async function fetchJson(url, options = {}) {
+  const retries = options.retries ?? 3;
+  let lastError;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const response = await fetch(url, {
+        method: options.method || "GET",
+        headers: { "User-Agent": "KorovaHistoryArticles/1.0", ...(options.headers || {}) },
+        body: options.body,
+        signal: AbortSignal.timeout(options.timeoutMs || HISTORY_CFG.requestTimeoutMs),
+      });
+      const text = await response.text();
+      if (response.ok) {
+        try { return JSON.parse(text); }
+        catch { throw new Error(`JSON غير صالح من ${new URL(url).hostname}`); }
+      }
+      const error = new Error(`HTTP ${response.status} من ${new URL(url).hostname}`);
+      error.status = response.status;
+      lastError = error;
+      const retryable = response.status === 429 || response.status >= 500;
+      if (!retryable || attempt >= retries) throw error;
+      const retryAfter = Number(response.headers.get("retry-after") || 0);
+      await new Promise(resolve => setTimeout(resolve, Math.min(10_000, Math.max(500, retryAfter * 1000 || 800 * (attempt + 1)))));
+    } catch (error) {
+      lastError = error;
+      if (attempt >= retries || !temporaryError(error)) throw error;
+      await new Promise(resolve => setTimeout(resolve, Math.min(10_000, 800 * (attempt + 1))));
+    }
+  }
+  throw lastError || new Error("فشل الطلب.");
+}
+
+function wikiKindMatches(text, type) {
+  const lead = String(text || "").slice(0, 2200).toLowerCase();
+  const rules = {
+    "نادي": /(?:نادي|فريق)[^،؛.\n]{0,140}كرة\s*القدم|football club|association football/,
+    "لاعب": /لاعب[^،؛.\n]{0,120}كرة\s*القدم|footballer|football player/,
+    "مدرب": /مدرب[^،؛.\n]{0,120}كرة\s*القدم|football (?:coach|manager)/,
+    "بطولة": /دوري|كأس|بطولة|league|cup|tournament|competition/,
+    "قصة": /كرة\s*القدم|football|مباراة|نادي|منتخب/,
+  };
+  return !rules[type] || rules[type].test(lead);
+}
+
+function wikiCandidates(topic) {
+  const names = [topic.name, ...(topic.aliases || [])];
+  const output = [];
+  for (const name of names) {
+    const value = String(name || "").trim();
+    if (!value) continue;
+    output.push(value);
+    if (topic.type === "نادي" && !/^نادي\s+/.test(value)) output.push(`نادي ${value}`);
+  }
+  return [...new Set(output)];
+}
+
+export async function fetchWiki(topic, fetcher = fetchJson) {
+  let lastError;
+  for (const title of wikiCandidates(topic)) {
+    const url = "https://ar.wikipedia.org/w/api.php?action=query&format=json&utf8=1" +
+      "&prop=extracts%7Cpageimages&explaintext=1&piprop=original&titles=" + encodeURIComponent(title);
+    let data;
+    try { data = await fetcher(url); }
+    catch (error) {
+      lastError = error;
+      if (temporaryError(error)) throw error;
+      continue;
+    }
+    const pages = data?.query?.pages || {};
+    const page = Object.values(pages)[0];
+    if (!page || page.missing || !String(page.extract || "").trim()) continue;
+    if (normalized(page.title || title) !== normalized(title)) continue;
+    const text = cleanText(page.extract).slice(0, 30_000);
+    if (!wikiKindMatches(text, topic.type)) continue;
+    return {
+      text,
+      pageTitle: String(page.title || title),
+      image: String(page.original?.source || ""),
+      sourceUrl: "https://ar.wikipedia.org/wiki/" + encodeURIComponent(String(page.title || title).replace(/ /g, "_")),
+    };
+  }
+  throw lastError || new Error(`لا توجد صفحة ويكيبيديا مطابقة لـ ${topic.name}.`);
+}
+
+async function commonsFiles(titles, fetcher) {
+  const output = [];
+  for (let i = 0; i < titles.length; i += 20) {
+    const chunk = titles.slice(i, i + 20).map(t => "File:" + String(t).replace(/^File:/i, ""));
+    const url = "https://commons.wikimedia.org/w/api.php?action=query&format=json" +
+      "&prop=imageinfo&iiprop=url%7Cmime%7Csize&iiurlwidth=1400&titles=" + encodeURIComponent(chunk.join("|"));
+    const data = await fetcher(url);
+    for (const page of Object.values(data?.query?.pages || {})) {
+      const info = page.imageinfo?.[0];
+      if (!info) continue;
+      if (!/^image\/(?:jpeg|png|webp)$/i.test(String(info.mime || ""))) continue;
+      if (Number(info.width || 0) < 600 || Number(info.size || 0) < 10_000) continue;
+      const file = String(page.title || "").replace(/^File:/i, "");
+      const imageUrl = String(info.thumburl || info.url || "");
+      if (imageUrl) output.push({ url: imageUrl, file });
+    }
+  }
+  return output;
+}
+
+export async function fetchImages(topic, wiki, fetcher = fetchJson) {
+  const output = [];
+  const seen = new Set();
+  const add = (item, fromVerifiedPage = false, englishTitle = "") => {
+    if (!item?.url || output.length >= HISTORY_CFG.imageCount) return;
+    if (!/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//i.test(item.url)) return;
+    const file = item.file || imageFileFromUrl(item.url);
+    if (isJunkImage(file) || GENERIC_IMAGE_RX.test(item.url)) return;
+    if (!fromVerifiedPage && !strictFileMatch(file, topic, englishTitle)) return;
+    const key = imageKey(file);
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    output.push({ url: item.url, file });
+  };
+
+  if (wiki.image) add({ url: wiki.image, file: imageFileFromUrl(wiki.image) }, true);
+
+  let englishTitle = "";
+  let pageFiles = [];
+  try {
+    const mediaUrl = "https://ar.wikipedia.org/w/api.php?action=query&format=json&utf8=1" +
+      "&prop=images%7Clanglinks&imlimit=60&lllang=en&titles=" + encodeURIComponent(wiki.pageTitle);
+    const media = await fetcher(mediaUrl);
+    const page = Object.values(media?.query?.pages || {})[0] || {};
+    englishTitle = String(page.langlinks?.[0]?.["*"] || page.langlinks?.[0]?.title || "");
+    pageFiles = (page.images || []).map(x => String(x.title || ""))
+      .filter(t => /^(?:File|ملف):/i.test(t) && /\.(?:jpe?g|png|webp)$/i.test(t))
+      .map(t => t.replace(/^ملف:/i, "File:")).filter(t => !isJunkImage(t));
+  } catch (error) {
+    if (temporaryError(error)) throw error;
+  }
+
+  if (pageFiles.length) {
+    const photos = await commonsFiles(pageFiles, fetcher);
+    photos.forEach(photo => add(photo, true, englishTitle));
+  }
+
+  if (output.length < HISTORY_CFG.imageCount && (englishTitle || topic.name)) {
+    const searchName = englishTitle || topic.name;
+    const query = `"${searchName.replace(/["\\]/g, " ")}" football`;
+    const searchUrl = "https://commons.wikimedia.org/w/api.php?action=query&format=json" +
+      "&prop=imageinfo&iiprop=url%7Cmime%7Csize&iiurlwidth=1400&generator=search" +
+      "&gsrnamespace=6&gsrlimit=35&gsrsearch=" + encodeURIComponent(query);
+    try {
+      const data = await fetcher(searchUrl);
+      const found = [];
+      for (const page of Object.values(data?.query?.pages || {})) {
+        const info = page.imageinfo?.[0];
+        if (!info || !/^image\/(?:jpeg|png|webp)$/i.test(String(info.mime || ""))) continue;
+        if (Number(info.width || 0) < 600 || Number(info.size || 0) < 10_000) continue;
+        found.push({ url: String(info.thumburl || info.url || ""), file: String(page.title || "").replace(/^File:/i, "") });
+      }
+      found.forEach(photo => add(photo, false, englishTitle));
+    } catch (error) {
+      if (temporaryError(error)) throw error;
+    }
+  }
+  return cleanImages(output, HISTORY_CFG.imageCount);
+}
+
+function aiPrompt(topic, facts, feedback = "") {
+  const system = "أنت كاتب رياضي عربي في كوروفا. تكتب بالعربية الفصحى بأسلوب أصلي واضح. " +
+    "لا تختلق أي واقعة أو اسم أو رقم أو اقتباس، ولا تنسخ من المصدر. استعمل دفتر الوقائع وحده.";
+  const user = `الموضوع: ${topic.name}\nالنوع: ${topic.type}\n\n` +
+    `اكتب ملفًا تاريخيًا أصليًا لا يقل عن ${HISTORY_CFG.minWords} كلمة. ` +
+    "استعمل عناوين ## و###، وخمس فقرات على الأقل، مع مدخل وتسلسل زمني وقراءة تحليلية للسياق. " +
+    "هذا ليس خبرًا عن اليوم. لا تضف معلومات خارج دفتر الوقائع، ولا تذكر تعليمات الكتابة أو ويكيبيديا داخل النص. " +
+    "لا تضع روابط أو HTML أو Markdown code fences.\n\n" +
+    `دفتر الوقائع:\n${facts.packet}` +
+    (feedback ? `\n\nرفضت المسودة السابقة لهذا السبب: ${feedback}. أعد كتابة مسودة جديدة وصحح السبب.` : "");
+  return { system, user };
+}
+
+export async function generateAiText({ system, user, env = process.env }) {
+  const provider = String(env.HISTORY_AI_PROVIDER || (env.NVIDIA_API_KEY ? "nvidia" : "gemini")).toLowerCase();
+  if (provider === "nvidia") {
+    if (!env.NVIDIA_API_KEY) throw new Error("NVIDIA_API_KEY ناقص.");
+    const model = env.HISTORY_AI_MODEL || "nvidia/nemotron-3-ultra-550b-a55b";
+    const data = await fetchJson("https://integrate.api.nvidia.com/v1/chat/completions", {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${env.NVIDIA_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model, messages: [{ role: "system", content: system }, { role: "user", content: user }], temperature: 0.55, max_tokens: 6500 }),
+    });
+    const content = data?.choices?.[0]?.message?.content;
+    return Array.isArray(content) ? content.map(x => x.text || "").join("\n") : String(content || "");
+  }
+  if (provider === "gemini") {
+    if (!env.GEMINI_API_KEY) throw new Error("GEMINI_API_KEY ناقص.");
+    const model = String(env.HISTORY_AI_MODEL || "gemini-3.8-flash").replace(/^models\//, "");
+    const data = await fetchJson(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: "POST",
+      headers: { "x-goog-api-key": env.GEMINI_API_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: "user", parts: [{ text: user }] }],
+        generationConfig: { temperature: 0.55, maxOutputTokens: 6500 },
+      }),
+    });
+    return (data?.candidates?.[0]?.content?.parts || []).map(x => x.text || "").join("\n");
+  }
+  throw new Error("HISTORY_AI_PROVIDER يجب أن يكون nvidia أو gemini.");
+}
+
+export async function buildHistoryArticle(topic, options = {}) {
+  if (!topic || !TYPE_LABELS[topic.type]) throw new Error("موضوع أو نوع غير مدعوم.");
+  const fetcher = options.fetchJson || fetchJson;
+  const wiki = await fetchWiki(topic, fetcher);
+  const facts = extractFacts(topic, wiki);
+  const images = await fetchImages(topic, wiki, fetcher);
+  if (images.length < HISTORY_CFG.imageCount) {
+    throw new Error(`NO_RELEVANT_IMAGES: الصور المرتبطة ${images.length}/${HISTORY_CFG.imageCount}؛ لا صور عامة ولا نشر ناقص.`);
+  }
+  const generate = options.generateText || (prompt => generateAiText({ ...prompt, env: options.env || process.env }));
+  let feedback = "", lastReason = "";
+  for (let attempt = 1; attempt <= HISTORY_CFG.maxWriterAttempts; attempt++) {
+    const prompt = aiPrompt(topic, facts, feedback);
+    const raw = await generate({ ...prompt, topic, attempt });
+    const text = String(raw || "").replace(/^\s*```(?:markdown|text)?\s*/i, "").replace(/\s*```\s*$/, "").trim();
+    const check = validateGeneratedText(text, facts.packet, facts.raw);
+    if (check.ok) {
+      const title = historyTitle(topic);
+      return {
+        topic, title, description: historyDescription(topic), labels: historyLabels(topic),
+        content: text, html: buildArticleHtml({ topic, title, content: text, images, sourceUrl: wiki.sourceUrl }),
+        images: images.map(x => x.url), words: check.words, sourceUrl: wiki.sourceUrl, wiki,
+      };
+    }
+    lastReason = check.reason;
+    feedback = check.reason;
+  }
+  throw new Error(`رفض الكاتب بعد ${HISTORY_CFG.maxWriterAttempts} محاولات: ${lastReason}`);
+}
+
+function imageFigure(image, topic, index) {
+  return `<figure class="history-image history-image-${index}"><img src="${escapeAttr(image.url)}" alt="${escapeAttr(topic.name)}" loading="lazy"><figcaption>صورة مرتبطة بـ ${escapeHtml(topic.name)}</figcaption></figure>`;
+}
+
+export function buildArticleHtml({ topic, title, content, images, sourceUrl }) {
+  const blocks = parseBlocks(content);
+  const paragraphCount = blocks.filter(x => x.kind === "p").length;
+  const thirdAfter = Math.max(3, Math.ceil(paragraphCount * 0.65));
+  let paragraphs = 0, secondInserted = false, thirdInserted = false;
+  let html = `<!-- KOROVA_ORIGINAL_V1 --><!-- KOROVA_HISTORY_V1 --><article class="korova-history" dir="rtl" lang="ar"><style>` +
+    `.korova-history{max-width:860px;margin:auto;color:#edf3fa;background:#0b1119;font-family:Arial,Tahoma,sans-serif;line-height:1.95;border-radius:18px;overflow:hidden}.korova-history header{position:relative;background:#101c2a}.korova-history header img{width:100%;height:auto;display:block}.korova-history h1{font-size:28px;line-height:1.4;padding:20px 22px 4px;color:#fff}.korova-history main{padding:8px 22px 24px}.korova-history h2{color:#8dc6ff;margin-top:28px}.korova-history h3{color:#b9d9f5}.korova-history p{margin:15px 0}.history-image{margin:22px 0}.history-image img{width:100%;height:auto;border-radius:12px;display:block}.history-image figcaption{font-size:13px;color:#a9b8c8;text-align:center;margin-top:6px}.history-source{border-top:1px solid #2a3a4c;margin-top:26px;padding-top:14px;font-size:13px;color:#a9b8c8}.history-source a{color:#8dc6ff}</style>` +
+    `<header><img src="${escapeAttr(images[0].url)}" alt="${escapeAttr(topic.name)}" loading="eager"><h1>${escapeHtml(title)}</h1></header><main>`;
+
+  const addSecond = () => { if (!secondInserted && images[1]) { html += imageFigure(images[1], topic, 2); secondInserted = true; } };
+  const addThird = () => { if (!thirdInserted && images[2]) { html += imageFigure(images[2], topic, 3); thirdInserted = true; } };
+
+  for (const block of blocks) {
+    if (block.kind === "h2") html += `<h2>${escapeHtml(block.text)}</h2>`;
+    else if (block.kind === "h3") html += `<h3>${escapeHtml(block.text)}</h3>`;
+    else if (block.kind === "quote") html += `<blockquote>${richText(block.text)}</blockquote>`;
+    else {
+      paragraphs++;
+      html += `<p>${richText(block.text)}</p>`;
+      if (paragraphs === 1) addSecond();
+      if (paragraphs === thirdAfter) addThird();
+    }
+  }
+  addSecond();
+  addThird();
+  html += `<p class="history-source">مصدر المادة للتحقق: <a href="${escapeAttr(sourceUrl)}" rel="nofollow noopener" target="_blank">صفحة ويكيبيديا العربية المطابقة</a>.</p>`;
+  html += `</main></article>`;
+  return html;
+}
+
+function requiredEnv(env, names) {
+  const missing = names.filter(name => !String(env[name] || "").trim());
+  if (missing.length) throw new Error(`متغيرات ناقصة للنشر: ${missing.join(", ")}`);
+}
+
+export async function createBloggerClient(env = process.env, fetcher = fetchJson) {
+  requiredEnv(env, ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REFRESH_TOKEN"]);
+  const blogId = env.HISTORY_BLOG_ID || env.KH_NEWS_BLOG_ID || env.BLOG_ID;
+  requiredEnv({ ...env, HISTORY_BLOG_ID: blogId }, ["HISTORY_BLOG_ID"]);
+  const tokenData = await fetcher("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: env.GOOGLE_CLIENT_ID,
+      client_secret: env.GOOGLE_CLIENT_SECRET,
+      refresh_token: env.GOOGLE_REFRESH_TOKEN,
+      grant_type: "refresh_token",
+    }).toString(),
+  });
+  if (!tokenData.access_token) throw new Error("Google OAuth لم يرجع access token.");
+  const auth = { Authorization: `Bearer ${tokenData.access_token}` };
+  const base = `https://www.googleapis.com/blogger/v3/blogs/${encodeURIComponent(blogId)}/posts`;
+  return {
+    async listTitles() {
+      const titles = [];
+      /* نفحص المنشور والمسودة: وضع HISTORY_PUBLISH_LIVE=0 يحفظ مسودات،
+         ولا يجوز أن تتحول إلى تكرار في الدورة التالية. */
+      for (const status of ["LIVE", "DRAFT"]) {
+        let pageToken = "";
+        for (let guard = 0; guard < 10; guard++) {
+          const url = `${base}?status=${status}&maxResults=500&fetchBodies=false${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ""}`;
+          const data = await fetcher(url, { headers: auth });
+          (data.items || []).forEach(post => { if (post.title) titles.push(String(post.title)); });
+          pageToken = data.nextPageToken || "";
+          if (!pageToken) break;
+        }
+      }
+      return titles;
+    },
+    async publish(article, live) {
+      const data = await fetcher(`${base}?isDraft=${live ? "false" : "true"}`, {
+        method: "POST",
+        retries: 0, /* لا نعيد POST للنشر: الرد غير الواضح قد يتبعه منشور فعلي. */
+        headers: { ...auth, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: "blogger#post",
+          title: article.title,
+          content: article.html,
+          labels: article.labels,
+          searchDescription: article.description.slice(0, 150),
+        }),
+      });
+      if (!data.url) throw new Error("Blogger لم يرجع رابط المقال.");
+      return data;
+    },
+  };
+}
+
+function topicMatches(topic, requested) {
+  const wanted = entityKey(requested);
+  return [topic.name, ...(topic.aliases || [])].some(name => entityKey(name) === wanted);
+}
+
+export async function runHistory(options = {}) {
+  const env = options.env || process.env;
+  const publish = options.publish === true;
+  const requested = String(options.topic || env.HISTORY_TOPIC || "").trim();
+  const fetcher = options.fetchJson || fetchJson;
+  let blogger = options.blogger || null;
+  let publishedKeys = new Set();
+  if (publish) {
+    blogger ||= await createBloggerClient(env, fetcher);
+    const titles = await blogger.listTitles();
+    publishedKeys = new Set(titles.map(entityKey));
+  }
+
+  let topics = HISTORY_TOPICS.filter(topic => !requested || topicMatches(topic, requested));
+  if (requested && !topics.length) throw new Error("الموضوع المطلوب غير موجود في HISTORY_TOPICS.");
+  topics = topics.filter(topic => !publishedKeys.has(entityKey(historyTitle(topic))));
+  if (!topics.length) return { ok: true, published: false, skipped: true, reason: "الموضوع منشور من قبل أو لا توجد مواضيع جديدة." };
+
+  const errors = [];
+  for (const topic of topics.slice(0, Number(env.HISTORY_MAX_ATTEMPTS || HISTORY_CFG.maxAttempts))) {
+    let article;
+    try {
+      article = await buildHistoryArticle(topic, { fetchJson: fetcher, generateText: options.generateText, env });
+    } catch (error) {
+      errors.push({ topic: topic.name, error: String(error.message || error).slice(0, 240) });
+      if (temporaryError(error)) return { ok: false, retry: true, error: String(error.message || error), errors };
+      continue;
+    }
+
+    if (!publish) {
+      const output = options.previewFile || env.HISTORY_PREVIEW_OUTPUT || HISTORY_CFG.previewFile;
+      await (options.writeFile || fsWriteFile)(output, article.html, "utf8");
+      return {
+        ok: true, preview: true, published: false, topic: topic.name, title: article.title,
+        words: article.words, images: article.images.length, sourceUrl: article.sourceUrl, file: output,
+      };
+    }
+
+    /* لا نلتقط خطأ Blogger وننتقل لموضوع آخر: قد يكون الطلب وصل فعلًا. */
+    const live = String(env.HISTORY_PUBLISH_LIVE || "0") === "1";
+    const post = await blogger.publish(article, live);
+    return {
+      ok: true, published: true, draft: !live, topic: topic.name, title: article.title,
+      words: article.words, images: article.images.length, url: post.url,
+    };
+  }
+  return { ok: false, published: false, error: "لم يجتز أي موضوع الحراس في هذه الدورة.", errors };
+}
+
+function argumentValue(args, name) {
+  const exact = args.indexOf(name);
+  if (exact >= 0) return args[exact + 1] || "";
+  const prefix = `${name}=`;
+  const found = args.find(arg => arg.startsWith(prefix));
+  return found ? found.slice(prefix.length) : "";
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const publish = args.includes("--publish");
+  const topic = argumentValue(args, "--topic");
+  try {
+    const result = await runHistory({ publish, topic });
+    console.log(JSON.stringify(result, null, 2));
+    if (!result.ok) process.exitCode = 1;
+  } catch (error) {
+    console.error(`KOROVA HISTORY ERROR: ${String(error.message || error)}`);
+    process.exitCode = 1;
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await main();
+}
