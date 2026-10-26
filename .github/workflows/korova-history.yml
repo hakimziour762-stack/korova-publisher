@@ -54,7 +54,7 @@ jobs:
           node-version: "22"
 
       - name: Run offline tests
-        run: node --test worker/history-articles.test.mjs
+        run: node --test .github/workflows/history-articles.test.mjs
 
       - name: Run preview or publish one article
         shell: bash
