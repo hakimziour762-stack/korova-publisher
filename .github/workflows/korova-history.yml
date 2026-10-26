@@ -1,0 +1,510 @@
+/*
+ * KOROVA HISTORY ARTICLES — ملف إضافي مستقل
+ * ------------------------------------------------
+ * أضف هذا الكود كملف .gs جديد داخل نفس مشروع Apps Script الموجود.
+ * لا تستبدل به google script.txt ولا ملف الأخبار ولا Worker.
+ *
+ * الوظائف الأساسية:
+ *   korovaHistoryPreview()       معاينة مقال واحد بلا كتابة في Sheet أو Blogger.
+ *   korovaHistoryPublishOne()    إنشاء ونشر مقال واحد عبر publishOneRow_ الحالية.
+ *   korovaHistoryInstallTrigger() تريغر اختياري كل 6 ساعات؛ لا يُنشأ تلقائياً.
+ *
+ * يعتمد على دوال المشروع الحالية للتحقق من صفحة ويكيبيديا، واستخراج الحقائق،
+ * والكاتب الأصلي، والصور، وفحص المقال، والنشر. لا توجد مفاتيح داخل هذا الملف.
+ * إذا لم توجد صفحة مطابقة أو حقائق كافية أو 3 صور مختلفة مرتبطة بالموضوع،
+ * يتخطى الموضوع ولا يستعمل صورة عامة ولا ينشر مقالاً ناقصاً.
+ */
+
+var KOROVA_HISTORY_CFG_ = {
+  MIN_WORDS: 800,
+  IMAGE_COUNT: 3,
+  MAX_ATTEMPTS_PER_RUN: 6,
+  CURSOR_KEY: 'KOROVA_HISTORY_CURSOR_V1',
+  DONE_KEY: 'KOROVA_HISTORY_DONE_V1',
+  BLOCKED_KEY: 'KOROVA_HISTORY_BLOCKED_V1',
+  TRIGGER_HANDLER: 'korovaHistoryPublishOne'
+};
+
+/*
+ * مواضيع البداية. أضف أو احذف ما تريد هنا فقط.
+ * الأنواع المدعومة: نادي، بطولة، لاعب، مدرب، قصة.
+ * aliases اختيارية لأسماء صفحات ويكيبيديا البديلة؛ لا يوجد بحث تقريبي.
+ */
+var KOROVA_HISTORY_TOPICS_ = [
+  /* الأندية */
+  { name:'ريال مدريد', type:'نادي' },
+  { name:'برشلونة', type:'نادي' },
+  { name:'ليفربول', type:'نادي' },
+  { name:'أياكس أمستردام', type:'نادي' },
+  { name:'مولودية الجزائر', type:'نادي' },
+  { name:'شبيبة القبائل', type:'نادي' },
+  { name:'وفاق سطيف', type:'نادي' },
+  { name:'النادي الأهلي', type:'نادي' },
+  { name:'نادي بورتو', type:'نادي' },
+  { name:'نادي بنفيكا', type:'نادي' },
+
+  /* البطولات */
+  { name:'كأس العالم لكرة القدم', type:'بطولة', aliases:['كأس العالم'] },
+  { name:'دوري أبطال أوروبا', type:'بطولة' },
+  { name:'كأس أمم أفريقيا', type:'بطولة', aliases:['كأس الأمم الإفريقية', 'كأس الأمم الأفريقية'] },
+  { name:'كوبا أمريكا', type:'بطولة' },
+  { name:'دوري أبطال أفريقيا', type:'بطولة' },
+  { name:'كأس العالم للأندية', type:'بطولة' },
+  { name:'الدوري الإنجليزي الممتاز', type:'بطولة' },
+  { name:'الدوري الإسباني', type:'بطولة', aliases:['لا ليغا'] },
+
+  /* اللاعبون */
+  { name:'رابح ماجر', type:'لاعب' },
+  { name:'لخضر بلومي', type:'لاعب' },
+  { name:'زين الدين زيدان', type:'لاعب' },
+  { name:'دييغو مارادونا', type:'لاعب' },
+  { name:'بيليه', type:'لاعب' },
+  { name:'يوهان كرويف', type:'لاعب' },
+  { name:'فرانز بكنباور', type:'لاعب' },
+  { name:'جورج ويا', type:'لاعب' },
+  { name:'صامويل إيتو', type:'لاعب' },
+  { name:'ديدييه دروغبا', type:'لاعب' },
+
+  /* المدربون */
+  { name:'أليكس فيرغسون', type:'مدرب' },
+  { name:'أرسين فينغر', type:'مدرب' },
+  { name:'كارلو أنشيلوتي', type:'مدرب' },
+  { name:'بيب غوارديولا', type:'مدرب' },
+  { name:'جوزيه مورينيو', type:'مدرب' },
+  { name:'جمال بلماضي', type:'مدرب' },
+
+  /* قصص غريبة وحروب وأحداث استثنائية */
+  { name:'حرب كرة القدم', type:'قصة' },
+  { name:'كارثة ميونخ الجوية', type:'قصة' },
+  { name:'فضيحة خيخون', type:'قصة' },
+  { name:'يد مارادونا', type:'قصة', aliases:['يد مارادونا 1986'] },
+  { name:'ملحمة إسطنبول 2005', type:'قصة', aliases:['نهائي إسطنبول 2005', 'نهائي دوري أبطال أوروبا 2005'] },
+  { name:'معجزة ليستر سيتي 2016', type:'قصة', aliases:['معجزة ليستر سيتي'] },
+  { name:'معجزة بيرن 1954', type:'قصة' },
+  { name:'مباراة الجزائر وألمانيا 1982', type:'قصة' },
+  { name:'زائير وركلة 1974', type:'قصة' },
+  { name:'مباراة 149-0 في مدغشقر', type:'قصة' },
+  { name:'أستراليا وساموا الأمريكية 31-0', type:'قصة' },
+  { name:'غانا والأوروغواي 2010', type:'قصة' },
+  { name:'قضية كالتشيوبولي', type:'قصة' },
+  { name:'هدف إنجلترا 1966', type:'قصة' }
+];
+
+function korovaHistoryProps_() {
+  return PropertiesService.getScriptProperties();
+}
+
+function korovaHistoryReadMap_(key) {
+  try {
+    var value = JSON.parse(korovaHistoryProps_().getProperty(key) || '{}');
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  } catch (ignore) {
+    return {};
+  }
+}
+
+function korovaHistoryWriteMap_(key, value) {
+  korovaHistoryProps_().setProperty(key, JSON.stringify(value || {}));
+}
+
+function korovaHistoryCursor_() {
+  var n = Number(korovaHistoryProps_().getProperty(KOROVA_HISTORY_CFG_.CURSOR_KEY) || 0);
+  if (!isFinite(n) || n < 0) n = 0;
+  return Math.floor(n) % Math.max(1, KOROVA_HISTORY_TOPICS_.length);
+}
+
+function korovaHistorySetCursor_(index) {
+  var length = Math.max(1, KOROVA_HISTORY_TOPICS_.length);
+  var n = ((Number(index) || 0) % length + length) % length;
+  korovaHistoryProps_().setProperty(KOROVA_HISTORY_CFG_.CURSOR_KEY, String(n));
+}
+
+/* نضيف «ملف تاريخي عن» قبل الاسم، وليس لاحقة SEO فقط. هكذا لا يمنع
+   فحص المكرر إنشاء ملف تاريخي لكيان له ملف تعريفي قديم، ولا نلتف عليه:
+   المقال الجديد له موضوع وعنوان مختلفان فعلاً، ويُحفظ مفتاحه بعد النشر. */
+function korovaHistoryArticleName_(topic) {
+  return 'ملف تاريخي عن ' + String(topic.name || '').trim();
+}
+
+function korovaHistoryTopicKey_(topic) {
+  return normalize_(topic.type) + '|' + entityKey_(korovaHistoryArticleName_(topic));
+}
+
+function korovaHistoryTemporaryError_(error) {
+  var message = String(error && error.message || error || '');
+  return /429|quota|rate\s*limit|تهدئة|gemini\s+غير\s+متاح|nvidia|network|timeout|تعذر\s+الاتصال|http\s+5\d\d|gemini\s+رجع\s+نصًا\s+قصيرًا|تشابه\s+\d|أرقام\/سنوات\s+غير\s+موجودة|أرقام\s+خارج\s+دفتر\s+الوقائع/i.test(message);
+}
+
+function korovaHistoryCheckConfig_() {
+  if (typeof CONFIG === 'undefined' || !CONFIG) throw new Error('CONFIG غير موجود؛ أضف الملف إلى نفس مشروع كوروفا.');
+  if (!CONFIG.INCLUDE_IMAGE) throw new Error('الملفات التاريخية تتطلب CONFIG.INCLUDE_IMAGE=true و3 صور مرتبطة.');
+  var maximum = Number(CONFIG.MAX_IMAGES || 3);
+  var required = Math.max(KOROVA_HISTORY_CFG_.IMAGE_COUNT, Number(CONFIG.MIN_IMAGES_PER_ARTICLE || 3));
+  if (maximum < required) {
+    throw new Error('CONFIG.MAX_IMAGES يجب أن يغطي ' + required + ' صور للمقالات التاريخية.');
+  }
+}
+
+function korovaHistoryFetchWiki_(topic) {
+  var candidates = [topic.name].concat(topic.aliases || []);
+  if (normalize_(topic.type) === 'بطولة' && typeof TOURNAMENT_TITLES !== 'undefined' && TOURNAMENT_TITLES[topic.name]) {
+    candidates = candidates.concat(TOURNAMENT_TITLES[topic.name]);
+  }
+  var seen = {}, lastError = null;
+  for (var i = 0; i < candidates.length; i++) {
+    var candidate = String(candidates[i] || '').trim();
+    var key = normalize_(candidate);
+    if (!candidate || seen[key]) continue;
+    seen[key] = true;
+    try {
+      var wiki = fetchWikipedia_(candidate, topic.type);
+      if (wiki && String(wiki.text || '').trim()) return wiki;
+    } catch (error) {
+      lastError = error;
+      /* لا نضاعف الطلبات أثناء 429 أو انقطاع الخدمة. */
+      if (korovaHistoryTemporaryError_(error)) throw error;
+    }
+  }
+  throw lastError || new Error('لا توجد صفحة ويكيبيديا مطابقة للموضوع والنوع.');
+}
+
+function korovaHistorySourceUrl_(pageTitle) {
+  return 'https://ar.wikipedia.org/wiki/' + encodeURIComponent(String(pageTitle || '').replace(/ /g, '_'));
+}
+
+function korovaHistoryFactSentences_(text) {
+  var clean = cleanPlainText_(text || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return [];
+  var sentences = clean.split(/[.!؟]\s+/), selected = [];
+  for (var i = 0; i < sentences.length && selected.length < 14; i++) {
+    var sentence = String(sentences[i] || '').trim();
+    if (sentence.length < 45 || sentence.length > 420) continue;
+    if (/https?:|==|المراجع|وصلات خارجية|انظر أيضًا|انظر ايضا/i.test(sentence)) continue;
+    var relevant = /(?:1[89]\d{2}|20[0-2]\d)|كرة\s+القدم|نادي|منتخب|مباراة|بطولة|كأس|دوري|هدف|لاعب|مدرب|تأسس|حرب|فوز|تتويج/.test(sentence);
+    if (!relevant && selected.length >= 4) continue;
+    selected.push(sentence.slice(0, 320).trim());
+  }
+  return selected;
+}
+
+function korovaHistoryFacts_(topic, wiki) {
+  var raw = autoContentText_(wiki.text || '');
+  if (countWords_(raw) < 60) {
+    throw new Error('حارس التاريخ: النص المصدر أقل من 60 كلمة؛ لا توجد مادة كافية للمقال.');
+  }
+  var type = normalize_(topic.type);
+  var fields = type === 'بطولة' ? inferTournamentFields_(raw) : inferFields_(raw, type);
+  var achievements = type === 'بطولة' || type === 'قصة' ? '' : inferVerifiedAchievements_(wiki.text || '');
+  var timeline = inferTournamentTimeline_(wiki.text || '');
+  var packet = korovaFactsBlock_(topic.name, fields, achievements, timeline);
+  var sentences = korovaHistoryFactSentences_(raw);
+  if (sentences.length) {
+    packet += '\nوقائع إضافية من الصفحة المطابقة؛ أعد صياغتها ولا تضف خارجها:\n' +
+      sentences.map(function (s) { return '- ' + s; }).join('\n');
+  }
+  packet += '\nالصفحة المطابقة: ' + String(wiki.pageTitle || topic.name);
+  if (countWords_(packet) < 45) throw new Error('حارس التاريخ: دفتر الوقائع غير كافٍ.');
+  return { raw:raw, packet:packet, fields:fields, achievements:achievements, timeline:timeline };
+}
+
+function korovaHistoryCleanImages_(images, limit) {
+  var output = [], seen = {}, maximum = Math.max(1, Number(limit || KOROVA_HISTORY_CFG_.IMAGE_COUNT));
+  (images || []).forEach(function (value) {
+    var url = String(value || '').trim();
+    if (!/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//i.test(url)) return;
+    if (korovaGenericImageUrl_(url)) return;
+    var file = url.split('/').pop().split('?')[0].replace(/^\d+px-/, '');
+    try { file = decodeURIComponent(file); } catch (ignore) {}
+    if (typeof isJunkImage_ === 'function' && isJunkImage_(file)) return;
+    var key = typeof photoKey_ === 'function' ? photoKey_(file) : file.toLowerCase();
+    if (!key || seen[key]) return;
+    seen[key] = true;
+    output.push(url);
+  });
+  return output.slice(0, maximum);
+}
+
+function korovaHistoryBuild_(topic) {
+  korovaHistoryCheckConfig_();
+  if (!topic || !topic.name || ['نادي','بطولة','لاعب','مدرب','قصة'].indexOf(normalize_(topic.type)) < 0) {
+    throw new Error('موضوع تاريخي غير صالح أو نوعه غير مدعوم.');
+  }
+  var wiki = korovaHistoryFetchWiki_(topic);
+  var facts = korovaHistoryFacts_(topic, wiki);
+  var needed = Math.max(KOROVA_HISTORY_CFG_.IMAGE_COUNT, Number(CONFIG.MIN_IMAGES_PER_ARTICLE || 3));
+  var images = korovaHistoryCleanImages_(fetchEntityImages_(topic.name, wiki.image || '', topic.type) || [], needed);
+  if (images.length < needed) {
+    throw new Error('NO_RELEVANT_IMAGES|الصور المرتبطة بالموضوع ' + images.length + '/' + needed + '؛ لا صور عامة ولا نشر ناقص.');
+  }
+
+  var content = korovaWriteOriginalText_({
+    subject: topic.name,
+    minWords: KOROVA_HISTORY_CFG_.MIN_WORDS,
+    factsText: facts.packet,
+    sourceRaw: facts.raw,
+    extra: 'النوع: ' + topic.type + '. هذا ملف تاريخي وليس خبراً عن اليوم. ' +
+      'نظّم المقال بعناوين ## وفقرات واضحة: مدخل، التسلسل الزمني، أبرز المحطات، ثم قراءة تحليلية للسياق. ' +
+      'التزم حرفياً بدفتر الوقائع: لا تضف شخصاً أو حدثاً أو نتيجة أو سنة أو رقماً غير موجود فيه، ' +
+      'ولا تخترع اقتباساً أو سبباً أو رواية. إذا لم توجد تفاصيل كافية فاختصر بدل الاختلاق. ' +
+      'لا تنسخ الجمل، ولا تذكر تعليمات الكتابة أو ويكيبيديا داخل المقال.'
+  });
+  if (countWords_(content) < KOROVA_HISTORY_CFG_.MIN_WORDS) {
+    throw new Error('حارس التاريخ: المقال أقصر من ' + KOROVA_HISTORY_CFG_.MIN_WORDS + ' كلمة.');
+  }
+  /* تشديد إضافي: حتى لو كان النص المصدر الكبير يحتوي رقماً في سياق آخر،
+     لا نقبله في المقال ما لم يدخل دفتر الوقائع الذي رأه الكاتب. */
+  var numberCheck = korovaFactsCheck_(facts.packet, content);
+  if (!numberCheck.ok) {
+    throw new Error('حارس التاريخ: أرقام خارج دفتر الوقائع (' + numberCheck.unknown.slice(0, 6).join('، ') + ').');
+  }
+  content = korovaMarkOriginal_(content);
+
+  var data = {
+    status: STATUS_READY,
+    type: normalize_(topic.type),
+    name: korovaHistoryArticleName_(topic),
+    nick: '',
+    image: images[0],
+    images: images,
+    desc: '',
+    labels: '',
+    fields: facts.fields,
+    stats: '',
+    content: content,
+    quote: '',
+    timeline: facts.timeline,
+    achieve: facts.achievements,
+    analysis: content,
+    minWords: KOROVA_HISTORY_CFG_.MIN_WORDS,
+    requireOriginalProof: true,
+    originality: 'verified',
+    prebuiltHtml: false,
+    source: 'ويكيبيديا العربية — صفحة مطابقة',
+    sourceName: String(wiki.pageTitle || topic.name),
+    sourceUrl: korovaHistorySourceUrl_(wiki.pageTitle || topic.name),
+    historyEntity: topic.name,
+    historyType: normalize_(topic.type)
+  };
+  var desc = makeSeoDescription_(data);
+  var html = safeArticleHtml_(data, desc);
+  var title = makeTitle_(data);
+  var check = safeArticleCheck_(title, html, data);
+  if (!check.ok) throw new Error('حارس التاريخ: ' + check.reason);
+  var imageCount = (String(html).match(/<img\b/gi) || []).length;
+  if (imageCount < needed) throw new Error('حارس التاريخ: HTML النهائي يحتوي ' + imageCount + '/' + needed + ' صور.');
+  return { data:data, title:title, desc:desc, html:html, words:check.words, images:images, wiki:wiki };
+}
+
+function korovaHistoryFindNext_(publishedKeys, commit) {
+  var topics = KOROVA_HISTORY_TOPICS_;
+  if (!topics.length) return { ok:false, error:'قائمة المواضيع التاريخية فارغة.' };
+  var done = korovaHistoryReadMap_(KOROVA_HISTORY_CFG_.DONE_KEY);
+  var blocked = korovaHistoryReadMap_(KOROVA_HISTORY_CFG_.BLOCKED_KEY);
+  var cursor = korovaHistoryCursor_(), attempts = 0, errors = [];
+
+  for (var offset = 0; offset < topics.length && attempts < KOROVA_HISTORY_CFG_.MAX_ATTEMPTS_PER_RUN; offset++) {
+    var index = (cursor + offset) % topics.length;
+    var topic = topics[index], key = korovaHistoryTopicKey_(topic);
+    if (done[key] || blocked[key]) continue;
+    var articleKey = entityKey_(korovaHistoryArticleName_(topic));
+    if (publishedKeys && articleKey && publishedKeys[articleKey]) {
+      if (commit) {
+        done[key] = new Date().toISOString();
+        korovaHistoryWriteMap_(KOROVA_HISTORY_CFG_.DONE_KEY, done);
+        korovaHistorySetCursor_(index + 1);
+      }
+      continue;
+    }
+    attempts++;
+    try {
+      var built = korovaHistoryBuild_(topic);
+      if (commit) korovaHistorySetCursor_(index);
+      return { ok:true, topic:topic, index:index, built:built };
+    } catch (error) {
+      var message = String(error && error.message || error || 'خطأ غير معروف');
+      errors.push({ topic:topic.name, error:message.slice(0, 300) });
+      Logger.log('⏭️ موضوع تاريخي ' + topic.name + ': ' + message.slice(0, 260));
+      if (korovaHistoryTemporaryError_(error)) {
+        return { ok:false, retry:true, error:message, errors:errors };
+      }
+      if (commit) {
+        blocked[key] = '1'; /* السبب يظهر في Logger؛ لا نملأ Script Properties بنصوص طويلة. */
+        korovaHistoryWriteMap_(KOROVA_HISTORY_CFG_.BLOCKED_KEY, blocked);
+        korovaHistorySetCursor_(index + 1);
+      }
+    }
+  }
+  return {
+    ok:false,
+    error:errors.length ? 'لم يجتز أي موضوع الحراس في هذه الدورة.' : 'لا توجد مواضيع تاريخية جديدة؛ الكل منشور أو متخطى.',
+    errors:errors
+  };
+}
+
+function korovaHistoryPublicPreview_(found) {
+  if (!found.ok) return found;
+  var built = found.built;
+  return {
+    ok:true,
+    previewOnly:true,
+    topic:found.topic.name,
+    type:found.topic.type,
+    title:built.title,
+    words:built.words,
+    images:built.images,
+    imageCount:built.images.length,
+    source:built.data.sourceName,
+    sourceUrl:built.data.sourceUrl,
+    html:built.html,
+    data:built.data
+  };
+}
+
+/* معاينة فعلية للنص وHTML والصور، بلا Sheet append ولا Blogger POST ولا Trigger. */
+function korovaHistoryPreview() {
+  var published = {};
+  try { published = publishedEntityKeys_(); }
+  catch (error) { Logger.log('ℹ️ المعاينة مستمرة بلا فحص منشورات Blogger: ' + String(error).slice(0, 130)); }
+  var result = korovaHistoryPublicPreview_(korovaHistoryFindNext_(published, false));
+  if (result.ok) {
+    Logger.log('✅ معاينة تاريخية فقط: ' + result.title + ' | ' + result.words + ' كلمة | ' + result.imageCount + ' صور.');
+    Logger.log('المصدر المطابق: ' + result.sourceUrl);
+  } else {
+    Logger.log('ℹ️ لا معاينة جاهزة: ' + result.error);
+  }
+  return result;
+}
+
+/* معاينة موضوع محدد من القائمة؛ لا تغيّر المؤشر ولا أي صفحة منشورة. */
+function korovaHistoryPreviewTopic(name) {
+  var wanted = entityKey_(name || '');
+  var topic = null;
+  for (var i = 0; i < KOROVA_HISTORY_TOPICS_.length; i++) {
+    if (entityKey_(KOROVA_HISTORY_TOPICS_[i].name) === wanted) { topic = KOROVA_HISTORY_TOPICS_[i]; break; }
+  }
+  if (!topic) throw new Error('الموضوع غير موجود في KOROVA_HISTORY_TOPICS_.');
+  return korovaHistoryPublicPreview_({ ok:true, topic:topic, index:0, built:korovaHistoryBuild_(topic) });
+}
+
+/*
+ * النشر الوحيد هنا يمر عبر publishOneRow_ الموجودة في المشروع، وليس عبر
+ * Blogger API مباشرة. هذا يحافظ على منع التكرار، فحص الأصالة، حدود النشر،
+ * تصميم الموقع، SEO، Sheet، Telegram، وحراس الصور.
+ */
+function korovaHistoryPublishOne() {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) {
+    return { ok:false, retry:true, error:'هناك تشغيل تاريخي آخر جارٍ؛ لم تتكرر عملية النشر.' };
+  }
+  try {
+    return korovaHistoryPublishOneLocked_();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function korovaHistoryPublishOneLocked_() {
+  korovaHistoryCheckConfig_();
+  if (typeof korovaAutomationStopped_ === 'function' && korovaAutomationStopped_()) {
+    return { ok:false, retry:true, error:'الأتمتة موقوفة في KOROVA_AUTOMATION_STOPPED.' };
+  }
+  var sh = getArticleSheet_();
+  ensureArticleHeader_(sh);
+  var publishedKeys = publishedEntityKeys_();
+  var found = korovaHistoryFindNext_(publishedKeys, true);
+  if (!found.ok) {
+    Logger.log('ℹ️ لم يُنشر مقال تاريخي: ' + found.error);
+    return found;
+  }
+
+  var data = found.built.data;
+  var row = appendArticle_(sh, data);
+  var post;
+  try {
+    post = publishOneRow_(sh, row, data, publishedKeys);
+  } catch (error) {
+    var message = String(error && error.message || error || 'خطأ غير معروف');
+    var duplicate = /^مكرر:/.test(message);
+    var technical = /^Blogger\b|Blogger لم يرجع|HTTP\s+5\d\d/i.test(message);
+    sh.getRange(row, COL.STATUS).setValue(duplicate ? STATUS_DUPLICATE : (technical ? STATUS_ERROR : STATUS_SKIPPED));
+    sh.getRange(row, COL.LOG).setValue((duplicate ? '⏭️ ' : '❌ ') + 'الملف التاريخي: ' + message.slice(0, 450));
+    if (duplicate) {
+      var doneAfterDuplicate = korovaHistoryReadMap_(KOROVA_HISTORY_CFG_.DONE_KEY);
+      doneAfterDuplicate[korovaHistoryTopicKey_(found.topic)] = new Date().toISOString();
+      korovaHistoryWriteMap_(KOROVA_HISTORY_CFG_.DONE_KEY, doneAfterDuplicate);
+      korovaHistorySetCursor_(found.index + 1);
+    }
+    /* بعد بدء محاولة النشر لا ننتقل تلقائياً لموضوع آخر. هذا يمنع مضاعفة
+       الطلبات عند خطأ Blogger أو حد النشر، ويترك سبب الفشل ظاهراً في Sheet. */
+    Logger.log('❌ لم يكتمل المقال التاريخي ' + found.topic.name + ': ' + message.slice(0, 300));
+    return { ok:false, published:false, row:row, topic:found.topic.name, error:message, duplicate:duplicate, technical:technical };
+  }
+
+  /* publishOneRow_ لا يزيد عداد dailyAllowed_ بنفسه؛ autoPublish يفعل ذلك
+     خارجها. نحافظ على نفس العدّاد هنا، ولا نحوّل خطأ bookkeeping بعد النشر
+     إلى إعادة نشر أو إلى رسالة توحي بأن Blogger فشل. */
+  try { bumpDaily_(); } catch (counterError) { Logger.log('⚠️ عداد النشر اليومي: ' + String(counterError).slice(0, 150)); }
+  try {
+    var done = korovaHistoryReadMap_(KOROVA_HISTORY_CFG_.DONE_KEY);
+    done[korovaHistoryTopicKey_(found.topic)] = new Date().toISOString();
+    korovaHistoryWriteMap_(KOROVA_HISTORY_CFG_.DONE_KEY, done);
+    korovaHistorySetCursor_(found.index + 1);
+  } catch (stateError) {
+    Logger.log('⚠️ نُشر المقال، لكن تعذر حفظ مؤشر التاريخ: ' + String(stateError).slice(0, 180));
+  }
+  var output = {
+    ok:true, published:true, row:row, topic:found.topic.name,
+    title:found.built.title, url:String(post && post.url || ''),
+    images:found.built.images.length, words:found.built.words,
+    draft:CONFIG.PUBLISH_LIVE !== true
+  };
+  Logger.log('✅ مقال تاريخي جديد: ' + output.title + ' | ' + output.url);
+  return output;
+}
+
+/* تريغر اختياري فقط. تشغيل الملف أو حفظه لا ينشئ أي تريغر. */
+function korovaHistoryInstallTrigger() {
+  var triggers = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === KOROVA_HISTORY_CFG_.TRIGGER_HANDLER) {
+      ScriptApp.deleteTrigger(triggers[i]);
+    }
+  }
+  ScriptApp.newTrigger(KOROVA_HISTORY_CFG_.TRIGGER_HANDLER).timeBased().everyHours(6).create();
+  Logger.log('✅ تريغر الملفات التاريخية: مقال واحد كحد أقصى كل 6 ساعات، ويبقى خاضعاً لحدود النشر الحالية.');
+}
+
+function korovaHistoryRemoveTrigger() {
+  var removed = 0, triggers = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === KOROVA_HISTORY_CFG_.TRIGGER_HANDLER) {
+      ScriptApp.deleteTrigger(triggers[i]);
+      removed++;
+    }
+  }
+  Logger.log('تم حذف ' + removed + ' تريغر تاريخي.');
+  return removed;
+}
+
+/* يمسح مؤشر هذه الوحدة فقط؛ لا يحذف منشورات ولا صفوفاً ولا تريغرات أخرى. */
+function korovaHistoryResetRotation() {
+  var props = korovaHistoryProps_();
+  props.deleteProperty(KOROVA_HISTORY_CFG_.CURSOR_KEY);
+  props.deleteProperty(KOROVA_HISTORY_CFG_.DONE_KEY);
+  props.deleteProperty(KOROVA_HISTORY_CFG_.BLOCKED_KEY);
+  Logger.log('✅ أعيد ضبط دورة المواضيع التاريخية فقط؛ لم تتغير منشورات Blogger.');
+}
+
+function korovaHistoryStatus() {
+  var done = korovaHistoryReadMap_(KOROVA_HISTORY_CFG_.DONE_KEY);
+  var blocked = korovaHistoryReadMap_(KOROVA_HISTORY_CFG_.BLOCKED_KEY);
+  var status = {
+    topics:KOROVA_HISTORY_TOPICS_.length,
+    done:Object.keys(done).length,
+    blocked:Object.keys(blocked).length,
+    cursor:korovaHistoryCursor_(),
+    next:KOROVA_HISTORY_TOPICS_.length ? KOROVA_HISTORY_TOPICS_[korovaHistoryCursor_()].name : ''
+  };
+  Logger.log(JSON.stringify(status));
+  return status;
+}
