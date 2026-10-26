@@ -98,7 +98,7 @@ const TITLE_SUFFIX = {
   "قصة": "القصة والمحطات الموثقة",
 };
 
-const GENERIC_IMAGE_RX = /Madeira_2018|Bronze_statue_of_a_football|football[-_+ ]stadium[-_+ ]match|football[-_+ ]players[-_+ ]action|images\.pexels\.com|[?&]type=cover(?:&|$)/i;
+const GENERIC_IMAGE_RX = /Madeira_2018|Bronze_statue_of_a_football|Football_Spain|football[-_+ ]stadium[-_+ ]match|football[-_+ ]players[-_+ ]action|images\.pexels\.com|[?&]type=cover(?:&|$)/i;
 const JUNK_IMAGE_RX = /(?:^|[^a-z])(logo|logos|crest|badge|flag|flags|kit|kits|jersey|icon|emblem|map|maps|diagram|chart|graph|infographic|statistics|standings|ranking|poster|stamp|signature|autograph|trophy|medal|screenshot|advert|merch|stock)(?:[^a-z]|$)|شعار|علم|خريطة|رسم بياني|إحصائي|لافطة|تمثال/i;
 
 export function cleanText(value) {
@@ -430,11 +430,12 @@ async function commonsFiles(titles, fetcher) {
 export async function fetchImages(topic, wiki, fetcher = fetchJson) {
   const output = [];
   const seen = new Set();
-  const add = (item, fromVerifiedPage = false, englishTitle = "") => {
+  const add = (item, fromVerifiedPage = false, englishTitle = "", isPrimary = false) => {
     if (!item?.url || output.length >= HISTORY_CFG.imageCount) return;
     if (!/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//i.test(item.url)) return;
     const file = item.file || imageFileFromUrl(item.url);
-    if (isJunkImage(file) || GENERIC_IMAGE_RX.test(item.url)) return;
+    if (isJunkImage(file) || GENERIC_IMAGE_RX.test(item.url) || GENERIC_IMAGE_RX.test(file)) return;
+    if (!isPrimary && /\.png$/i.test(file) && !strictFileMatch(file, topic, englishTitle)) return;
     if (!fromVerifiedPage && !strictFileMatch(file, topic, englishTitle)) return;
     const key = imageKey(file);
     if (!key || seen.has(key)) return;
@@ -442,7 +443,7 @@ export async function fetchImages(topic, wiki, fetcher = fetchJson) {
     output.push({ url: item.url, file });
   };
 
-  if (wiki.image) add({ url: wiki.image, file: imageFileFromUrl(wiki.image) }, true);
+  if (wiki.image) add({ url: wiki.image, file: imageFileFromUrl(wiki.image) }, true, "", true);
 
   let englishTitle = "";
   let pageFiles = [];
