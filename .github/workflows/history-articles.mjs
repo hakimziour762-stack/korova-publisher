@@ -7,9 +7,9 @@
  * وينشر عبر Blogger API فقط عند استعمال --publish.
  *
  * الاستعمال:
- *   node worker/history-articles.mjs --preview
- *   node worker/history-articles.mjs --publish
- *   node worker/history-articles.mjs --preview --topic "رابح ماجر"
+ *   node .github/workflows/history-articles.mjs --preview
+ *   node .github/workflows/history-articles.mjs --publish
+ *   node .github/workflows/history-articles.mjs --preview --topic "رابح ماجر"
  *
  * الأسرار في البيئة، وليست في الكود:
  *   NVIDIA_API_KEY أو GEMINI_API_KEY
