@@ -64,15 +64,15 @@ jobs:
           TOPIC="${{ inputs.topic }}"
           if [ "$MODE" = "publish" ]; then
             if [ -n "$TOPIC" ]; then
-              node worker/history-articles.mjs --publish --topic "$TOPIC"
+              node .github/workflows/history-articles.mjs --publish --topic "$TOPIC"
             else
-              node worker/history-articles.mjs --publish
+              node .github/workflows/history-articles.mjs --publish
             fi
           else
             if [ -n "$TOPIC" ]; then
-              node worker/history-articles.mjs --preview --topic "$TOPIC"
+              node .github/workflows/history-articles.mjs --preview --topic "$TOPIC"
             else
-              node worker/history-articles.mjs --preview
+              node .github/workflows/history-articles.mjs --preview
             fi
           fi
 
