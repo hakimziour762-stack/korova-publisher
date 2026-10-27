@@ -456,7 +456,7 @@ async function facebookRecentPosts(context) {
     context.facebookRecentPromise = (async () => {
       const { config, summary } = context;
       const url = config.facebookBase + '/' + config.facebookVersion + '/' + encodeURIComponent(config.facebookId) +
-        '/posts?fields=id,message,caption,link,created_time&limit=100';
+        '/posts?fields=id,message,created_time&limit=100';
       try {
         const response = await fetch(url, {
           headers: { Authorization: 'Bearer ' + config.facebookToken, 'User-Agent': UA, Accept: 'application/json' },
