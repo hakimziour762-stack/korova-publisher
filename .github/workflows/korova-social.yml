@@ -39,8 +39,8 @@ jobs:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
-      VALKEY_URL: ${{ secrets.VALKEY_URL }}
-      VALKEY_PREFIX: 'kv:'
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_KV_API_TOKEN: ${{ secrets.CLOUDFLARE_KV_API_TOKEN }}
       FB_API_VERSION: v26.0
     steps:
       - uses: actions/checkout@v4
@@ -49,11 +49,11 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install the image renderer and Valkey reader
+      - name: Install the image renderer
         working-directory: social
-        run: npm install --no-save --no-package-lock --no-audit --no-fund sharp@0.34.4 redis@4
+        run: npm install --no-save --no-package-lock --no-audit --no-fund sharp@0.34.4
 
-      - name: Load and validate the current Facebook token from existing Valkey storage
+      - name: Load and validate the current Facebook token from existing Cloudflare KV
         working-directory: social
         run: node facebook-token-from-valkey.mjs
 
