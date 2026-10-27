@@ -47,10 +47,21 @@ jobs:
           source = path.read_text()
 
           def span(src, name):
-              start = src.find('async function ' + name + '(')
-              if start < 0:
+              function_pattern = re.compile(
+                  r'(?m)^[ \t]*(?:export[ \t]+)?(?:async[ \t]+)?function[ \t]+'
+                  + re.escape(name) + r'[ \t]*\('
+              )
+              arrow_pattern = re.compile(
+                  r'(?m)^[ \t]*(?:export[ \t]+)?(?:const|let|var)[ \t]+'
+                  + re.escape(name) + r'[ \t]*=[ \t]*(?:async[ \t]*)?'
+              )
+              match = function_pattern.search(src) or arrow_pattern.search(src)
+              if not match:
                   raise SystemExit('Missing function: ' + name)
-              opening = src.find('{', start)
+              start = match.start()
+              opening = src.find('{', match.end())
+              if opening < 0:
+                  raise SystemExit('Missing function body: ' + name)
               depth = 0
               for i in range(opening, len(src)):
                   if src[i] == '{':
