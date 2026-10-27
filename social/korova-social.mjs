@@ -3,6 +3,13 @@ import { readFile, writeFile, rename } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 
+const WIDTH = 800;
+const HEIGHT = 1076;
+const PITCH = { x: 20, y: 80, width: 760, height: 940 };
+const PLAYER_WIDTH = 118;
+const PLAYER_HEIGHT = 86;
+const IMAGE_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36 KOROVA-Social/1.0';
+
 export function escapeXml(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'
@@ -14,81 +21,191 @@ function short(value, max = 25) {
   return text.length > max ? text.slice(0, max - 1).trimEnd() + '…' : text;
 }
 
+function validPlayers(value) {
+  return Array.isArray(value) ? value.filter(player => player && typeof player === 'object').slice(0, 11) : [];
+}
+
 export function lineupSides(details) {
   const root = details?.match || details?.data || details || {};
   const lineups = root.lineups || {};
   const home = lineups.home_team || lineups.home || {};
   const away = lineups.away_team || lineups.away || {};
   return {
-    home: Array.isArray(home.starting_lineups) ? home.starting_lineups : [],
-    away: Array.isArray(away.starting_lineups) ? away.starting_lineups : [],
+    home: validPlayers(home.starting_lineups),
+    away: validPlayers(away.starting_lineups),
     homeFormation: String(root.home_formation || home.formation || '').trim(),
     awayFormation: String(root.away_formation || away.formation || '').trim()
   };
 }
 
-function playerRows(players, xName, xNumber) {
-  return players.slice(0, 11).map((player, index) => {
-    const y = 438 + index * 67;
-    const name = short(player.player || player.name || player.player_name || 'لاعب', 25);
-    const number = String(player.player_number || player.number || '').trim();
-    return `
-      <rect x="${xNumber - 22}" y="${y - 35}" width="500" height="55" rx="12" fill="${index % 2 ? '#142118' : '#17281d'}" />
-      <text x="${xNumber}" y="${y + 2}" class="number">${escapeXml(number || '•')}</text>
-      <text x="${xName}" y="${y + 2}" class="player" direction="rtl" unicode-bidi="plaintext">${escapeXml(name)}</text>`;
+function formationParts(value) {
+  const parts = String(value || '').split('-').map(part => Number.parseInt(part, 10))
+    .filter(part => Number.isInteger(part) && part > 0 && part <= 6);
+  return parts.length && parts.reduce((sum, part) => sum + part, 0) === 10 ? parts : [4, 3, 3];
+}
+
+export function groupStartersByFormation(players, formation) {
+  const list = validPlayers(players);
+  const gkIndex = list.findIndex(player => Number(player.player_position) === 1);
+  const goalkeeperIndex = gkIndex >= 0 ? gkIndex : 0;
+  const gk = list[goalkeeperIndex];
+  const outfield = list.filter((_, index) => index !== goalkeeperIndex);
+  let offset = 0;
+  const bands = formationParts(formation).map(count => {
+    const band = outfield.slice(offset, offset + count);
+    offset += count;
+    return band;
+  });
+  return { gk, bands };
+}
+
+function playerName(player) {
+  return short(player.player || player.name || player.player_name || 'لاعب', 18);
+}
+
+function playerNumber(player) {
+  return short(player.player_number || player.number || '•', 4);
+}
+
+function playerPhotoUrl(player) {
+  const direct = String(player.player_image || player.image || player.photo || '').trim();
+  if (/^https?:\/\//i.test(direct)) return direct;
+  const id = String(player.player_key || player.player_id || '').trim();
+  return /^\d{1,12}$/.test(id)
+    ? 'https://images.fotmob.com/image_resources/playerimages/' + encodeURIComponent(id) + '.png'
+    : '';
+}
+
+async function fetchPlayerPhoto(player) {
+  const url = playerPhotoUrl(player);
+  if (!url) return null;
+  try {
+    const response = await fetch(url, {
+      headers: { 'User-Agent': IMAGE_UA, Accept: 'image/png,image/jpeg,image/webp,image/*' },
+      signal: AbortSignal.timeout(12000)
+    });
+    if (!response.ok) return null;
+    const contentType = String(response.headers.get('content-type') || '').toLowerCase();
+    if (contentType.includes('text/html') || contentType.includes('application/json')) return null;
+    const input = Buffer.from(await response.arrayBuffer());
+    if (!input.length || input.length > 3 * 1024 * 1024) return null;
+    const mask = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="116" height="116"><circle cx="58" cy="58" r="58" fill="#fff"/></svg>');
+    return await sharp(input, { limitInputPixels: 16000000 })
+      .resize(116, 116, { fit: 'cover', position: 'top' })
+      .ensureAlpha()
+      .composite([{ input: mask, blend: 'dest-in' }])
+      .png()
+      .toBuffer();
+  } catch {
+    return null;
+  }
+}
+
+async function loadPlayerPhotos(sides) {
+  const players = [...sides.home, ...sides.away];
+  const loaded = await Promise.all(players.map(async player => [player, await fetchPlayerPhoto(player)]));
+  return new Map(loaded.filter(([, photo]) => photo));
+}
+
+function horizontalCenters(count) {
+  if (!count) return [];
+  const gap = (PITCH.width - count * PLAYER_WIDTH) / (count + 1);
+  return Array.from({ length: count }, (_, index) =>
+    PITCH.x + gap + PLAYER_WIDTH / 2 + index * (PLAYER_WIDTH + gap));
+}
+
+function playerSvg(player, x, top, photo) {
+  const name = playerName(player);
+  const number = playerNumber(player);
+  const photoY = top + 29;
+  const numberY = top + 55;
+  const nameY = top + 68;
+  const nameWidth = Math.min(PLAYER_WIDTH, Math.max(34, Array.from(name).length * 6.5 + 12));
+  const captain = player.captain === true || player.captain === 1 || player.captain === '1';
+  const photoMarkup = photo
+    ? `<circle cx="${x}" cy="${photoY}" r="30" fill="#101419"/>
+       <image x="${x - 29}" y="${top}" width="58" height="58" href="data:image/png;base64,${photo.toString('base64')}" preserveAspectRatio="xMidYMin slice"/>
+       <circle cx="${x}" cy="${photoY}" r="29" fill="none" stroke="#e7aa20" stroke-width="2.5"/>
+       <circle cx="${x}" cy="${numberY}" r="11" fill="#101419" stroke="#e7aa20" stroke-width="1.5"/>
+       <text x="${x}" y="${numberY + 4}" class="number-with-photo">${escapeXml(number)}</text>`
+    : `<circle cx="${x}" cy="${photoY}" r="22" fill="#101419" stroke="#e7aa20" stroke-width="2"/>
+       <text x="${x}" y="${photoY + 5}" class="number-without-photo">${escapeXml(number)}</text>`;
+  return `${photoMarkup}
+    ${captain ? `<circle cx="${x + 23}" cy="${top + 3}" r="9" fill="#e7aa20"/><text x="${x + 23}" y="${top + 7}" class="captain">C</text>` : ''}
+    <rect x="${x - nameWidth / 2}" y="${nameY}" width="${nameWidth}" height="20" rx="6" fill="#000000" opacity=".8"/>
+    <text x="${x}" y="${nameY + 14}" class="player-name" direction="rtl" unicode-bidi="plaintext">${escapeXml(name)}</text>`;
+}
+
+function teamSvg(players, formation, side, photos) {
+  const groups = groupStartersByFormation(players, formation);
+  const rows = side === 'home'
+    ? [[groups.gk], ...groups.bands]
+    : [...groups.bands.slice().reverse(), [groups.gk]];
+  const halfY = side === 'home' ? PITCH.y + 10 : PITCH.y + PITCH.height / 2 + 10;
+  const rowHeight = (PITCH.height / 2 - 20) / rows.length;
+  return rows.map((row, rowIndex) => {
+    const centers = horizontalCenters(row.length);
+    const top = halfY + rowIndex * rowHeight + (rowHeight - PLAYER_HEIGHT) / 2;
+    return row.map((player, index) => playerSvg(player, centers[index], top, photos.get(player))).join('');
   }).join('');
 }
 
-export function lineupCardSvg(match, details) {
+function pitchStripes() {
+  const stripes = [];
+  for (let y = PITCH.y; y < PITCH.y + PITCH.height; y += 80) {
+    stripes.push(`<rect x="${PITCH.x}" y="${y}" width="${PITCH.width}" height="40" fill="#ffffff" opacity=".03"/>`);
+  }
+  return stripes.join('');
+}
+
+export function lineupCardSvg(match, details, photos = new Map()) {
   const sides = lineupSides(details);
   if (sides.home.length < 11 || sides.away.length < 11) {
     throw new Error('Official lineups are incomplete');
   }
-  const home = short(match.home || match.home_team_name || 'المضيف', 24);
-  const away = short(match.away || match.away_team_name || 'الضيف', 24);
-  const league = short(match.league_name || match.competition || 'كرة القدم', 42);
-  const time = String(match.time || '').match(/T(\d{2}:\d{2})/)?.[1] || '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+  const home = short(match.home || match.home_team_name || 'المضيف', 22);
+  const away = short(match.away || match.away_team_name || 'الضيف', 22);
+  const centerY = PITCH.y + PITCH.height / 2;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">
     <style>
-      .title{font:700 38px 'DejaVu Sans',Arial,sans-serif;fill:#f4f7f5;text-anchor:middle}
-      .league{font:400 25px 'DejaVu Sans',Arial,sans-serif;fill:#b9c8be;text-anchor:middle}
-      .team{font:700 31px 'DejaVu Sans',Arial,sans-serif;fill:#ffffff;text-anchor:middle}
-      .formation{font:700 24px 'DejaVu Sans',Arial,sans-serif;fill:#e7aa20;text-anchor:middle}
-      .player{font:400 23px 'DejaVu Sans',Arial,sans-serif;fill:#f3f6f4;text-anchor:start}
-      .number{font:700 21px 'DejaVu Sans',Arial,sans-serif;fill:#e7aa20;text-anchor:start}
-      .footer{font:700 23px 'DejaVu Sans',Arial,sans-serif;fill:#d7e0da;text-anchor:middle}
+      .title{font:800 22px Tahoma,Arial,'DejaVu Sans',sans-serif;fill:#ffffff;text-anchor:middle}
+      .player-name{font:700 12px Tahoma,Arial,'DejaVu Sans',sans-serif;fill:#ffffff;text-anchor:middle}
+      .number-with-photo{font:800 11px Arial,'DejaVu Sans',sans-serif;fill:#ffffff;text-anchor:middle}
+      .number-without-photo{font:800 14px Arial,'DejaVu Sans',sans-serif;fill:#ffffff;text-anchor:middle}
+      .captain{font:900 10px Arial,sans-serif;fill:#000000;text-anchor:middle}
+      .footer{font:800 15px Arial,'DejaVu Sans',sans-serif;fill:#e7aa20;text-anchor:middle;letter-spacing:.5px}
     </style>
     <defs>
-      <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#101914"/><stop offset="1" stop-color="#07110b"/>
+      <linearGradient id="pitch-bg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#0d2b16"/><stop offset="1" stop-color="#0a2211"/>
       </linearGradient>
-      <linearGradient id="pitch" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#173c24"/><stop offset="1" stop-color="#0c2415"/>
-      </linearGradient>
+      <clipPath id="pitch-clip"><rect x="${PITCH.x}" y="${PITCH.y}" width="${PITCH.width}" height="${PITCH.height}" rx="14"/></clipPath>
     </defs>
-    <rect width="1080" height="1350" fill="url(#bg)"/>
-    <rect x="24" y="24" width="1032" height="1302" rx="30" fill="none" stroke="#e7aa20" stroke-opacity=".55" stroke-width="3"/>
-    <text x="540" y="92" class="title" direction="rtl" unicode-bidi="plaintext">التشكيلة الرسمية</text>
-    <text x="540" y="140" class="league" direction="rtl" unicode-bidi="plaintext">${escapeXml(league)}</text>
-    <rect x="42" y="174" width="996" height="142" rx="22" fill="url(#pitch)" stroke="#ffffff" stroke-opacity=".12"/>
-    <text x="780" y="228" class="team" direction="rtl" unicode-bidi="plaintext">${escapeXml(home)}</text>
-    <text x="300" y="228" class="team" direction="rtl" unicode-bidi="plaintext">${escapeXml(away)}</text>
-    <text x="540" y="235" class="title" fill="#e7aa20">×</text>
-    <text x="780" y="280" class="formation">${escapeXml(sides.homeFormation || 'التشكيلة')}</text>
-    <text x="300" y="280" class="formation">${escapeXml(sides.awayFormation || 'التشكيلة')}</text>
-    <text x="540" y="355" class="league">${escapeXml(time ? 'موعد المباراة  ' + time : 'التشكيلة الأساسية')}</text>
-    ${playerRows(sides.away, 500, 72)}
-    ${playerRows(sides.home, 1000, 572)}
-    <rect x="42" y="1190" width="996" height="2" fill="#e7aa20" opacity=".35"/>
-    <text x="540" y="1250" class="footer" direction="rtl" unicode-bidi="plaintext">كوروفا ⚽ تشكيلة 11 لاعبًا لكل فريق</text>
-    <text x="540" y="1292" class="league">KOROVA SPORT</text>
+    <rect width="${WIDTH}" height="${HEIGHT}" fill="#101419"/>
+    <rect x="20" y="16" width="760" height="52" rx="12" fill="#171c22" stroke="#e7aa20" stroke-opacity=".6" stroke-width="1.5"/>
+    <text x="400" y="50" class="title" direction="rtl" unicode-bidi="plaintext">التشكيلة الرسمية  •  ${escapeXml(home)} × ${escapeXml(away)}</text>
+    <rect x="${PITCH.x}" y="${PITCH.y}" width="${PITCH.width}" height="${PITCH.height}" rx="14" fill="url(#pitch-bg)"/>
+    <g clip-path="url(#pitch-clip)">
+      ${pitchStripes()}
+      <rect x="${PITCH.x}" y="${centerY - 1}" width="${PITCH.width}" height="2" fill="#ffffff" opacity=".35"/>
+      <circle cx="400" cy="${centerY}" r="65" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/>
+    </g>
+    ${teamSvg(sides.home, sides.homeFormation, 'home', photos)}
+    ${teamSvg(sides.away, sides.awayFormation, 'away', photos)}
+    <rect x="${PITCH.x}" y="${PITCH.y}" width="${PITCH.width}" height="${PITCH.height}" rx="14" fill="none" stroke="#e7aa20" stroke-opacity=".45" stroke-width="3"/>
+    <text x="400" y="1052" class="footer">KOROVA  •  FOOTBALL</text>
   </svg>`;
 }
 
 export async function renderLineupCard(match, details) {
-  const svg = lineupCardSvg(match, details);
+  const sides = lineupSides(details);
+  if (sides.home.length < 11 || sides.away.length < 11) {
+    throw new Error('Official lineups are incomplete');
+  }
+  const photos = await loadPlayerPhotos(sides);
+  const svg = lineupCardSvg(match, details, photos);
   return sharp(Buffer.from(svg), { density: 144 })
-    .resize(1080, 1350, { fit: 'fill' })
+    .resize(WIDTH, HEIGHT, { fit: 'fill' })
     .png({ compressionLevel: 9 })
     .toBuffer();
 }
