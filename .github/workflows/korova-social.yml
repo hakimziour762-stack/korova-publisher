@@ -49,9 +49,15 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install the image renderer
+      - name: Install the image renderer and Arabic lineup font
         working-directory: social
-        run: npm install --no-save --no-package-lock --no-audit --no-fund sharp@0.34.4
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund sharp@0.34.4
+          mkdir -p "$HOME/.local/share/fonts"
+          curl -fL --retry 3 --retry-all-errors "https://raw.githubusercontent.com/google/fonts/5f7be97e7ecb8a05dc3e9b24abe84dcd282d1d64/ofl/almarai/Almarai-Bold.ttf" -o "$HOME/.local/share/fonts/Almarai-Bold.ttf"
+          echo "06401391b5b39fbcf2bc0c6a6e03faf992435e7b011183a1861737e913af8613  $HOME/.local/share/fonts/Almarai-Bold.ttf" | sha256sum -c -
+          fc-cache -f "$HOME/.local/share/fonts"
+          fc-match 'Almarai'
 
       - name: Load and validate the current Facebook token from existing Cloudflare KV
         working-directory: social
