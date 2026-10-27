@@ -28,6 +28,7 @@ concurrency:
 
 jobs:
   social:
+    if: github.event_name != 'schedule' || vars.KOROVA_SOCIAL_LIVE == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -38,7 +39,8 @@ jobs:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
-      FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+      VALKEY_URL: ${{ secrets.VALKEY_URL }}
+      VALKEY_PREFIX: 'kv:'
       FB_API_VERSION: v26.0
     steps:
       - uses: actions/checkout@v4
@@ -47,9 +49,13 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install the image renderer
+      - name: Install the image renderer and Valkey reader
         working-directory: social
-        run: npm install --no-save --no-package-lock --no-audit --no-fund sharp@0.34.4
+        run: npm install --no-save --no-package-lock --no-audit --no-fund sharp@0.34.4 redis@4
+
+      - name: Load and validate the current Facebook token from existing Valkey storage
+        working-directory: social
+        run: node facebook-token-from-valkey.mjs
 
       - name: Restore dedupe state without changing the main branch
         run: |
