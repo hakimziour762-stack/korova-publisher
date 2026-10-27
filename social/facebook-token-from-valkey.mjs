@@ -1,5 +1,4 @@
 import { appendFileSync } from 'node:fs';
-import { createClient } from 'redis';
 
 function required(name) {
   const value = String(process.env[name] || '').trim();
@@ -7,48 +6,47 @@ function required(name) {
   return value;
 }
 
-async function readCurrentPageToken() {
-  const url = required('VALKEY_URL');
+function cloudflareBase() {
+  return String(process.env.CLOUDFLARE_API_BASE || 'https://api.cloudflare.com/client/v4').replace(/\/+$/, '');
+}
+
+async function cloudflareError(response) {
+  const data = await response.json().catch(() => ({}));
+  const detail = data?.errors?.[0]?.message || data?.error?.message || ('HTTP ' + response.status);
+  return new Error('Cloudflare API: ' + String(detail).slice(0, 180));
+}
+
+async function findCurrentPageToken() {
+  const accountId = required('CLOUDFLARE_ACCOUNT_ID');
+  const apiToken = required('CLOUDFLARE_KV_API_TOKEN');
   const pageId = required('FB_PAGE_ID');
-  const prefix = String(process.env.VALKEY_PREFIX || 'kv:').trim() || 'kv:';
-  const client = createClient({
-    url,
-    database: 0,
-    socket: { connectTimeout: 15000, reconnectStrategy: false }
+  const base = cloudflareBase();
+  const headers = { Authorization: 'Bearer ' + apiToken, Accept: 'application/json' };
+  const accountPath = '/accounts/' + encodeURIComponent(accountId);
+  const listResponse = await fetch(base + accountPath + '/storage/kv/namespaces?per_page=100', {
+    headers, signal: AbortSignal.timeout(20000)
   });
-  client.on('error', () => {});
-  let raw;
-  try {
-    await client.connect();
-    raw = await client.get(prefix + 'facebook:page_token');
-    if (!raw) {
-      let scanned = 0;
-      for await (const key of client.scanIterator({ MATCH: '*facebook:page_token', COUNT: 100 })) {
-        if (++scanned > 50) break;
-        const candidate = await client.get(key);
-        if (!candidate) continue;
-        try {
-          const record = JSON.parse(candidate);
-          if (record?.token && (!record.page_id || String(record.page_id) === pageId)) {
-            raw = candidate;
-            break;
-          }
-        } catch {}
-      }
-    }
-  } finally {
-    if (client.isOpen) await client.quit().catch(() => {});
+  if (!listResponse.ok) throw await cloudflareError(listResponse);
+  const listing = await listResponse.json();
+  if (!listing.success || !Array.isArray(listing.result)) {
+    throw new Error('Cloudflare API returned no KV namespace list');
   }
-  if (!raw) throw new Error('facebook:page_token was not found under the configured prefix or any other Valkey prefix');
-  let record;
-  try { record = JSON.parse(raw); }
-  catch { throw new Error('facebook:page_token is not valid JSON in the existing Valkey storage'); }
-  const token = String(record?.token || '').trim();
-  if (!token || /[\r\n]/.test(token)) throw new Error('The stored Facebook page token is empty or malformed');
-  if (record.page_id && String(record.page_id) !== pageId) {
-    throw new Error('The stored Facebook token belongs to a different page');
+  for (const namespace of listing.result) {
+    if (!namespace?.id) continue;
+    const response = await fetch(base + accountPath + '/storage/kv/namespaces/' + encodeURIComponent(namespace.id) +
+      '/values/facebook:page_token', { headers, signal: AbortSignal.timeout(20000) });
+    if (response.status === 404) continue;
+    if (!response.ok) throw await cloudflareError(response);
+    const raw = await response.text();
+    let record;
+    try { record = JSON.parse(raw); }
+    catch { continue; }
+    const token = String(record?.token || '').trim();
+    if (!token || /[\r\n]/.test(token)) continue;
+    if (record.page_id && String(record.page_id) !== pageId) continue;
+    return { token, pageId };
   }
-  return { token, pageId };
+  throw new Error('facebook:page_token was not found in any Cloudflare KV namespace');
 }
 
 async function validateWithMeta(token, pageId) {
@@ -66,12 +64,12 @@ async function validateWithMeta(token, pageId) {
 }
 
 try {
-  const { token, pageId } = await readCurrentPageToken();
+  const { token, pageId } = await findCurrentPageToken();
   console.log('::add-mask::' + token);
   const pageName = await validateWithMeta(token, pageId);
   const envFile = required('GITHUB_ENV');
   appendFileSync(envFile, '\nFB_PAGE_ACCESS_TOKEN=' + token + '\n', 'utf8');
-  console.log('Current Facebook page token loaded from the existing Valkey storage and validated for "' + pageName + '". The value is hidden.');
+  console.log('Current Facebook page token loaded from the existing Cloudflare KV storage and validated for "' + pageName + '". The value is hidden.');
 } catch (error) {
   console.error('FACEBOOK TOKEN LOAD FAILED: ' + String(error?.message || error));
   process.exitCode = 1;
