@@ -205,7 +205,7 @@ export async function renderLineupCard(match, details) {
   const photos = await loadPlayerPhotos(sides);
   const svg = lineupCardSvg(match, details, photos);
   return sharp(Buffer.from(svg), { density: 144 })
-    .resize(WIDTH, HEIGHT, { fit: 'fill' })
+    .resize(WIDTH * 2, HEIGHT * 2, { fit: 'fill' })
     .png({ compressionLevel: 9 })
     .toBuffer();
 }
