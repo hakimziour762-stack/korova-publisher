@@ -1,0 +1,179 @@
+name: Patch KOROVA news event guard fallback
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    env:
+      TARGET: rai-auto33-draft-bridge.js
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Apply the patch with contextual fallback
+        run: |
+          set -euo pipefail
+          test -f "$TARGET"
+          if ! grep -q 'MOBILE_EVENTS_V1_' "$TARGET"; then
+            python3 <<'PY'
+          from pathlib import Path
+          source = Path('.github/workflows/patch-news-event-guard.yml').read_text()
+          marker = "<<'PATCH'\n"
+          assert marker in source, 'PATCH marker missing in original workflow'
+          body = source.split(marker, 1)[1]
+          assert '\n          PATCH\n' in body, 'PATCH terminator missing'
+          body = body.split('\n          PATCH\n', 1)[0]
+          lines = [line[10:] if line.startswith('          ') else line for line in body.splitlines()]
+          Path('/tmp/korova-news.patch').write_text('\n'.join(lines) + '\n')
+          print('Extracted reviewed patch:', len(lines), 'lines')
+          PY
+            set +e
+            patch --no-backup-if-mismatch "$TARGET" < /tmp/korova-news.patch
+            PATCH_STATUS=$?
+            set -e
+            echo "Initial patch status: $PATCH_STATUS; completing any failed hunks contextually."
+            python3 - "$TARGET" <<'PY'
+          from pathlib import Path
+          import sys, re
+          path = Path(sys.argv[1])
+          source = path.read_text()
+
+          def span(src, name):
+              start = src.find('async function ' + name + '(')
+              if start < 0:
+                  raise SystemExit('Missing function: ' + name)
+              opening = src.find('{', start)
+              depth = 0
+              for i in range(opening, len(src)):
+                  if src[i] == '{':
+                      depth += 1
+                  elif src[i] == '}':
+                      depth -= 1
+                      if depth == 0:
+                          return start, i + 1
+              raise SystemExit('Unclosed function: ' + name)
+
+          def update_function(src, name, updater):
+              a, b = span(src, name)
+              block = src[a:b]
+              updated = updater(block)
+              return src[:a] + updated + src[b:]
+
+          def add_to_object(block, declaration, fields):
+              pattern = re.compile(re.escape(declaration) + r'\s*=\s*\{([\s\S]*?)\};')
+              match = pattern.search(block)
+              if not match:
+                  raise SystemExit('Missing object declaration: ' + declaration)
+              body = match.group(1)
+              if fields in body:
+                  return block
+              suffix = '' if body.rstrip().endswith(',') else ','
+              replacement = match.group(0)[:match.start(1)-match.start(0)] + body + suffix + fields + '};'
+              return block[:match.start()] + replacement + block[match.end():]
+
+          def queue_fallback(block):
+              if 'const candidate=khNewsRecord_' not in block:
+                  anchor = re.search(r'if\s*\(idx\[sourceKey\]\)\s*return[^\n]*\n', block)
+                  if not anchor:
+                      raise SystemExit('mobileQueue33_: sourceKey guard not found')
+                  addition = " const candidate=khNewsRecord_(art.title,new Date().toISOString(),'',art.entity||'');\n const recent=await khRecentEventRecords_(env);\n const duplicate=khNewsDuplicateOf_(candidate,[...recent,...khPendingEventRecords_(idx)],env);\n if(duplicate){const e=new Error('DUPLICATE_EVENT|'+String(duplicate.title||'حدث منشور سابقًا').slice(0,180));e.name='DuplicateEventError';e.duplicate=duplicate;throw e;}\n"
+                  block = block[:anchor.end()] + addition + block[anchor.end():]
+              block = add_to_object(block, 'const draft', "entity:art.entity||'',eventRecord:candidate")
+              block = add_to_object(block, 'idx[sourceKey]', 'eventRecord:candidate')
+              return block
+
+          def autopub_fallback(block):
+              if 'recentEvents' not in block.split('for (const doc')[0]:
+                  block, count = re.subn(r'const out\s*=\s*\[\]\s*;', 'const out = [], recentEvents = dry ? [] : await khRecentEventRecords_(env);', block, count=1)
+                  if not count:
+                      raise SystemExit('khAutopub_: output declaration not found')
+              if "skipped:'duplicate-event'" not in block:
+                  anchor = re.search(r'(?m)^\s*try\s*\{\s*$', block)
+                  if not anchor:
+                      raise SystemExit('khAutopub_: try block not found')
+                  addition = "      const candidate = doc.eventRecord || khNewsRecord_(doc.title,doc.createdAt,'',doc.entity||'');\n      const duplicate = khNewsDuplicateOf_(candidate,recentEvents,env);\n      if (duplicate) {\n        await khMarkMobileDuplicate_(env,doc,duplicate);\n        out.push({id:doc.id,title:doc.title,ok:false,skipped:'duplicate-event',duplicateOf:duplicate.title||''});\n        continue;\n      }\n"
+                  block = block[:anchor.end()] + '\n' + addition + block[anchor.end():]
+              if 'recentEvents.unshift(candidate)' not in block:
+                  anchor = re.search(r'await\s+mobileAck33_\s*\(\s*env\s*,\s*\{\s*id:\s*doc\.id\s*,\s*url:\s*r\.url\s*\}\s*\)\s*;', block)
+                  if not anchor:
+                      raise SystemExit('khAutopub_: mobileAck33_ call not found')
+                  addition = "\n      candidate.at=doc.publishedAt||new Date().toISOString();candidate.url=r.url;recentEvents.unshift(candidate);"
+                  block = block[:anchor.end()] + addition + block[anchor.end():]
+              return block
+
+          source = update_function(source, 'mobileQueue33_', queue_fallback)
+          source = update_function(source, 'khAutopub_', autopub_fallback)
+          if "type === 'health' || type === 'doctor'" not in source:
+              match = re.search(r'(?m)^(\s*)if \(type === \'health\'\)', source)
+              if not match:
+                  raise SystemExit('health route not found')
+              indent = match.group(1)
+              guard = indent + "if ((type === 'health' || type === 'doctor') && !authorizedHeaderOnly_(env,request)) return json({ok:false,error:'التفاصيل التشغيلية محمية؛ استعمل x-kh-news-op-key.'},403);\n"
+              source = source[:match.start()] + guard + source[match.start():]
+          if 'event-guard-v7.22' not in source:
+              source = source.replace("valkey-kv-v7.16', ok:", "valkey-kv-v7.16 + event-guard-v7.22', ok:", 1)
+          required = ['MOBILE_EVENTS_V1_', 'khRememberPublishedEvent_', 'khMarkMobileDuplicate_', 'recentEvents.unshift(candidate)', 'DUPLICATE_EVENT', '__newsGuards', 'khNGenericTitle_', "path === '/health'", "type === 'health' || type === 'doctor'", 'nosniff']
+          missing = [marker for marker in required if marker not in source]
+          if missing:
+              raise SystemExit('Patch incomplete; missing: ' + ', '.join(missing))
+          path.write_text(source)
+          print('Contextual merge completed and all required guards verified.')
+          PY
+            rm -f "$TARGET.rej"
+          fi
+          cp "$TARGET" /tmp/news-worker.mjs
+          node --check /tmp/news-worker.mjs
+
+      - name: Run duplicate and health smoke tests
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          const mod = await import('file:///tmp/news-worker.mjs?smoke=' + Date.now());
+          const g = mod.__newsGuards;
+          const now = new Date().toISOString();
+          const a = g.khNewsRecord_('هاري كين أول إنجليزي يفوز بالكرة الذهبية منذ 2001', now, '', 'هاري كين');
+          const b = g.khNewsRecord_('كين ينهي الانتظار ويتوج بالكرة الذهبية', now, '', 'كين');
+          const m = g.khNewsRecord_('كيليان مبابي يتوج بالكرة الذهبية 2026', now, '', 'مبابي');
+          assert.ok(g.khNewsDuplicateOf_(b, [a], {}));
+          assert.equal(g.khNewsDuplicateOf_(m, [a], {}), null);
+          assert.equal(g.khNTitleOk_('خبر رياضي: كيليان مبابي'), false);
+          const health = await mod.default.fetch(new Request('https://worker.test/health'), {}, {waitUntil(){}});
+          assert.equal(health.status, 200);
+          assert.deepEqual(await health.json(), {ok:true});
+          console.log('NEWS EVENT GUARD FALLBACK SMOKE TEST PASSED');
+          NODE
+
+      - name: Commit the fix to a separate branch
+        run: |
+          set -euo pipefail
+          git config user.name 'korova-agent'
+          git config user.email 'korova-agent@users.noreply.github.com'
+          git checkout -B fix/news-event-guard-v7-22
+          git add -- "$TARGET"
+          if git diff --cached --quiet; then
+            echo 'The Worker is already patched; no branch or PR is needed.'
+            exit 0
+          fi
+          git commit -m 'fix: prevent duplicate news events and generic headlines'
+          git push -f origin fix/news-event-guard-v7-22
+
+      - name: Open a pull request without auto-merging
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BASE="$(gh repo view --json defaultBranchRef -q .defaultBranchRef.name)"
+          EXISTING="$(gh pr view fix/news-event-guard-v7-22 --json url -q .url 2>/dev/null || true)"
+          if [ -n "$EXISTING" ]; then
+            echo "Existing PR: $EXISTING"
+          else
+            gh pr create --head fix/news-event-guard-v7-22 --base "$BASE" --title 'Fix duplicate news events and generic headlines' --body 'Adds a 72-hour event memory, Blogger backfill, duplicate guards for queue/autopub, generic-title rejection, minimal public health responses, and protected operational details. Syntax and smoke tests passed. Review and merge manually; this PR does not publish articles.'
+          fi
