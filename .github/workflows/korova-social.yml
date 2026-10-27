@@ -1,0 +1,116 @@
+name: KOROVA Social Automation
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'doctor = no publishing; run = publish live'
+        required: true
+        default: doctor
+        type: choice
+        options:
+          - doctor
+          - run
+      backfill:
+        description: 'On the first live run, share only the newest article once'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: korova-social-automation
+  cancel-in-progress: false
+
+jobs:
+  social:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SOCIAL_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'run' }}
+      SOCIAL_BACKFILL: ${{ github.event_name == 'workflow_dispatch' && inputs.backfill && '1' || '0' }}
+      KOROVA_SOCIAL_LIVE: ${{ github.event_name == 'workflow_dispatch' && '1' || vars.KOROVA_SOCIAL_LIVE }}
+      SOCIAL_STATE_PATH: /tmp/korova-social-state.json
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+      FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+      FB_API_VERSION: v26.0
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install the image renderer
+        working-directory: social
+        run: npm install --no-save --no-package-lock --no-audit --no-fund sharp@0.34.4
+
+      - name: Restore dedupe state without changing the main branch
+        run: |
+          set -euo pipefail
+          rm -f "$SOCIAL_STATE_PATH"
+          if git ls-remote --exit-code --heads origin automation-state >/dev/null 2>&1; then
+            git fetch --depth=1 origin automation-state:refs/remotes/origin/automation-state
+            if git cat-file -e origin/automation-state:social-state.json 2>/dev/null; then
+              git show origin/automation-state:social-state.json > "$SOCIAL_STATE_PATH"
+              echo 'State restored from automation-state.'
+            fi
+          else
+            echo 'No state branch yet; the first live run will initialize without backfilling old alerts.'
+          fi
+
+      - name: Check syntax and render a lineup smoke image
+        working-directory: social
+        run: |
+          node --check korova-social.mjs
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { renderLineupCard, lineupReleaseGate } from './korova-social.mjs';
+          const players = Array.from({length:11}, (_, i) => ({player:'لاعب ' + (i + 1), player_number:String(i + 1)}));
+          const match = {id:'smoke', home:'المضيف', away:'الضيف', league_name:'اختبار', time:'2026-10-27T20:00'};
+          const details = {match:{...match, lineups:{home_team:{starting_lineups:players}, away_team:{starting_lineups:players}}}};
+          const png = await renderLineupCard(match, details);
+          assert.equal(png.subarray(1, 4).toString(), 'PNG');
+          assert.ok(png.length > 20000);
+          assert.equal(lineupReleaseGate({time:'2026-10-27T20:00'}, Date.parse('2026-10-27T19:30:00+01:00')).ok, true);
+          console.log('KOROVA SOCIAL SMOKE TEST PASSED');
+          NODE
+
+      - name: Sync articles, match alerts, and official lineups
+        working-directory: social
+        run: node korova-social.mjs
+
+      - name: Save dedupe state to the separate automation-state branch
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ ! -f "$SOCIAL_STATE_PATH" ]; then
+            echo 'No changed state to save.'
+            exit 0
+          fi
+          git config user.name 'korova-social-bot'
+          git config user.email 'korova-social-bot@users.noreply.github.com'
+          if git ls-remote --exit-code --heads origin automation-state >/dev/null 2>&1; then
+            git fetch --depth=1 origin automation-state:refs/remotes/origin/automation-state
+          fi
+          BLOB="$(git hash-object -w "$SOCIAL_STATE_PATH")"
+          TREE="$(printf '100644 blob %s\tsocial-state.json\n' "$BLOB" | git mktree)"
+          if git rev-parse --verify origin/automation-state >/dev/null 2>&1; then
+            PARENT="$(git rev-parse origin/automation-state)"
+            OLD="$(git rev-parse origin/automation-state:social-state.json 2>/dev/null || true)"
+            if [ "$OLD" = "$BLOB" ]; then
+              echo 'State is unchanged.'
+              exit 0
+            fi
+            COMMIT="$(git commit-tree "$TREE" -p "$PARENT" -m 'state: update KOROVA social dedupe ledger')"
+          else
+            COMMIT="$(git commit-tree "$TREE" -m 'state: initialize KOROVA social dedupe ledger')"
+          fi
+          git push origin "$COMMIT:refs/heads/automation-state"
+          echo 'State saved without adding commits to main.'
