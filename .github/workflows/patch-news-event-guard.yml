@@ -1,0 +1,379 @@
+name: Patch KOROVA news event guard
+
+on:
+  workflow_dispatch:
+    inputs:
+      worker_path:
+        description: "Optional exact path to the current news Worker file"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Locate the current news Worker
+        id: locate
+        env:
+          INPUT_PATH: ${{ inputs.worker_path }}
+        run: |
+          set -euo pipefail
+          if [ -n "$INPUT_PATH" ]; then
+            TARGET="$INPUT_PATH"
+            test -f "$TARGET" || { echo "File not found: $TARGET"; exit 1; }
+          else
+            mapfile -t MATCHES < <(git grep -l -F 'rai-news-nemotron-auto33-draft-bridge + preserved-v7.14 + valkey-kv-v7.16' -- '*.js' '*.mjs' '*.txt' || true)
+            if [ "${#MATCHES[@]}" -ne 1 ]; then
+              printf 'Expected exactly one matching Worker; found %s:\n' "${#MATCHES[@]}"
+              printf '%s\n' "${MATCHES[@]:-}"
+              echo 'Run again with worker_path set to the correct file.'
+              exit 1
+            fi
+            TARGET="${MATCHES[0]}"
+          fi
+          grep -q 'async function mobileQueue33_' "$TARGET" || { echo "Unexpected Worker file: $TARGET"; exit 1; }
+          echo "path=$TARGET" >> "$GITHUB_OUTPUT"
+          echo "Worker: $TARGET"
+
+      - name: Apply the reviewed patch and check syntax
+        env:
+          TARGET: ${{ steps.locate.outputs.path }}
+        run: |
+          set -euo pipefail
+          if ! grep -q 'event-guard-v7.22' "$TARGET"; then
+            patch --no-backup-if-mismatch "$TARGET" <<'PATCH'
+          --- /home/user/korova-fixed/korova-news-before-event-guard.js	2026-10-27 10:34:56.921768070 +0000
+          +++ /home/user/korova-fixed/korova-news-event-guard.js	2026-10-27 10:39:38.633768070 +0000
+          @@ -1054,7 +1054,7 @@
+           function json(obj, status) {
+             return new Response(JSON.stringify(obj, null, 1), {
+               status: status || 200,
+          -    headers: Object.assign({ 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' }, CORS)
+          +    headers: Object.assign({ 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' }, CORS)
+             });
+           }
+           /* ⚠️ fetch يطيح (Worker→Worker على `*.workers.dev` في نفس الحساب، DNS، TLS…) —
+          @@ -2710,6 +2710,112 @@
+             return { ok: true, started: true, target: 'exec=1' };
+           }
+           /* Mobile desk bridge: news drafts only. Does not publish to Blogger. */
+          +/* v7.22: ذاكرة الأحداث المنشورة. لا تعتمد على العنوان وحده؛ صيغتان مختلفتان
+          +   لنفس تتويج اللاعب بالكرة الذهبية تُحتسبان حدثًا واحدًا. السجلات مؤقتة (72 ساعة)
+          +   حتى لا يمنع فوز اللاعب نفسه بجائزة جديدة في موسم لاحق. */
+          +const MOBILE_EVENTS_V1_='korova:mobile:published_events:v1';
+          +const KH_EVENT_STOP_WORDS_=new Set(['في','على','الي','من','عن','مع','بعد','قبل','بين','ضد','خلال','رسمي','رسميا','خبر','رياضي','تفاصيل','مستجدات','داخل','البطوله','لاعب','نجم','مهاجم','مدرب','فريق','نادي','منتخب','اول','الان','اليوم','am','pm','the','and','for','with'].map(x=>khNorm_(x)));
+          +function khEventTtlMs_(env){
+          + const h=Math.max(24,Math.min(168,Number(env&&env.KH_NEWS_EVENT_DEDUP_H)||72));
+          + return h*3600000;
+          +}
+          +function khNewsTitleTokens_(title){
+          + const words=khNorm_(title).split(/\s+/).filter(w=>w.length>=3&&!/^\d+$/.test(w)&&!KH_EVENT_STOP_WORDS_.has(w));
+          + return [...new Set(words)].slice(0,24);
+          +}
+          +function khNewsEventSignature_(title,entity){
+          + const t=khNorm_(title);
+          + if(!/كره الذهبيه|ballon d or/.test(t))return null;
+          + if(/عبر التاريخ|تاريخ الكره الذهبيه|قائمه المتوجين|ابرز .*المتوجين/.test(t))return null;
+          + let subject='',win=false;
+          + let m=t.match(/^(.*?)\s+(?:يتوج|فاز|يفوز|نال|يحرز|احرز|يكتب التاريخ|ينهي انتظار|ينهي الانتظار)(?:\s|$)/);
+          + if(m){win=true;subject=m[1];}
+          + if(!win){
+          +  m=t.match(/^(?:تتويج|فوز)\s+(.+?)\s+بالكره الذهبيه(?:\s|$)/);
+          +  if(m){win=true;subject=m[1];}
+          + }
+          + if(!win){
+          +  /* التهنئة حدث مستقل: البصمة = المهنئ + المهنَّأ + الجائزة. */
+          +  const reaction=t.match(/^(.*?)\s+(?:يهنء|هنء|يبارك|بارك)\s+(.+?)\s+(?:علي|بمناسبه)(?:\s|$)/);
+          +  if(!reaction)return null;
+          +  const reactor=reaction[1].split(/\s+/).filter(w=>w.length>=2&&!KH_EVENT_STOP_WORDS_.has(w)).join(' ').slice(0,80);
+          +  const targetParts=reaction[2].split(/\s+/).filter(w=>w.length>=2&&!KH_EVENT_STOP_WORDS_.has(w));
+          +  const targetAlias=targetParts.length?targetParts[targetParts.length-1]:'';
+          +  if(!reactor||targetAlias.length<3)return null;
+          +  return {kind:'award-reaction',object:'ballon-dor',entity:reactor,alias:targetAlias,key:'award-reaction:ballon-dor:'+reactor+':'+targetAlias};
+          + }
+          + subject=subject.replace(/\s+اول\s+.*$/,'').trim()||khNorm_(entity);
+          + const parts=subject.split(/\s+/).filter(w=>w.length>=2&&!KH_EVENT_STOP_WORDS_.has(w));
+          + const full=parts.join(' ').slice(0,80),alias=parts.length?parts[parts.length-1]:'';
+          + if(!full||alias.length<3)return null;
+          + return {kind:'award-win',object:'ballon-dor',entity:full,alias,key:'award-win:ballon-dor:'+alias};
+          +}
+          +function khNewsRecord_(title,at,url,entity){
+          + return {title:String(title||'').trim(),at:Date.parse(String(at||''))?new Date(at).toISOString():new Date().toISOString(),url:String(url||''),
+          +  event:khNewsEventSignature_(title,entity),tokens:khNewsTitleTokens_(title)};
+          +}
+          +function khPruneEventRecords_(items,env){
+          + const now=Date.now(),ttl=khEventTtlMs_(env),seen=new Set();
+          + return (Array.isArray(items)?items:[]).filter(x=>{
+          +  const t=Date.parse(String(x&&x.at||''));
+          +  return x&&x.title&&t&&now-t<=ttl&&now-t>=-86400000;
+          + }).sort((a,b)=>String(b.at).localeCompare(String(a.at))).filter(x=>{
+          +  const k=khKey_(x.title);if(!k||seen.has(k))return false;seen.add(k);return true;
+          + }).slice(0,200);
+          +}
+          +function khNewsDuplicateOf_(candidate,records,env){
+          + if(!candidate||!candidate.title)return null;
+          + const now=Date.now(),ttl=khEventTtlMs_(env),candidateKey=khKey_(candidate.title);
+          + for(const rec of (Array.isArray(records)?records:[])){
+          +  const at=Date.parse(String(rec&&rec.at||''));if(!at||now-at>ttl||now-at<-86400000)continue;
+          +  if(candidateKey&&candidateKey===khKey_(rec.title))return rec;
+          +  if(candidate.event&&rec.event&&candidate.event.key===rec.event.key)return rec;
+          +  const a=new Set(candidate.tokens||[]),b=new Set(rec.tokens||[]);
+          +  if(a.size<6||b.size<6)continue;
+          +  let shared=0;for(const token of a)if(b.has(token))shared++;
+          +  if(shared>=6&&shared/Math.min(a.size,b.size)>=0.72)return rec;
+          + }
+          + return null;
+          +}
+          +async function khRecentEventRecords_(env){
+          + let cache=await jget(env,MOBILE_EVENTS_V1_,{}),items=Array.isArray(cache.items)?cache.items:[];
+          + const stale=!Number(cache.seededAt||0)||Date.now()-Number(cache.seededAt||0)>6*3600000;
+          + if(stale){
+          +  try{
+          +   const base=String(env.KH_NEWS_SITE_URL||KH.SITE_URL).replace(/\/+$/,'');
+          +   const feed=base+'/feeds/posts/summary?max-results=50&alt=atom';
+          +   const page=await raiGetPublic32_(feed,8000);
+          +   if(page.code!==200||!page.text)throw new Error('Blogger summary feed HTTP '+page.code);
+          +   const blocks=page.text.match(/<entry\b[^>]*>[\s\S]*?<\/entry>/gi)||[];
+          +   if(!blocks.length)throw new Error('Blogger summary feed has no entries');
+          +   const fetched=[];
+          +   for(const block of blocks){
+          +    const title=khPlain_(raiXml32_(block,'title')).trim(),published=raiXml32_(block,'published')||raiXml32_(block,'updated');
+          +    if(!title)continue;
+          +    let url='';const links=block.match(/<link\b[^>]*>/gi)||[];
+          +    const alternate=links.find(x=>/rel=["']alternate["']/i.test(x));
+          +    if(alternate){const h=alternate.match(/href=["']([^"']+)["']/i);if(h)url=String(h[1]||'').replace(/&amp;/g,'&');}
+          +    fetched.push(khNewsRecord_(title,published,url,''));
+          +   }
+          +   items=khPruneEventRecords_([...items,...fetched],env);
+          +   cache={seededAt:Date.now(),items};
+          +   await jset(env,MOBILE_EVENTS_V1_,cache);
+          +  }catch(e){
+          +   if(!items.length){const err=new Error('DEDUP_UNAVAILABLE|تعذر فحص الأحداث المنشورة؛ أوقف الإضافة بدل المخاطرة بالتكرار. '+String(e.message||e).slice(0,120));err.name='DedupUnavailableError';throw err;}
+          +   Logger.log('⚠️ تحديث ذاكرة الأحداث فشل؛ نستعمل آخر نسخة محفوظة: '+String(e.message||e).slice(0,120));
+          +  }
+          + }
+          + return khPruneEventRecords_(items,env);
+          +}
+          +function khPendingEventRecords_(idx){
+          + return Object.values(idx&&typeof idx==='object'?idx:{}).filter(x=>x&&x.status==='pending').map(x=>x.eventRecord||khNewsRecord_(x.title,x.at,'',''));
+          +}
+          +async function khRememberPublishedEvent_(env,doc,url){
+          + const cache=await jget(env,MOBILE_EVENTS_V1_,{}),record=doc.eventRecord||khNewsRecord_(doc.title,doc.publishedAt,url,doc.entity||'');
+          + record.at=doc.publishedAt||new Date().toISOString();record.url=String(url||record.url||'');
+          + cache.items=khPruneEventRecords_([record,...(Array.isArray(cache.items)?cache.items:[])],env);
+          + await jset(env,MOBILE_EVENTS_V1_,cache);
+          +}
+           const MOBILE_INDEX33_='korova:mobile:index:v1';
+           const MOBILE_PUBLISHED33_='korova:mobile:published_titles:v1';
+           async function mobileQueue33_(env,item,art){
+          @@ -2718,12 +2824,16 @@
+            const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sourceKey+'|'+(art.sourceUrl || item.link))))).map(x=>x.toString(16).padStart(2,'0')).join('');
+            const idx=await jget(env,MOBILE_INDEX33_,{});
+            if(idx[sourceKey])return {id:idx[sourceKey].id,existing:true};
+          + const candidate=khNewsRecord_(art.title,new Date().toISOString(),'',art.entity||'');
+          + const recent=await khRecentEventRecords_(env);
+          + const duplicate=khNewsDuplicateOf_(candidate,[...recent,...khPendingEventRecords_(idx)],env);
+          + if(duplicate){const e=new Error('DUPLICATE_EVENT|'+String(duplicate.title||'حدث منشور سابقًا').slice(0,180));e.name='DuplicateEventError';e.duplicate=duplicate;throw e;}
+            if(Object.keys(idx).length>=500)throw new Error('طابور الهاتف ممتلئ؛ أرشف السجلات قبل إضافة مسودات.');
+          - const draft={id,title:art.title,html:art.html,image:art.image || '',sourceUrl:art.sourceUrl || item.officialSourceUrl || item.link,sourceText:item.officialSourceText || art.srcText || '',sourceKey,sourceDate:new Date(item.ts || Date.now()).toISOString(),createdAt:new Date().toISOString(),requiresVerification:true,status:'pending',labels:art.labels || ['أخبار'],writerChecks:'advisory-only'};
+          + const draft={id,title:art.title,html:art.html,image:art.image || '',sourceUrl:art.sourceUrl || item.officialSourceUrl || item.link,sourceText:item.officialSourceText || art.srcText || '',sourceKey,sourceDate:new Date(item.ts || Date.now()).toISOString(),createdAt:new Date().toISOString(),requiresVerification:true,status:'pending',labels:art.labels || ['أخبار'],writerChecks:'advisory-only',entity:art.entity||'',eventRecord:candidate};
+            const ns=kv(env);
+            // Direct writes must succeed; do not claim a durable queue based on MEM fallback.
+            await ns.put('korova:mobile:draft:'+id,JSON.stringify(draft));
+          - idx[sourceKey]={id,status:'pending',title:art.title,at:draft.createdAt};
+          + idx[sourceKey]={id,status:'pending',title:art.title,at:draft.createdAt,eventRecord:candidate};
+            await ns.put(MOBILE_INDEX33_,JSON.stringify(idx));
+            return {id,existing:false};
+           }
+          @@ -2744,9 +2854,19 @@
+            const titles=await jget(env,MOBILE_PUBLISHED33_,{});titles[khKey_(doc.title)]=1;
+            await kv(env).put('korova:mobile:draft:'+id,JSON.stringify(doc));
+            await kv(env).put(MOBILE_INDEX33_,JSON.stringify(idx));await kv(env).put(MOBILE_PUBLISHED33_,JSON.stringify(titles));
+          + await khRememberPublishedEvent_(env,doc,post);
+            await markSeen(env,doc.sourceKey,post,khKey_(doc.title),true);await seenFlush(env);
+            return {ok:true};
+           }
+          +async function khMarkMobileDuplicate_(env,doc,duplicate){
+          + const ns=kv(env);if(!ns||typeof ns.put!=='function')throw new Error('KV binding required.');
+          + doc.status='duplicate';doc.closedAt=new Date().toISOString();
+          + doc.duplicateOf={title:String(duplicate.title||''),url:String(duplicate.url||''),at:String(duplicate.at||'')};
+          + const idx=await jget(env,MOBILE_INDEX33_,{});
+          + if(idx[doc.sourceKey])idx[doc.sourceKey].status='duplicate';
+          + await ns.put('korova:mobile:draft:'+doc.id,JSON.stringify(doc));
+          + await ns.put(MOBILE_INDEX33_,JSON.stringify(idx));
+          +}
+           
+           
+           
+          @@ -2849,18 +2969,26 @@
+           
+           async function khAutopub_(env, n, dry) {
+             const list = await mobileList33_(env);
+          -  const out = [];
+          +  const out = [], recentEvents = dry ? [] : await khRecentEventRecords_(env);
+             for (const doc of (list.drafts || []).slice(0, Math.max(1, n))) {
+               const words = Math.round(String(doc.html || '').replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length);
+               if (dry) { out.push({ id: doc.id, title: doc.title, words, dry: true }); continue; }
+               if (!doc.html || words < 250) { out.push({ id: doc.id, title: doc.title, ok: false, error: 'مقالة قصيرة/فارغة (' + words + ' كلمة)' }); continue; }
+               try {
+          +      const candidate = doc.eventRecord || khNewsRecord_(doc.title,doc.createdAt,'',doc.entity||'');
+          +      const duplicate = khNewsDuplicateOf_(candidate,recentEvents,env);
+          +      if (duplicate) {
+          +        await khMarkMobileDuplicate_(env,doc,duplicate);
+          +        out.push({id:doc.id,title:doc.title,ok:false,skipped:'duplicate-event',duplicateOf:duplicate.title||''});
+          +        continue;
+          +      }
+                 let html = String(doc.html || '').replace(/<section class="kh-source">[\s\S]*?<\/section>/g, '');
+                 html = await khSanitizePostImages_(env, doc, html);
+                 html += '<section class="kh-source"><h2>تحرير كوروفا الأصلي</h2><p>مادة من إنتاج تحرير كوروفا؛ بُنيت وقائعها وصيغت أصلًا، وجرت مطابقتها مقابل مصادر رسمية قبل النشر.</p></section>';
+                 const art = { title: doc.title, html: html, labels: doc.labels || ['أخبار'], desc: String(doc.desc || doc.title).slice(0, 150) };
+                 const r = await publish(env, art, {});
+                 await mobileAck33_(env, { id: doc.id, url: r.url });
+          +      candidate.at=doc.publishedAt||new Date().toISOString();candidate.url=r.url;recentEvents.unshift(candidate);
+                 const dk = K.day(khToday_());
+                 const t = Number(await kvGet(env, dk) || 0) + 1;
+                 await kvSet(env, dk, String(t));
+          @@ -2995,6 +3123,17 @@
+           
+               } catch (err) {
+                 const msg = String((err && err.message) || err || '');
+          +      if (/^DEDUP_UNAVAILABLE\|/.test(msg)) {
+          +        cycle.lastReason = msg.slice(msg.indexOf('|') + 1).slice(0,240);
+          +        cycle.attempts.push({t:String(item.title).slice(0,60),status:'dedup-unavailable',why:cycle.lastReason});
+          +        break;
+          +      }
+          +      if (/^DUPLICATE_EVENT\|/.test(msg)) {
+          +        await markSeen(env,key,'','');
+          +        cycle.skipped++;
+          +        cycle.attempts.push({t:String(item.title).slice(0,60),status:'dup-event',why:msg.slice(msg.indexOf('|')+1).slice(0,180)});
+          +        continue;
+          +      }
+                 if (/^(?:NO_SOURCE|NO_OFFICIAL_SOURCE)\|/.test(msg)) {
+                   const why = msg.slice(msg.indexOf('|') + 1);
+                   try { await khNRecordRejectedCandidate_(env, item, msg.indexOf('NO_OFFICIAL_SOURCE|') === 0 ? 'rejected_no_official_source' : 'rejected_source_unavailable', why); } catch (recordErr) { Logger.log('⚠️ تعذر تسجيل رفض المصدر: ' + String(recordErr).slice(0, 100)); }
+          @@ -4605,12 +4744,30 @@
+             return !!need && given === need;
+           }
+           
+          +/* واجهة اختبارات فقط؛ لا تضيف مسار HTTP ولا تكشف أي سر. */
+          +export const __newsGuards = {
+          +  khNGenericTitle_, khNTitleOk_, khNewsEventSignature_, khNewsRecord_, khNewsDuplicateOf_,
+          +  khRecentEventRecords_, khRememberPublishedEvent_, khPendingEventRecords_,
+          +  mobileQueue33_, mobileAck33_, khMarkMobileDuplicate_, khAutopub_, seenCacheReset_,
+          +  MOBILE_EVENTS_V1_, MOBILE_INDEX33_, MOBILE_PUBLISHED33_
+          +};
+          +
+           export default {
+             async fetch(request, env, ctx) {
+               env = env || {};
+          +    const url = new URL(request.url), path = url.pathname.replace(/\/+$/, '') || '/';
+          +    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+          +    /* v7.22: فحص عام صغير فقط. التفاصيل التشغيلية لا تُعرض بلا مفتاح. */
+          +    if (!url.searchParams.has('type')) {
+          +      if (path === '/' || path === '/health' || path === '/order') {
+          +        if (request.method !== 'GET' && request.method !== 'HEAD') return json({ok:false,error:'GET required'},405);
+          +        return json({ok:true});
+          +      }
+          +      return json({ok:false,error:'Not found'},404);
+          +    }
+          +    if (path !== '/' && path !== '/health' && path !== '/order') return json({ok:false,error:'Not found'},404);
+               /* v7.1: نضيف قائمة النطاقات تاع KV على env قبل أي قرار */
+               try { env.KH_NEWS_OFFICIAL_DOMAINS = String(env.KH_NEWS_OFFICIAL_DOMAINS || '') + ',' + String(await kvGet(env, OFFICIAL_DOMAINS_KV_) || ''); } catch (eOd) {}
+          -    const url = new URL(request.url);
+               /* 🔑 خزنة مفتاح NVIDIA: type=nvidia_key · nvidia_key_set · nvidia_key_push */
+               if (String(url.searchParams.get('type') || '').toLowerCase().indexOf('nvidia_key') === 0) {
+                 try {
+          @@ -4739,7 +4896,8 @@
+                   }
+                   return json(await khNUnstick_(env));
+                 }
+          -      if (type === 'health') return json({ v: 'rai-news-nemotron-auto33-draft-bridge + preserved-v7.14 + valkey-kv-v7.16', ok: true, service: 'KOROVA NEWS NEMOTRON AUTO-30 (queue fix + Google News RSS)', source: sourceMode(env).name, kv: kvKind(env) === 'namespace', kvType: kvKind(env), kvErr: KV_ERR, kv_backend: env.VALKEY_URL ? 'valkey' : 'cf-kv', seenRetryHours: seenRetryHours(env), stallHours: stallHours(env), officialDomainsTotal: (await khNOfficialDomainsReport_(env)).total, officialDomainsExtra: (await khNOfficialDomainsReport_(env)).kvExtra,
+          +      if ((type === 'health' || type === 'doctor') && !authorizedHeaderOnly_(env,request)) return json({ok:false,error:'التفاصيل التشغيلية محمية؛ استعمل x-kh-news-op-key.'},403);
+          +      if (type === 'health') return json({ v: 'rai-news-nemotron-auto33-draft-bridge + preserved-v7.14 + valkey-kv-v7.16 + event-guard-v7.22', ok: true, service: 'KOROVA NEWS NEMOTRON AUTO-30 (queue fix + Google News RSS)', source: sourceMode(env).name, kv: kvKind(env) === 'namespace', kvType: kvKind(env), kvErr: KV_ERR, kv_backend: env.VALKEY_URL ? 'valkey' : 'cf-kv', seenRetryHours: seenRetryHours(env), stallHours: stallHours(env), officialDomainsTotal: (await khNOfficialDomainsReport_(env)).total, officialDomainsExtra: (await khNOfficialDomainsReport_(env)).kvExtra,
+                 provider: llmProvider(env), gemini: !!env.GEMINI_API_KEY, groq: !!env.GROQ_API_KEY, nvidia: !!env.NVIDIA_API_KEY,
+                 model: llmProvider(env) === 'groq' ? String(env.KH_NEWS_GROQ_MODEL || KHN.GROQ_MODEL) : (llmProvider(env) === 'nvidia' ? String(env.KH_NEWS_NVIDIA_MODEL || NEMOTRON_MODEL_) : (env.KH_NEWS_MODEL || KHN.GEMINI_MODEL)),
+                 nvidiaCallCap: nvidiaCaps(env).cycle, nvidiaDailyCallCap: nvidiaCaps(env).day,
+          @@ -5220,9 +5378,17 @@
+             if (cut >= Math.floor(max * 0.6)) t = t.slice(0, cut).trim();
+             return t.replace(/[،,؛;:\-–—]+$/, '').trim();
+           }
+          +/* v7.22: العنوان العام ليس خبرًا. إذا فشل الكاتب في ذكر الواقعة،
+          +   نرفض المرشح بدل نشر «خبر رياضي: الاسم» أو عبارات القالب المحفوظة. */
+          +function khNGenericTitle_(t) {
+          +  const s = khNorm_(t);
+          +  return /^(?:خبر رياضي|تطور رسمي في|حركه في سوق الانتقالات حول|قرار جديد يهم|مستجد في ملف الجاهزيه داخل|مستجد اداري في|جديد المنتخب الوطني|تعديل في برنامج المنافسه|قصه من كواليس الكره|مستجد في الفئات الشابه)(?:\s|$)/.test(s) ||
+          +    /تفاصيل ومستجدات داخل البطوله/.test(s);
+          +}
+           function khNTitleOk_(t) {
+             var s = String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+             if (s.length < 22 || s.length > KHN.TITLE_MAX) return false;
+          +  if (khNGenericTitle_(s)) return false;
+             if (khNGarbled_(s) > Math.max(0, Number(KHN.FB_MAX_GARBLED || 0))) return false;
+             if (KHN_SCORE_RX_.test(' ' + s + ' ')) return false;
+             if (/تعادل|فاز|خسر|هزيمة|ملخص|أهداف|اهداف|ثنائية|هاتريك|جدول الترتيب/i.test(s)) return false;
+          PATCH
+          fi
+          cp "$TARGET" /tmp/news-worker.mjs
+          node --check /tmp/news-worker.mjs
+
+      - name: Run duplicate and health smoke tests
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          const mod = await import('file:///tmp/news-worker.mjs?smoke=' + Date.now());
+          const g = mod.__newsGuards;
+          const now = new Date().toISOString();
+          const a = g.khNewsRecord_('هاري كين أول إنجليزي يفوز بالكرة الذهبية منذ 2001', now, '', 'هاري كين');
+          const b = g.khNewsRecord_('كين ينهي الانتظار ويتوج بالكرة الذهبية', now, '', 'كين');
+          const m = g.khNewsRecord_('كيليان مبابي يتوج بالكرة الذهبية 2026', now, '', 'مبابي');
+          assert.ok(g.khNewsDuplicateOf_(b, [a], {}));
+          assert.equal(g.khNewsDuplicateOf_(m, [a], {}), null);
+          assert.equal(g.khNTitleOk_('خبر رياضي: كيليان مبابي'), false);
+          const health = await mod.default.fetch(new Request('https://worker.test/health'), {}, {waitUntil(){}});
+          assert.equal(health.status, 200);
+          assert.deepEqual(await health.json(), {ok:true});
+          console.log('NEWS EVENT GUARD SMOKE TEST PASSED');
+          NODE
+
+      - name: Commit the fix to a separate branch
+        env:
+          TARGET: ${{ steps.locate.outputs.path }}
+        run: |
+          set -euo pipefail
+          git config user.name 'korova-agent'
+          git config user.email 'korova-agent@users.noreply.github.com'
+          git checkout -B fix/news-event-guard-v7-22
+          git add -- "$TARGET"
+          if git diff --cached --quiet; then
+            echo 'The Worker is already patched; no branch or PR is needed.'
+            exit 0
+          fi
+          git commit -m 'fix: prevent duplicate news events and generic headlines'
+          git push -f origin fix/news-event-guard-v7-22
+
+      - name: Open a pull request without auto-merging
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BASE="$(gh repo view --json defaultBranchRef -q .defaultBranchRef.name)"
+          EXISTING="$(gh pr view fix/news-event-guard-v7-22 --json url -q .url 2>/dev/null || true)"
+          if [ -n "$EXISTING" ]; then
+            echo "Existing PR: $EXISTING"
+          else
+            gh pr create \
+              --head fix/news-event-guard-v7-22 \
+              --base "$BASE" \
+              --title 'Fix duplicate news events and generic headlines' \
+              --body 'Adds a 72-hour event memory, Blogger backfill, duplicate guards for queue/autopub, generic-title rejection, minimal public health responses, and protected operational details. Syntax and smoke tests passed. Review and merge manually; this PR does not publish articles.'
+          fi
