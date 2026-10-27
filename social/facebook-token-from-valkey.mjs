@@ -13,6 +13,7 @@ async function readCurrentPageToken() {
   const prefix = String(process.env.VALKEY_PREFIX || 'kv:').trim() || 'kv:';
   const client = createClient({
     url,
+    database: 0,
     socket: { connectTimeout: 15000, reconnectStrategy: false }
   });
   client.on('error', () => {});
@@ -20,10 +21,25 @@ async function readCurrentPageToken() {
   try {
     await client.connect();
     raw = await client.get(prefix + 'facebook:page_token');
+    if (!raw) {
+      let scanned = 0;
+      for await (const key of client.scanIterator({ MATCH: '*facebook:page_token', COUNT: 100 })) {
+        if (++scanned > 50) break;
+        const candidate = await client.get(key);
+        if (!candidate) continue;
+        try {
+          const record = JSON.parse(candidate);
+          if (record?.token && (!record.page_id || String(record.page_id) === pageId)) {
+            raw = candidate;
+            break;
+          }
+        } catch {}
+      }
+    }
   } finally {
     if (client.isOpen) await client.quit().catch(() => {});
   }
-  if (!raw) throw new Error('facebook:page_token is missing in the existing Valkey storage');
+  if (!raw) throw new Error('facebook:page_token was not found under the configured prefix or any other Valkey prefix');
   let record;
   try { record = JSON.parse(raw); }
   catch { throw new Error('facebook:page_token is not valid JSON in the existing Valkey storage'); }
