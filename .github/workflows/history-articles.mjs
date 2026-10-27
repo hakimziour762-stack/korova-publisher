@@ -7,9 +7,9 @@
  * وينشر عبر Blogger API فقط عند استعمال --publish.
  *
  * الاستعمال:
- *   node .github/workflows/history-articles.mjs --preview
- *   node .github/workflows/history-articles.mjs --publish
- *   node .github/workflows/history-articles.mjs --preview --topic "رابح ماجر"
+ *   node worker/history-articles.mjs --preview
+ *   node worker/history-articles.mjs --publish
+ *   node worker/history-articles.mjs --preview --topic "رابح ماجر"
  *
  * الأسرار في البيئة، وليست في الكود:
  *   NVIDIA_API_KEY أو GEMINI_API_KEY
@@ -36,9 +36,9 @@ export const HISTORY_TOPICS = [
   { name: "برشلونة", type: "نادي" },
   { name: "ليفربول", type: "نادي" },
   { name: "أياكس أمستردام", type: "نادي" },
-  { name: "مولودية الجزائر", type: "نادي" },
+  { name: "مولودية الجزائر", type: "نادي", aliases: ["Mouloudia d'Alger", "Mouloudia", "MCA"] },
   { name: "شبيبة القبائل", type: "نادي" },
-  { name: "وفاق سطيف", type: "نادي" },
+  { name: "وفاق سطيف", type: "نادي", aliases: ["Entente de Setif", "ES Setif", "ESS"] },
   { name: "النادي الأهلي", type: "نادي" },
   { name: "نادي بورتو", type: "نادي" },
   { name: "نادي بنفيكا", type: "نادي" },
@@ -99,7 +99,7 @@ const TITLE_SUFFIX = {
 };
 
 const GENERIC_IMAGE_RX = /Madeira_2018|Bronze_statue_of_a_football|Football_Spain|football[-_+ ]stadium[-_+ ]match|football[-_+ ]players[-_+ ]action|images\.pexels\.com|[?&]type=cover(?:&|$)/i;
-const JUNK_IMAGE_RX = /(?:^|[^a-z])(logo|logos|crest|badge|flag|flags|kit|kits|jersey|icon|emblem|map|maps|diagram|chart|graph|infographic|statistics|standings|ranking|poster|stamp|signature|autograph|trophy|medal|screenshot|advert|merch|stock)(?:[^a-z]|$)|شعار|علم|خريطة|رسم بياني|إحصائي|لافطة|تمثال/i;
+const JUNK_IMAGE_RX = /(?:^|[^a-z])(logo|logos|crest|badge|escudo|flag|flags|kit|kits|jersey|icon|emblem|map|maps|diagram|chart|graph|infographic|statistics|standings|ranking|poster|stamp|signature|autograph|trophy|medal|screenshot|advert|merch|stock)(?:[^a-z]|$)|شعار|علم|خريطة|رسم بياني|إحصائي|لافطة|تمثال/i;
 
 export function cleanText(value) {
   return String(value ?? "")
@@ -117,6 +117,7 @@ export function cleanText(value) {
 function normalized(value) {
   return cleanText(value)
     .normalize("NFKD")
+    .replace(/\p{M}+/gu, "")
     .replace(/[\u064B-\u065F\u0670]/g, "")
     .replace(/[إأآٱ]/g, "ا")
     .replace(/ى/g, "ي")
@@ -205,6 +206,8 @@ function parseBlocks(text) {
 
 function numberSet(value) {
   let text = normalizeDigits(value);
+  /* وحّد فواصل الآلاف قبل المقارنة: 40,000 و40000 رقم واحد.
+     لا نضيف رقمًا للمصدر ولا للنص؛ نمنع فقط تقسيمه إلى 40 و000. */
   for (let guard = 0; guard < 4; guard++) {
     const compact = text.replace(/(\d)[,\u066C\u202F\u00A0](?=\d{3}(?:\D|$))/g, "$1");
     if (compact === text) break;
@@ -212,6 +215,7 @@ function numberSet(value) {
   }
   return new Set((text.match(/\d+(?:[.,]\d+)?/g) || []).map(n => n.replace(",", ".")));
 }
+
 function comparisonWords(value) {
   return normalized(value).replace(/[^\p{L}\p{N}]+/gu, " ").split(/\s+/).filter(Boolean);
 }
@@ -288,21 +292,28 @@ function isJunkImage(file) {
   return JUNK_IMAGE_RX.test(String(file || "")) || /\.(?:svg|gif|pdf|webm|mp4|ogg)$/i.test(String(file || ""));
 }
 
-function entityTokens(value) {
-  const stop = /^(?:نادي|منتخب|فريق|كرة|القدم|الدوري|بطولة|كأس|club|team|football|soccer|fc|cf|ac|as|league|cup|the|and|of|de|del|la|le)$/;
+export function entityTokens(value) {
+  const stop = /^(?:نادي|منتخب|فريق|كرة|القدم|الدوري|بطولة|كأس|club|team|football|soccer|fc|afc|cf|ac|as|league|cup|the|and|of|de|del|la|le)$/;
   return normalized(value).replace(/[^\p{L}\p{N}]+/gu, " ").split(/\s+/)
-    .filter(w => w.length >= 3 && !stop.test(w)).filter((w, i, a) => a.indexOf(w) === i);
+    .filter(w => w.length >= 2 && !stop.test(w)).filter((w, i, a) => a.indexOf(w) === i);
 }
 
-function strictFileMatch(file, topic, englishTitle) {
+export function strictFileMatch(file, topic, englishTitle) {
   const normalizedFile = normalized(file).replace(/\.(?:jpe?g|png|webp)$/i, "");
-  const groups = [entityTokens(topic.name), entityTokens(englishTitle)];
+  const hasToken = token => {
+    if (token.length > 3) return normalizedFile.includes(token);
+    const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    /* الاختصار يكون كلمة مستقلة أو متصلًا بسنة: ESS1990 مقبول،
+       لكن مقطع ess داخل كلمة أخرى لا يثبت علاقة الصورة بالنادي. */
+    return new RegExp(`(?:^|[^\\p{L}\\p{N}])${escaped}(?:\\d|[^\\p{L}\\p{N}]|$)`, "u").test(normalizedFile);
+  };
+  const groups = [topic.name, ...(topic.aliases || []), englishTitle].map(entityTokens);
   return groups.some(tokens => {
     if (!tokens.length) return false;
     if (topic.type === "لاعب" || topic.type === "مدرب") {
-      return normalizedFile.includes(tokens[tokens.length - 1]);
+      return hasToken(tokens[tokens.length - 1]);
     }
-    const hits = tokens.filter(token => normalizedFile.includes(token)).length;
+    const hits = tokens.filter(hasToken).length;
     return tokens.length === 1 ? hits === 1 : hits >= 2;
   });
 }
@@ -363,7 +374,7 @@ export async function fetchJson(url, options = {}) {
 function wikiKindMatches(text, type) {
   const lead = String(text || "").slice(0, 2200).toLowerCase();
   const rules = {
-    "نادي": /(?:نادي|فريق)[^،؛.\n]{0,140}كرة\s*القدم|football club|association football/,
+    "نادي": /ناد[يىٍ]?\s+رياضي|(?:نادي|فريق)[^،؛.\n]{0,140}كرة\s*القدم|football club|association football/,
     "لاعب": /لاعب[^،؛.\n]{0,120}كرة\s*القدم|footballer|football player/,
     "مدرب": /مدرب[^،؛.\n]{0,120}كرة\s*القدم|football (?:coach|manager)/,
     "بطولة": /دوري|كأس|بطولة|league|cup|tournament|competition/,
@@ -440,8 +451,10 @@ export async function fetchImages(topic, wiki, fetcher = fetchJson) {
     if (!/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//i.test(item.url)) return;
     const file = item.file || imageFileFromUrl(item.url);
     if (isJunkImage(file) || GENERIC_IMAGE_RX.test(item.url) || GENERIC_IMAGE_RX.test(file)) return;
-    if (!isPrimary && /\.png$/i.test(file) && !strictFileMatch(file, topic, englishTitle)) return;
-    if (!fromVerifiedPage && !strictFileMatch(file, topic, englishTitle)) return;
+    /* الصورة الرئيسية للصفحة مقبولة بعد حراس القوائم. كل صورة إضافية،
+       حتى لو جاءت من الصفحة نفسها، يجب أن يطابق اسم ملفها الكيان أو أحد
+       أسمائه المعروفة؛ وجود زهرة أو مدينة في صفحة النادي لا يكفي. */
+    if (!isPrimary && !strictFileMatch(file, topic, englishTitle)) return;
     const key = imageKey(file);
     if (!key || seen.has(key)) return;
     seen.add(key);
@@ -472,7 +485,7 @@ export async function fetchImages(topic, wiki, fetcher = fetchJson) {
 
   if (output.length < HISTORY_CFG.imageCount && (englishTitle || topic.name)) {
     const searchName = englishTitle || topic.name;
-    const query = `"${searchName.replace(/["\\]/g, " ")}" football`;
+    const query = `"${searchName.replace(/["\\]/g, " ")}"`;
     const searchUrl = "https://commons.wikimedia.org/w/api.php?action=query&format=json" +
       "&prop=imageinfo&iiprop=url%7Cmime%7Csize&iiurlwidth=1400&generator=search" +
       "&gsrnamespace=6&gsrlimit=35&gsrsearch=" + encodeURIComponent(query);
@@ -568,26 +581,95 @@ export async function buildHistoryArticle(topic, options = {}) {
   throw new Error(`رفض الكاتب بعد ${HISTORY_CFG.maxWriterAttempts} محاولات: ${lastReason}`);
 }
 
+const HISTORY_TYPE_DESIGN = {
+  "نادي": {
+    tag: "تاريخ الأندية", subtitle: "التأسيس | الأجيال | البطولات | الإرث", schema: "SportsTeam",
+    hero: name => `تاريخ ${name}`,
+    angle: "يركز على محطات النادي وأجياله وهويته الكروية، مع ربط الأحداث بسياقها بدل عرضها كسرد زمني جاف.",
+    accent: "#d4af37", accent2: "#f1d36a",
+  },
+  "بطولة": {
+    tag: "تاريخ البطولات", subtitle: "النشأة | التطور | المنافسة | المحطات", schema: "SportsEvent",
+    hero: name => `تاريخ ${name}`,
+    angle: "يتتبع نشأة البطولة وتطورها وأبرز محطاتها، ويشرح أهميتها الكروية في حدود المادة المصدرية.",
+    accent: "#d4af37", accent2: "#f1d36a",
+  },
+  "لاعب": {
+    tag: "تاريخ اللاعبين", subtitle: "البداية | المسيرة | المحطات | الإرث", schema: "Person",
+    hero: name => `مسيرة ${name}`,
+    angle: "يقرأ مسيرة اللاعب ومحطاته ودوره الكروي، مع التمييز بين الواقعة الموثقة ودلالتها التحريرية.",
+    accent: "#73a7f2", accent2: "#bed7ff",
+  },
+  "مدرب": {
+    tag: "تاريخ المدربين", subtitle: "البداية | الفرق | الفلسفة | الإرث", schema: "Person",
+    hero: name => `${name}: المسيرة التدريبية`,
+    angle: "يركز على مسيرة المدرب ومحطاته وأثره الكروي، دون نسبة أفكار أو إنجازات غير موجودة في المصدر.",
+    accent: "#b69ae7", accent2: "#ddcefa",
+  },
+  "قصة": {
+    tag: "قصص كروية تاريخية", subtitle: "الواقعة | السياق | التفاصيل | الأثر", schema: "Event",
+    hero: name => `${name}: القصة والسياق`,
+    angle: "يعيد ترتيب الواقعة وسياقها وتفاصيلها كي يفهم القارئ ما حدث ولماذا بقيت محطة مؤثرة في الذاكرة الكروية.",
+    accent: "#e49a64", accent2: "#f4c9a5",
+  },
+};
+
+const HISTORY_CLUB_COLORS = {
+  "ريال مدريد": ["#d4af37", "#f1d36a"],
+  "برشلونة": ["#7aa7ff", "#c2d4ff"],
+  "ليفربول": ["#e66f75", "#f3b0b4"],
+  "أياكس أمستردام": ["#e77777", "#f4bcbc"],
+  "مولودية الجزائر": ["#69c788", "#b5e8c5"],
+  "شبيبة القبائل": ["#76c893", "#c0ebd0"],
+  "وفاق سطيف": ["#d7dce3", "#ffffff"],
+  "النادي الأهلي": ["#e46c72", "#f2b2b5"],
+  "نادي بورتو": ["#68a8ec", "#bfdcff"],
+  "نادي بنفيكا": ["#e47777", "#f3bcbc"],
+};
+
+function historyDesign(topic) {
+  const base = HISTORY_TYPE_DESIGN[topic.type] || HISTORY_TYPE_DESIGN["قصة"];
+  const colors = HISTORY_CLUB_COLORS[topic.name] || [base.accent, base.accent2];
+  return { ...base, accent: colors[0], accent2: colors[1] };
+}
+
 function imageFigure(image, topic, index) {
-  return `<figure class="history-image history-image-${index}"><img src="${escapeAttr(image.url)}" alt="${escapeAttr(topic.name)}" loading="lazy"><figcaption>صورة مرتبطة بـ ${escapeHtml(topic.name)}</figcaption></figure>`;
+  const alt = `صورة ${index} مرتبطة بـ ${topic.name}`;
+  return `<figure class="history-photo history-photo-${index}"><img src="${escapeAttr(image.url)}" alt="${escapeAttr(alt)}" loading="lazy" decoding="async" width="1200" height="675"><figcaption>${escapeHtml(alt)}</figcaption></figure>`;
 }
 
 export function buildArticleHtml({ topic, title, content, images, sourceUrl }) {
+  const photos = (images || []).filter(image => image && image.url).slice(0, HISTORY_CFG.imageCount);
+  if (photos.length !== HISTORY_CFG.imageCount) {
+    throw new Error(`القالب يحتاج ${HISTORY_CFG.imageCount} صور مرتبطة؛ المتاح ${photos.length}.`);
+  }
+  const design = historyDesign(topic);
   const blocks = parseBlocks(content);
   const paragraphCount = blocks.filter(x => x.kind === "p").length;
+  const headingCount = blocks.filter(x => x.kind === "h2" || x.kind === "h3").length;
   const thirdAfter = Math.max(3, Math.ceil(paragraphCount * 0.65));
+  const stats = [
+    [wordCount(content), "كلمة في الملف"],
+    [photos.length, "صور مرتبطة"],
+    [headingCount, "محاور تحريرية"],
+    [paragraphCount, "فقرات"],
+  ];
   let paragraphs = 0, secondInserted = false, thirdInserted = false;
-  let html = `<!-- KOROVA_ORIGINAL_V1 --><!-- KOROVA_HISTORY_V1 --><article class="korova-history" dir="rtl" lang="ar"><style>` +
-    `.korova-history{max-width:860px;margin:auto;color:#edf3fa;background:#0b1119;font-family:Arial,Tahoma,sans-serif;line-height:1.95;border-radius:18px;overflow:hidden}.korova-history header{position:relative;background:#101c2a}.korova-history header img{width:100%;height:auto;display:block}.korova-history h1{font-size:28px;line-height:1.4;padding:20px 22px 4px;color:#fff}.korova-history main{padding:8px 22px 24px}.korova-history h2{color:#8dc6ff;margin-top:28px}.korova-history h3{color:#b9d9f5}.korova-history p{margin:15px 0}.history-image{margin:22px 0}.history-image img{width:100%;height:auto;border-radius:12px;display:block}.history-image figcaption{font-size:13px;color:#a9b8c8;text-align:center;margin-top:6px}.history-source{border-top:1px solid #2a3a4c;margin-top:26px;padding-top:14px;font-size:13px;color:#a9b8c8}.history-source a{color:#8dc6ff}</style>` +
-    `<header><img src="${escapeAttr(images[0].url)}" alt="${escapeAttr(topic.name)}" loading="eager"><h1>${escapeHtml(title)}</h1></header><main>`;
+  let html = `<!-- KOROVA_ORIGINAL_V1 --><!-- KOROVA_HISTORY_V1 --><article class="korova-club-report" dir="rtl" lang="ar" itemscope itemtype="https://schema.org/${design.schema}" style="--accent:${design.accent};--accent2:${design.accent2};--dark:#08090c;--card:#111318;--soft:#191c23;">` +
+    `<meta content="${escapeAttr(topic.name)}" itemprop="name"><meta content="${escapeAttr(title)}" itemprop="headline"><style>` +
+    `.korova-club-report{max-width:1000px;margin:auto;background:var(--dark);color:#edf0f5;font-family:Arial,Tahoma,sans-serif;border-radius:18px;overflow:hidden}.korova-club-report *{box-sizing:border-box}.korova-club-report .club-hero{background:linear-gradient(135deg,#15130b,#403512,#090b0f);padding:15px}.korova-club-report .club-hero figure{height:420px;margin:0;border-radius:18px;overflow:hidden;position:relative;background:#111318}.korova-club-report .club-hero img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}.korova-club-report .club-overlay{position:absolute;right:0;bottom:0;left:0;padding:70px 40px 35px;background:linear-gradient(to top,rgba(3,4,6,.98),transparent)}.korova-club-report .club-tag{display:inline-block;background:var(--accent);color:#19150a;padding:5px 16px;border-radius:20px;font-size:13px;font-weight:bold}.korova-club-report .club-overlay h1{font-size:44px;line-height:1.3;color:#fff;margin:12px 0 5px}.korova-club-report .club-sub{color:var(--accent2);font-size:18px;font-weight:bold;margin:0}.korova-club-report .club-body{padding:35px}.korova-club-report .club-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.korova-club-report .club-stat{background:linear-gradient(145deg,#292312,#13151b);border:1px solid #63542c;border-radius:16px;padding:21px 14px;text-align:center}.korova-club-report .club-stat b{display:block;font-size:31px;color:var(--accent2)}.korova-club-report .club-stat span{display:block;color:#fff;font-size:13px;font-weight:bold;margin-top:5px}.korova-club-report .club-info{display:grid;grid-template-columns:.8fr 1.2fr;gap:20px;margin:30px 0}.korova-club-report .club-box{background:var(--card);border:1px solid #30343d;border-radius:18px;padding:25px}.korova-club-report .club-box h2{color:var(--accent2);font-size:22px;margin:0 0 18px;border-right:4px solid var(--accent);padding-right:12px}.korova-club-report dt{color:#9d9b90;font-size:13px;margin-top:9px}.korova-club-report dd{color:#fff;margin:0}.korova-club-report .club-box p{line-height:1.9;margin:0}.korova-club-report .club-content{max-width:900px;margin:auto;font-size:16px;line-height:2.12}.korova-club-report .club-content h2{font-size:28px;line-height:1.5;color:var(--accent2);border-right:5px solid var(--accent);padding-right:15px;margin:42px 0 18px}.korova-club-report .club-content h3{font-size:21px;line-height:1.5;color:#fff;margin:32px 0 14px}.korova-club-report .club-content p{margin:0 0 24px}.korova-club-report .club-highlight{background:linear-gradient(90deg,rgba(212,175,55,.03),rgba(212,175,55,.12));border-right:3px solid var(--accent);border-radius:12px;padding:20px;margin:0 0 24px}.korova-club-report .history-photo{margin:28px 0;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid #30343d}.korova-club-report .history-photo img{width:100%;height:360px;object-fit:cover;object-position:center 30%;display:block}.korova-club-report .history-photo figcaption{padding:10px 14px;color:#c6c9d1;font-size:13px;text-align:center}.korova-club-report .history-source{border-top:1px solid #30343d;margin-top:30px;padding-top:18px;font-size:13px;color:#aeb4bf}.korova-club-report .history-source a{color:var(--accent2)}@media(max-width:760px){.korova-club-report .club-hero{padding:10px}.korova-club-report .club-hero figure{height:310px}.korova-club-report .club-overlay{padding:60px 20px 24px}.korova-club-report .club-overlay h1{font-size:32px}.korova-club-report .club-sub{font-size:15px}.korova-club-report .club-body{padding:20px}.korova-club-report .club-stats{grid-template-columns:1fr 1fr;gap:10px}.korova-club-report .club-stat{padding:15px 8px}.korova-club-report .club-stat b{font-size:25px}.korova-club-report .club-info{grid-template-columns:1fr}.korova-club-report .club-content h2{font-size:23px}.korova-club-report .history-photo img{height:250px}}@media(max-width:380px){.korova-club-report .club-stats{grid-template-columns:1fr}.korova-club-report .club-overlay h1{font-size:27px}}</style>` +
+    `<header class="club-hero"><figure><img src="${escapeAttr(photos[0].url)}" alt="${escapeAttr(`صورة رئيسية مرتبطة بـ ${topic.name}`)}" decoding="async" itemprop="image" loading="eager" width="1200" height="675"><div class="club-overlay"><span class="club-tag">KOROVA | ${escapeHtml(design.tag)}</span><h1 itemprop="name">${escapeHtml(design.hero(topic.name))}</h1><p class="club-sub">${escapeHtml(design.subtitle)}</p></div></figure></header>` +
+    `<section class="club-body"><div class="club-stats">${stats.map(([value, label]) => `<div class="club-stat"><b>${escapeHtml(value)}</b><span>${escapeHtml(label)}</span></div>`).join("")}</div>` +
+    `<div class="club-info"><aside class="club-box"><h2>بطاقة الملف</h2><dl><dt>الموضوع</dt><dd>${escapeHtml(topic.name)}</dd><dt>النوع</dt><dd>${escapeHtml(TYPE_LABELS[topic.type] || "قصص تاريخية")}</dd><dt>التصنيف</dt><dd>ملف تاريخي من KOROVA</dd><dt>الصور</dt><dd>${photos.length} صور مرتبطة</dd><dt>المصدر</dt><dd>ويكيبيديا العربية</dd></dl></aside>` +
+    `<section class="club-box"><h2>زاوية القراءة</h2><p>${escapeHtml(design.angle)}</p></section></div><main class="club-content">`;
 
-  const addSecond = () => { if (!secondInserted && images[1]) { html += imageFigure(images[1], topic, 2); secondInserted = true; } };
-  const addThird = () => { if (!thirdInserted && images[2]) { html += imageFigure(images[2], topic, 3); thirdInserted = true; } };
+  const addSecond = () => { if (!secondInserted) { html += imageFigure(photos[1], topic, 2); secondInserted = true; } };
+  const addThird = () => { if (!thirdInserted) { html += imageFigure(photos[2], topic, 3); thirdInserted = true; } };
 
   for (const block of blocks) {
     if (block.kind === "h2") html += `<h2>${escapeHtml(block.text)}</h2>`;
     else if (block.kind === "h3") html += `<h3>${escapeHtml(block.text)}</h3>`;
-    else if (block.kind === "quote") html += `<blockquote>${richText(block.text)}</blockquote>`;
+    else if (block.kind === "quote") html += `<blockquote class="club-highlight">${richText(block.text)}</blockquote>`;
     else {
       paragraphs++;
       html += `<p>${richText(block.text)}</p>`;
@@ -597,8 +679,8 @@ export function buildArticleHtml({ topic, title, content, images, sourceUrl }) {
   }
   addSecond();
   addThird();
-  html += `<p class="history-source">مصدر المادة للتحقق: <a href="${escapeAttr(sourceUrl)}" rel="nofollow noopener" target="_blank">صفحة ويكيبيديا العربية المطابقة</a>.</p>`;
-  html += `</main></article>`;
+  html += `<p class="history-source"><a href="${escapeAttr(sourceUrl)}" rel="nofollow noopener" target="_blank">ويكيبيديا</a></p>`;
+  html += `</main></section></article>`;
   return html;
 }
 
@@ -659,7 +741,6 @@ export async function createBloggerClient(env = process.env, fetcher = fetchJson
         ...data,
         url: data.url || `https://www.blogger.com/blog/post/edit/${encodeURIComponent(blogId)}/${encodeURIComponent(data.id)}`,
       };
-      return data;
     },
   };
 }
