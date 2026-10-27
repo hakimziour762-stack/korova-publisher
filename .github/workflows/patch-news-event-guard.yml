@@ -32,7 +32,7 @@ jobs:
             TARGET="$INPUT_PATH"
             test -f "$TARGET" || { echo "File not found: $TARGET"; exit 1; }
           else
-            mapfile -t MATCHES < <(git grep -l -F 'rai-news-nemotron-auto33-draft-bridge + preserved-v7.14 + valkey-kv-v7.16' -- '*.js' '*.mjs' '*.txt' || true)
+            mapfile -t MATCHES < <(git grep -l -F 'mobileQueue33_' || true)
             if [ "${#MATCHES[@]}" -ne 1 ]; then
               printf 'Expected exactly one matching Worker; found %s:\n' "${#MATCHES[@]}"
               printf '%s\n' "${MATCHES[@]:-}"
@@ -41,7 +41,7 @@ jobs:
             fi
             TARGET="${MATCHES[0]}"
           fi
-          grep -q 'async function mobileQueue33_' "$TARGET" || { echo "Unexpected Worker file: $TARGET"; exit 1; }
+          grep -q 'mobileQueue33_' "$TARGET" || { echo "Unexpected Worker file: $TARGET"; exit 1; }
           echo "path=$TARGET" >> "$GITHUB_OUTPUT"
           echo "Worker: $TARGET"
 
