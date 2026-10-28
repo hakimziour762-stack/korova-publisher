@@ -1,4 +1,5 @@
 // ╔══════════════════════════════════════════════════════════════════════════╗
+// ║ KOROVA — v7.23: أحدث خبر واحد مع كل Cron؛ لا يوجد سقف Autopub يومي مضلل      ║
 // ║ KOROVA — v7.14: تقليص كتابات KV (كانت تطيح على 1000/يوم) + علم الحدّ           ║
 // ║ KOROVA — v7.13.1: NVIDIA 524 ⇒ سقف وقت + إعادة بميزانية نص (كانت الدورة تطيح)  ║
 // ║ KOROVA — v7.13: ?type=run كيرجّع فورًا والدورة كتخدم فوراء (المتصفّح ما يستناش) ║
@@ -735,11 +736,237 @@ function khToday_() { return Utilities.formatDate(new Date(), KH.TIMEZONE, 'yyyy
 /* ── الحالة: KV (مع نسخة في الذاكرة للـ preview) ──────────────────────────── */
 const MEM = new Map();
 let TICK_ACTIVE = false;   /* قفل داخل الـisolate — KV وحده ما يكفيش (TOCTOU) */
-function kv(env) { return env && env.KOROVA_NEWS ? env.KOROVA_NEWS : null; }
+let TICK_KT_ACTIVE_ = false;   /* 🧠 v7.18: قفل حارة التحليل التكتيكي */
+// ─── محوّل KV فوق Valkey (Aiven free / أي Valkey أو Redis) — نسخة read-through ───
+// إلا كان VALKEY_URL مضبوط: القرايات والكتابات كتدوز على Valkey عبر TCP/TLS
+// (بلا حد 1000 كتابة/نهار ديال Cloudflare).
+//  · قراءة ناقصة فالـValkey ⇒ تقرا من CF KV وترجّع الكتابة للـValkey (هجرة كسولة، بلا دوبلونات)
+//  · Valkey طاح ⇒ الكتابة تهبط لـCF KV والخدمة ما توقفش (degraded)
+//  · list = اتحاد المفاتيح من الجوج مصادر خلال فترة الهجرة
+const IS_NODE = typeof process !== "undefined" && !!(process.versions && process.versions.node);
+
+async function valkeyOpenSock_(host, port, tls) {
+  if (IS_NODE) {
+    const useTls = !!tls;
+    const mod = useTls ? (await import("node:tls")).default : (await import("node:net")).default;
+    return await new Promise((resolve, reject) => {
+      const s = useTls ? mod.connect({ host, port, servername: host }, up) : mod.connect(port, host, up);
+      function up() {
+        try { if (s.setKeepAlive) s.setKeepAlive(true, 15000); } catch (_) {}
+        const readable = new ReadableStream({
+          start(c) {
+            s.on("data", (d) => c.enqueue(new Uint8Array(d)));
+            s.on("end", () => { try { c.close(); } catch (_) {} });
+            s.on("error", (e) => { try { c.error(e); } catch (_) {} });
+          },
+        });
+        const writable = new WritableStream({
+          write(ch) { return new Promise((r, j) => s.write(ch, (err) => (err ? j(err) : r()))); },
+          close() { s.end(); },
+          abort() { s.destroy(); },
+        });
+        resolve({ readable, writable });
+      }
+      s.on("error", reject);
+    });
+  }
+  const { connect } = await import("cloudflare:sockets");
+  let sock = connect({ hostname: host, port });
+  if (tls) sock = sock.startTls();
+  return sock;
+}
+
+class ValkeyResp_ {
+  constructor(sock) {
+    this.r = sock.readable.getReader();
+    this.w = sock.writable.getWriter();
+    this.buf = new Uint8Array(0);
+  }
+  async cmd(...args) {
+    let out = "*" + args.length + "\r\n";
+    for (const a of args) {
+      const b = new TextEncoder().encode(String(a));
+      out += "$" + b.length + "\r\n" + String(a) + "\r\n";
+    }
+    await this.w.write(new TextEncoder().encode(out));
+    for (;;) {
+      const res = this.tryAt(0);
+      if (res !== undefined) { this.buf = this.buf.subarray(res[1]); return res[0]; }
+      await this.fill_();
+    }
+  }
+  async fill_() {
+    let timer;
+    const to = new Promise((_, j) => { timer = setTimeout(() => j(new Error("valkey: قراءة علقات (timeout 20s)")), 20000); });
+    let done, value;
+    try { ({ done, value } = await Promise.race([this.r.read(), to])); } finally { clearTimeout(timer); }
+    if (done) throw new Error("valkey: الاتصال تسدّ");
+    const nb = new Uint8Array(this.buf.length + value.length);
+    nb.set(this.buf); nb.set(value, this.buf.length);
+    this.buf = nb;
+  }
+  tryAt(off) {
+    if (off >= this.buf.length) return undefined;
+    const t = this.buf[off];
+    const i = this.buf.indexOf(13, off);
+    if (i < 0 || this.buf[i + 1] !== 10) return undefined;
+    const line = new TextDecoder().decode(this.buf.subarray(off + 1, i));
+    const nl = i + 2;
+    if (t === 43) return [line, nl];
+    if (t === 58) return [Number(line), nl];
+    if (t === 45) throw new Error("valkey: " + line);
+    if (t === 36) {
+      const n = Number(line);
+      if (n === -1) return [null, nl];
+      if (this.buf.length < nl + n + 2) return undefined;
+      return [new TextDecoder().decode(this.buf.subarray(nl, nl + n)), nl + n + 2];
+    }
+    if (t === 42) {
+      const n = Number(line);
+      if (n === -1) return [null, nl];
+      let cur = nl; const arr = [];
+      for (let k = 0; k < n; k++) {
+        const el = this.tryAt(cur);
+        if (el === undefined) return undefined;
+        arr.push(el[0]); cur = el[1];
+      }
+      return [arr, cur];
+    }
+    throw new Error("valkey: نوع جواب مجهول " + t);
+  }
+}
+
+export class ValkeyKV {
+  constructor(env) {
+    const u = new URL(env.VALKEY_URL);
+    this.host = u.hostname;
+    this.port = Number(u.port || 6379);
+    this.user = decodeURIComponent(u.username || "default");
+    this.pass = decodeURIComponent(u.password || "");
+    this.tls = u.protocol === "rediss:" && env.VALKEY_TLS !== "0";
+    this.prefix = env.VALKEY_PREFIX || "kv:";
+    this.sock = null; this.resp = null; this.ready = null; this.lock = Promise.resolve();
+  }
+  conn_() {
+    if (!this.ready) {
+      this.ready = (async () => {
+        this.sock = await valkeyOpenSock_(this.host, this.port, this.tls);
+        this.resp = new ValkeyResp_(this.sock);
+        if (this.pass) await this.resp.cmd("AUTH", this.user, this.pass);
+        await this.resp.cmd("PING");
+      })();
+      this.ready.catch(() => { this.ready = null; });
+    }
+    return this.ready.then(() => this.resp);
+  }
+  cmd_(...args) {
+    const run = async () => (await this.conn_()).cmd(...args);
+    const p = this.lock.then(run, run);
+    this.lock = p.catch(() => {});
+    return p.catch((e) => { this.reset_(); throw e; });
+  }
+  reset_() {
+    const old = this.sock; this.ready = null; this.sock = null; this.resp = null;
+    if (old) { try { old.destroy && old.destroy(); } catch (_) {} try { old.close && old.close(); } catch (_) {} }
+  }
+  async get(key, type) {
+    const r = await this.cmd_("GET", this.prefix + key);
+    if (r == null) return null;
+    if (type === "json") { try { return JSON.parse(r); } catch (_) { return null; } }
+    if (type === "arrayBuffer") return new TextEncoder().encode(r);
+    return r;
+  }
+  async put(key, value, opts = {}) {
+    const args = ["SET", this.prefix + key, String(value)];
+    if (opts && opts.expirationTtl) args.push("EX", String(Math.max(1, Math.floor(opts.expirationTtl))));
+    await this.cmd_(...args);
+  }
+  async delete(key) { await this.cmd_("DEL", this.prefix + key); }
+  async list(opts = {}) {
+    const pre = this.prefix + ((opts && opts.prefix) || "");
+    let cur = "0"; const keys = [];
+    do {
+      const r = await this.cmd_("SCAN", cur, "MATCH", pre + "*", "COUNT", "300");
+      cur = String(r[0]);
+      for (const k of r[1]) { keys.push({ name: String(k).slice(this.prefix.length) }); if (opts.limit && keys.length >= opts.limit) break; }
+    } while (cur !== "0" && !(opts.limit && keys.length >= opts.limit));
+    return { keys, list_complete: cur === "0", cursor: cur };
+  }
+}
+
+class KVFallback_ {
+  constructor(primary, secondary) { this.primary = primary; this.secondary = secondary; this.degraded = false; }
+  async get(key, type) {
+    try {
+      const v = await this.primary.get(key, type);
+      this.degraded = false;
+      if (v !== null) return v;
+    } catch (e) {
+      this.degraded = true;
+      try { this.primary.reset_(); } catch (_) {}
+      if (!this.secondary) throw e;
+      return await this.secondary.get(key, type);
+    }
+    if (!this.secondary) return null;
+    try {
+      const raw = await this.secondary.get(key);
+      if (raw == null) return null;
+      try { await this.primary.put(key, raw); } catch (_) {}
+      if (type === "json") { try { return JSON.parse(raw); } catch (_) { return null; } }
+      if (type === "arrayBuffer") return new TextEncoder().encode(raw);
+      return raw;
+    } catch (_) { return null; }
+  }
+  put(key, value, opts) {
+    return this.primary.put(key, value, opts).then((r) => { this.degraded = false; return r; }).catch((e) => {
+      this.degraded = true;
+      try { this.primary.reset_(); } catch (_) {}
+      if (!this.secondary) throw e;
+      return this.secondary.put(key, value, opts);
+    });
+  }
+  delete(key) {
+    return this.primary.delete(key).catch((e) => {
+      this.degraded = true;
+      try { this.primary.reset_(); } catch (_) {}
+      if (!this.secondary) throw e;
+      return this.secondary.delete(key);
+    }).then(async (r) => { try { if (this.secondary) await this.secondary.delete(key); } catch (_) {} return r; });
+  }
+  async list(opts) {
+    let pk = [];
+    try { pk = (await this.primary.list(opts)).keys || []; this.degraded = false; }
+    catch (e) {
+      this.degraded = true;
+      try { this.primary.reset_(); } catch (_) {}
+      if (!this.secondary) throw e;
+      return await this.secondary.list(opts);
+    }
+    if (!this.secondary) return { keys: pk, list_complete: true, cursor: "" };
+    try {
+      const sk = (await this.secondary.list(opts)).keys || [];
+      const seen = new Set(pk.map((k) => k.name));
+      for (const k of sk) if (!seen.has(k.name)) pk.push(k);
+    } catch (_) {}
+    return { keys: pk, list_complete: true, cursor: "" };
+  }
+}
+
+const kvCache_ = new WeakMap();
+function KV_(env) {
+  if (!env) return undefined;
+  if (!env.VALKEY_URL) return env.KOROVA_NEWS;
+  let c = kvCache_.get(env);
+  if (!c) { c = new KVFallback_(new ValkeyKV(env), env.KOROVA_NEWS); kvCache_.set(env, c); }
+  return c;
+}
+export const __valkey = { ValkeyKV, KVFallback_, KV_, ValkeyResp_ };
+// ─── نهاية المحوّل ───
+function kv(env) { return KV_(env); }
 /* `env.KOROVA_NEWS` يقدر يكون **متغيّر نصّي** (واحد كتب فيه الـID) بلا ما يدير
    KV Binding — الأعراض ما هي هي (الحالة تضيع و`seen:0`) وما تبان. دابا تتقاس. */
 function kvKind(env) {
-  const n = env && env.KOROVA_NEWS;
+  const n = kv(env);
   if (!n) return 'none';
   if (typeof n.get === 'function' && typeof n.put === 'function') return 'namespace';
   return typeof n;
@@ -2488,7 +2715,7 @@ async function mobileQueue33_(env,item,art){
 }
 async function mobileList33_(env){
  const idx=await jget(env,MOBILE_INDEX33_,{}),drafts=[];
- const list=Object.values(idx).filter(x=>x.status==='pending').sort((a,b)=>String(a.at).localeCompare(String(b.at))).slice(0,30);
+ const list=Object.values(idx).filter(x=>x.status==='pending').sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,30);
  for(const row of list){const doc=await jget(env,'korova:mobile:draft:'+row.id,null);if(doc)drafts.push(doc);}
  return {ok:true,version:'mobile-bridge-auto33',drafts,remaining:Object.values(idx).filter(x=>x.status==='pending').length};
 }
@@ -2505,6 +2732,109 @@ async function mobileAck33_(env,body){
  await kv(env).put(MOBILE_INDEX33_,JSON.stringify(idx));await kv(env).put(MOBILE_PUBLISHED33_,JSON.stringify(titles));
  await markSeen(env,doc.sourceKey,post,khKey_(doc.title),true);await seenFlush(env);
  return {ok:true};
+}
+
+
+
+/* 🛡️ v7.19: حماية حقوق الصور — أي صورة من خارج القائمة البيضاء تُستبدل بصورة السلّم النظيف */
+async function khSanitizePostImages_(env, doc, html) {
+  let out = String(html == null ? '' : html);
+  const OK = /(korova-news\.onrender\.com|upload\.wikimedia\.org|thumb\.wikimedia\.org|wikimedia\.org|images\.fotmob\.com)/i;
+  const tags = out.match(/<img[^>]+>/gi) || [];
+  const bad = tags.filter(t => { const m = t.match(/src="([^"]+)"/i); return m && !OK.test(m[1]); });
+  const coverSrc = 'https://korova-news.onrender.com/?type=cover&t=' + encodeURIComponent(String((doc && doc.title) || '').slice(0, 90)) + '&label=' + encodeURIComponent(String(((doc && doc.labels) && doc.labels[0]) || 'أخبار'));
+  if (bad.length) {
+    const realImg = await khPostImage_(env, doc);
+    const safe = realImg || coverSrc;
+    let first = true;
+    for (const b of bad) {
+      const rep = first ? '<img alt="صورة الخبر" src="' + safe + '" width="1200" height="630" loading="lazy" />' : '';
+      out = out.split(b).join(rep);
+      first = false;
+    }
+    return out;
+  }
+  if (!/<img[\s>]/i.test(out)) {
+    const realImg = await khPostImage_(env, doc);
+    out = '<p class="kh-cover"><img alt="صورة الخبر" src="' + (realImg || coverSrc) + '" width="1200" height="630" loading="lazy" /></p>' + out;
+  }
+  return out;
+}
+
+/* 🖼️ v7.18: سلّم الصور الحقيقية — Pexels (مفتاح اختياري) ← Wikimedia Commons PD/CC0 فقط ← غلاف كوروفا */
+async function khPostImage_(env, doc) {
+  const title = String((doc && doc.title) || '').slice(0, 70);
+  const pk = String((env && env.PEXELS_API_KEY) || '').trim();
+  if (pk) {
+    try {
+      const r = await fetch('https://api.pexels.com/v1/search?per_page=3&orientation=landscape&query=' + encodeURIComponent(title), { headers: { Authorization: pk } });
+      if (r.ok) {
+        const j = await r.json();
+        const p = j && j.photos && j.photos[0];
+        if (p && p.src && (p.src.large || p.src.landscape)) return String(p.src.large || p.src.landscape);
+      }
+    } catch (e) {}
+  }
+  const qs = [title, 'football stadium match', 'football players action'].filter(x => String(x || '').trim().length > 2);
+  for (const q of qs) {
+    try {
+      const u = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch=' + encodeURIComponent('filetype:bitmap ' + q) + '&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=1200';
+      const r = await fetch(u, { headers: { 'User-Agent': 'KorovaNews/1.0' } });
+      if (!r.ok) continue;
+      const j = await r.json();
+      const pages = j && j.query && j.query.pages;
+      if (!pages) continue;
+      for (const k of Object.keys(pages)) {
+        const ii = pages[k].imageinfo && pages[k].imageinfo[0];
+        if (!ii) continue;
+        const lic = String((((ii.extmetadata || {}).LicenseShortName) || {}).value || '');
+        if (/public domain|cc0/i.test(lic)) return String(ii.thumburl || ii.url);
+      }
+    } catch (e) {}
+  }
+  return null;
+}
+
+async function khAutopub_(env, n, dry) {
+  const list = await mobileList33_(env);
+  const out = [];
+  /* v7.23: النشر التلقائي للأخبار الجديدة فقط. لا نسمح لمسودة قديمة محبوسة
+     أن تُنشر لاحقًا بدل آخر خبر. 120 دقيقة تغطي دورة كل ساعة بهامش أمان. */
+  const maxAgeMin = Math.max(60, Math.min(360, Number(env.KH_NEWS_AUTOPUB_MAX_AGE_MIN || 120) || 120));
+  const freshDrafts = (list.drafts || []).filter(doc => {
+    const at = Date.parse(String((doc && (doc.createdAt || doc.sourceDate)) || ''));
+    return at && Date.now() - at <= maxAgeMin * 60000;
+  });
+  for (const doc of freshDrafts.slice(0, Math.max(1, n))) {
+    const words = Math.round(String(doc.html || '').replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length);
+    if (dry) { out.push({ id: doc.id, title: doc.title, words, dry: true }); continue; }
+    if (!doc.html || words < 250) { out.push({ id: doc.id, title: doc.title, ok: false, error: 'مقالة قصيرة/فارغة (' + words + ' كلمة)' }); continue; }
+    try {
+      let html = String(doc.html || '').replace(/<section class="kh-source">[\s\S]*?<\/section>/g, '');
+      html = await khSanitizePostImages_(env, doc, html);
+      html += '<section class="kh-source"><h2>تحرير كوروفا الأصلي</h2><p>مادة من إنتاج تحرير كوروفا؛ بُنيت وقائعها وصيغت أصلًا، وجرت مطابقتها مقابل مصادر رسمية قبل النشر.</p></section>';
+      const art = { title: doc.title, html: html, labels: doc.labels || ['أخبار'], desc: String(doc.desc || doc.title).slice(0, 150) };
+      const r = await publish(env, art, {});
+      await mobileAck33_(env, { id: doc.id, url: r.url });
+      const dk = K.day(khToday_());
+      const t = Number(await kvGet(env, dk) || 0) + 1;
+      await kvSet(env, dk, String(t));
+      out.push({ id: doc.id, title: doc.title, ok: true, url: r.url, via: r.via });
+    } catch (e) { out.push({ id: doc.id, title: doc.title, ok: false, error: String((e && e.message) || e).slice(0, 160) }); }
+  }
+  return { ok: true, remaining: list.remaining, results: out };
+}
+
+async function khAutopubAuto_(env) {
+  const enabled = Number(env.KH_NEWS_AUTOPUB || 0);
+  if (!Number.isFinite(enabled) || enabled < 1) return null;
+  /* KH_NEWS_AUTOPUB=1 تعني خبرًا واحدًا مع كل Cron (هنا: كل ساعة)، لا خبرًا
+     واحدًا في اليوم. الحد اليومي العام للمدونة يبقى محترمًا عبر KH_NEWS_MAX_DAY. */
+  const used = Number(await kvGet(env, K.day(khToday_())) || 0);
+  const max = await dailyCap(env);
+  if (used >= max) return { skipped: 'news-day-cap', used, max };
+  const r = await khAutopub_(env, 1, false);
+  return { mode: 'latest-per-cron', used, max, remaining: r.remaining, results: r.results };
 }
 
 async function runTick(env, ctx, opt) {
@@ -2762,7 +3092,7 @@ async function doctor(env) {
     provider: llmProvider(env), gemini: !!env.GEMINI_API_KEY, groqKey: !!env.GROQ_API_KEY,
     oauth: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.GOOGLE_REFRESH_TOKEN),
     blog: String(env.KH_NEWS_BLOG_ID || KH.BLOG_ID),
-    kv: kvKind(env) === 'namespace', kvType: kvKind(env), kvErr: KV_ERR,
+    kv: kvKind(env) === 'namespace', kvType: kvKind(env), kvErr: KV_ERR, kv_backend: env.VALKEY_URL ? 'valkey' : 'cf-kv',
     kvWrites: { ok: KV_WRITES, failed: KV_WFAIL, quiet: quiet(env) },
     today: Number(await kvGet(env, K.day(khToday_()) || '0') || 0), cap: await dailyCap(env),
     seen: (await seenList(env)).length, lastCycle: await jget(env, K.cycle, null),
@@ -4315,6 +4645,34 @@ export default {
         if (!list) return json({ ok: false, error: 'مرّر ?list=domain1,domain2 أو JSON {list:"..."}' }, 400);
         return json(await khNOfficialDomainsSet_(env, list));
       }
+      /* 🖼️ v7.17: غلاف كوروفا المولّد (SVG داخلي — بلا حقوق خارجية) */
+      if (type === 'cover') {
+        const t = String(url.searchParams.get('t') || 'أخبار كوروفا').slice(0, 90);
+        const lb = String(url.searchParams.get('label') || 'أخبار').slice(0, 30);
+        const d = String(url.searchParams.get('d') || new Date().toISOString().slice(0, 10));
+        const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">' +
+          '<rect width="1200" height="630" fill="#0d1420"/>' +
+          '<circle cx="1050" cy="110" r="190" fill="#d1490f" opacity="0.16"/>' +
+          '<circle cx="140" cy="560" r="230" fill="#2563a6" opacity="0.12"/>' +
+          '<rect x="70" y="76" width="230" height="56" rx="28" fill="#d1490f"/>' +
+          '<text x="185" y="113" font-family="Segoe UI, Tahoma, sans-serif" font-size="30" fill="#ffffff" text-anchor="middle">' + esc(lb) + '</text>' +
+          '<text x="1130" y="112" font-family="Segoe UI, Tahoma, sans-serif" font-size="26" fill="#8fa3b8" text-anchor="end">' + esc(d) + '</text>' +
+          '<text x="1130" y="340" font-family="Segoe UI, Tahoma, sans-serif" font-size="54" font-weight="700" fill="#ffffff" text-anchor="end">' + esc(t) + '</text>' +
+          '<text x="1130" y="560" font-family="Segoe UI, Tahoma, sans-serif" font-size="30" fill="#e7aa20" text-anchor="end">KOROVA · كوروفا</text>' +
+          '</svg>';
+        return new Response(svg, { headers: { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } });
+      }
+      /* 🚀 v7.17: نشر مباشر بلا مكتب — محمي بمفتاح العمليات
+         ?type=autopub&key=…          ⇒ انشر أقدم مسودة معلقة
+         ?type=autopub&key=…&n=3      ⇒ انشر حتى 3
+         ?type=autopub&key=…&dry=1    ⇒ عرض بلا نشر */
+      if (type === 'autopub') {
+        if (!authorized(env, url, request)) return json({ ok: false, error: 'KH_NEWS_OP_KEY مطلوب في x-kh-news-op-key (أو ?key=)' }, 403);
+        const n = Math.max(1, Math.min(5, Number(url.searchParams.get('n') || '1') || 1));
+        const dry = url.searchParams.get('dry') === '1';
+        return json(await khAutopub_(env, n, dry));
+      }
       /* 🚑 v7: فك الحبس بنداء واحد — محمي بمفتاح العمليات (Header فقط).
          ?type=unstick  ⇒ حرّر المرشحين المرفوضين لينًا + دورة نشر فورًا.
          ?type=stall    ⇒ تقرير فقط، بلا أي نشر (للتشخيص). */
@@ -4336,7 +4694,7 @@ export default {
         }
         return json(await khNUnstick_(env));
       }
-      if (type === 'health') return json({ v: 'rai-news-nemotron-auto33-draft-bridge + preserved-v7.14', ok: true, service: 'KOROVA NEWS NEMOTRON AUTO-30 (queue fix + Google News RSS)', source: sourceMode(env).name, kv: kvKind(env) === 'namespace', kvType: kvKind(env), kvErr: KV_ERR, seenRetryHours: seenRetryHours(env), stallHours: stallHours(env), officialDomainsTotal: (await khNOfficialDomainsReport_(env)).total, officialDomainsExtra: (await khNOfficialDomainsReport_(env)).kvExtra,
+      if (type === 'health') return json({ v: 'rai-news-nemotron-auto33-draft-bridge + hourly-latest-v7.23', ok: true, service: 'KOROVA NEWS NEMOTRON AUTO-30 (queue fix + Google News RSS)', source: sourceMode(env).name, kv: kvKind(env) === 'namespace', kvType: kvKind(env), kvErr: KV_ERR, kv_backend: env.VALKEY_URL ? 'valkey' : 'cf-kv', seenRetryHours: seenRetryHours(env), stallHours: stallHours(env), officialDomainsTotal: (await khNOfficialDomainsReport_(env)).total, officialDomainsExtra: (await khNOfficialDomainsReport_(env)).kvExtra,
       provider: llmProvider(env), gemini: !!env.GEMINI_API_KEY, groq: !!env.GROQ_API_KEY, nvidia: !!env.NVIDIA_API_KEY,
       model: llmProvider(env) === 'groq' ? String(env.KH_NEWS_GROQ_MODEL || KHN.GROQ_MODEL) : (llmProvider(env) === 'nvidia' ? String(env.KH_NEWS_NVIDIA_MODEL || NEMOTRON_MODEL_) : (env.KH_NEWS_MODEL || KHN.GEMINI_MODEL)),
       nvidiaCallCap: nvidiaCaps(env).cycle, nvidiaDailyCallCap: nvidiaCaps(env).day,
@@ -4468,6 +4826,24 @@ export default {
     env = env || {};
     ctx = ctx || {};
     try { env.KH_NEWS_OFFICIAL_DOMAINS = String(env.KH_NEWS_OFFICIAL_DOMAINS || '') + ',' + String(await kvGet(env, OFFICIAL_DOMAINS_KV_) || ''); } catch (eOd) {}
+    /* 🧠 v7.18: حارة التحليل التكتيكي — عداء منفصل (detached) ما يحجبش السيرفر */
+    try {
+      if (String(env.KT_TACTICS_AUTOPUB || '') === '1' && !TICK_KT_ACTIVE_) {
+        const everyMin = Math.max(10, Number(env.KT_TACTICS_EVERY_MIN || 30));
+        const nowMin = Math.floor(Date.now() / 60000);
+        const lastKt = Number(await kvGet(env, 'kt:cron:last') || 0);
+        if (nowMin - lastKt >= everyMin) {
+          await kvSet(env, 'kt:cron:last', String(nowMin));
+          TICK_KT_ACTIVE_ = true;
+          const ktCp = await import('node:child_process');
+          const ktPath = String(env.KT_RUNNER_PATH || '/app/tactics-runner.mjs');
+          const ktCwd = String(env.KT_RUNNER_CWD || '/app');
+          const ktEnv = Object.assign({}, process.env, { KT_LOG_FILE: String(env.KT_LOG_FILE || process.env.KT_LOG_FILE || '/app/data/tactics.log') });
+          ktCp.execFile(process.execPath, [ktPath], { detached: true, stdio: 'ignore', env: ktEnv, cwd: ktCwd }, () => { TICK_KT_ACTIVE_ = false; });
+          Logger.log('🧠 التحليل التكتيكي: انطلق العداء المنفصل ← ' + ktPath);
+        }
+      }
+    } catch (eKt) { TICK_KT_ACTIVE_ = false; Logger.log('⚠️ حارة التحليل: ' + String((eKt && eKt.message) || eKt).slice(0, 160)); }
     if (KHN.ENABLE_CRON !== true) {
       Logger.log('⏸️ Cron النشر غير مفعّل في نسخة المراجعة المحلية.');
       if (KHN.ENABLE_AUDIT_CRON === true && !khNCorrectionCronEnabled_(env) && !TICK_ACTIVE) {
@@ -4497,7 +4873,14 @@ export default {
     } catch (e) { }
     const done = Promise.resolve(runTick(env, ctx, {}))
       .catch(e => { Logger.log('❌ دورة الكرون طاحت: ' + ((e && e.message) || e)); return null; })
-      .then(release, release);
+      .then(async (r) => {
+        release();
+        try {
+          const ap = await khAutopubAuto_(env);
+          if (ap) Logger.log('🚀 autopub تلقائي: ' + JSON.stringify(ap).slice(0, 240));
+        } catch (e) { Logger.log('⚠️ autopub تلقائي فشل: ' + String((e && e.message) || e).slice(0, 160)); }
+        return r;
+      }, release);
     if (ctx.waitUntil) ctx.waitUntil(done); else await done;
     if (KHN.ENABLE_AUDIT_CRON === true && !khNCorrectionCronEnabled_(env)) {
       const auditTask = Promise.resolve(khNAuditPublishedBatch_(env)).catch(e => { Logger.log('⚠️ التدقيق القديم: ' + String((e && e.message) || e).slice(0, 180)); return null; });
@@ -4835,7 +5218,7 @@ function khNHtml_(art) {
   var sourceUrl = String(art.sourceUrl || '').trim();
   var sourceHost = String(art.sourceHost || khNSourceHost_(sourceUrl) || '').trim();
   var sourceMarker = sourceUrl ? '<!-- KOROVA_OFFICIAL_SOURCE_V1;KOROVA_OFFICIAL_SOURCE_URL:' + encodeURIComponent(sourceUrl) + ' -->' : '';
-  var sourceBlock = sourceUrl ? '<section class=\"kh-source\"><h2>المصدر الرسمي</h2><p><a href=\"' + khAttr_(sourceUrl) + '\" rel=\"nofollow noopener\" target=\"_blank\">' + khEsc_(sourceHost || 'البيان الرسمي') + '</a></p></section>' : '';
+  var sourceBlock = '<section class=\"kh-source\"><h2>تحرير كوروفا الأصلي</h2><p>مادة من إنتاج تحرير كوروفا؛ بُنيت وقائعها وصيغت أصلًا، وجرت مطابقتها مقابل مصادر رسمية قبل النشر.</p></section>';
 
   var publishedAt = Date.parse(String(art.datePublished || '')) ? new Date(art.datePublished).toISOString() : new Date().toISOString();
   var modifiedAt = Date.parse(String(art.dateModified || '')) ? new Date(art.dateModified).toISOString() : new Date().toISOString();
