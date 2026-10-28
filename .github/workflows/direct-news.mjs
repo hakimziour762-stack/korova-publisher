@@ -93,6 +93,19 @@ async function fetchWithTimeout(fetchImpl, url, options = {}, timeoutMs = 20000)
   finally { clearTimeout(timer); }
 }
 
+async function isValidNewsImage(fetchImpl, url) {
+  for (const method of ['HEAD', 'GET']) {
+    try {
+      const res = await fetchWithTimeout(fetchImpl, url, { method, headers: { Accept: 'image/avif,image/webp,image/png,image/jpeg,image/*,*/*;q=0.3', 'User-Agent': 'Mozilla/5.0 (compatible; KorovaDirectNews/1.0)' } }, 12000);
+      const type = String(res.headers.get('content-type') || '').toLowerCase();
+      const valid = res.ok && /^image\/(?:jpe?g|png|webp|gif|avif)(?:\s*;|$)/.test(type);
+      if (res.body) await res.body.cancel().catch(() => {});
+      if (valid) return true;
+    } catch { /* Try GET after a rejected or unsupported HEAD request. */ }
+  }
+  return false;
+}
+
 export async function collectCandidates(env = {}, fetchImpl = fetch) {
   const maxAgeHours = num(env, 'NEWS_MAX_AGE_HOURS', 6, 1, 24);
   const now = Date.now();
@@ -114,6 +127,33 @@ export async function collectCandidates(env = {}, fetchImpl = fetch) {
   }
   const candidates = [...unique.values()].sort((a, b) => b.published - a.published || Number(b.arabic) - Number(a.arabic));
   return { candidates, feeds };
+}
+
+function htmlAttr(tag, name) {
+  const m = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i').exec(tag);
+  return m ? decodeXml(m[1] || m[2] || m[3] || '').trim() : '';
+}
+export function extractArticleImages(html, baseUrl) {
+  const out = [];
+  const add = raw => {
+    raw = String(raw || '').trim();
+    if (!raw || raw.startsWith('data:') || /logo|avatar|placeholder|sprite/i.test(raw)) return;
+    try {
+      const u = new URL(raw, baseUrl);
+      if (u.protocol === 'http:') u.protocol = 'https:';
+      if (u.protocol !== 'https:') return;
+      u.hash = '';
+      if (!out.includes(u.toString())) out.push(u.toString());
+    } catch { /* Ignore malformed image URLs. */ }
+  };
+  for (const tag of String(html || '').match(/<meta\b[^>]*>/gi) || []) {
+    const key = htmlAttr(tag, 'property') || htmlAttr(tag, 'name');
+    if (/^(?:og:image(?::secure_url)?|twitter:image(?::src)?)$/i.test(key)) add(htmlAttr(tag, 'content'));
+  }
+  const article = /<article\b[^>]*>([\s\S]*?)<\/article>/i.exec(String(html || ''));
+  for (const tag of String(article && article[1] || '').match(/<img\b[^>]*>/gi) || [])
+    add(htmlAttr(tag, 'src') || htmlAttr(tag, 'data-src') || htmlAttr(tag, 'data-lazy-src'));
+  return out.slice(0, 5);
 }
 
 export function extractArticleText(html) {
@@ -149,7 +189,7 @@ export async function readBloggerState(env = {}, fetchImpl = fetch) {
   let data;
   try { data = JSON.parse(page.text); } catch { throw new Error('رد Blogger feed غير صالح'); }
   const entries = data.feed && Array.isArray(data.feed.entry) ? data.feed.entry : [];
-  const sources = new Set(), titles = new Set(), today = localDay();
+  const sources = new Set(), titles = new Set(), missingImages = [], today = localDay();
   let lastPublishAt = 0, todayCount = 0;
   for (const entry of entries) {
     const title = entry.title && entry.title.$t || '';
@@ -158,18 +198,23 @@ export async function readBloggerState(env = {}, fetchImpl = fetch) {
     const marker = new RegExp(MARKER + ';SOURCE:([^\\s]+)').exec(html);
     const directPost = html.includes(MARKER) || /<article\b[^>]*class=["'][^"']*korova-direct-news/i.test(html);
     if (directPost) {
+      let sourceUrl = '';
       if (marker) {
-        try { sources.add(decodeURIComponent(marker[1])); } catch { sources.add(marker[1]); }
+        try { sourceUrl = decodeURIComponent(marker[1]); } catch { sourceUrl = marker[1]; }
       } else {
         const href = /<a\b[^>]*href=["']([^"']+)["']/i.exec(html);
-        if (href) sources.add(decodeXml(href[1]));
+        if (href) sourceUrl = decodeXml(href[1]);
       }
+      if (sourceUrl) sources.add(sourceUrl);
       const at = Date.parse(entry.published && entry.published.$t || '') || 0;
       lastPublishAt = Math.max(lastPublishAt, at);
       if (entry.published && localDay(new Date(at)) === today) todayCount++;
+      const postId = (/(?:^|\.)post-(\d+)/.exec(entry.id && entry.id.$t || '') || [])[1] || '';
+      const postUrl = ((entry.link || []).find(x => x && x.rel === 'alternate') || {}).href || '';
+      if (postId && sourceUrl && !/<img\b/i.test(html)) missingImages.push({ postId, title, sourceUrl, content: html, url: postUrl });
     }
   }
-  return { sources, titles, lastPublishAt, todayCount, entries: entries.length };
+  return { sources, titles, lastPublishAt, todayCount, missingImages, entries: entries.length };
 }
 
 function longestRun(a, b) {
@@ -270,14 +315,19 @@ export async function writeOriginalArticle(env, item, sourceText, fetchImpl = fe
   throw new Error(errors.join(' | ') || 'لا يوجد كاتب متاح');
 }
 
+function renderNewsFigure(image, title, sourceName) {
+  return '<figure class="korova-news-image" style="margin:0 0 20px"><img src="' + escapeHtml(image) + '" alt="' + escapeHtml(title) + '" loading="lazy" referrerpolicy="no-referrer" style="display:block;width:100%;max-width:100%;height:auto;border-radius:12px"><figcaption style="margin-top:7px;font-size:12px;color:#777">صورة الخبر: ' + escapeHtml(sourceName) + '</figcaption></figure>';
+}
+
 export function renderArticleHtml(article, item, sourceUrl) {
   const blocks = String(article.body).split(/\n{2,}/).map(x => x.trim()).filter(Boolean).map(block => {
     if (/^##\s+/.test(block)) return '<h2>' + escapeHtml(block.replace(/^##\s+/, '')) + '</h2>';
     return '<p>' + escapeHtml(block.replace(/\n+/g, ' ')) + '</p>';
   }).join('\n');
   const marker = '<!-- ' + MARKER + ';SOURCE:' + encodeURIComponent(sourceUrl) + ' -->';
+  const figure = item.image ? renderNewsFigure(item.image, article.title, item.sourceName) : '';
   const source = '<p style="margin-top:22px;font-size:12px;color:#777">مرجع الوقائع: <a href="' + escapeHtml(sourceUrl) + '" rel="nofollow noopener" target="_blank">' + escapeHtml(item.sourceName) + '</a></p>';
-  return '<article dir="rtl" class="korova-direct-news">' + marker + '\n' + blocks + '\n' + source + '</article>';
+  return '<article dir="rtl" class="korova-direct-news">' + marker + '\n' + figure + '\n' + blocks + '\n' + source + '</article>';
 }
 
 async function bloggerAccessToken(env, fetchImpl) {
@@ -301,6 +351,33 @@ async function publishBlogger(env, article, fetchImpl) {
   if (!data.url) throw new Error('Blogger لم يرجع رابط المقال');
   return { id: data.id, url: data.url };
 }
+async function repairMissingImage(env, task, fetchImpl) {
+  const source = NEWS_SOURCES.find(s => hostMatches(task.sourceUrl, s.hosts));
+  if (!source) throw new Error('مصدر المقال القديم غير معروف');
+  const page = await fetchText(fetchImpl, task.sourceUrl, 16000);
+  if (!page.ok || !hostMatches(page.url, source.hosts)) throw new Error('تعذر فتح مصدر الصورة');
+  let image = '';
+  for (const candidate of extractArticleImages(page.text, page.url).slice(0, 3)) {
+    if (await isValidNewsImage(fetchImpl, candidate)) { image = candidate; break; }
+  }
+  if (!image) throw new Error('ما لقيناش صورة صالحة للمقال الحالي');
+  const figure = renderNewsFigure(image, task.title || 'صورة الخبر', source.name);
+  let content = '';
+  const markerAt = task.content.indexOf(MARKER), markerEnd = markerAt >= 0 ? task.content.indexOf('-->', markerAt) : -1;
+  if (markerEnd >= 0) content = task.content.slice(0, markerEnd + 3) + '\n' + figure + task.content.slice(markerEnd + 3);
+  else content = task.content.replace(/(<article\b[^>]*>)/i, '$1\n' + figure);
+  if (!/<img\b/i.test(content)) throw new Error('تعذر إدخال الصورة في HTML');
+  const token = await bloggerAccessToken(env, fetchImpl);
+  const blogId = String(env.NEWS_BLOG_ID || '5853455550669758392');
+  const res = await fetchWithTimeout(fetchImpl, 'https://www.googleapis.com/blogger/v3/blogs/' + encodeURIComponent(blogId) + '/posts/' + encodeURIComponent(task.postId), {
+    method: 'PATCH', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ content })
+  }, 25000);
+  const text = await res.text();
+  if (!res.ok) throw new Error('Blogger PATCH HTTP ' + res.status + ': ' + cleanText(text).slice(0, 140));
+  const data = JSON.parse(text);
+  return { id: data.id || task.postId, url: data.url || task.url, image };
+}
+
 async function pauseLegacy(env, fetchImpl) {
   const key = String(env.KH_NEWS_OP_KEY || '').trim();
   if (!key) return { attempted: false, reason: 'KH_NEWS_OP_KEY غير موجود في GitHub Secrets' };
@@ -322,15 +399,22 @@ export async function runDirectNews(env = process.env, options = {}) {
     if (!legacyPause.ok) throw new Error('تعذر إيقاف الناشر القديم: HTTP ' + legacyPause.status + '؛ لم يُنشر الخبر الجديد');
   }
   const state = await readBloggerState(env, fetchImpl);
+  let imageRepair = null;
+  if (live && state.missingImages.length) {
+    try {
+      const fixed = await repairMissingImage(env, state.missingImages[0], fetchImpl);
+      return { ok: true, repairedImage: true, published: false, title: state.missingImages[0].title, url: fixed.url, id: fixed.id, image: fixed.image, legacyPause };
+    } catch (e) { imageRepair = { ok: false, error: cleanText(e.message || e).slice(0, 240) }; }
+  }
   const minInterval = num(env, 'NEWS_MIN_INTERVAL_MIN', 55, 0, 180);
   if (state.lastPublishAt && Date.now() - state.lastPublishAt < minInterval * 60000)
-    return { ok: true, skipped: 'recent-direct-news', lastPublishAt: new Date(state.lastPublishAt).toISOString(), legacyPause };
+    return { ok: true, skipped: 'recent-direct-news', lastPublishAt: new Date(state.lastPublishAt).toISOString(), legacyPause, imageRepair };
   const dailyCap = num(env, 'NEWS_DAILY_CAP', 24, 1, 30);
-  if (state.todayCount >= dailyCap) return { ok: true, skipped: 'daily-cap', todayCount: state.todayCount, dailyCap, legacyPause };
+  if (state.todayCount >= dailyCap) return { ok: true, skipped: 'daily-cap', todayCount: state.todayCount, dailyCap, legacyPause, imageRepair };
 
   const { candidates, feeds } = await collectCandidates(env, fetchImpl);
   const fresh = candidates.filter(x => !state.sources.has(x.link) && !state.titles.has(normalizeTitle(x.title)));
-  if (!fresh.length) return { ok: true, skipped: 'no-fresh-news', candidates: candidates.length, feeds, legacyPause };
+  if (!fresh.length) return { ok: true, skipped: 'no-fresh-news', candidates: candidates.length, feeds, legacyPause, imageRepair };
   const maxCandidates = num(env, 'NEWS_MAX_CANDIDATES', 6, 1, 10), errors = [];
   let publishAttempted = false;
   for (const item of fresh.slice(0, maxCandidates)) {
@@ -339,7 +423,12 @@ export async function runDirectNews(env = process.env, options = {}) {
       if (!page.ok || !hostMatches(page.url, NEWS_SOURCES.find(s => s.id === item.sourceId).hosts)) throw new Error('صفحة المصدر غير متاحة');
       const sourceText = extractArticleText(page.text);
       if (sourceText.length < 300) throw new Error('نص المصدر قصير: ' + sourceText.length);
-      const finalItem = { ...item, link: cleanNewsUrl(page.url) };
+      let image = '';
+      for (const candidate of extractArticleImages(page.text, page.url).slice(0, 3)) {
+        if (await isValidNewsImage(fetchImpl, candidate)) { image = candidate; break; }
+      }
+      if (!image && String(env.NEWS_REQUIRE_IMAGE || '1') === '1') throw new Error('ما لقيناش صورة خبر صالحة؛ لن يُنشر المقال بلا صورة');
+      const finalItem = { ...item, link: cleanNewsUrl(page.url), image };
       if (state.sources.has(finalItem.link)) throw new Error('الخبر منشور من قبل');
       const article = await writeOriginalArticle(env, finalItem, sourceText, fetchImpl);
       article.html = renderArticleHtml(article, finalItem, finalItem.link);
@@ -349,14 +438,14 @@ export async function runDirectNews(env = process.env, options = {}) {
       }
       publishAttempted = true;
       const posted = await publishBlogger(env, { ...article, html: article.html }, fetchImpl);
-      return { ok: true, published: true, title: article.title, words: article.words, provider: article.provider, source: finalItem.sourceName, url: posted.url, id: posted.id, legacyPause, feeds };
+      return { ok: true, published: true, title: article.title, words: article.words, provider: article.provider, source: finalItem.sourceName, image: finalItem.image, url: posted.url, id: posted.id, legacyPause, imageRepair, feeds };
     } catch (e) {
       errors.push({ title: item.title.slice(0, 90), error: cleanText(e.message || e).slice(0, 300) });
       // Once a POST was attempted, never try a second article: the first post may exist despite a lost response.
       if (publishAttempted) break;
     }
   }
-  return { ok: false, published: false, reason: publishAttempted ? 'تعذر تأكيد نشر Blogger؛ توقفت الدورة لمنع التكرار' : 'لا يوجد خبر جديد صالح في هذه الدورة', candidates: candidates.length, fresh: fresh.length, feeds, legacyPause, publishAttempted, errors: errors.slice(0, 8) };
+  return { ok: false, published: false, reason: publishAttempted ? 'تعذر تأكيد نشر Blogger؛ توقفت الدورة لمنع التكرار' : 'لا يوجد خبر جديد صالح في هذه الدورة', candidates: candidates.length, fresh: fresh.length, feeds, legacyPause, imageRepair, publishAttempted, errors: errors.slice(0, 8) };
 }
 
 async function main() {
