@@ -1,0 +1,294 @@
+name: Fix KOROVA news publishing
+
+on:
+  workflow_dispatch:
+    inputs:
+      worker_path:
+        description: "Optional exact path; defaults to rai-auto33-draft-bridge.js"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Locate the current news Worker
+        id: locate
+        env:
+          INPUT_PATH: ${{ inputs.worker_path }}
+        run: |
+          set -euo pipefail
+          if [ -n "$INPUT_PATH" ]; then
+            TARGET="$INPUT_PATH"
+          elif [ -f "rai-auto33-draft-bridge.js" ]; then
+            TARGET="rai-auto33-draft-bridge.js"
+          else
+            mapfile -t MATCHES < <(git grep -l -F 'async function khAutopubAuto_' -- '*.js' '*.mjs' '*.txt' || true)
+            if [ "${#MATCHES[@]}" -ne 1 ]; then
+              printf 'Expected one current news Worker; found %s:\n' "${#MATCHES[@]}"
+              printf '%s\n' "${MATCHES[@]:-}"
+              echo 'Run again with worker_path set to the correct file.'
+              exit 1
+            fi
+            TARGET="${MATCHES[0]}"
+          fi
+          test -f "$TARGET"
+          grep -q 'async function khAutopubAuto_' "$TARGET"
+          grep -q 'async function mobileList33_' "$TARGET"
+          echo "path=$TARGET" >> "$GITHUB_OUTPUT"
+          echo "Worker: $TARGET"
+
+      - name: Apply the hourly-latest patch without replacing the current Worker
+        env:
+          TARGET: ${{ steps.locate.outputs.path }}
+        run: |
+          set -euo pipefail
+          python3 - "$TARGET" <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          path = Path(sys.argv[1])
+          source = path.read_text()
+          original = source
+
+
+          def span(src: str, name: str):
+              function_pattern = re.compile(
+                  r'(?m)^[ \t]*(?:export[ \t]+)?(?:async[ \t]+)?function[ \t]+'
+                  + re.escape(name) + r'[ \t]*\('
+              )
+              match = function_pattern.search(src)
+              if not match:
+                  raise SystemExit('Missing function: ' + name)
+              start = match.start()
+              opening = src.find('{', match.end())
+              if opening < 0:
+                  raise SystemExit('Missing function body: ' + name)
+              depth = 0
+              for i in range(opening, len(src)):
+                  if src[i] == '{':
+                      depth += 1
+                  elif src[i] == '}':
+                      depth -= 1
+                      if depth == 0:
+                          return start, i + 1
+              raise SystemExit('Unclosed function: ' + name)
+
+
+          def update_function(src: str, name: str, updater):
+              a, b = span(src, name)
+              block = src[a:b]
+              updated = updater(block)
+              return src[:a] + updated + src[b:]
+
+
+          def replace_once(block: str, old: str, new: str, label: str):
+              count = block.count(old)
+              if count != 1:
+                  raise SystemExit(f'{label}: expected one match, found {count}')
+              return block.replace(old, new, 1)
+
+
+          def newest_first(block: str):
+              if "sort((a,b)=>String(b.at).localeCompare(String(a.at)))" in block:
+                  return block
+              return replace_once(
+                  block,
+                  "sort((a,b)=>String(a.at).localeCompare(String(b.at)))",
+                  "sort((a,b)=>String(b.at).localeCompare(String(a.at)))",
+                  'newest pending order',
+              )
+
+
+          def fresh_only(block: str):
+              if 'const freshDrafts' in block:
+                  return block
+              old = '  for (const doc of (list.drafts || []).slice(0, Math.max(1, n))) {'
+              new = """  /* hourly-latest-v7.23: لا ننشر مسودة قديمة محبوسة بدل آخر خبر. */
+            const maxAgeMin = Math.max(60, Math.min(360, Number(env.KH_NEWS_AUTOPUB_MAX_AGE_MIN || 120) || 120));
+            const freshDrafts = (list.drafts || []).filter(doc => {
+              const at = Date.parse(String((doc && (doc.createdAt || doc.sourceDate)) || ''));
+              return at && Date.now() - at <= maxAgeMin * 60000;
+            });
+            for (const doc of freshDrafts.slice(0, Math.max(1, n))) {"""
+              return replace_once(block, old, new, 'fresh drafts only')
+
+
+          def one_per_cron(_block: str):
+              return """async function khAutopubAuto_(env) {
+            const enabled = Number(env.KH_NEWS_AUTOPUB || 0);
+            if (!Number.isFinite(enabled) || enabled < 1) return null;
+            /* KH_NEWS_AUTOPUB=1 تعني خبرًا واحدًا مع كل Cron (هنا: كل ساعة)، لا خبرًا
+               واحدًا في اليوم. الحد اليومي العام للمدونة يبقى محترمًا عبر KH_NEWS_MAX_DAY. */
+            const used = Number(await kvGet(env, K.day(khToday_())) || 0);
+            const max = await dailyCap(env);
+            if (used >= max) return { skipped: 'news-day-cap', used, max };
+            const r = await khAutopub_(env, 1, false);
+            return { mode: 'latest-per-cron', used, max, remaining: r.remaining, results: r.results };
+          }"""
+
+
+          if 'hourly-latest-v7.23' not in source:
+              source = update_function(source, 'mobileList33_', newest_first)
+              source = update_function(source, 'khAutopub_', fresh_only)
+              source = update_function(source, 'khAutopubAuto_', one_per_cron)
+              pattern = re.compile(r"(v:\s*'rai-news-nemotron-auto33-draft-bridge[^'\n]*)', ok:")
+              source, count = pattern.subn(lambda m: m.group(1) + " + hourly-latest-v7.23', ok:", source, count=1)
+              if count != 1:
+                  raise SystemExit(f'health version: expected one match, found {count}')
+          else:
+              # Idempotent rerun: still enforce the three functional guards below.
+              source = update_function(source, 'mobileList33_', newest_first)
+              source = update_function(source, 'khAutopub_', fresh_only)
+
+          required = [
+              'hourly-latest-v7.23',
+              'latest-per-cron',
+              'news-day-cap',
+              'const freshDrafts',
+              'KH_NEWS_AUTOPUB_MAX_AGE_MIN',
+          ]
+          missing = [marker for marker in required if marker not in source]
+          if missing:
+              raise SystemExit('Patch incomplete; missing: ' + ', '.join(missing))
+
+          a, b = span(source, 'khAutopubAuto_')
+          auto = source[a:b]
+          if "korova:rai:autopub:" in auto:
+              raise SystemExit('Old misleading Autopub daily counter is still present')
+          if 'await khAutopub_(env, 1, false)' not in auto:
+              raise SystemExit('Exactly one article per Cron is not enforced')
+
+          a, b = span(source, 'mobileList33_')
+          if "sort((a,b)=>String(b.at).localeCompare(String(a.at)))" not in source[a:b]:
+              raise SystemExit('Newest-first queue ordering is missing')
+
+          path.write_text(source)
+          print(('Patched ' if source != original else 'Already patched; verified ') + str(path))
+          PY
+          cp "$TARGET" /tmp/news-worker.mjs
+          node --check /tmp/news-worker.mjs
+
+      - name: Test newest-first, fresh-only, and once-per-Cron behavior
+        run: |
+          set -euo pipefail
+          cat > /tmp/test-hourly-latest.mjs <<'NODE'
+          import assert from 'node:assert/strict';
+          import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
+          import { tmpdir } from 'node:os';
+          import { join } from 'node:path';
+
+          const sourcePath = process.argv[2] || '/home/user/news-autopub-fix/korova-news-hourly-latest.js';
+          const dir = await mkdtemp(join(tmpdir(), 'korova-hourly-latest-'));
+          const modulePath = join(dir, 'worker.mjs');
+          const source = await readFile(sourcePath, 'utf8');
+          await writeFile(modulePath, source + '\nexport { mobileList33_, khAutopub_, khAutopubAuto_, K, khToday_ };\n');
+          const mod = await import('file://' + modulePath + '?t=' + Date.now());
+          const { mobileList33_, khAutopub_, khAutopubAuto_, K, khToday_ } = mod;
+
+          function makeEnv(initial = {}, vars = {}) {
+            const store = new Map(Object.entries(initial));
+            const ns = {
+              async get(key) { return store.has(key) ? store.get(key) : null; },
+              async put(key, value) { store.set(key, String(value)); },
+              async delete(key) { store.delete(key); },
+              async list() { return { keys: [], list_complete: true }; },
+            };
+            return Object.assign({ KOROVA_NEWS: ns, KH_NEWS_AUTOPUB: '1', KH_NEWS_MAX_DAY: '30' }, vars);
+          }
+
+          const INDEX = 'korova:mobile:index:v1';
+          const DRAFT = id => 'korova:mobile:draft:' + id;
+          const now = Date.now();
+
+          // 35 pending drafts: the public/mobile list must keep the newest 30, not the oldest 30.
+          const index = {};
+          const records = {};
+          for (let i = 34; i >= 0; i--) {
+            const id = 'draft-' + i;
+            const at = new Date(now - i * 60000).toISOString();
+            index['source-' + i] = { id, status: 'pending', title: 'خبر ' + i, at };
+            records[DRAFT(id)] = JSON.stringify({ id, title: 'خبر ' + i, html: '<p>test</p>', status: 'pending', createdAt: at, sourceDate: at });
+          }
+          records[INDEX] = JSON.stringify(index);
+          const env = makeEnv(records);
+          const listed = await mobileList33_(env);
+          assert.equal(listed.drafts.length, 30);
+          assert.equal(listed.drafts[0].title, 'خبر 0');
+          assert.equal(listed.drafts[29].title, 'خبر 29');
+          assert.equal(listed.remaining, 35);
+
+          // Dry-run must select only the single newest fresh draft.
+          const dry = await khAutopub_(env, 1, true);
+          assert.equal(dry.results.length, 1);
+          assert.equal(dry.results[0].title, 'خبر 0');
+          assert.equal(dry.results[0].dry, true);
+
+          // A stale pending draft must not be published later as if it were the latest news.
+          const oldAt = new Date(now - 3 * 3600000).toISOString();
+          const oldEnv = makeEnv({
+            [INDEX]: JSON.stringify({ old: { id: 'old', status: 'pending', title: 'قديم', at: oldAt } }),
+            [DRAFT('old')]: JSON.stringify({ id: 'old', title: 'قديم', html: '<p>قديم</p>', status: 'pending', createdAt: oldAt, sourceDate: oldAt }),
+          });
+          const stale = await khAutopub_(oldEnv, 1, true);
+          assert.equal(stale.results.length, 0);
+
+          // The old Autopub daily counter no longer blocks the next hourly Cron cycle.
+          const today = khToday_();
+          const enabledEnv = makeEnv({
+            [INDEX]: JSON.stringify({}),
+            ['korova:mobile:published_events:v1']: JSON.stringify({ seededAt: Date.now(), items: [] }),
+            ['korova:rai:autopub:' + today]: '1',
+            [K.day(today)]: '1',
+          });
+          const enabled = await khAutopubAuto_(enabledEnv);
+          assert.equal(enabled.mode, 'latest-per-cron');
+          assert.equal(enabled.skipped, undefined);
+          assert.deepEqual(enabled.results, []);
+
+          // The site's real overall daily cap is still enforced.
+          const cappedEnv = makeEnv({
+            [INDEX]: JSON.stringify({}),
+            [K.day(today)]: '30',
+          });
+          const capped = await khAutopubAuto_(cappedEnv);
+          assert.equal(capped.skipped, 'news-day-cap');
+          assert.equal(capped.used, 30);
+          assert.equal(capped.max, 30);
+
+          // Autopub remains disabled with zero.
+          const disabled = await khAutopubAuto_(makeEnv({}, { KH_NEWS_AUTOPUB: '0' }));
+          assert.equal(disabled, null);
+
+          console.log('HOURLY LATEST TESTS PASSED: newest-first, fresh-only, no misleading autopub day-cap, overall daily cap preserved.');
+          NODE
+          node /tmp/test-hourly-latest.mjs /tmp/news-worker.mjs
+
+      - name: Commit the tested publishing fix directly
+        env:
+          TARGET: ${{ steps.locate.outputs.path }}
+        run: |
+          set -euo pipefail
+          git add -- "$TARGET"
+          if git diff --cached --quiet; then
+            echo 'The current Worker is already fixed; no commit is needed.'
+            exit 0
+          fi
+          git config user.name 'korova-agent'
+          git config user.email 'korova-agent@users.noreply.github.com'
+          BRANCH="${GITHUB_REF_NAME}"
+          test -n "$BRANCH"
+          git checkout -B "$BRANCH"
+          git commit -m 'fix: restore latest news publishing'
+          git push origin "HEAD:refs/heads/$BRANCH"
+          echo "Publishing fix committed and pushed to $BRANCH"
