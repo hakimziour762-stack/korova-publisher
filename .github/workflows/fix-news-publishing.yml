@@ -1,4 +1,4 @@
-name: Fix KOROVA news publishing
+name: Fix KOROVA news publishing v2
 
 on:
   workflow_dispatch:
@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 22
 
-      - name: Locate the current news Worker
+      - name: Locate the real news Worker in the repository
         id: locate
         env:
           INPUT_PATH: ${{ inputs.worker_path }}
@@ -29,24 +29,48 @@ jobs:
           set -euo pipefail
           if [ -n "$INPUT_PATH" ]; then
             TARGET="$INPUT_PATH"
-          elif [ -f "rai-auto33-draft-bridge.js" ]; then
-            TARGET="rai-auto33-draft-bridge.js"
+            test -f "$TARGET" || { echo "File not found: $TARGET"; exit 1; }
+            grep -q 'async function khAutopubAuto_' "$TARGET" || { echo "Autopublisher not found in: $TARGET"; exit 1; }
+            grep -q 'async function mobileList33_' "$TARGET" || { echo "Mobile queue not found in: $TARGET"; exit 1; }
           else
-            mapfile -t MATCHES < <(git grep -l -F 'async function khAutopubAuto_' -- '*.js' '*.mjs' '*.txt' || true)
-            if [ "${#MATCHES[@]}" -ne 1 ]; then
-              printf 'Expected one current news Worker; found %s:\n' "${#MATCHES[@]}"
-              printf '%s\n' "${MATCHES[@]:-}"
-              echo 'Run again with worker_path set to the correct file.'
+            mapfile -t CANDIDATES < <(git grep -l -F 'async function khAutopubAuto_' -- '*.js' '*.mjs' '*.txt' || true)
+            VALID=()
+            for f in ${CANDIDATES[@]+"${CANDIDATES[@]}"}; do
+              if grep -q 'async function mobileList33_' "$f"; then
+                VALID+=("$f")
+              fi
+            done
+            TARGET=''
+            if [ ${#VALID[@]} -gt 0 ]; then
+              for f in ${VALID[@]+"${VALID[@]}"}; do
+                if [ "$f" = 'rai-auto33-draft-bridge.js' ]; then TARGET="$f"; break; fi
+              done
+            fi
+            if [ -z "$TARGET" ] && [ ${#VALID[@]} -eq 1 ]; then
+              TARGET="${VALID[0]}"
+            elif [ -z "$TARGET" ] && [ ${#VALID[@]} -gt 1 ]; then
+              LIVE=()
+              for f in ${VALID[@]+"${VALID[@]}"}; do
+                if grep -q 'preserved-v7.14 + valkey-kv-v7.16' "$f"; then LIVE+=("$f"); fi
+              done
+              if [ ${#LIVE[@]} -eq 1 ]; then TARGET="${LIVE[0]}"; fi
+            fi
+            if [ -z "$TARGET" ]; then
+              echo "Could not identify the real Worker automatically. Candidates found: ${#VALID[@]}"
+              printf '%s\n' ${VALID[@]+"${VALID[@]}"}
+              echo 'Files containing related news markers:'
+              git grep -l -E 'KOROVA_NEWS|MOBILE_INDEX33_|khAutopub|korova:rai:autopub' -- '*.js' '*.mjs' '*.txt' || true
+              if [ -f rai-auto33-draft-bridge.js ]; then
+                echo 'Root rai-auto33-draft-bridge.js does not contain the required publisher functions.'
+                wc -lc rai-auto33-draft-bridge.js
+                grep -n -m 12 -E 'function|KOROVA|valkey|autopub|mobileList' rai-auto33-draft-bridge.js || true
+              fi
+              echo 'If more than one real candidate is listed, rerun with worker_path set to the deployed source file.'
               exit 1
             fi
-            TARGET="${MATCHES[0]}"
           fi
-          test -f "$TARGET"
-          grep -q 'async function khAutopubAuto_' "$TARGET"
-          grep -q 'async function mobileList33_' "$TARGET"
           echo "path=$TARGET" >> "$GITHUB_OUTPUT"
           echo "Worker: $TARGET"
-
       - name: Apply the hourly-latest patch without replacing the current Worker
         env:
           TARGET: ${{ steps.locate.outputs.path }}
