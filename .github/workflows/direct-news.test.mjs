@@ -1,0 +1,168 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  NEWS_SOURCES, parseRss, extractArticleText, validateGeneratedArticle,
+  runDirectNews,
+} from './direct-news.mjs';
+
+const now = Date.now();
+const sourceParagraphs = [
+  'أصدر النادي بيانًا رسميًا أوضح فيه أن إدارة النشاط قررت تعليق الموعد المرتقب بعد اجتماع موسع مع مختلف الأطراف المعنية بالتنظيم، مع التأكيد أن القرار جاء لظروف تنظيمية وليس بسبب جديد في برنامج الفريق خلال المرحلة الحالية.',
+  'وأضاف البيان أن الجهاز الفني تلقى إشعارًا بالتعديل وسيعيد ترتيب الحصص التدريبية وفق الموعد الجديد الذي سيُعلن لاحقًا، فيما يواصل اللاعبون برنامجهم المعتاد داخل مركز التدريب تحت متابعة الطاقمين الفني والإداري.',
+  'وأوضح المصدر أن إدارة النادي ستتواصل مع الجهة المنظمة لتحديد الترتيبات المقبلة، وأن كل التفاصيل المتعلقة بالموعد الجديد ستنشر عبر القنوات الرسمية فور اكتمال الاتفاق بين جميع الأطراف المعنية بالملف.',
+];
+const goodBody = [
+  'شهد ملف النادي تطورًا إداريًا جديدًا بعد اجتماع داخلي جمع المسؤولين بمختلف الجهات المكلفة بالتنظيم. المناقشات انتهت إلى مراجعة الموعد الذي كان مقررًا، مع اتفاق واضح على ضبط تفاصيل المرحلة المقبلة قبل الإعلان عن أي ترتيب نهائي.',
+  'وعملت الإدارة خلال الساعات الماضية على توحيد المواقف داخل البيت الرياضي، حيث عرض المكلفون بالملف المعطيات المتاحة ثم جرى تقييم الخيارات الممكنة. الاتجاه الغالب كان يهدف إلى حماية استقرار المجموعة ومنح التحضيرات الوقت الكافي.',
+  'من جهته، استقبل الجهاز الفني القرار ببدء مراجعة برنامج العمل اليومي، إذ ستتغير بعض الحصص المقررة سلفًا إلى أن تتضح الصورة النهائية. الطاقم يريد الحفاظ على جاهزية اللاعبين وعدم التأثير على النسق الذي اعتمده خلال الفترة الأخيرة.',
+  'وسيواصل أعضاء الفريق تدريباتهم داخل المركز المخصص، مع تعديلات محدودة في التوقيت وفي طريقة توزيع المهام. المدرب والمشرفون على الجانب البدني يفضلون التعامل مع المستجدات بهدوء، خصوصًا أن البرنامج الأساسي ما زال قائمًا.',
+  'إداريًا، بدأ التواصل مع الجهة المسؤولة عن التنظيم من أجل ضبط الخطوات التالية. النادي ينتظر اكتمال النقاشات قبل تقديم الإيضاحات الجديدة، ولا ينوي اعتماد أي تفاصيل غير مؤكدة في حساباته الخاصة بالمرحلة المقبلة.',
+  'وينتظر أن تصدر الإيضاحات اللاحقة عبر القنوات الرسمية بعد استكمال المشاورات. إلى ذلك الحين، تواصل المجموعة عملها المعتاد بينما تتولى الإدارة متابعة الملف مع جميع الأطراف، حرصًا على وضوح الصورة قبل اتخاذ الخطوة النهائية.',
+].join('\n\n');
+const goodArticle = { title: 'النادي يراجع موعده المرتقب ويواصل التحضيرات بهدوء', summary: 'النادي يراجع ترتيباته بعد قرار إداري جديد ويواصل التحضيرات.', body: goodBody };
+
+function rssWithItem(title = 'النادي يعلن تعليق الموعد المرتقب في بيان رسمي') {
+  const link = 'https://arabic.cnn.com/sport/article-' + now;
+  return { link, xml: '<?xml version="1.0"?><rss><channel><item><title>' + title + '</title><link>' + link + '</link><pubDate>' + new Date(now - 60000).toUTCString() + '</pubDate><description>تفاصيل رياضية جديدة</description></item></channel></rss>' };
+}
+function bloggerFeed(entries = []) {
+  return JSON.stringify({ feed: { entry: entries } });
+}
+function mockNewsFetch({ entries = [], onPost = null, emptyFeeds = false } = {}) {
+  const { link, xml } = rssWithItem();
+  const calls = [];
+  const fetchImpl = async (url, options = {}) => {
+    const u = String(url); calls.push({ url: u, options });
+    if (u.includes('korovasa.blogspot.com/feeds/posts/default')) return new Response(bloggerFeed(entries), { status: 200 });
+    if (u === link) {
+      const html = '<html><body><article>' + sourceParagraphs.map(x => '<p>' + x + '</p>').join('') + '</article></body></html>';
+      return new Response(html, { status: 200, url: link });
+    }
+    if (u === 'https://integrate.api.nvidia.com/v1/chat/completions') {
+      return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(goodArticle) } }] }), { status: 200 });
+    }
+    if (u === 'https://oauth2.googleapis.com/token') return new Response(JSON.stringify({ access_token: 'test-token' }), { status: 200 });
+    if (u.includes('/blogger/v3/blogs/') && options.method === 'POST') {
+      if (onPost) onPost(JSON.parse(options.body));
+      return new Response(JSON.stringify({ id: '12345', url: 'https://korovasa.blogspot.com/2026/10/direct-news-test.html' }), { status: 200 });
+    }
+    const source = NEWS_SOURCES.find(s => s.url === u);
+    if (source) return new Response(!emptyFeeds && source.id === 'cnn-ar' ? xml : '<rss><channel></channel></rss>', { status: 200 });
+    throw new Error('Unexpected fetch: ' + u);
+  };
+  return { fetchImpl, calls, link };
+}
+
+test('RSS extracts fresh football news and rejects old or other sports', () => {
+  const source = NEWS_SOURCES[0];
+  const fresh = new Date(now - 60000).toUTCString(), old = new Date(now - 3 * 86400000).toUTCString();
+  const xml = '<rss><channel>'
+    + '<item><title>خبر كرة قدم رسمي وطويل بما يكفي</title><link>https://arabic.cnn.com/sport/one</link><pubDate>' + fresh + '</pubDate></item>'
+    + '<item><title>خبر قديم في كرة القدم بما يكفي</title><link>https://arabic.cnn.com/sport/two</link><pubDate>' + old + '</pubDate></item>'
+    + '<item><title>مباراة في كرة السلة بما يكفي</title><link>https://arabic.cnn.com/sport/three</link><pubDate>' + fresh + '</pubDate></item>'
+    + '<item><title>مباراة كرة القدم مباشر الآن</title><link>https://arabic.cnn.com/sport/live/four</link><pubDate>' + fresh + '</pubDate></item>'
+    + '</channel></rss>';
+  const list = parseRss(source, xml, now, 6);
+  assert.equal(list.length, 1);
+  assert.equal(list[0].link, 'https://arabic.cnn.com/sport/one');
+});
+
+test('article extractor keeps article paragraphs', () => {
+  const html = '<html><script>bad()</script><article>' + sourceParagraphs.map(x => '<p>' + x + '</p>').join('') + '</article></html>';
+  const text = extractArticleText(html);
+  assert(text.length > 500);
+  assert(!text.includes('bad()'));
+});
+
+test('generated article rejects copied runs and unsupported numbers', () => {
+  const source = sourceParagraphs.join('\n');
+  assert.throws(() => validateGeneratedArticle({ ...goodArticle, body: goodBody + '\n\n' + sourceParagraphs[0] + ' ' + goodBody }, source), /حرفيًا/);
+  assert.throws(() => validateGeneratedArticle({ ...goodArticle, body: goodBody + '\n\nفي 2027 ستكون الصورة واضحة تماما لجميع الأطراف المعنية بالملف.' }, source), /أرقام/);
+  const valid = validateGeneratedArticle(goodArticle, source);
+  assert(valid.words >= 180);
+});
+
+test('publishes one original Blogger article with dedup marker and no Worker state', async () => {
+  let posted = null;
+  const mock = mockNewsFetch({ onPost: x => { posted = x; } });
+  const result = await runDirectNews({
+    NEWS_PUBLISH_LIVE: '1', NEWS_AI_ORDER: 'nvidia', NVIDIA_API_KEY: 'test',
+    GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 'secret', GOOGLE_REFRESH_TOKEN: 'refresh',
+  }, { fetchImpl: mock.fetchImpl });
+  assert.equal(result.ok, true);
+  assert.equal(result.published, true);
+  assert.equal(result.provider, 'nvidia');
+  assert(posted);
+  assert.equal(posted.title, goodArticle.title);
+  assert(posted.content.includes('KOROVA_DIRECT_NEWS_V1;SOURCE:'));
+  assert(posted.content.includes('مرجع الوقائع'));
+  assert(!posted.content.includes('<img'));
+  assert.equal(mock.calls.filter(x => x.url.includes('/blogger/v3/blogs/')).length, 1);
+});
+
+test('recent publication and no fresh feed do not call the writer', async () => {
+  const recent = mockNewsFetch({ entries: [{ title: { $t: 'سابق' }, published: { $t: new Date().toISOString() }, content: { $t: '<article class="korova-direct-news"><p>منشور سابق</p><a href="https://example.com/source">مرجع الوقائع</a></article>' } }] });
+  const skipped = await runDirectNews({ NEWS_PUBLISH_LIVE: '0', NEWS_AI_ORDER: 'nvidia', NVIDIA_API_KEY: 'test' }, { fetchImpl: recent.fetchImpl });
+  assert.equal(skipped.skipped, 'recent-direct-news');
+  assert(!recent.calls.some(x => x.url.includes('integrate.api.nvidia.com')));
+
+  const empty = mockNewsFetch({ emptyFeeds: true });
+  const noFresh = await runDirectNews({ NEWS_PUBLISH_LIVE: '0', NEWS_AI_ORDER: 'nvidia', NVIDIA_API_KEY: 'test' }, { fetchImpl: empty.fetchImpl });
+  assert.equal(noFresh.ok, true);
+  assert.equal(noFresh.skipped, 'no-fresh-news');
+  assert(!empty.calls.some(x => x.url.includes('integrate.api.nvidia.com')));
+});
+
+test('required legacy pause blocks publishing when its key is missing', async () => {
+  const mock = mockNewsFetch();
+  await assert.rejects(() => runDirectNews({ NEWS_PUBLISH_LIVE: '1', NEWS_REQUIRE_LEGACY_PAUSE: '1' }, { fetchImpl: mock.fetchImpl }), /أوقف الناشر القديم/);
+  assert.equal(mock.calls.length, 0);
+});
+
+test('legacy pause happens before Blogger publishing', async () => {
+  let posted = null;
+  const mock = mockNewsFetch({ onPost: x => { posted = x; } });
+  const order = [];
+  const fetchImpl = async (url, options = {}) => {
+    if (String(url).includes('?type=pause')) {
+      order.push('pause');
+      return new Response(JSON.stringify({ ok: true, paused: true }), { status: 200 });
+    }
+    if (String(url).includes('/blogger/v3/blogs/') && options.method === 'POST') order.push('publish');
+    return mock.fetchImpl(url, options);
+  };
+  const result = await runDirectNews({
+    NEWS_PUBLISH_LIVE: '1', NEWS_REQUIRE_LEGACY_PAUSE: '1', KH_NEWS_OP_KEY: 'existing-key',
+    NEWS_AI_ORDER: 'nvidia', NVIDIA_API_KEY: 'test', GOOGLE_CLIENT_ID: 'id',
+    GOOGLE_CLIENT_SECRET: 'secret', GOOGLE_REFRESH_TOKEN: 'refresh',
+  }, { fetchImpl });
+  assert.equal(result.published, true);
+  assert.equal(result.legacyPause.ok, true);
+  assert(posted);
+  assert.deepEqual(order, ['pause', 'publish']);
+});
+
+test('an uncertain Blogger POST stops the cycle instead of publishing a second article', async () => {
+  const links = ['https://arabic.cnn.com/sport/first-' + now, 'https://arabic.cnn.com/sport/second-' + now];
+  const xml = '<rss><channel>' + links.map((link, i) => '<item><title>خبر كرة قدم رسمي جديد رقم ' + (i + 1) + '</title><link>' + link + '</link><pubDate>' + new Date(now - (i + 1) * 60000).toUTCString() + '</pubDate></item>').join('') + '</channel></rss>';
+  let posts = 0, writes = 0;
+  const fetchImpl = async (url, options = {}) => {
+    const u = String(url);
+    if (u.includes('korovasa.blogspot.com/feeds/posts/default')) return new Response(bloggerFeed(), { status: 200 });
+    if (u === NEWS_SOURCES[0].url) return new Response(xml, { status: 200 });
+    if (NEWS_SOURCES.some(s => s.url === u)) return new Response('<rss><channel></channel></rss>', { status: 200 });
+    if (links.includes(u)) return new Response('<article>' + sourceParagraphs.map(x => '<p>' + x + '</p>').join('') + '</article>', { status: 200, url: u });
+    if (u.includes('integrate.api.nvidia.com')) { writes++; return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(goodArticle) } }] }), { status: 200 }); }
+    if (u === 'https://oauth2.googleapis.com/token') return new Response(JSON.stringify({ access_token: 'token' }), { status: 200 });
+    if (u.includes('/blogger/v3/blogs/') && options.method === 'POST') { posts++; return new Response('lost response', { status: 500 }); }
+    throw new Error('Unexpected fetch: ' + u);
+  };
+  const result = await runDirectNews({
+    NEWS_PUBLISH_LIVE: '1', NEWS_AI_ORDER: 'nvidia', NVIDIA_API_KEY: 'test',
+    GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 'secret', GOOGLE_REFRESH_TOKEN: 'refresh',
+  }, { fetchImpl });
+  assert.equal(result.ok, false);
+  assert.equal(result.publishAttempted, true);
+  assert.equal(posts, 1);
+  assert.equal(writes, 1);
+});
