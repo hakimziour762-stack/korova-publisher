@@ -4,16 +4,16 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Publish six live articles, or write six HTML previews"
+        description: "Publish six, repair existing history posts, or write previews"
         required: true
         default: publish
         type: choice
         options:
           - publish
+          - repair
           - preview
   schedule:
-    # 06:23 in Algeria/Lagos (UTC+1).
-    # Scheduled runs need KOROVA_HISTORY_ENABLED=1.
+    # 06:23 in Algeria/Lagos (UTC+1). Scheduled runs need KOROVA_HISTORY_ENABLED=1.
     - cron: "23 5 * * *"
 
 permissions:
@@ -49,8 +49,8 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Test the existing history module
-        run: node --test .github/workflows/history-articles.test.mjs
+      - name: Test the history modules
+        run: node --test .github/workflows/history-articles.test.mjs .github/workflows/history-daily.test.mjs
 
       - name: Check the daily module
         run: node --check .github/workflows/history-daily.mjs
@@ -63,6 +63,8 @@ jobs:
           set -euo pipefail
           if [ "$MODE" = "preview" ]; then
             node .github/workflows/history-daily.mjs --preview
+          elif [ "$MODE" = "repair" ]; then
+            node .github/workflows/history-daily.mjs --repair-only
           else
             node .github/workflows/history-daily.mjs --publish
           fi
