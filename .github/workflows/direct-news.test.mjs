@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  NEWS_SOURCES, parseRss, extractArticleText, validateGeneratedArticle,
+  NEWS_SOURCES, parseRss, extractArticleText, extractArticleImages, validateGeneratedArticle,
   runDirectNews,
 } from './direct-news.mjs';
 
@@ -35,9 +35,10 @@ function mockNewsFetch({ entries = [], onPost = null, emptyFeeds = false } = {})
     const u = String(url); calls.push({ url: u, options });
     if (u.includes('korovasa.blogspot.com/feeds/posts/default')) return new Response(bloggerFeed(entries), { status: 200 });
     if (u === link) {
-      const html = '<html><body><article>' + sourceParagraphs.map(x => '<p>' + x + '</p>').join('') + '</article></body></html>';
+      const html = '<html><head><meta property="og:image" content="https://images.example.com/news.jpg"></head><body><article>' + sourceParagraphs.map(x => '<p>' + x + '</p>').join('') + '</article></body></html>';
       return new Response(html, { status: 200, url: link });
     }
+    if (u === 'https://images.example.com/news.jpg') return new Response(null, { status: 200, headers: { 'Content-Type': 'image/jpeg' } });
     if (u === 'https://integrate.api.nvidia.com/v1/chat/completions') {
       return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(goodArticle) } }] }), { status: 200 });
     }
@@ -74,6 +75,13 @@ test('article extractor keeps article paragraphs', () => {
   assert(!text.includes('bad()'));
 });
 
+test('image extractor finds the real social image and article fallback', () => {
+  const html = '<meta content="https://cdn.example.com/main.jpg" property="og:image"><article><img src="/inside.jpg"><img src="/logo.png"></article>';
+  assert.deepEqual(extractArticleImages(html, 'https://example.com/news/story'), [
+    'https://cdn.example.com/main.jpg', 'https://example.com/inside.jpg',
+  ]);
+});
+
 test('generated article rejects copied runs and unsupported numbers', () => {
   const source = sourceParagraphs.join('\n');
   assert.throws(() => validateGeneratedArticle({ ...goodArticle, body: goodBody + '\n\n' + sourceParagraphs[0] + ' ' + goodBody }, source), /حرفيًا/);
@@ -96,7 +104,8 @@ test('publishes one original Blogger article with dedup marker and no Worker sta
   assert.equal(posted.title, goodArticle.title);
   assert(posted.content.includes('KOROVA_DIRECT_NEWS_V1;SOURCE:'));
   assert(posted.content.includes('مرجع الوقائع'));
-  assert(!posted.content.includes('<img'));
+  assert(posted.content.includes('<img src="https://images.example.com/news.jpg"'));
+  assert(posted.content.includes('صورة الخبر:'));
   assert.equal(mock.calls.filter(x => x.url.includes('/blogger/v3/blogs/')).length, 1);
 });
 
@@ -142,6 +151,38 @@ test('legacy pause happens before Blogger publishing', async () => {
   assert.deepEqual(order, ['pause', 'publish']);
 });
 
+test('repairs the current direct article with a real image before another publication', async () => {
+  const sourceUrl = 'https://www.theguardian.com/football/story';
+  const oldHtml = '<article class="korova-direct-news"><!-- KOROVA_DIRECT_NEWS_V1;SOURCE:' + encodeURIComponent(sourceUrl) + ' --><p>نص سابق</p><a href="' + sourceUrl + '">المصدر</a></article>';
+  const entry = {
+    id: { $t: 'tag:blogger.com,1999:blog-5853455550669758392.post-999' },
+    title: { $t: 'مقال حالي بلا صورة' }, published: { $t: new Date().toISOString() },
+    content: { $t: oldHtml }, link: [{ rel: 'alternate', href: 'https://korovasa.blogspot.com/current.html' }],
+  };
+  let patched = null, newPosts = 0;
+  const fetchImpl = async (url, options = {}) => {
+    const u = String(url);
+    if (u.includes('korovasa.blogspot.com/feeds/posts/default')) return new Response(bloggerFeed([entry]), { status: 200 });
+    if (u === sourceUrl) return new Response('<meta property="og:image" content="https://images.example.com/current.jpg"><article><p>المصدر</p></article>', { status: 200 });
+    if (u === 'https://images.example.com/current.jpg') return new Response(null, { status: 200, headers: { 'Content-Type': 'image/jpeg' } });
+    if (u === 'https://oauth2.googleapis.com/token') return new Response(JSON.stringify({ access_token: 'token' }), { status: 200 });
+    if (u.includes('/posts/999') && options.method === 'PATCH') {
+      patched = JSON.parse(options.body);
+      return new Response(JSON.stringify({ id: '999', url: 'https://korovasa.blogspot.com/current.html' }), { status: 200 });
+    }
+    if (u.includes('/posts?isDraft=false')) { newPosts++; throw new Error('Must not publish during repair'); }
+    throw new Error('Unexpected fetch: ' + u);
+  };
+  const result = await runDirectNews({
+    NEWS_PUBLISH_LIVE: '1', GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 'secret', GOOGLE_REFRESH_TOKEN: 'refresh',
+  }, { fetchImpl });
+  assert.equal(result.repairedImage, true);
+  assert.equal(result.published, false);
+  assert(patched.content.includes('<img src="https://images.example.com/current.jpg"'));
+  assert(patched.content.includes('KOROVA_DIRECT_NEWS_V1'));
+  assert.equal(newPosts, 0);
+});
+
 test('an uncertain Blogger POST stops the cycle instead of publishing a second article', async () => {
   const links = ['https://arabic.cnn.com/sport/first-' + now, 'https://arabic.cnn.com/sport/second-' + now];
   const xml = '<rss><channel>' + links.map((link, i) => '<item><title>خبر كرة قدم رسمي جديد رقم ' + (i + 1) + '</title><link>' + link + '</link><pubDate>' + new Date(now - (i + 1) * 60000).toUTCString() + '</pubDate></item>').join('') + '</channel></rss>';
@@ -151,7 +192,8 @@ test('an uncertain Blogger POST stops the cycle instead of publishing a second a
     if (u.includes('korovasa.blogspot.com/feeds/posts/default')) return new Response(bloggerFeed(), { status: 200 });
     if (u === NEWS_SOURCES[0].url) return new Response(xml, { status: 200 });
     if (NEWS_SOURCES.some(s => s.url === u)) return new Response('<rss><channel></channel></rss>', { status: 200 });
-    if (links.includes(u)) return new Response('<article>' + sourceParagraphs.map(x => '<p>' + x + '</p>').join('') + '</article>', { status: 200, url: u });
+    if (links.includes(u)) return new Response('<head><meta property="og:image" content="https://images.example.com/news.jpg"></head><article>' + sourceParagraphs.map(x => '<p>' + x + '</p>').join('') + '</article>', { status: 200, url: u });
+    if (u === 'https://images.example.com/news.jpg') return new Response(null, { status: 200, headers: { 'Content-Type': 'image/jpeg' } });
     if (u.includes('integrate.api.nvidia.com')) { writes++; return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(goodArticle) } }] }), { status: 200 }); }
     if (u === 'https://oauth2.googleapis.com/token') return new Response(JSON.stringify({ access_token: 'token' }), { status: 200 });
     if (u.includes('/blogger/v3/blogs/') && options.method === 'POST') { posts++; return new Response('lost response', { status: 500 }); }
