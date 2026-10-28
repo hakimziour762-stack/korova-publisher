@@ -26,10 +26,10 @@ jobs:
           node-version: 22
 
       - name: Run mocked safety tests
-        run: node --test direct-news.test.mjs
+        run: node --test .github/workflows/direct-news.test.mjs
 
       - name: Pause legacy publisher and post at most one article
-        run: node direct-news.mjs
+        run: node .github/workflows/direct-news.mjs
         env:
           NEWS_PUBLISH_LIVE: '1'
           NEWS_REQUIRE_LEGACY_PAUSE: '1'
