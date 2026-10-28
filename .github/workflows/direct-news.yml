@@ -1,0 +1,46 @@
+name: Korova Direct Arabic News
+
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: korova-direct-arabic-news
+  cancel-in-progress: false
+
+jobs:
+  publish-one:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run mocked safety tests
+        run: node --test .github/workflows/direct-news.test.mjs
+
+      - name: Pause legacy publisher and post at most one article
+        run: node .github/workflows/direct-news.mjs
+        env:
+          NEWS_PUBLISH_LIVE: '1'
+          NEWS_REQUIRE_LEGACY_PAUSE: '1'
+          NEWS_MIN_INTERVAL_MIN: '55'
+          NEWS_DAILY_CAP: '24'
+          NEWS_MAX_CANDIDATES: '6'
+          NEWS_AI_ORDER: 'nvidia,groq,gemini'
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          KH_NEWS_OP_KEY: ${{ secrets.KH_NEWS_OP_KEY }}
