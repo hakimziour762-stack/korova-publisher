@@ -1,0 +1,148 @@
+name: Deploy fixed KOROVA news Worker
+
+on:
+  workflow_dispatch:
+    inputs:
+      worker_path:
+        description: "Repository file to deploy"
+        required: false
+        default: "rai-auto33-draft-bridge.js"
+        type: string
+      worker_name:
+        description: "Cloudflare Worker name"
+        required: false
+        default: "yellow-river-8e14"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify the fixed source and existing credentials
+        id: source
+        env:
+          INPUT_PATH: ${{ inputs.worker_path }}
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          TARGET="${INPUT_PATH:-rai-auto33-draft-bridge.js}"
+          test -f "$TARGET" || { echo "Source file not found: $TARGET"; exit 1; }
+          grep -q 'hourly-latest-v7.23' "$TARGET" || {
+            echo "Refusing to deploy: $TARGET does not contain the tested hourly-latest-v7.23 fix."
+            exit 1
+          }
+          cp "$TARGET" /tmp/deploy-worker.mjs
+          node --check /tmp/deploy-worker.mjs
+          if [ -z "$CF_API_TOKEN" ] || [ -z "$CF_ACCOUNT_ID" ]; then
+            echo "Cloudflare credentials are not available to this repository. No live change was made."
+            echo "Use the existing CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets; never paste them into the workflow."
+            exit 1
+          fi
+          echo "::add-mask::$CF_API_TOKEN"
+          echo "::add-mask::$CF_ACCOUNT_ID"
+          echo "path=$TARGET" >> "$GITHUB_OUTPUT"
+          echo "Source and credentials verified; live Worker has not been changed yet."
+
+      - name: Deploy while preserving existing Worker bindings
+        env:
+          TARGET: ${{ steps.source.outputs.path }}
+          WORKER_NAME: ${{ inputs.worker_name }}
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          API_BASE="${CF_API_BASE:-https://api.cloudflare.com/client/v4}"
+          WORKER_NAME="${WORKER_NAME:-yellow-river-8e14}"
+          SETTINGS_URL="$API_BASE/accounts/$CF_ACCOUNT_ID/workers/scripts/$WORKER_NAME/settings"
+          if ! curl -sS --fail-with-body --max-time 45 \
+            -H "Authorization: Bearer $CF_API_TOKEN" \
+            -H 'Accept: application/json' \
+            "$SETTINGS_URL" -o /tmp/worker-settings.json; then
+            echo "Could not read the existing Worker settings. Deployment stopped before upload."
+            head -c 800 /tmp/worker-settings.json 2>/dev/null || true
+            exit 1
+          fi
+          TARGET="$TARGET" python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          payload = json.loads(Path('/tmp/worker-settings.json').read_text())
+          if not payload.get('success'):
+              raise SystemExit('Cloudflare settings response was not successful; upload stopped.')
+          settings = payload.get('result') or {}
+          bindings = settings.get('bindings') or []
+          types = sorted({str(b.get('type') or '') for b in bindings if b.get('type')})
+          if not types:
+              raise SystemExit('No existing bindings were returned; refusing to risk removing them.')
+          metadata = {
+              'main_module': Path(os.environ['TARGET']).name,
+              'keep_bindings': types,
+              'keep_assets': True,
+          }
+          if settings.get('compatibility_date'):
+              metadata['compatibility_date'] = settings['compatibility_date']
+          if settings.get('compatibility_flags') is not None:
+              metadata['compatibility_flags'] = settings['compatibility_flags']
+          Path('/tmp/worker-metadata.json').write_text(json.dumps(metadata, separators=(',', ':')))
+          print('Prepared code-only upload; preserving binding types:', ', '.join(types))
+          PY
+          BASENAME="$(basename "$TARGET")"
+          UPLOAD_URL="$API_BASE/accounts/$CF_ACCOUNT_ID/workers/scripts/$WORKER_NAME"
+          if ! curl -sS --fail-with-body --max-time 120 --request PUT \
+            -H "Authorization: Bearer $CF_API_TOKEN" \
+            -H 'Accept: application/json' \
+            -F 'metadata=@/tmp/worker-metadata.json;type=application/json' \
+            -F "$BASENAME=@$TARGET;type=application/javascript+module" \
+            "$UPLOAD_URL" -o /tmp/worker-deploy.json; then
+            echo "Cloudflare rejected the upload. Inspect the sanitized API response below."
+            head -c 1200 /tmp/worker-deploy.json 2>/dev/null || true
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          payload = json.loads(Path('/tmp/worker-deploy.json').read_text())
+          if not payload.get('success'):
+              raise SystemExit('Cloudflare upload response was not successful: ' + str(payload.get('errors') or '')[:500])
+          print('Cloudflare accepted the fixed Worker upload.')
+          PY
+
+      - name: Verify the live version without running a news cycle
+        env:
+          WORKER_NAME: ${{ inputs.worker_name }}
+        run: |
+          set -euo pipefail
+          WORKER_NAME="${WORKER_NAME:-yellow-river-8e14}"
+          HEALTH_URL="${HEALTH_URL:-https://$WORKER_NAME.hkym25608.workers.dev/health}"
+          for attempt in 1 2 3 4 5 6 7 8; do
+            sleep 5
+            if curl -fsSL --max-time 25 "$HEALTH_URL" -o /tmp/live-health.json && \
+               grep -q 'hourly-latest-v7.23' /tmp/live-health.json; then
+              python3 - <<'PY'
+          import json
+          from pathlib import Path
+          health = json.loads(Path('/tmp/live-health.json').read_text())
+          if health.get('kv') is not True:
+              raise SystemExit('Live health does not confirm the KV binding.')
+          if health.get('publishMode') != 'live':
+              raise SystemExit('Live health does not confirm live publishing mode.')
+          print('LIVE VERSION VERIFIED:', health.get('v'))
+          print('KV:', health.get('kv'), 'Publish mode:', health.get('publishMode'))
+          print('No manual news cycle was triggered by this workflow.')
+          PY
+              exit 0
+            fi
+            echo "Waiting for the live version (attempt $attempt/8)..."
+          done
+          echo "Upload finished, but the public health endpoint did not confirm hourly-latest-v7.23."
+          head -c 1000 /tmp/live-health.json 2>/dev/null || true
+          exit 1
