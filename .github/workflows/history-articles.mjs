@@ -745,7 +745,7 @@ function historyCard(title, items, fallback) {
   return `<div class="club-stat club-fact"><h2>${escapeHtml(title)}</h2><ul>${values.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul></div>`;
 }
 
-export function buildArticleHtml({ topic, title, content, images, sourceUrl }) {
+export function buildArticleHtml({ topic, title, content, images }) {
   const photos = (images || []).filter(image => image && image.url).slice(0, HISTORY_CFG.imageCount);
   if (photos.length !== HISTORY_CFG.imageCount) {
     throw new Error(`القالب يحتاج ${HISTORY_CFG.imageCount} صور مرتبطة؛ المتاح ${photos.length}.`);
@@ -756,9 +756,9 @@ export function buildArticleHtml({ topic, title, content, images, sourceUrl }) {
   const thirdAfter = Math.max(3, Math.ceil(paragraphCount * 0.65));
   const topicCards = historyTopicCards(content);
   let paragraphs = 0, secondInserted = false, thirdInserted = false;
-  let html = `<!-- KOROVA_ORIGINAL_V1 --><!-- KOROVA_HISTORY_V1 --><article class="korova-club-report" dir="rtl" lang="ar" itemscope itemtype="https://schema.org/${design.schema}" style="--accent:${design.accent};--accent2:${design.accent2};--dark:#08090c;--card:#111318;--soft:#191c23;">` +
+  let html = `<!-- KOROVA_ORIGINAL_V1 --><!-- KOROVA_HISTORY_V2 --><article class="korova-club-report" dir="rtl" lang="ar" itemscope itemtype="https://schema.org/${design.schema}" style="--accent:${design.accent};--accent2:${design.accent2};--dark:#08090c;--card:#111318;--soft:#191c23;">` +
     `<meta content="${escapeAttr(topic.name)}" itemprop="name"><meta content="${escapeAttr(title)}" itemprop="headline"><style>` +
-    `.korova-club-report{max-width:1000px;margin:auto;background:var(--dark);color:#edf0f5;font-family:Arial,Tahoma,sans-serif;border-radius:18px;overflow:hidden}.korova-club-report *{box-sizing:border-box}.korova-club-report .club-hero{background:linear-gradient(135deg,#15130b,#403512,#090b0f);padding:15px}.korova-club-report .club-hero figure{height:420px;margin:0;border-radius:18px;overflow:hidden;position:relative;background:#111318}.korova-club-report .club-hero img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}.korova-club-report .club-overlay{position:absolute;right:0;bottom:0;left:0;padding:70px 40px 35px;background:linear-gradient(to top,rgba(3,4,6,.98),transparent)}.korova-club-report .club-tag{display:inline-block;background:var(--accent);color:#19150a;padding:5px 16px;border-radius:20px;font-size:13px;font-weight:bold}.korova-club-report .club-overlay h1{font-size:44px;line-height:1.3;color:#fff;margin:12px 0 5px}.korova-club-report .club-sub{color:var(--accent2);font-size:18px;font-weight:bold;margin:0}.korova-club-report .club-body{padding:35px}.korova-club-report .club-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}.korova-club-report .club-stat{background:linear-gradient(145deg,#292312,#13151b);border:1px solid #63542c;border-radius:16px;padding:21px 18px;text-align:right}.korova-club-report .club-stat b{display:block;font-size:31px;color:var(--accent2)}.korova-club-report .club-stat span{display:block;color:#fff;font-size:13px;font-weight:bold;margin-top:5px}.korova-club-report .club-stat h2{color:var(--accent2);font-size:21px;margin:0 0 14px;border-right:4px solid var(--accent);padding-right:10px}.korova-club-report .club-stat ul{list-style:none;padding:0;margin:0}.korova-club-report .club-stat li{color:#f2f3f5;font-size:14px;line-height:1.85;margin:0 0 10px;padding-right:12px;border-right:2px solid #4b4230}.korova-club-report .club-stat li:last-child{margin-bottom:0}.korova-club-report .club-info{display:grid;grid-template-columns:.8fr 1.2fr;gap:20px;margin:30px 0}.korova-club-report .club-box{background:var(--card);border:1px solid #30343d;border-radius:18px;padding:25px}.korova-club-report .club-box h2{color:var(--accent2);font-size:22px;margin:0 0 18px;border-right:4px solid var(--accent);padding-right:12px}.korova-club-report dt{color:#9d9b90;font-size:13px;margin-top:9px}.korova-club-report dd{color:#fff;margin:0}.korova-club-report .club-box p{line-height:1.9;margin:0}.korova-club-report .club-content{max-width:900px;margin:auto;font-size:16px;line-height:2.12}.korova-club-report .club-content h2{font-size:28px;line-height:1.5;color:var(--accent2);border-right:5px solid var(--accent);padding-right:15px;margin:42px 0 18px}.korova-club-report .club-content h3{font-size:21px;line-height:1.5;color:#fff;margin:32px 0 14px}.korova-club-report .club-content p{margin:0 0 24px}.korova-club-report .club-highlight{background:linear-gradient(90deg,rgba(212,175,55,.03),rgba(212,175,55,.12));border-right:3px solid var(--accent);border-radius:12px;padding:20px;margin:0 0 24px}.korova-club-report .history-photo{margin:28px 0;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid #30343d}.korova-club-report .history-photo img{width:100%;height:360px;object-fit:cover;object-position:center 30%;display:block}.korova-club-report .history-photo figcaption{padding:10px 14px;color:#c6c9d1;font-size:13px;text-align:center}.korova-club-report .history-source{border-top:1px solid #30343d;margin-top:30px;padding-top:18px;font-size:13px;color:#aeb4bf}.korova-club-report .history-source a{color:var(--accent2)}@media(max-width:760px){.korova-club-report .club-hero{padding:10px}.korova-club-report .club-hero figure{height:310px}.korova-club-report .club-overlay{padding:60px 20px 24px}.korova-club-report .club-overlay h1{font-size:32px}.korova-club-report .club-sub{font-size:15px}.korova-club-report .club-body{padding:20px}.korova-club-report .club-stats{grid-template-columns:1fr;gap:10px}.korova-club-report .club-stat{padding:15px 8px}.korova-club-report .club-stat b{font-size:25px}.korova-club-report .club-info{grid-template-columns:1fr}.korova-club-report .club-content h2{font-size:23px}.korova-club-report .history-photo img{height:250px}}@media(max-width:380px){.korova-club-report .club-stats{grid-template-columns:1fr}.korova-club-report .club-overlay h1{font-size:27px}}</style>` +
+    `.korova-club-report{max-width:1000px;margin:auto;background:var(--dark);color:#edf0f5;font-family:Arial,Tahoma,sans-serif;border-radius:18px;overflow:hidden}.korova-club-report *{box-sizing:border-box}.korova-club-report .club-hero{background:linear-gradient(135deg,#15130b,#403512,#090b0f);padding:15px}.korova-club-report .club-hero figure{height:420px;margin:0;border-radius:18px;overflow:hidden;position:relative;background:#111318}.korova-club-report .club-hero img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}.korova-club-report .club-overlay{position:absolute;right:0;bottom:0;left:0;padding:70px 40px 35px;background:linear-gradient(to top,rgba(3,4,6,.98),transparent)}.korova-club-report .club-tag{display:inline-block;background:var(--accent);color:#19150a;padding:5px 16px;border-radius:20px;font-size:13px;font-weight:bold}.korova-club-report .club-overlay h1{font-size:44px;line-height:1.3;color:#fff;margin:12px 0 5px}.korova-club-report .club-sub{color:var(--accent2);font-size:18px;font-weight:bold;margin:0}.korova-club-report .club-body{padding:35px}.korova-club-report .club-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}.korova-club-report .club-stat{background:linear-gradient(145deg,#292312,#13151b);border:1px solid #63542c;border-radius:16px;padding:21px 18px;text-align:right}.korova-club-report .club-stat b{display:block;font-size:31px;color:var(--accent2)}.korova-club-report .club-stat span{display:block;color:#fff;font-size:13px;font-weight:bold;margin-top:5px}.korova-club-report .club-stat h2{color:var(--accent2);font-size:21px;margin:0 0 14px;border-right:4px solid var(--accent);padding-right:10px}.korova-club-report .club-stat ul{list-style:none;padding:0;margin:0}.korova-club-report .club-stat li{color:#f2f3f5;font-size:14px;line-height:1.85;margin:0 0 10px;padding-right:12px;border-right:2px solid #4b4230}.korova-club-report .club-stat li:last-child{margin-bottom:0}.korova-club-report .club-info{display:grid;grid-template-columns:.8fr 1.2fr;gap:20px;margin:30px 0}.korova-club-report .club-box{background:var(--card);border:1px solid #30343d;border-radius:18px;padding:25px}.korova-club-report .club-box h2{color:var(--accent2);font-size:22px;margin:0 0 18px;border-right:4px solid var(--accent);padding-right:12px}.korova-club-report dt{color:#9d9b90;font-size:13px;margin-top:9px}.korova-club-report dd{color:#fff;margin:0}.korova-club-report .club-box p{line-height:1.9;margin:0}.korova-club-report .club-content{max-width:900px;margin:auto;font-size:16px;line-height:2.12}.korova-club-report .club-content h2{font-size:28px;line-height:1.5;color:var(--accent2);border-right:5px solid var(--accent);padding-right:15px;margin:42px 0 18px}.korova-club-report .club-content h3{font-size:21px;line-height:1.5;color:#fff;margin:32px 0 14px}.korova-club-report .club-content p{margin:0 0 24px}.korova-club-report .club-highlight{background:linear-gradient(90deg,rgba(212,175,55,.03),rgba(212,175,55,.12));border-right:3px solid var(--accent);border-radius:12px;padding:20px;margin:0 0 24px}.korova-club-report .history-photo{margin:28px 0;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid #30343d}.korova-club-report .history-photo img{width:100%;height:360px;object-fit:cover;object-position:center 30%;display:block}.korova-club-report .history-photo figcaption{padding:10px 14px;color:#c6c9d1;font-size:13px;text-align:center}@media(max-width:760px){.korova-club-report .club-hero{padding:10px}.korova-club-report .club-hero figure{height:310px}.korova-club-report .club-overlay{padding:60px 20px 24px}.korova-club-report .club-overlay h1{font-size:32px}.korova-club-report .club-sub{font-size:15px}.korova-club-report .club-body{padding:20px}.korova-club-report .club-stats{grid-template-columns:1fr;gap:10px}.korova-club-report .club-stat{padding:15px 8px}.korova-club-report .club-stat b{font-size:25px}.korova-club-report .club-info{grid-template-columns:1fr}.korova-club-report .club-content h2{font-size:23px}.korova-club-report .history-photo img{height:250px}}@media(max-width:380px){.korova-club-report .club-stats{grid-template-columns:1fr}.korova-club-report .club-overlay h1{font-size:27px}}</style>` +
     `<header class="club-hero"><figure><img src="${escapeAttr(photos[0].url)}" alt="${escapeAttr(`صورة رئيسية مرتبطة بـ ${topic.name}`)}" decoding="async" itemprop="image" loading="eager" width="1200" height="675"><div class="club-overlay"><span class="club-tag">KOROVA | ${escapeHtml(design.tag)}</span><h1 itemprop="name">${escapeHtml(design.hero(topic.name))}</h1><p class="club-sub">${escapeHtml(design.subtitle)}</p></div></figure></header>` +
     `<section class="club-body"><div class="club-stats">${topicCards.map(card => historyCard(card.title, card.items, "محطات موثقة في متن الملف.")).join("")}</div><main class="club-content">`;
 
@@ -778,9 +778,109 @@ export function buildArticleHtml({ topic, title, content, images, sourceUrl }) {
   }
   addSecond();
   addThird();
-  html += `<p class="history-source"><a href="${escapeAttr(sourceUrl)}" rel="nofollow noopener" target="_blank">ويكيبيديا</a></p>`;
   html += `</main></section></article>`;
   return html;
+}
+
+/* إصلاح المقالات المنشورة بالقالب القديم من دون إعادة كتابة المتن أو
+   اختلاق حقائق: نستخرج النص والصور من HTML نفسه ثم نعيد بناءه بلا
+   إحصاءات قالب وبطاقات ملف وبلا رابط مصدر ظاهر. */
+const HISTORY_LEGACY_VISIBLE = /كلمة في الملف|صور مرتبطة|محاور تحريرية|>\s*فقرات\s*<\/span>|بطاقة الملف|زاوية القراءة|class=["'][^"']*history-source|class=["'][^"']*club-info|<a\b[^>]*href=["'][^"']*wikipedia\.org/i;
+
+function historyAttr(tag, name) {
+  const match = String(tag || '').match(new RegExp(`\\s${name}\\s*=\\s*["']([^"']*)["']`, 'i'));
+  return match ? match[1] : '';
+}
+
+function historyDecode(value) {
+  const named = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', laquo: '«', raquo: '»', ndash: '–', mdash: '—', hellip: '…' };
+  return String(value || '').replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, entity) => {
+    if (entity[0] !== '#') return named[entity.toLowerCase()] ?? whole;
+    const hex = entity[1].toLowerCase() === 'x';
+    const code = Number.parseInt(entity.slice(hex ? 2 : 1), hex ? 16 : 10);
+    if (!Number.isFinite(code) || code < 0 || code > 0x10ffff) return whole;
+    try { return String.fromCodePoint(code); } catch { return whole; }
+  });
+}
+
+function historyFragmentText(value) {
+  const withMarkdown = String(value || '')
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<strong\b[^>]*>([\s\S]*?)<\/strong>/gi, '**$1**')
+    .replace(/<[^>]+>/g, '');
+  return cleanText(historyDecode(withMarkdown));
+}
+
+function historyMeta(html, property) {
+  for (const match of String(html || '').matchAll(/<meta\b[^>]*>/gi)) {
+    if (historyAttr(match[0], 'itemprop') === property) return historyDecode(historyAttr(match[0], 'content')).trim();
+  }
+  return '';
+}
+
+function historyImageUrl(tag) {
+  return historyDecode(historyAttr(tag, 'src')).trim();
+}
+
+function historyExistingType(html, name) {
+  const known = HISTORY_TOPICS.find(topic => entityKey(topic.name) === entityKey(name));
+  if (known) return known;
+  const typeMatch = String(html || '').match(/<dt>\s*النوع\s*<\/dt>\s*<dd>([\s\S]*?)<\/dd>/i);
+  const value = historyFragmentText(typeMatch?.[1] || '');
+  const type = /مدرب/.test(value) ? 'مدرب' : /لاعب/.test(value) ? 'لاعب' : /نادي|أندية/.test(value) ? 'نادي' : /بطولة/.test(value) ? 'بطولة' : 'قصة';
+  return { name, type };
+}
+
+export function historyHtmlNeedsRepair(html) {
+  const value = String(html || '');
+  if (!/KOROVA_HISTORY_V[12]|KOROVA_ORIGINAL_V1/.test(value) || !/korova-club-report/.test(value)) return false;
+  return !/KOROVA_HISTORY_V2/.test(value) || HISTORY_LEGACY_VISIBLE.test(value);
+}
+
+export function extractHistoryArticle(html) {
+  const value = String(html || '');
+  const name = historyMeta(value, 'name');
+  const title = historyMeta(value, 'headline') || name;
+  if (!name || !title) throw new Error('تعذر استخراج موضوع وعنوان المقال التاريخي.');
+  const topic = historyExistingType(value, name);
+
+  const hero = value.match(/<header\b[^>]*class=["'][^"']*club-hero[^"']*["'][^>]*>([\s\S]*?)<\/header>/i)?.[1] || '';
+  const heroImage = hero.match(/<img\b[^>]*>/i)?.[0];
+  const photoImages = [...value.matchAll(/<figure\b[^>]*class=["'][^"']*history-photo[^"']*["'][^>]*>([\s\S]*?)<\/figure>/gi)]
+    .map(match => match[1].match(/<img\b[^>]*>/i)?.[0] || '');
+  let urls = [heroImage || '', ...photoImages].filter(Boolean).map(historyImageUrl).filter(Boolean);
+  if (new Set(urls).size !== 3) {
+    urls = [...value.matchAll(/<img\b[^>]*>/gi)].map(match => historyImageUrl(match[0])).filter(Boolean);
+  }
+  urls = [...new Set(urls)].slice(0, 3);
+  if (urls.length !== 3) throw new Error(`الصور الموجودة في المقال القديم ${urls.length}/3؛ لم يتغير المقال.`);
+
+  const main = value.match(/<main\b[^>]*class=["'][^"']*club-content[^"']*["'][^>]*>([\s\S]*?)<\/main>/i)?.[1];
+  if (!main) throw new Error('تعذر استخراج متن المقال التاريخي؛ لم يتغير المقال.');
+  const withoutPhotos = main.replace(/<figure\b[\s\S]*?<\/figure>/gi, '');
+  const lines = [];
+  for (const match of withoutPhotos.matchAll(/<(h2|h3|p|blockquote)\b([^>]*)>([\s\S]*?)<\/\1>/gi)) {
+    if (/history-source/i.test(match[2])) continue;
+    const textValue = historyFragmentText(match[3]);
+    if (!textValue) continue;
+    const kind = match[1].toLowerCase();
+    lines.push(kind === 'h2' ? '## ' + textValue : kind === 'h3' ? '### ' + textValue : kind === 'blockquote' ? '> ' + textValue : textValue);
+  }
+  const content = lines.join('\n').trim();
+  if (lines.length < 3 || wordCount(content) < 40) throw new Error('المتن المستخرج قصير أو غير مكتمل؛ لم يتغير المقال.');
+  return { topic, title, content, images: urls.map(url => ({ url })) };
+}
+
+export function repairHistoryHtml(html) {
+  const value = String(html || '');
+  if (!historyHtmlNeedsRepair(value)) return { changed: false, html: value };
+  const extracted = extractHistoryArticle(value);
+  const next = buildArticleHtml(extracted);
+  if (HISTORY_LEGACY_VISIBLE.test(next) || !/KOROVA_HISTORY_V2/.test(next)) {
+    throw new Error('فشل التحقق من القالب الجديد؛ لم يتغير المقال.');
+  }
+  if ((next.match(/<img\b/g) || []).length !== 3) throw new Error('القالب الجديد لا يحتوي ثلاث صور؛ لم يتغير المقال.');
+  return { changed: next !== value, html: next, words: wordCount(extracted.content), topic: extracted.topic.name };
 }
 
 function requiredEnv(env, names) {
