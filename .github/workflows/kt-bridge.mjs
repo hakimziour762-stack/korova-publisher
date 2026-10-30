@@ -117,7 +117,9 @@ function kvRun(cmd, key, val) {
     }
     function parse() {
       if (!buf.length) return;
-      const t = String(buf[0]);
+      /* buf[0] رقم Byte؛ تحويله بString يعطي "43" بدل "+" و"36" بدل "$".
+         لذلك كانت ردود Valkey السليمة تُسجّل خطأً ويضيع Get/Set المشترك. */
+      const t = String.fromCharCode(buf[0]);
       if (t === '$') {
         const i = buf.indexOf('\r\n');
         if (i < 0) return;
