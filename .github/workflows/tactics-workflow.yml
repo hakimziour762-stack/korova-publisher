@@ -1,0 +1,52 @@
+name: Korova Tactical Analysis
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: korova-tactical-analysis
+  cancel-in-progress: false
+
+jobs:
+  publish-one:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check tactics runtime
+        run: |
+          node --check .github/workflows/tactics-engine.mjs
+          node --check .github/workflows/tactics-compat.mjs
+          node --check .github/workflows/kt-bridge.mjs
+
+      - name: Analyze at most one new finished match
+        run: |
+          node --input-type=module --eval "
+            const eng = await import('./.github/workflows/tactics-engine.mjs');
+            const out = eng.korovaProcessEndedMatchesForTacticalAnalysis();
+            console.log('[KT] RESULT ' + JSON.stringify(out));
+          "
+        env:
+          KT_TACTICS_AUTOPUB: '1'
+          KOROVA_AUTOMATION_STOPPED: '0'
+          KT_ESPN_FALLBACK_ENABLED: '1'
+          KOROVA_AI_PROVIDER: 'nvidia'
+          KOROVA_AI_ALLOW_GEMINI_FALLBACK: '1'
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          VALKEY_URL: ${{ secrets.VALKEY_URL }}
