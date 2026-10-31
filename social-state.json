@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "8279304578445008410": {
+          "at": "2026-10-31T01:06:29.019Z",
+          "status": "sent",
+          "messageId": 3478,
+          "postId": null
+        },
+        "495336136410237975": {
+          "at": "2026-10-31T01:06:28.636Z",
+          "status": "sent",
+          "messageId": 3477,
+          "postId": null
+        },
         "2551640388688500559": {
           "at": "2026-10-30T21:37:09.929Z",
           "status": "sent",
@@ -371,6 +383,18 @@
     "facebook": {
       "initialized": true,
       "sent": {
+        "8279304578445008410": {
+          "at": "2026-10-31T01:06:43.083Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122134626921457191"
+        },
+        "495336136410237975": {
+          "at": "2026-10-31T01:06:36.210Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122134626891457191"
+        },
         "2551640388688500559": {
           "at": "2026-10-30T21:37:20.293Z",
           "status": "sent",
@@ -1048,12 +1072,75 @@
           }
         ]
       },
-      "5103674": {
-        "date": "2026-10-27",
-        "home": "فلامينغو",
-        "away": "اتليتيكو مينيرو",
-        "status": "finished",
-        "score": "3 - 2",
+      "5071470": {
+        "date": "2026-10-31",
+        "home": "شارلوت",
+        "away": "أورلاندو سيتي",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5071471": {
+        "date": "2026-10-31",
+        "home": "سينسيناتي",
+        "away": "فيلادلفيا يونيون",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5071472": {
+        "date": "2026-10-31",
+        "home": "كولومبوس كرو",
+        "away": "دي سي يونايتد",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5071474": {
+        "date": "2026-10-31",
+        "home": "نيويورك سيتي",
+        "away": "مونتريال",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5071476": {
+        "date": "2026-10-31",
+        "home": "سبورتينغ كانساس سيتي",
+        "away": "دالاس",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5071477": {
+        "date": "2026-10-31",
+        "home": "لوس أنجلوس غالاكسي",
+        "away": "أوستن",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5071478": {
+        "date": "2026-10-31",
+        "home": "سان خوسيه إيرثكويكس",
+        "away": "ريال سالت ليك",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5071479": {
+        "date": "2026-10-31",
+        "home": "سانت لويس سيتي",
+        "away": "سان دييغو",
+        "status": "scheduled",
+        "score": "0 - 0",
         "eventKeys": [],
         "pending": []
       },
@@ -1122,28 +1209,7 @@
           "de261d66475db17a1a35",
           "062cb5820c28c766c457"
         ],
-        "pending": [
-          {
-            "key": "start:1 - 2",
-            "text": "🔴 بداية المباراة\n\nفاسكو دي غاما — فلامينغو\n🏆 🇧🇷 الدوري البرازيلي\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103685"
-          },
-          {
-            "key": "event:2d1e35224b87d2fa44d2",
-            "text": "⚽ غوووووول!\n\nفاسكو دي غاما — فلامينغو\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 53'\n👤 سامويل لينو\n🏳️ فلامينغو\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103685"
-          },
-          {
-            "key": "event:fa0828503d70d1026b36",
-            "text": "⚽ غوووووول!\n\nفاسكو دي غاما — فلامينغو\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 85'\n👤 سامويل لينو\n🏳️ فلامينغو\n📊 1 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103685"
-          },
-          {
-            "key": "event:062cb5820c28c766c457",
-            "text": "🟨 بطاقة صفراء\n\nفاسكو دي غاما — فلامينغو\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 86'\n👤 سامويل لينو\n🏳️ فلامينغو\n📊 1 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103685"
-          },
-          {
-            "key": "finish:1 - 4",
-            "text": "🏁 نهاية المباراة\n\nفاسكو دي غاما — فلامينغو\n🏆 🇧🇷 الدوري البرازيلي\n📊 1 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103685"
-          }
-        ]
+        "pending": []
       },
       "5103686": {
         "date": "2026-10-28",
@@ -1194,6 +1260,15 @@
             "text": "🏁 نهاية المباراة\n\nسانتوس — بالميراس\n🏆 🇧🇷 الدوري البرازيلي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103686"
           }
         ]
+      },
+      "5103687": {
+        "date": "2026-10-31",
+        "home": "كورينثيانز",
+        "away": "ميراسول",
+        "status": "finished",
+        "score": "2 - 0",
+        "eventKeys": [],
+        "pending": []
       },
       "5103688": {
         "date": "2026-10-28",
@@ -1303,34 +1378,6 @@
         ],
         "pending": [
           {
-            "key": "event:95811387cc2ef47b450e",
-            "text": "⚽ غوووووول!\n\nغريميو — اتليتيكو باراناينزي\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 39'\n👤 مارلون\n🏳️ غريميو\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103690"
-          },
-          {
-            "key": "event:9584c6073e0e095fb178",
-            "text": "⚽ غوووووول!\n\nغريميو — اتليتيكو باراناينزي\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 52'\n👤 فابيان بالبوينا\n🏳️ غريميو\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103690"
-          },
-          {
-            "key": "event:d918b3ed1cef4e4870c6",
-            "text": "🟨 بطاقة صفراء\n\nغريميو — اتليتيكو باراناينزي\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 23'\n👤 خوان بورتيلا\n🏳️ اتليتيكو باراناينزي\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103690"
-          },
-          {
-            "key": "event:7f548ac1a152d8ed38b4",
-            "text": "🟨 بطاقة صفراء\n\nغريميو — اتليتيكو باراناينزي\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 29'\n👤 جوسي إنامورادو\n🏳️ غريميو\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103690"
-          },
-          {
-            "key": "event:4ea6aba3ccecd7abf0fd",
-            "text": "🟨 بطاقة صفراء\n\nغريميو — اتليتيكو باراناينزي\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 37'\n👤 دريك (سلماس)\n🏳️ اتليتيكو باراناينزي\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103690"
-          },
-          {
-            "key": "event:c78e29f49100908f0c4b",
-            "text": "🟨 بطاقة صفراء\n\nغريميو — اتليتيكو باراناينزي\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 66'\n👤 كارلوس فينيسيوس\n🏳️ غريميو\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103690"
-          },
-          {
-            "key": "event:eeecddca82f021231e9c",
-            "text": "🟨 بطاقة صفراء\n\nغريميو — اتليتيكو باراناينزي\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 69'\n👤 إريك نورييغا\n🏳️ غريميو\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103690"
-          },
-          {
             "key": "event:0bdf77867b52e24f3b4f",
             "text": "🟨 بطاقة صفراء\n\nغريميو — اتليتيكو باراناينزي\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 88'\n👤 برونو زابلي\n🏳️ اتليتيكو باراناينزي\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103690"
           },
@@ -1343,6 +1390,15 @@
             "text": "🏁 نهاية المباراة\n\nغريميو — اتليتيكو باراناينزي\n🏆 🇧🇷 الدوري البرازيلي\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103690"
           }
         ]
+      },
+      "5103691": {
+        "date": "2026-10-31",
+        "home": "كوريتيبا",
+        "away": "فيتوريا",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
       },
       "5103692": {
         "date": "2026-10-29",
@@ -1431,60 +1487,6 @@
           {
             "key": "finish:2 - 4",
             "text": "🏁 نهاية المباراة\n\nميلان — بولونيا\n🏆 🇮🇹 الدوري الإيطالي\n📊 2 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5749720"
-          }
-        ]
-      },
-      "5749721": {
-        "date": "2026-10-27",
-        "home": "روما",
-        "away": "كالياري",
-        "status": "finished",
-        "score": "4 - 2",
-        "eventKeys": [
-          "ca4674d82e9deb86e0f5",
-          "6e4a722b92b548542231",
-          "0c7427f925480bfe90d6",
-          "a8fb7e1f1c37aaf14dcd",
-          "9b65167644d66fc48a70",
-          "d6a75402aff5e4932618",
-          "fb33f73648e1a73081f7"
-        ],
-        "pending": [
-          {
-            "key": "start:0 - 0",
-            "text": "🔴 بداية المباراة\n\nروما — كالياري\n🏆 🇮🇹 الدوري الإيطالي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5749721"
-          },
-          {
-            "key": "event:ca4674d82e9deb86e0f5",
-            "text": "⚽🥅 غول من ضربة جزاء!\n\nروما — كالياري\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 10'\n👤 مبالا نزولا\n🏳️ كالياري\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5749721"
-          },
-          {
-            "key": "event:6e4a722b92b548542231",
-            "text": "⚽ غوووووول!\n\nروما — كالياري\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 15'\n👤 يمانويل لوللي\n🎯 تمريرة حاسمة: ناؤيل مولينا\n🏳️ روما\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5749721"
-          },
-          {
-            "key": "event:0c7427f925480bfe90d6",
-            "text": "⚽ غوووووول!\n\nروما — كالياري\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 22'\n👤 نيكولو بيسيلي\n🎯 تمريرة حاسمة: يمانويل لوللي\n🏳️ روما\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5749721"
-          },
-          {
-            "key": "event:a8fb7e1f1c37aaf14dcd",
-            "text": "⚽ غوووووول!\n\nروما — كالياري\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 82'\n👤 دانيال مالدني\n🎯 تمريرة حاسمة: ادام وبيرت\n🏳️ كالياري\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5749721"
-          },
-          {
-            "key": "event:9b65167644d66fc48a70",
-            "text": "⚽ غوووووول!\n\nروما — كالياري\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 85'\n👤 رودريغو مورا\n🎯 تمريرة حاسمة: دانيل غيلاردي\n🏳️ روما\n📊 3 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5749721"
-          },
-          {
-            "key": "event:d6a75402aff5e4932618",
-            "text": "⚽ غوووووول!\n\nروما — كالياري\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 87'\n👤 دونيلول مالين\n🏳️ روما\n📊 4 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5749721"
-          },
-          {
-            "key": "event:fb33f73648e1a73081f7",
-            "text": "🟨 بطاقة صفراء\n\nروما — كالياري\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 90 + 4'\n👤 جوان رودريغويز\n🏳️ كالياري\n📊 4 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5749721"
-          },
-          {
-            "key": "finish:4 - 2",
-            "text": "🏁 نهاية المباراة\n\nروما — كالياري\n🏆 🇮🇹 الدوري الإيطالي\n📊 4 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5749721"
           }
         ]
       },
@@ -1742,59 +1744,6 @@
           }
         ]
       },
-      "5749727": {
-        "date": "2026-10-27",
-        "home": "ساسولو",
-        "away": "لاتسيو",
-        "status": "finished",
-        "score": "2 - 6",
-        "eventKeys": [],
-        "pending": []
-      },
-      "5749728": {
-        "date": "2026-10-27",
-        "home": "تورينو",
-        "away": "كومو",
-        "status": "finished",
-        "score": "1 - 3",
-        "eventKeys": [
-          "a04281f2b95303d35904",
-          "cfdafdb3d59b5bf52d97",
-          "9d0cfd08aa31c380cc4f",
-          "04388ee392c289f868e2",
-          "0ac52e239497060147e7"
-        ],
-        "pending": [
-          {
-            "key": "start:0 - 0",
-            "text": "🔴 بداية المباراة\n\nتورينو — كومو\n🏆 🇮🇹 الدوري الإيطالي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5749728"
-          },
-          {
-            "key": "event:a04281f2b95303d35904",
-            "text": "⚽ غوووووول!\n\nتورينو — كومو\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 24'\n👤 تشي أدامز\n🎯 تمريرة حاسمة: كيان فيتز-جيم\n🏳️ تورينو\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5749728"
-          },
-          {
-            "key": "event:cfdafdb3d59b5bf52d97",
-            "text": "⚽ غوووووول!\n\nتورينو — كومو\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 81'\n👤 خاكوغو رامون\n🎯 تمريرة حاسمة: نيكو باز\n🏳️ كومو\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5749728"
-          },
-          {
-            "key": "event:9d0cfd08aa31c380cc4f",
-            "text": "⚽ غوووووول!\n\nتورينو — كومو\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 87'\n👤 نيكو باز\n🎯 تمريرة حاسمة: يان كوتو\n🏳️ كومو\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5749728"
-          },
-          {
-            "key": "event:04388ee392c289f868e2",
-            "text": "⚽ غوووووول!\n\nتورينو — كومو\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 90 + 2'\n👤 مارتين باتورينا\n🏳️ كومو\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5749728"
-          },
-          {
-            "key": "event:0ac52e239497060147e7",
-            "text": "🟨 بطاقة صفراء\n\nتورينو — كومو\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 72'\n👤 رافيك بلغالي\n🏳️ تورينو\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5749728"
-          },
-          {
-            "key": "finish:1 - 3",
-            "text": "🏁 نهاية المباراة\n\nتورينو — كومو\n🏆 🇮🇹 الدوري الإيطالي\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5749728"
-          }
-        ]
-      },
       "5749729": {
         "date": "2026-10-28",
         "home": "فينيسيا",
@@ -1834,6 +1783,150 @@
             "text": "🏁 نهاية المباراة\n\nفينيسيا — إنتر\n🏆 🇮🇹 الدوري الإيطالي\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5749729"
           }
         ]
+      },
+      "5749730": {
+        "date": "2026-10-31",
+        "home": "ميلان",
+        "away": "إنتر",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5749732": {
+        "date": "2026-10-31",
+        "home": "بولونيا",
+        "away": "مونزا",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5749739": {
+        "date": "2026-10-31",
+        "home": "أودينيزي",
+        "away": "روما",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5781786": {
+        "date": "2026-10-31",
+        "home": "اياكس",
+        "away": "إي زد ألكمار",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5781787": {
+        "date": "2026-10-31",
+        "home": "فينورد",
+        "away": "فورتونا سيتارد",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5781788": {
+        "date": "2026-10-31",
+        "home": "كامبور",
+        "away": "غو ايد ايغلز",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5781791": {
+        "date": "2026-10-31",
+        "home": "هيرينفين",
+        "away": "آين سي اي مايس",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5781793": {
+        "date": "2026-10-31",
+        "home": "بي إس في آيندهوفن",
+        "away": "ويلم الثاني",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5795495": {
+        "date": "2026-10-31",
+        "home": "بورنموث",
+        "away": "ليدز يونايتد",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5795496": {
+        "date": "2026-10-31",
+        "home": "أستون فيلا",
+        "away": "فولهام",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5795497": {
+        "date": "2026-10-31",
+        "home": "برينتفورد",
+        "away": "نوتنغهام فورست",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5795498": {
+        "date": "2026-10-31",
+        "home": "تشيلسي",
+        "away": "مانشستر يونايتد",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5795499": {
+        "date": "2026-10-31",
+        "home": "كوفنتري سيتي",
+        "away": "سندرلاند",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5795500": {
+        "date": "2026-10-31",
+        "home": "هال سيتي",
+        "away": "إيبسويتش تاون",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5795502": {
+        "date": "2026-10-31",
+        "home": "مانشستر سيتي",
+        "away": "برايتون",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5795504": {
+        "date": "2026-10-31",
+        "home": "توتنهام هوتسبير",
+        "away": "كريستال بالاس",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
       },
       "5802973": {
         "date": "2026-10-30",
@@ -1884,9 +1977,10 @@
         "date": "2026-10-30",
         "home": "ليل",
         "away": "لانس",
-        "status": "live",
-        "score": "0 - 0",
+        "status": "finished",
+        "score": "1 - 0",
         "eventKeys": [
+          "5ca119e24c4c03a60d64",
           "cb1f134f2e1331bcfc37",
           "344a012788a79f0258f1"
         ],
@@ -1902,6 +1996,14 @@
           {
             "key": "event:344a012788a79f0258f1",
             "text": "🟨 بطاقة صفراء\n\nليل — لانس\n🏆 🇫🇷 الدوري الفرنسي\n⏱️ 45'\n👤 دافيدي أنشيلوتي\n🏳️ ليل\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5802974"
+          },
+          {
+            "key": "event:5ca119e24c4c03a60d64",
+            "text": "⚽ غوووووول!\n\nليل — لانس\n🏆 🇫🇷 الدوري الفرنسي\n⏱️ 86'\n👤 أوليفييه جيرو\n🏳️ ليل\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5802974"
+          },
+          {
+            "key": "finish:1 - 0",
+            "text": "🏁 نهاية المباراة\n\nليل — لانس\n🏆 🇫🇷 الدوري الفرنسي\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5802974"
           }
         ]
       },
@@ -1990,11 +2092,56 @@
           }
         ]
       },
+      "5802981": {
+        "date": "2026-10-31",
+        "home": "تروا",
+        "away": "لومان",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5811791": {
+        "date": "2026-10-31",
+        "home": "اندلخت",
+        "away": "ويسترلو",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5811792": {
+        "date": "2026-10-31",
+        "home": "بيفرين",
+        "away": "يونيون سانت جيلواز",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5811795": {
+        "date": "2026-10-31",
+        "home": "ميكلن",
+        "away": "جينك",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5811797": {
+        "date": "2026-10-31",
+        "home": "ستاندار لياج",
+        "away": "كورتريخ",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
       "5811799": {
         "date": "2026-10-30",
         "home": "زولت فاريجيم",
         "away": "كلوب بروج",
-        "status": "live",
+        "status": "finished",
         "score": "2 - 4",
         "eventKeys": [
           "2003b5a01b8d0e272ef0",
@@ -2052,21 +2199,63 @@
           {
             "key": "event:293f965681e3ce4fc5f6",
             "text": "🟨 بطاقة صفراء\n\nزولت فاريجيم — كلوب بروج\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 73'\n👤 ينريك لوفولومو\n🏳️ زولت فاريجيم\n📊 2 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5811799"
+          },
+          {
+            "key": "finish:2 - 4",
+            "text": "🏁 نهاية المباراة\n\nزولت فاريجيم — كلوب بروج\n🏆 🇧🇪 الدوري البلجيكي\n📊 2 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5811799"
           }
         ]
+      },
+      "5868112": {
+        "date": "2026-10-31",
+        "home": "ريال بيتيس",
+        "away": "مالقة",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5868115": {
+        "date": "2026-10-31",
+        "home": "برشلونة",
+        "away": "ديبورتيفو ألافيس",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5868117": {
+        "date": "2026-10-31",
+        "home": "ليفانتي",
+        "away": "أتلتيكو مدريد",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5868119": {
+        "date": "2026-10-31",
+        "home": "رايو فاليكانو",
+        "away": "سلتا فيغو",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
       },
       "5868120": {
         "date": "2026-10-30",
         "home": "فياريال",
         "away": "إسبانيول",
-        "status": "live",
+        "status": "finished",
         "score": "0 - 1",
         "eventKeys": [
           "eb88047d974a7c97ab35",
           "49e032985cfae16b7a4e",
           "9371cc121b82f5f453a2",
-          "5759bdf1015d589a331f",
+          "ee9f7aead1be74e04456",
           "15a51e2f4be457fcd6c5",
+          "20f1356470fe5ad98900",
+          "0490f9686827751eaec3",
           "39aca2c23c4d7b668bea"
         ],
         "pending": [
@@ -2097,8 +2286,60 @@
           {
             "key": "event:39aca2c23c4d7b668bea",
             "text": "⛔ هدف ملغى بعد الفار\n\nفياريال — إسبانيول\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 49''\n👤 روبرتو فيرنانديز\n📌 ⛔ هدف ملغى بعد الفار — 🟡 خطأ\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5868120"
+          },
+          {
+            "key": "event:ee9f7aead1be74e04456",
+            "text": "🟨 بطاقة صفراء\n\nفياريال — إسبانيول\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 53'\n👤 سرجي كاردونا\n🏳️ فياريال\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5868120"
+          },
+          {
+            "key": "event:20f1356470fe5ad98900",
+            "text": "🟨 بطاقة صفراء\n\nفياريال — إسبانيول\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 75'\n👤 بريان سرقسطة\n🏳️ إسبانيول\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5868120"
+          },
+          {
+            "key": "event:0490f9686827751eaec3",
+            "text": "🟨 بطاقة صفراء\n\nفياريال — إسبانيول\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 90 + 1'\n👤 كارلوس ماسيا\n🏳️ فياريال\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5868120"
+          },
+          {
+            "key": "finish:0 - 1",
+            "text": "🏁 نهاية المباراة\n\nفياريال — إسبانيول\n🏆 🇪🇸 الدوري الإسباني\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5868120"
           }
         ]
+      },
+      "5881206": {
+        "date": "2026-10-31",
+        "home": "أوغسبورغ",
+        "away": "فرايبورغ",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5881207": {
+        "date": "2026-10-31",
+        "home": "باير ليفركوزن",
+        "away": "شتوتغارت",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5881208": {
+        "date": "2026-10-31",
+        "home": "بايرن ميونخ",
+        "away": "بوروسيا دورتموند",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5881209": {
+        "date": "2026-10-31",
+        "home": "بوروسيا مونشنغلادباخ",
+        "away": "بادربورن",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
       },
       "5881211": {
         "date": "2026-10-30",
@@ -2165,17 +2406,37 @@
           }
         ]
       },
+      "5881212": {
+        "date": "2026-10-31",
+        "home": "شالكه 04",
+        "away": "لايبزيغ",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5881214": {
+        "date": "2026-10-31",
+        "home": "فيردر بريمن",
+        "away": "هوفنهايم",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
       "5887666": {
         "date": "2026-10-30",
         "home": "كاسا بيا",
         "away": "سبورتينغ لشبونة",
-        "status": "live",
-        "score": "0 - 1",
+        "status": "finished",
+        "score": "0 - 2",
         "eventKeys": [
           "96f9ea08473733574799",
+          "a6c290a9a429a590ecb5",
           "3cbb3c55f722f0329aca",
           "a3374f6c230c9a1d5b40",
-          "5a897b77926f2d45a8ce"
+          "5a897b77926f2d45a8ce",
+          "aef1a402b7b859a56b26"
         ],
         "pending": [
           {
@@ -2197,8 +2458,38 @@
           {
             "key": "event:5a897b77926f2d45a8ce",
             "text": "🟨 بطاقة صفراء\n\nكاسا بيا — سبورتينغ لشبونة\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 29'\n👤 سيلاس انديرسين\n🏳️ سبورتينغ لشبونة\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5887666"
+          },
+          {
+            "key": "event:a6c290a9a429a590ecb5",
+            "text": "⚽ غوووووول!\n\nكاسا بيا — سبورتينغ لشبونة\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 90 + 4'\n👤 جني كاتامو\n🎯 تمريرة حاسمة: إفان فرسنيدا\n🏳️ سبورتينغ لشبونة\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5887666"
+          },
+          {
+            "key": "event:aef1a402b7b859a56b26",
+            "text": "🟨 بطاقة صفراء\n\nكاسا بيا — سبورتينغ لشبونة\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 90 + 3'\n👤 ماكسي أراوجو\n🏳️ سبورتينغ لشبونة\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5887666"
+          },
+          {
+            "key": "finish:0 - 2",
+            "text": "🏁 نهاية المباراة\n\nكاسا بيا — سبورتينغ لشبونة\n🏆 🇵🇹 الدوري البرتغالي\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5887666"
           }
         ]
+      },
+      "5887669": {
+        "date": "2026-10-31",
+        "home": "موريرينسي",
+        "away": "استريلا دا أمادورا",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5887670": {
+        "date": "2026-10-31",
+        "home": "نادي بورتو",
+        "away": "يشطوريل",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
       },
       "5904790": {
         "date": "2026-10-30",
@@ -2258,6 +2549,33 @@
           }
         ]
       },
+      "5904791": {
+        "date": "2026-10-31",
+        "home": "فنربخشة",
+        "away": "غوزتيبي",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5904792": {
+        "date": "2026-10-31",
+        "home": "قوجالي سبور",
+        "away": "ريزا سبور",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5904793": {
+        "date": "2026-10-31",
+        "home": "ارزروم سبور",
+        "away": "تشوروم",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
       "5952290": {
         "date": "2026-10-30",
         "home": "الشحانية",
@@ -2308,6 +2626,24 @@
           }
         ]
       },
+      "5952291": {
+        "date": "2026-10-31",
+        "home": "الدحيل",
+        "away": "الوكرة",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5952292": {
+        "date": "2026-10-31",
+        "home": "السيلية",
+        "away": "لوسيل",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
       "5952293": {
         "date": "2026-10-30",
         "home": "الغرافة",
@@ -2340,6 +2676,15 @@
             "text": "🏁 نهاية المباراة\n\nالغرافة — قطر\n🏆 🇶🇦 الدوري القطري\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952293"
           }
         ]
+      },
+      "5952294": {
+        "date": "2026-10-31",
+        "home": "العربي",
+        "away": "الريان",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
       },
       "5952295": {
         "date": "2026-10-30",
@@ -2408,15 +2753,6 @@
             "text": "🏁 نهاية المباراة\n\nالسد — الشمال\n🏆 🇶🇦 الدوري القطري\n📊 4 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952295"
           }
         ]
-      },
-      "5970144": {
-        "date": "2026-10-27",
-        "home": "أبها",
-        "away": "الفيصلي",
-        "status": "finished",
-        "score": "0 - 1",
-        "eventKeys": [],
-        "pending": []
       },
       "5970182": {
         "date": "2026-10-30",
@@ -2497,6 +2833,24 @@
             "text": "🏁 نهاية المباراة\n\nالدرعية — نيوم\n🏆 🇸🇦 الدوري السعودي\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5970184"
           }
         ]
+      },
+      "5970187": {
+        "date": "2026-10-31",
+        "home": "الفيحاء",
+        "away": "الفيصلي",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5970189": {
+        "date": "2026-10-31",
+        "home": "الهلال",
+        "away": "الفتح",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
       },
       "5970191": {
         "date": "2026-10-29",
@@ -2805,12 +3159,30 @@
           }
         ]
       },
-      "5989856": {
-        "date": "2026-10-27",
-        "home": "الاتحاد الرياضي لبسكرة",
-        "away": "مولودية الجزائر",
-        "status": "finished",
-        "score": "0 - 1",
+      "5970196": {
+        "date": "2026-10-31",
+        "home": "التعاون",
+        "away": "الاتفاق",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5989862": {
+        "date": "2026-10-31",
+        "home": "الرويسات",
+        "away": "النجم الرياضي لبن عكنون",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5989864": {
+        "date": "2026-10-31",
+        "home": "النادي الرياضي القسنطيني",
+        "away": "اتحاد الجزائر",
+        "status": "scheduled",
+        "score": "0 - 0",
         "eventKeys": [],
         "pending": []
       },
@@ -2868,6 +3240,15 @@
           }
         ]
       },
+      "5989867": {
+        "date": "2026-10-31",
+        "home": "مولودية الجزائر",
+        "away": "اتحاد خنشلة",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
       "5989869": {
         "date": "2026-10-30",
         "home": "جمعية أولمبي الشلف",
@@ -2916,6 +3297,78 @@
             "text": "🏁 نهاية المباراة\n\nجمعية أولمبي الشلف — الوفاق الرياضي السطايفي\n🏆 🇩🇿 الدوري الجزائري\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989869"
           }
         ]
+      },
+      "5989878": {
+        "date": "2026-10-31",
+        "home": "الرويسات",
+        "away": "شباب بلوزداد",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5989879": {
+        "date": "2026-10-31",
+        "home": "النادي الرياضي القسنطيني",
+        "away": "النجم الرياضي لبن عكنون",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5989880": {
+        "date": "2026-10-31",
+        "home": "مولودية وهران",
+        "away": "شبيبة الساورة",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5989881": {
+        "date": "2026-10-31",
+        "home": "شبيبة القبائل",
+        "away": "اتحاد الجزائر",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5989882": {
+        "date": "2026-10-31",
+        "home": "مولودية الجزائر",
+        "away": "أولمبيك أقبو",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5989883": {
+        "date": "2026-10-31",
+        "home": "شباب تموشنت",
+        "away": "شبيبة البليار",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5989884": {
+        "date": "2026-10-31",
+        "home": "جمعية أولمبي الشلف",
+        "away": "اتحاد خنشلة",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5989885": {
+        "date": "2026-10-31",
+        "home": "الوفاق الرياضي السطايفي",
+        "away": "الاتحاد الرياضي لبسكرة",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
       },
       "5996752": {
         "date": "2026-10-28",
@@ -3280,56 +3733,29 @@
           }
         ]
       },
-      "6049992": {
-        "date": "2026-10-27",
-        "home": "دايجيون هانا سيتيزين",
-        "away": "فيسسيل كوب",
-        "status": "finished",
-        "score": "0 - 1",
+      "5996759": {
+        "date": "2026-10-31",
+        "home": "أبو قير للأسمدة",
+        "away": "غزل المحلة",
+        "status": "scheduled",
+        "score": "0 - 0",
         "eventKeys": [],
         "pending": []
       },
-      "6049993": {
-        "date": "2026-10-27",
-        "home": "جوهور دارول تازيم",
-        "away": "بورت إف سي",
-        "status": "finished",
-        "score": "3 - 0",
+      "5996760": {
+        "date": "2026-10-31",
+        "home": "سيراميكا كليوباترا",
+        "away": "زد",
+        "status": "scheduled",
+        "score": "0 - 0",
         "eventKeys": [],
         "pending": []
       },
-      "6049994": {
-        "date": "2026-10-27",
-        "home": "كيوتو سانغا إف سي",
-        "away": "نيوكاستل جيتس",
-        "status": "finished",
-        "score": "5 - 2",
-        "eventKeys": [],
-        "pending": []
-      },
-      "6049995": {
-        "date": "2026-10-27",
-        "home": "شانغاي بورت",
-        "away": "كونغ ان ها نوي",
-        "status": "finished",
-        "score": "2 - 3",
-        "eventKeys": [],
-        "pending": []
-      },
-      "6049996": {
-        "date": "2026-10-27",
-        "home": "بايجينغ غووان",
-        "away": "جيونبوك هيونداي موتورس إف سي",
-        "status": "finished",
-        "score": "2 - 2",
-        "eventKeys": [],
-        "pending": []
-      },
-      "6049997": {
-        "date": "2026-10-27",
-        "home": "راتشابوري إف سي",
-        "away": "كاشيوا رييسول",
-        "status": "finished",
+      "5996761": {
+        "date": "2026-10-31",
+        "home": "بتروجت",
+        "away": "سموحة",
+        "status": "scheduled",
         "score": "0 - 0",
         "eventKeys": [],
         "pending": []
@@ -3358,35 +3784,6 @@
           "fdb3745df2ed6bf903b3",
           "3a1433d89dbb581b7d55",
           "bb323b457c3c89ad55c0"
-        ],
-        "pending": []
-      },
-      "6050086": {
-        "date": "2026-10-27",
-        "home": "شاباب ال-اهلي دوباي إف سي",
-        "away": "يستيغلال",
-        "status": "finished",
-        "score": "2 - 0",
-        "eventKeys": [],
-        "pending": []
-      },
-      "6050087": {
-        "date": "2026-10-27",
-        "home": "الشمال",
-        "away": "الهلال",
-        "status": "finished",
-        "score": "3 - 1",
-        "eventKeys": [
-          "51f59c6537092059cdd1",
-          "79d2aaace6a606e1368a",
-          "4d40659299aff5f9c7f3",
-          "691575b3ec05184097b2",
-          "f0b466ef083f9c2c6580",
-          "ed6b4685d31a4ae76e5f",
-          "e6085ee3acefbf8be067",
-          "c75edd94c75acebc4a6b",
-          "0227dc6d521229cdb292",
-          "82576a3e453c1f6db0c6"
         ],
         "pending": []
       },
@@ -3760,31 +4157,6 @@
             "text": "🏁 نهاية المباراة\n\nالفيصلي — التعاون\n🏆 دوري الاتحاد الآسيوي الأبطال توو ك\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054498"
           }
         ]
-      },
-      "6054512": {
-        "date": "2026-10-27",
-        "home": "ال-سيب",
-        "away": "ياست بينغال إف سي",
-        "status": "finished",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
-      },
-      "6054513": {
-        "date": "2026-10-27",
-        "home": "ال شورتا",
-        "away": "ال-هوسساين سك",
-        "status": "finished",
-        "score": "1 - 1",
-        "eventKeys": [
-          "714180448c4c3fb88178",
-          "cbeac5656c408017e7b1",
-          "c4f7bc083fc5fca48ca3",
-          "b15264448c70caaadfea",
-          "2b3124d442d4b14c1866",
-          "fdf6811be2b99d69fc9a"
-        ],
-        "pending": []
       },
       "6054594": {
         "date": "2026-10-28",
@@ -4338,15 +4710,6 @@
           }
         ]
       },
-      "6106091": {
-        "date": "2026-10-27",
-        "home": "بانسيررايكوس إف سي",
-        "away": "نيكي فولو",
-        "status": "finished",
-        "score": "0 - 1",
-        "eventKeys": [],
-        "pending": []
-      },
       "6106092": {
         "date": "2026-10-28",
         "home": "باوك ثيسسالونيكي",
@@ -4474,40 +4837,6 @@
           {
             "key": "finish:1 - 3",
             "text": "🏁 نهاية المباراة\n\nنفك فولوس — اتروميتوس\n🏆 🇬🇷 كأس اليونان\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6106093"
-          }
-        ]
-      },
-      "6162736": {
-        "date": "2026-10-27",
-        "home": "بوروسيا مونشنغلادباخ",
-        "away": "كارلسروهير سك",
-        "status": "finished",
-        "score": "2 - 0",
-        "eventKeys": [
-          "913f2ecb3abaee48020b",
-          "ef2f54db50e9b092a625",
-          "5f95779546edc0ecf816"
-        ],
-        "pending": [
-          {
-            "key": "start:1 - 0",
-            "text": "🔴 بداية المباراة\n\nبوروسيا مونشنغلادباخ — كارلسروهير سك\n🏆 🇩🇪 كأس ألمانيا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162736"
-          },
-          {
-            "key": "event:913f2ecb3abaee48020b",
-            "text": "⚽ غوووووول!\n\nبوروسيا مونشنغلادباخ — كارلسروهير سك\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 7'\n👤 روبين هاك\n🎯 تمريرة حاسمة: جوسيف سكالي\n🏳️ بوروسيا مونشنغلادباخ\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162736"
-          },
-          {
-            "key": "event:ef2f54db50e9b092a625",
-            "text": "⚽ غوووووول!\n\nبوروسيا مونشنغلادباخ — نادي كارلسروه\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 49'\n👤 لوكاس أولريخ\n🎯 تمريرة حاسمة: روبين هاك\n🏳️ بوروسيا مونشنغلادباخ\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162736"
-          },
-          {
-            "key": "event:5f95779546edc0ecf816",
-            "text": "🟥 بطاقة حمراء\n\nبوروسيا مونشنغلادباخ — نادي كارلسروه\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 39'\n👤 فيليبب ساندير\n🏳️ بوروسيا مونشنغلادباخ\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162736"
-          },
-          {
-            "key": "finish:2 - 0",
-            "text": "🏁 نهاية المباراة\n\nبوروسيا مونشنغلادباخ — نادي كارلسروه\n🏆 🇩🇪 كأس ألمانيا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162736"
           }
         ]
       },
@@ -4651,187 +4980,6 @@
           }
         ]
       },
-      "6162739": {
-        "date": "2026-10-27",
-        "home": "بوتشوم",
-        "away": "ماينز 05",
-        "status": "finished",
-        "score": "2 - 0",
-        "eventKeys": [],
-        "pending": []
-      },
-      "6162740": {
-        "date": "2026-10-27",
-        "home": "بوروسيا دورتموند",
-        "away": "فيردر بريمن",
-        "status": "finished",
-        "score": "3 - 2",
-        "eventKeys": [
-          "743df0efe2424b310c22",
-          "72eb378cc0ae6acc6e9a",
-          "b3c4272fd7413dd30169",
-          "37da693e00fe1b1ae022",
-          "63d8c347cb808cb710bb",
-          "9c22aa84e851db8ce7b9",
-          "11f11c170281979a762e",
-          "62f7812c5da6ba18df6f",
-          "cdfb5fe7cdc55977b508"
-        ],
-        "pending": [
-          {
-            "key": "start:0 - 0",
-            "text": "🔴 بداية المباراة\n\nبوروسيا دورتموند — فيردر بريمن\n🏆 🇩🇪 كأس ألمانيا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162740"
-          },
-          {
-            "key": "event:743df0efe2424b310c22",
-            "text": "⚽ غوووووول!\n\nبوروسيا دورتموند — فيردر بريمن\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 6'\n👤 سرهو غيراسي\n🎯 تمريرة حاسمة: جوليان ريرسون\n🏳️ بوروسيا دورتموند\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162740"
-          },
-          {
-            "key": "event:72eb378cc0ae6acc6e9a",
-            "text": "⚽ غوووووول!\n\nبوروسيا دورتموند — فيردر بريمن\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 17'\n👤 كارناي شوكوميكا\n🎯 تمريرة حاسمة: جوبي بلينجهام\n🏳️ بوروسيا دورتموند\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162740"
-          },
-          {
-            "key": "event:b3c4272fd7413dd30169",
-            "text": "⚽🥅 غول من ضربة جزاء!\n\nبوروسيا دورتموند — فيردر بريمن\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 65'\n👤 نيكلاس فولكروغ\n🏳️ فيردر بريمن\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162740"
-          },
-          {
-            "key": "event:37da693e00fe1b1ae022",
-            "text": "⚽ غوووووول!\n\nبوروسيا دورتموند — فيردر بريمن\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 68'\n👤 نيكلاس فولكروغ\n🎯 تمريرة حاسمة: يوري ريجير\n🏳️ فيردر بريمن\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162740"
-          },
-          {
-            "key": "event:63d8c347cb808cb710bb",
-            "text": "⚽ غوووووول!\n\nبوروسيا دورتموند — فيردر بريمن\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 90 + 3'\n👤 مارسل سابيتسر\n🏳️ بوروسيا دورتموند\n📊 3 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162740"
-          },
-          {
-            "key": "event:9c22aa84e851db8ce7b9",
-            "text": "🟨 بطاقة صفراء\n\nبوروسيا دورتموند — فيردر بريمن\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 24'\n👤 اموس بيبير\n🏳️ فيردر بريمن\n📊 3 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162740"
-          },
-          {
-            "key": "event:11f11c170281979a762e",
-            "text": "🟨 بطاقة صفراء\n\nبوروسيا دورتموند — فيردر بريمن\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 49'\n👤 جوي فيرمان\n🏳️ بوروسيا دورتموند\n📊 3 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162740"
-          },
-          {
-            "key": "event:62f7812c5da6ba18df6f",
-            "text": "🟨 بطاقة صفراء\n\nبوروسيا دورتموند — فيردر بريمن\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 57'\n👤 آرثر هنريكي فييرا أرواخو\n🏳️ فيردر بريمن\n📊 3 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162740"
-          },
-          {
-            "key": "event:cdfb5fe7cdc55977b508",
-            "text": "🟨 بطاقة صفراء\n\nبوروسيا دورتموند — فيردر بريمن\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 64'\n👤 جوليان ريرسون\n🏳️ بوروسيا دورتموند\n📊 3 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162740"
-          },
-          {
-            "key": "finish:3 - 2",
-            "text": "🏁 نهاية المباراة\n\nبوروسيا دورتموند — فيردر بريمن\n🏆 🇩🇪 كأس ألمانيا\n📊 3 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162740"
-          }
-        ]
-      },
-      "6162741": {
-        "date": "2026-10-27",
-        "home": "إلفيرسبرغ",
-        "away": "دارمستادت",
-        "status": "finished",
-        "score": "0 - 2",
-        "eventKeys": [
-          "52a79562bef3342503e5",
-          "e06ec12330cfd6f8cd2f",
-          "1685b6f9ef081753178c",
-          "a8f4fdd11a329d42fd26",
-          "b37629ae27db57f30b26"
-        ],
-        "pending": [
-          {
-            "key": "start:0 - 1",
-            "text": "🔴 بداية المباراة\n\nإلفيرسبرغ — دارمستادت\n🏆 🇩🇪 كأس ألمانيا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162741"
-          },
-          {
-            "key": "event:52a79562bef3342503e5",
-            "text": "⚽ غوووووول!\n\nإلفيرسبرغ — دارمستادت\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 6'\n👤 لارس كيهل\n🏳️ دارمستادت\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162741"
-          },
-          {
-            "key": "event:e06ec12330cfd6f8cd2f",
-            "text": "⚽ غوووووول!\n\nإلفيرسبرغ — دارمشتات\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 56'\n👤 ميلان سميت\n🎯 تمريرة حاسمة: لانس دويجفيستيجن\n🏳️ دارمشتات\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162741"
-          },
-          {
-            "key": "event:1685b6f9ef081753178c",
-            "text": "🟨 بطاقة صفراء\n\nإلفيرسبرغ — دارمشتات\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 54'\n👤 ميلان سميت\n🏳️ دارمشتات\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162741"
-          },
-          {
-            "key": "event:a8f4fdd11a329d42fd26",
-            "text": "🟨 بطاقة صفراء\n\nإلفيرسبرغ — دارمشتات\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 72'\n👤 راؤول بيترتا\n🏳️ دارمشتات\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162741"
-          },
-          {
-            "key": "event:b37629ae27db57f30b26",
-            "text": "🟨 بطاقة صفراء\n\nإلفيرسبرغ — دارمشتات\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 90 + 3'\n👤 لاسي غونثر\n🏳️ إلفيرسبرغ\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162741"
-          },
-          {
-            "key": "finish:0 - 2",
-            "text": "🏁 نهاية المباراة\n\nإلفيرسبرغ — دارمشتات\n🏆 🇩🇪 كأس ألمانيا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162741"
-          }
-        ]
-      },
-      "6162742": {
-        "date": "2026-10-27",
-        "home": "كولون",
-        "away": "يونيون برلين",
-        "status": "finished",
-        "score": "5 - 0",
-        "eventKeys": [
-          "5fb4bccb2cff6415b4aa",
-          "6ccf6babe1b850bf44c0",
-          "9080f5011b1c1c960f7c",
-          "9884cfc77ae8c5bc1345",
-          "032b758b0dde8b41513c",
-          "d2875c627d3cb2092143",
-          "8d2e40a7cae77ac872c9",
-          "6bbe46c3ecd889b39e46",
-          "218c57fc58512407a021"
-        ],
-        "pending": [
-          {
-            "key": "start:0 - 0",
-            "text": "🔴 بداية المباراة\n\nكولون — يونيون برلين\n🏆 🇩🇪 كأس ألمانيا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162742"
-          },
-          {
-            "key": "event:5fb4bccb2cff6415b4aa",
-            "text": "⚽ غوووووول!\n\nكولون — يونيون برلين\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 32'\n👤 صايد المالا\n🎯 تمريرة حاسمة: لينتون مانا\n🏳️ كولون\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162742"
-          },
-          {
-            "key": "event:6ccf6babe1b850bf44c0",
-            "text": "⚽ غوووووول!\n\nكولون — يونيون برلين\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 51'\n👤 لينتون مانا\n🎯 تمريرة حاسمة: صايد المالا\n🏳️ كولون\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162742"
-          },
-          {
-            "key": "event:9080f5011b1c1c960f7c",
-            "text": "⚽ غوووووول!\n\nكولون — يونيون برلين\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 60'\n👤 صايد المالا\n🎯 تمريرة حاسمة: ماريوس بولتير\n🏳️ كولون\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162742"
-          },
-          {
-            "key": "event:9884cfc77ae8c5bc1345",
-            "text": "⚽ غوووووول!\n\nكولون — يونيون برلين\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 78'\n👤 يساك جوهاننيسسون\n🎯 تمريرة حاسمة: ماريوس بولتير\n🏳️ كولون\n📊 4 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162742"
-          },
-          {
-            "key": "event:032b758b0dde8b41513c",
-            "text": "⚽ غوووووول!\n\nكولون — يونيون برلين\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 88'\n👤 سيباستيان سيبولونسين\n🎯 تمريرة حاسمة: رايغان هيسكيي\n🏳️ كولون\n📊 5 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162742"
-          },
-          {
-            "key": "event:d2875c627d3cb2092143",
-            "text": "🟨 بطاقة صفراء\n\nكولون — يونيون برلين\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 49'\n👤 ليوبولد كويرفلد\n🏳️ يونيون برلين\n📊 5 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162742"
-          },
-          {
-            "key": "event:8d2e40a7cae77ac872c9",
-            "text": "🟨 بطاقة صفراء\n\nكولون — يونيون برلين\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 77'\n👤 مارين لجوبيسيس\n🏳️ يونيون برلين\n📊 5 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162742"
-          },
-          {
-            "key": "event:6bbe46c3ecd889b39e46",
-            "text": "🟨 بطاقة صفراء\n\nكولون — يونيون برلين\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 84'\n👤 سيباستيان سيبولونسين\n🏳️ كولون\n📊 5 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162742"
-          },
-          {
-            "key": "event:218c57fc58512407a021",
-            "text": "🟨 بطاقة صفراء\n\nكولون — يونيون برلين\n🏆 🇩🇪 كأس ألمانيا\n⏱️ 90'\n👤 ليفان بوركو\n🏳️ يونيون برلين\n📊 5 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162742"
-          },
-          {
-            "key": "finish:5 - 0",
-            "text": "🏁 نهاية المباراة\n\nكولون — يونيون برلين\n🏆 🇩🇪 كأس ألمانيا\n📊 5 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162742"
-          }
-        ]
-      },
       "6162743": {
         "date": "2026-10-28",
         "home": "فرايبورغ",
@@ -4900,24 +5048,6 @@
             "text": "🏁 نهاية المباراة\n\nفرايبورغ — وولفسبورغ\n🏆 🇩🇪 كأس ألمانيا\n📊 3 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162743"
           }
         ]
-      },
-      "6162744": {
-        "date": "2026-10-27",
-        "home": "سوننينهوف غروسساسباتش",
-        "away": "أوغسبورغ",
-        "status": "finished",
-        "score": "2 - 4",
-        "eventKeys": [],
-        "pending": []
-      },
-      "6162745": {
-        "date": "2026-10-27",
-        "home": "هامبورغ",
-        "away": "آينتراخت فرانكفورت",
-        "status": "finished",
-        "score": "1 - 3",
-        "eventKeys": [],
-        "pending": []
       },
       "6162746": {
         "date": "2026-10-28",
@@ -5134,15 +5264,6 @@
           }
         ]
       },
-      "6162750": {
-        "date": "2026-10-27",
-        "home": "رو يسسين",
-        "away": "لايبزيغ",
-        "status": "finished",
-        "score": "1 - 2",
-        "eventKeys": [],
-        "pending": []
-      },
       "6162751": {
         "date": "2026-10-28",
         "home": "دينامو دريسدين",
@@ -5204,60 +5325,6 @@
           {
             "key": "finish:2 - 0",
             "text": "🏁 نهاية المباراة\n\nدينامو دريسدين — شالكه 04\n🏆 🇩🇪 كأس ألمانيا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6162751"
-          }
-        ]
-      },
-      "6176260": {
-        "date": "2026-10-27",
-        "home": "استيراس تريبوليس",
-        "away": "كيفيسيا إف سي",
-        "status": "finished",
-        "score": "0 - 2",
-        "eventKeys": [],
-        "pending": []
-      },
-      "6275367": {
-        "date": "2026-10-27",
-        "home": "فليتوود تاون",
-        "away": "أرسنال",
-        "status": "finished",
-        "score": "1 - 1",
-        "eventKeys": [
-          "f3717fa92dabd449d5e6",
-          "6c309205b170bee8c6ba",
-          "041bba9720ff4df6338d",
-          "eb122603ec313911a8db",
-          "e3ee8f14c3815c1e49d1",
-          "442268ea3a8b3af5ced5"
-        ],
-        "pending": [
-          {
-            "key": "event:f3717fa92dabd449d5e6",
-            "text": "⚽ غوووووول!\n\nفليتوود تاون — أرسنال\n🏆 🏴 كأس الرابطة الإنجليزية\n⏱️ 21'\n👤 اارون لوبالو-بي\n🎯 تمريرة حاسمة: هارريسون نيال\n🏳️ فليتوود تاون\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6275367"
-          },
-          {
-            "key": "event:6c309205b170bee8c6ba",
-            "text": "⚽ غوووووول!\n\nفليتوود تاون — أرسنال\n🏆 🏴 كأس الرابطة الإنجليزية\n⏱️ 50'\n👤 فيكتور غيوكرس\n🏳️ أرسنال\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6275367"
-          },
-          {
-            "key": "event:041bba9720ff4df6338d",
-            "text": "🟨 بطاقة صفراء\n\nفليتوود تاون — أرسنال\n🏆 🏴 كأس الرابطة الإنجليزية\n⏱️ 54'\n👤 كريسبين مكليان\n🏳️ فليتوود تاون\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6275367"
-          },
-          {
-            "key": "event:eb122603ec313911a8db",
-            "text": "🟨 بطاقة صفراء\n\nفليتوود تاون — أرسنال\n🏆 🏴 كأس الرابطة الإنجليزية\n⏱️ 74'\n👤 جاك باتتي\n🏳️ فليتوود تاون\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6275367"
-          },
-          {
-            "key": "event:e3ee8f14c3815c1e49d1",
-            "text": "🟥 بطاقة حمراء\n\nفليتوود تاون — أرسنال\n🏆 🏴 كأس الرابطة الإنجليزية\n⏱️ 85'\n👤 ماكس دومان\n🏳️ أرسنال\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6275367"
-          },
-          {
-            "key": "event:442268ea3a8b3af5ced5",
-            "text": "🟨 بطاقة صفراء\n\nفليتوود تاون — أرسنال\n🏆 🏴 كأس الرابطة الإنجليزية\n⏱️ 86'\n👤 أندي كانون\n🏳️ فليتوود تاون\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6275367"
-          },
-          {
-            "key": "finish:1 - 1",
-            "text": "🏁 نهاية المباراة\n\nفليتوود تاون — أرسنال\n🏆 🏴 كأس الرابطة الإنجليزية\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6275367"
           }
         ]
       },
@@ -5501,75 +5568,6 @@
           {
             "key": "finish:1 - 1",
             "text": "🏁 نهاية المباراة\n\nليفربول — تشيلسي\n🏆 🏴 كأس الرابطة الإنجليزية\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6275371"
-          }
-        ]
-      },
-      "6275372": {
-        "date": "2026-10-27",
-        "home": "برادفورد سيتي",
-        "away": "بيتيربوروغ يونايتد",
-        "status": "finished",
-        "score": "2 - 0",
-        "eventKeys": [
-          "6433a7b769a018d499f1",
-          "4540099302191bbae9cc",
-          "23d2bcea7cff0eb525ec",
-          "7e5672bb97beb1a761e5",
-          "a0e9ceee1ca33859c28b",
-          "e8d6e42564bd5f2ae7d9",
-          "b3173c045f1d1b103733",
-          "39c3a5ac3a4202648353",
-          "e8b6d6fd9c27ac7c4735",
-          "db97952f3d636c651737"
-        ],
-        "pending": [
-          {
-            "key": "start:0 - 0",
-            "text": "🔴 بداية المباراة\n\nبرادفورد سيتي — بيتيربوروغ يونايتد\n🏆 🏴 كأس الرابطة الإنجليزية\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6275372"
-          },
-          {
-            "key": "event:23d2bcea7cff0eb525ec",
-            "text": "🟨 بطاقة صفراء\n\nبرادفورد سيتي — بيتيربوروغ يونايتد\n🏆 🏴 كأس الرابطة الإنجليزية\n⏱️ 5'\n👤 ماكاولاي جيلليسفيي\n🏳️ برادفورد سيتي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6275372"
-          },
-          {
-            "key": "event:6433a7b769a018d499f1",
-            "text": "⚽ غوووووول!\n\nبرادفورد سيتي — بيتيربوروغ يونايتد\n🏆 🏴 كأس الرابطة الإنجليزية\n⏱️ 13'\n👤 ماكاولاي جيلليسفيي\n🎯 تمريرة حاسمة: كالوم كونولي\n🏳️ برادفورد سيتي\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6275372"
-          },
-          {
-            "key": "event:4540099302191bbae9cc",
-            "text": "⚽ غوووووول!\n\nبرادفورد سيتي — بيتيربوروغ يونايتد\n🏆 🏴 كأس الرابطة الإنجليزية\n⏱️ 67'\n👤 آدم فيليبس\n🎯 تمريرة حاسمة: جيك بيسلي\n🏳️ برادفورد سيتي\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6275372"
-          },
-          {
-            "key": "event:7e5672bb97beb1a761e5",
-            "text": "🟨 بطاقة صفراء\n\nبرادفورد سيتي — بيتيربوروغ يونايتد\n🏆 🏴 كأس الرابطة الإنجليزية\n⏱️ 20'\n👤 ريس ويلتش\n🏳️ برادفورد سيتي\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6275372"
-          },
-          {
-            "key": "event:a0e9ceee1ca33859c28b",
-            "text": "🟨 بطاقة صفراء\n\nبرادفورد سيتي — بيتيربوروغ يونايتد\n🏆 🏴 كأس الرابطة الإنجليزية\n⏱️ 28'\n👤 جورج لابسلي\n🏳️ برادفورد سيتي\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6275372"
-          },
-          {
-            "key": "event:e8d6e42564bd5f2ae7d9",
-            "text": "🟨 بطاقة صفراء\n\nبرادفورد سيتي — بيتيربوروغ يونايتد\n🏆 🏴 كأس الرابطة الإنجليزية\n⏱️ 31'\n👤 بوببي بوينتون\n🏳️ برادفورد سيتي\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6275372"
-          },
-          {
-            "key": "event:b3173c045f1d1b103733",
-            "text": "🟨 بطاقة صفراء\n\nبرادفورد سيتي — بيتيربوروغ يونايتد\n🏆 🏴 كأس الرابطة الإنجليزية\n⏱️ 34'\n👤 كالوم كونولي\n🏳️ برادفورد سيتي\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6275372"
-          },
-          {
-            "key": "event:39c3a5ac3a4202648353",
-            "text": "🟨 بطاقة صفراء\n\nبرادفورد سيتي — بيتيربوروغ يونايتد\n🏆 🏴 كأس الرابطة الإنجليزية\n⏱️ 59'\n👤 لوككا ميندونكا\n🏳️ بيتيربوروغ يونايتد\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6275372"
-          },
-          {
-            "key": "event:e8b6d6fd9c27ac7c4735",
-            "text": "🟨 بطاقة صفراء\n\nبرادفورد سيتي — بيتيربوروغ يونايتد\n🏆 🏴 كأس الرابطة الإنجليزية\n⏱️ 73'\n👤 هارليي ميللس\n🏳️ بيتيربوروغ يونايتد\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6275372"
-          },
-          {
-            "key": "event:db97952f3d636c651737",
-            "text": "🟨 بطاقة صفراء\n\nبرادفورد سيتي — بيتيربوروغ يونايتد\n🏆 🏴 كأس الرابطة الإنجليزية\n⏱️ 86'\n👤 كيران مورغان\n🏳️ برادفورد سيتي\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6275372"
-          },
-          {
-            "key": "finish:2 - 0",
-            "text": "🏁 نهاية المباراة\n\nبرادفورد سيتي — بيتيربوروغ يونايتد\n🏆 🏴 كأس الرابطة الإنجليزية\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6275372"
           }
         ]
       },
@@ -5886,82 +5884,6 @@
           }
         ]
       },
-      "6321637": {
-        "date": "2026-10-27",
-        "home": "إف سي ايندهوفين",
-        "away": "إف سي فوليندام",
-        "status": "finished",
-        "score": "5 - 3",
-        "eventKeys": [
-          "9954852174162f155450",
-          "2392a075d909faa5df1e",
-          "6a18c111eda3056b2b96",
-          "fe1019f3872b88674860",
-          "79dd6196aa3e80e3b3be",
-          "a879424933e823b74fd4",
-          "6f01ece3ac790aef3114",
-          "1aff246956f28be84b27"
-        ],
-        "pending": []
-      },
-      "6321638": {
-        "date": "2026-10-27",
-        "home": "هيلموند سبورت",
-        "away": "ويلم الثاني",
-        "status": "finished",
-        "score": "3 - 4",
-        "eventKeys": [
-          "9b8b773a9cf1c1e3de35",
-          "f931a290a5d526decdef",
-          "a52a663218386ff1213e",
-          "57b20cfd303a6d7ab571",
-          "7542654728e5044aef98",
-          "6446ee2972100e9c7911",
-          "841e09f85bfa0711ea87",
-          "fe13c78f00b466d78327"
-        ],
-        "pending": []
-      },
-      "6321639": {
-        "date": "2026-10-27",
-        "home": "كونينكليجك هفك",
-        "away": "غو ايد ايغلز",
-        "status": "finished",
-        "score": "0 - 5",
-        "eventKeys": [
-          "05aa76d24b1e51a0182c",
-          "fb4ec4c7b9533262ee69",
-          "9c70d201c74466202a02",
-          "d87afd4f2acd7bb19f3c",
-          "adcea6fa27a4fba470c5"
-        ],
-        "pending": [
-          {
-            "key": "event:05aa76d24b1e51a0182c",
-            "text": "⚽ غوووووول!\n\nكونينكليجك هفك — غو ايد ايغلز\n🏆 🇳🇱 كأس هولندا (KNVB)\n⏱️ 32'\n👤 ملي مولنستين\n🏳️ غو ايد ايغلز\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6321639"
-          },
-          {
-            "key": "event:fb4ec4c7b9533262ee69",
-            "text": "⚽ غوووووول!\n\nكونينكليجك هفك — غو ايد ايغلز\n🏆 🇳🇱 كأس هولندا (KNVB)\n⏱️ 43'\n👤 وسكار سييرا سيفيرتسين\n🏳️ غو ايد ايغلز\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6321639"
-          },
-          {
-            "key": "event:9c70d201c74466202a02",
-            "text": "⚽ غوووووول!\n\nكونينكليجك هفك — غو ايد ايغلز\n🏆 🇳🇱 كأس هولندا (KNVB)\n⏱️ 63'\n👤 ثيبو بايتين\n🏳️ غو ايد ايغلز\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6321639"
-          },
-          {
-            "key": "event:d87afd4f2acd7bb19f3c",
-            "text": "⚽ غوووووول!\n\nكونينكليجك هفك — غو ايد ايغلز\n🏆 🇳🇱 كأس هولندا (KNVB)\n⏱️ 75'\n👤 جوريس كرامر\n🏳️ غو ايد ايغلز\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6321639"
-          },
-          {
-            "key": "event:adcea6fa27a4fba470c5",
-            "text": "⚽ غوووووول!\n\nكونينكليجك هفك — غو ايد ايغلز\n🏆 🇳🇱 كأس هولندا (KNVB)\n⏱️ 88'\n👤 توماس غالفيز\n🏳️ غو ايد ايغلز\n📊 0 - 5\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6321639"
-          },
-          {
-            "key": "finish:0 - 5",
-            "text": "🏁 نهاية المباراة\n\nكونينكليجك هفك — غو ايد ايغلز\n🏆 🇳🇱 كأس هولندا (KNVB)\n📊 0 - 5\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6321639"
-          }
-        ]
-      },
       "6321640": {
         "date": "2026-10-29",
         "home": "هويك",
@@ -6140,19 +6062,6 @@
           }
         ]
       },
-      "6321645": {
-        "date": "2026-10-27",
-        "home": "كلويتينج",
-        "away": "كامبور",
-        "status": "finished",
-        "score": "0 - 2",
-        "eventKeys": [
-          "74551f081e0b5d055afc",
-          "d12d629ed69427692160",
-          "68f8fd3c86577cd2cb5e"
-        ],
-        "pending": []
-      },
       "6321646": {
         "date": "2026-10-29",
         "home": "ركاف فوليندام",
@@ -6221,57 +6130,6 @@
           }
         ]
       },
-      "6321648": {
-        "date": "2026-10-27",
-        "home": "باريندريتشت",
-        "away": "ركك واالويجك",
-        "status": "finished",
-        "score": "2 - 2",
-        "eventKeys": [
-          "9ac4ba62def55d5b58f7",
-          "29bf1f13790c3d7eb729",
-          "07ae1b01ff4c2fe0ce1f",
-          "b2ca6d5711f338b3faa0"
-        ],
-        "pending": []
-      },
-      "6321649": {
-        "date": "2026-10-27",
-        "home": "تيلستار",
-        "away": "المير سيتي إف سي",
-        "status": "finished",
-        "score": "0 - 2",
-        "eventKeys": [
-          "67fb19333d8feb1b87db",
-          "32d73969cadb3f7304d6"
-        ],
-        "pending": [
-          {
-            "key": "event:67fb19333d8feb1b87db",
-            "text": "⚽ غوووووول!\n\nتيلستار — المير سيتي\n🏆 🇳🇱 كأس هولندا (KNVB)\n⏱️ 62'\n👤 تيون بيجليفيلد\n🏳️ المير سيتي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6321649"
-          },
-          {
-            "key": "event:32d73969cadb3f7304d6",
-            "text": "⚽ غوووووول!\n\nتيلستار — المير سيتي\n🏆 🇳🇱 كأس هولندا (KNVB)\n⏱️ 81'\n👤 جوتشيم ريتميستير فان دي كامب\n🏳️ المير سيتي\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6321649"
-          },
-          {
-            "key": "finish:0 - 2",
-            "text": "🏁 نهاية المباراة\n\nتيلستار — المير سيتي\n🏆 🇳🇱 كأس هولندا (KNVB)\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6321649"
-          }
-        ]
-      },
-      "6321650": {
-        "date": "2026-10-27",
-        "home": "يكسسيلسيور 31",
-        "away": "دن هخ",
-        "status": "finished",
-        "score": "1 - 1",
-        "eventKeys": [
-          "78b52355429bf048a9ac",
-          "4599c9191821a1f9caf2"
-        ],
-        "pending": []
-      },
       "6321651": {
         "date": "2026-10-28",
         "home": "يكسسيلسيور مااسسلويس",
@@ -6298,26 +6156,6 @@
           {
             "key": "finish:0 - 2",
             "text": "🏁 نهاية المباراة\n\nيكسسيلسيور مااسسلويس — هيرينفين\n🏆 🇳🇱 كأس هولندا (KNVB)\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6321651"
-          }
-        ]
-      },
-      "6321652": {
-        "date": "2026-10-27",
-        "home": "رودا جك كيركراد",
-        "away": "دي غراافشاب",
-        "status": "finished",
-        "score": "1 - 0",
-        "eventKeys": [
-          "3b45ecc25b5085704fc8"
-        ],
-        "pending": [
-          {
-            "key": "event:3b45ecc25b5085704fc8",
-            "text": "⚽ غوووووول!\n\nرودا جك كيركراد — دي غراافشاب\n🏆 🇳🇱 كأس هولندا (KNVB)\n⏱️ 84'\n👤 مقران بن تومي\n🏳️ رودا جك كيركراد\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6321652"
-          },
-          {
-            "key": "finish:1 - 0",
-            "text": "🏁 نهاية المباراة\n\nرودا جك كيركراد — دي غراافشاب\n🏆 🇳🇱 كأس هولندا (KNVB)\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6321652"
           }
         ]
       },
@@ -6353,37 +6191,6 @@
           {
             "key": "finish:1 - 3",
             "text": "🏁 نهاية المباراة\n\nجوس واتيرغراافسمير — ناك بريدا\n🏆 🇳🇱 كأس هولندا (KNVB)\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6321653"
-          }
-        ]
-      },
-      "6321654": {
-        "date": "2026-10-27",
-        "home": "ريجنسبورغس بويس",
-        "away": "إف سي دين بوش",
-        "status": "finished",
-        "score": "3 - 5",
-        "eventKeys": [
-          "bbf19cced9efbf165cb9",
-          "5599a4086fd7e8d36820",
-          "8a5a37825df73c82acc4",
-          "706956db858ed8713e4f",
-          "f163def600bfea0c9883",
-          "a11fca3dd1a4b88b079f",
-          "6b131c0d6a402f6b437c",
-          "a6ee1f863ed0b4467d7a"
-        ],
-        "pending": [
-          {
-            "key": "event:6b131c0d6a402f6b437c",
-            "text": "⚽ غوووووول!\n\nريجنسبورغس بويس — إف سي دين بوش\n🏆 🇳🇱 كأس هولندا (KNVB)\n⏱️ 83'\n👤 جيففري فورتيس\n🏳️ إف سي دين بوش\n📊 3 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6321654"
-          },
-          {
-            "key": "event:a6ee1f863ed0b4467d7a",
-            "text": "⚽🥅 غول من ضربة جزاء!\n\nريجنسبورغس بويس — إف سي دين بوش\n🏆 🇳🇱 كأس هولندا (KNVB)\n⏱️ 90 + 1'\n👤 ديفون دي كورت\n🏳️ إف سي دين بوش\n📊 3 - 5\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6321654"
-          },
-          {
-            "key": "finish:3 - 5",
-            "text": "🏁 نهاية المباراة\n\nريجنسبورغس بويس — إف سي دين بوش\n🏆 🇳🇱 كأس هولندا (KNVB)\n📊 3 - 5\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6321654"
           }
         ]
       },
@@ -6424,41 +6231,6 @@
           {
             "key": "finish:3 - 2",
             "text": "🏁 نهاية المباراة\n\nجينيمويدين — إف سي دوردريتشت\n🏆 🇳🇱 كأس هولندا (KNVB)\n📊 3 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6321655"
-          }
-        ]
-      },
-      "6386037": {
-        "date": "2026-10-27",
-        "home": "سبورتينغ دي الكازار",
-        "away": "مالقة",
-        "status": "finished",
-        "score": "0 - 3",
-        "eventKeys": [
-          "7b3dbb913445077af91d",
-          "737a44b6f666d5dfa936",
-          "5e584cea318ea24ff7a2",
-          "0c0dbf15bc1859646af3"
-        ],
-        "pending": [
-          {
-            "key": "event:7b3dbb913445077af91d",
-            "text": "⚽ غوووووول!\n\nسبورتينغ دي الكازار — مالقة\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 71'\n👤 تشوبي\n🏳️ مالقة\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386037"
-          },
-          {
-            "key": "event:737a44b6f666d5dfa936",
-            "text": "⚽ غوووووول!\n\nسبورتينغ دي الكازار — مالقة\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 81'\n👤 تشوبي\n🏳️ مالقة\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386037"
-          },
-          {
-            "key": "event:5e584cea318ea24ff7a2",
-            "text": "⚽ غوووووول!\n\nسبورتينغ دي الكازار — مالقة\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 88'\n👤 داني لورنزو\n🏳️ مالقة\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386037"
-          },
-          {
-            "key": "event:0c0dbf15bc1859646af3",
-            "text": "🟥 بطاقة حمراء\n\nسبورتينغ دي الكازار — مالقة\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 78'\n👤 أنطونيو افيليس\n🏳️ سبورتينغ دي الكازار\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386037"
-          },
-          {
-            "key": "finish:0 - 3",
-            "text": "🏁 نهاية المباراة\n\nسبورتينغ دي الكازار — مالقة\n🏆 🇪🇸 كأس ملك إسبانيا\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386037"
           }
         ]
       },
@@ -6518,31 +6290,6 @@
           }
         ]
       },
-      "6386042": {
-        "date": "2026-10-27",
-        "home": "اروسا سك",
-        "away": "بونتيفيدرا",
-        "status": "finished",
-        "score": "2 - 0",
-        "eventKeys": [
-          "c35d422387b486334311",
-          "b8800b5773270864210d"
-        ],
-        "pending": [
-          {
-            "key": "event:c35d422387b486334311",
-            "text": "⚽ غوووووول!\n\nاروسا سك — بونتيفيدرا\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 55'\n👤 غابري بالماس\n🏳️ اروسا سك\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386042"
-          },
-          {
-            "key": "event:b8800b5773270864210d",
-            "text": "⚽ غوووووول!\n\nاروسا سك — بونتيفيدرا\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 66'\n👤 غابري بالماس\n🏳️ اروسا سك\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386042"
-          },
-          {
-            "key": "finish:2 - 0",
-            "text": "🏁 نهاية المباراة\n\nاروسا سك — بونتيفيدرا\n🏆 🇪🇸 كأس ملك إسبانيا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386042"
-          }
-        ]
-      },
       "6386043": {
         "date": "2026-10-29",
         "home": "اتليتيكو كالاتايود",
@@ -6587,62 +6334,6 @@
             "text": "🏁 نهاية المباراة\n\nاتليتيكو كالاتايود — أوساسونا\n🏆 🇪🇸 كأس ملك إسبانيا\n📊 0 - 6\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386043"
           }
         ]
-      },
-      "6386044": {
-        "date": "2026-10-27",
-        "home": "كد اتليتيكو باسو",
-        "away": "كوردوبا",
-        "status": "finished",
-        "score": "3 - 1",
-        "eventKeys": [
-          "f545935f3417aee128e7",
-          "2c155f9f4529aed19ea6",
-          "aad969742c784a3693e1",
-          "4d6d0b475dae1a34712d",
-          "61feb35a6e3958d5d624"
-        ],
-        "pending": [
-          {
-            "key": "event:f545935f3417aee128e7",
-            "text": "⚽ غوووووول!\n\nكد اتليتيكو باسو — قرطبة\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 26'\n👤 يباي سانز\n🏳️ قرطبة\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386044"
-          },
-          {
-            "key": "event:2c155f9f4529aed19ea6",
-            "text": "⚽ غوووووول!\n\nكد اتليتيكو باسو — قرطبة\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 64'\n👤 يفان فيللوسلادا\n🏳️ كد اتليتيكو باسو\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386044"
-          },
-          {
-            "key": "event:aad969742c784a3693e1",
-            "text": "⚽ غوووووول!\n\nكد اتليتيكو باسو — قرطبة\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 76'\n👤 ايثامي بيريرا\n🏳️ كد اتليتيكو باسو\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386044"
-          },
-          {
-            "key": "event:4d6d0b475dae1a34712d",
-            "text": "⚽ غوووووول!\n\nكد اتليتيكو باسو — قرطبة\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 90 + 5'\n👤 ايثامي بيريرا\n🏳️ كد اتليتيكو باسو\n📊 3 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386044"
-          },
-          {
-            "key": "event:61feb35a6e3958d5d624",
-            "text": "🟥 بطاقة حمراء\n\nكد اتليتيكو باسو — قرطبة\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 62'\n👤 إيفان أنيا\n🏳️ قرطبة\n📊 3 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386044"
-          },
-          {
-            "key": "finish:3 - 1",
-            "text": "🏁 نهاية المباراة\n\nكد اتليتيكو باسو — قرطبة\n🏆 🇪🇸 كأس ملك إسبانيا\n📊 3 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386044"
-          }
-        ]
-      },
-      "6386045": {
-        "date": "2026-10-27",
-        "home": "اتليتيكو تورديسيللاس",
-        "away": "كد ميرانديس",
-        "status": "finished",
-        "score": "3 - 3",
-        "eventKeys": [
-          "dd8db7c4af959450037e",
-          "01aec4398575ce37f626",
-          "ff1c6c05f28a0781ba11",
-          "36f411b322d3a42d7fc2",
-          "6382f91d95c3f1ecfcd9",
-          "a91d6bc54348a5e9f872"
-        ],
-        "pending": []
       },
       "6386046": {
         "date": "2026-10-29",
@@ -6694,33 +6385,6 @@
           }
         ]
       },
-      "6386048": {
-        "date": "2026-10-27",
-        "home": "كف كالاموتشا",
-        "away": "سي الأوروبي",
-        "status": "finished",
-        "score": "0 - 3",
-        "eventKeys": [
-          "59d9808c5f02d8c2bf79",
-          "c65e8fcc18dc1e5a7de2",
-          "f7baf9505f4d216b62de"
-        ],
-        "pending": []
-      },
-      "6386049": {
-        "date": "2026-10-27",
-        "home": "كاستيللونينس",
-        "away": "الميريا",
-        "status": "finished",
-        "score": "1 - 2",
-        "eventKeys": [
-          "7bec085ce6a65742121b",
-          "1e59532b08fc7a359fa1",
-          "44079567f4f7a098ba21",
-          "992044e38afed5d2c856"
-        ],
-        "pending": []
-      },
       "6386050": {
         "date": "2026-10-28",
         "home": "كد باداجوز",
@@ -6767,17 +6431,6 @@
             "text": "🏁 نهاية المباراة\n\nسيزا — غرانادا\n🏆 🇪🇸 كأس ملك إسبانيا\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386051"
           }
         ]
-      },
-      "6386052": {
-        "date": "2026-10-27",
-        "home": "سيوداد لوسينا",
-        "away": "رايو ماجاداهوندا",
-        "status": "finished",
-        "score": "0 - 1",
-        "eventKeys": [
-          "6597708780a631d1f55c"
-        ],
-        "pending": []
       },
       "6386053": {
         "date": "2026-10-29",
@@ -6872,15 +6525,6 @@
           }
         ]
       },
-      "6386056": {
-        "date": "2026-10-27",
-        "home": "كد كوارت",
-        "away": "خيرنا",
-        "status": "finished",
-        "score": "0 - 2",
-        "eventKeys": [],
-        "pending": []
-      },
       "6386057": {
         "date": "2026-10-28",
         "home": "ديبورتيفا مينيرا",
@@ -6888,69 +6532,6 @@
         "status": "scheduled",
         "score": "0 - 0",
         "eventKeys": [],
-        "pending": []
-      },
-      "6386058": {
-        "date": "2026-10-27",
-        "home": "دون بينيتو",
-        "away": "كد يكستريمادورا",
-        "status": "finished",
-        "score": "2 - 4",
-        "eventKeys": [
-          "360d3b6dd910442575a8",
-          "c5e9aaf2f09c3a98d663",
-          "b8f55c5a238b5db1d552",
-          "5d0b42e1a35c03d0edc1",
-          "a654a5043928987240c4",
-          "6934f2eb1ca735d09437",
-          "3d433fae4d0fee6ed38c"
-        ],
-        "pending": [
-          {
-            "key": "event:360d3b6dd910442575a8",
-            "text": "⚽ غوووووول!\n\nدون بينيتو — كد يكستريمادورا\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 35'\n👤 غوركا سانتاماريا\n🏳️ دون بينيتو\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386058"
-          },
-          {
-            "key": "event:c5e9aaf2f09c3a98d663",
-            "text": "⚽ غوووووول!\n\nدون بينيتو — كد يكستريمادورا\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 44'\n👤 غوركا سانتاماريا\n🏳️ دون بينيتو\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386058"
-          },
-          {
-            "key": "event:b8f55c5a238b5db1d552",
-            "text": "⚽🥅 غول من ضربة جزاء!\n\nدون بينيتو — كد يكستريمادورا\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 75'\n👤 ديغويتو\n🏳️ كد يكستريمادورا\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386058"
-          },
-          {
-            "key": "event:5d0b42e1a35c03d0edc1",
-            "text": "⚽ غوووووول!\n\nدون بينيتو — كد يكستريمادورا\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 81'\n👤 لويس مورسيللو\n🏳️ كد يكستريمادورا\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386058"
-          },
-          {
-            "key": "event:a654a5043928987240c4",
-            "text": "⚽ غوووووول!\n\nدون بينيتو — كد يكستريمادورا\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 97'\n👤 يكير بورغوس\n🏳️ كد يكستريمادورا\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386058"
-          },
-          {
-            "key": "event:6934f2eb1ca735d09437",
-            "text": "⚽ غوووووول!\n\nدون بينيتو — كد يكستريمادورا\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 121'\n👤 شخص غير محدد من المصدر\n🏳️ كد يكستريمادورا\n📊 2 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386058"
-          },
-          {
-            "key": "event:3d433fae4d0fee6ed38c",
-            "text": "🟥 بطاقة حمراء\n\nدون بينيتو — كد يكستريمادورا\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 90'\n👤 سيسار لليرا\n🏳️ دون بينيتو\n📊 2 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386058"
-          },
-          {
-            "key": "finish:2 - 4",
-            "text": "🏁 نهاية المباراة\n\nدون بينيتو — كد يكستريمادورا\n🏆 🇪🇸 كأس ملك إسبانيا\n📊 2 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386058"
-          }
-        ]
-      },
-      "6386059": {
-        "date": "2026-10-27",
-        "home": "جيمناستيكا سيغوفيانا",
-        "away": "كولتورال ليونيسا",
-        "status": "finished",
-        "score": "0 - 1",
-        "eventKeys": [
-          "4625ced80bcc293dfaab",
-          "782cac72649cec769559",
-          "77cf00f04f4d031ac477"
-        ],
         "pending": []
       },
       "6386060": {
@@ -7085,93 +6666,6 @@
           }
         ]
       },
-      "6386063": {
-        "date": "2026-10-27",
-        "home": "ود للانيرا",
-        "away": "بونفيررادينا",
-        "status": "finished",
-        "score": "1 - 1",
-        "eventKeys": [
-          "2c57186e4bffee24b0df",
-          "c200ad9e95c4fbe3a2e3"
-        ],
-        "pending": []
-      },
-      "6386064": {
-        "date": "2026-10-27",
-        "home": "كد ماناكور",
-        "away": "فياريال",
-        "status": "finished",
-        "score": "0 - 5",
-        "eventKeys": [
-          "bbebfc47f2d1b2423d44",
-          "b70310e038a8bf76f088",
-          "b38fcae0e01d0773418d",
-          "57a07b3faa1073bc6404",
-          "3393b13d769483757304"
-        ],
-        "pending": [
-          {
-            "key": "event:bbebfc47f2d1b2423d44",
-            "text": "⚽ غوووووول!\n\nكد ماناكور — فياريال\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 13'\n👤 ألاساني دياتا\n🏳️ فياريال\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386064"
-          },
-          {
-            "key": "event:b70310e038a8bf76f088",
-            "text": "⚽ غوووووول!\n\nكد ماناكور — فياريال\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 26'\n👤 تاني أولواسايي\n🏳️ فياريال\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386064"
-          },
-          {
-            "key": "event:b38fcae0e01d0773418d",
-            "text": "⚽ غوووووول!\n\nكد ماناكور — فياريال\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 47'\n👤 سرجي كاردونا\n🏳️ فياريال\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386064"
-          },
-          {
-            "key": "event:57a07b3faa1073bc6404",
-            "text": "⚽ غوووووول!\n\nكد ماناكور — فياريال\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 55'\n👤 نيزار ال جميلي\n🏳️ فياريال\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386064"
-          },
-          {
-            "key": "event:3393b13d769483757304",
-            "text": "⚽ غوووووول!\n\nكد ماناكور — فياريال\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 68'\n👤 نيكولاس بيبي\n🏳️ فياريال\n📊 0 - 5\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386064"
-          },
-          {
-            "key": "finish:0 - 5",
-            "text": "🏁 نهاية المباراة\n\nكد ماناكور — فياريال\n🏆 🇪🇸 كأس ملك إسبانيا\n📊 0 - 5\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386064"
-          }
-        ]
-      },
-      "6386065": {
-        "date": "2026-10-27",
-        "home": "سي مانريسا",
-        "away": "سانت اندريو",
-        "status": "finished",
-        "score": "2 - 2",
-        "eventKeys": [
-          "9347200ec339142616bb",
-          "6f796e0fc0827a628f07",
-          "562bebceef88179f6785",
-          "d1e2611650aeead5430f"
-        ],
-        "pending": [
-          {
-            "key": "event:9347200ec339142616bb",
-            "text": "⚽ غوووووول!\n\nسي مانريسا — سانت أندريو (حي)\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 93'\n👤 بابلو اغودين\n🏳️ سانت أندريو (حي)\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386065"
-          },
-          {
-            "key": "event:6f796e0fc0827a628f07",
-            "text": "⚽ غوووووول!\n\nسي مانريسا — سانت أندريو (حي)\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 105'\n👤 ألكسيس غارسيا\n🏳️ سانت أندريو (حي)\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386065"
-          },
-          {
-            "key": "event:562bebceef88179f6785",
-            "text": "⚽🥅 غول من ضربة جزاء!\n\nسي مانريسا — سانت أندريو (حي)\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 116'\n👤 ديفيد موموه\n🏳️ سي مانريسا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386065"
-          },
-          {
-            "key": "event:d1e2611650aeead5430f",
-            "text": "⚽ غوووووول!\n\nسي مانريسا — سانت أندريو (حي)\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 119'\n👤 روجير مونيللس\n🏳️ سي مانريسا\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386065"
-          },
-          {
-            "key": "finish:2 - 2",
-            "text": "🏁 نهاية المباراة\n\nسي مانريسا — سانت أندريو (حي)\n🏆 🇪🇸 كأس ملك إسبانيا\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386065"
-          }
-        ]
-      },
       "6386066": {
         "date": "2026-10-29",
         "home": "ميجاس-لاس لاغوناس",
@@ -7289,20 +6783,6 @@
           }
         ]
       },
-      "6386071": {
-        "date": "2026-10-27",
-        "home": "ود بيناتار",
-        "away": "إلتشه",
-        "status": "finished",
-        "score": "1 - 3",
-        "eventKeys": [
-          "a8d60c688cbca82762f7",
-          "7e0be5ff4db4d50fc6a0",
-          "cff9e3aa794122ec0b01",
-          "f548db2ec5beec9d2634"
-        ],
-        "pending": []
-      },
       "6386072": {
         "date": "2026-10-29",
         "home": "بوبلينس",
@@ -7375,56 +6855,6 @@
           }
         ]
       },
-      "6386076": {
-        "date": "2026-10-27",
-        "home": "ريكرياتيفو هويلفا",
-        "away": "رايو فاليكانو",
-        "status": "finished",
-        "score": "2 - 3",
-        "eventKeys": [
-          "c727092ae0527fc96010",
-          "6a71f06fdb3c66132584",
-          "be3f9df2172f80757363",
-          "95dd67fa7cd43313984d",
-          "a17f02def28e8fc9f96d",
-          "43b17cd4075fe9f4ffb2",
-          "217a7b707fb4f0edc275"
-        ],
-        "pending": [
-          {
-            "key": "event:c727092ae0527fc96010",
-            "text": "⚽ غوووووول!\n\nريكرياتيفو هويلفا — رايو فاليكانو\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 23'\n👤 ال مارين\n🏳️ ريكرياتيفو هويلفا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386076"
-          },
-          {
-            "key": "event:6a71f06fdb3c66132584",
-            "text": "⚽🥅 غول من ضربة جزاء!\n\nريكرياتيفو هويلفا — رايو فاليكانو\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 43'\n👤 أليمايو\n🏳️ رايو فاليكانو\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386076"
-          },
-          {
-            "key": "event:be3f9df2172f80757363",
-            "text": "⚽ غوووووول!\n\nريكرياتيفو هويلفا — رايو فاليكانو\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 97'\n👤 أليمايو\n🏳️ رايو فاليكانو\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386076"
-          },
-          {
-            "key": "event:95dd67fa7cd43313984d",
-            "text": "⚽ غوووووول!\n\nريكرياتيفو هويلفا — رايو فاليكانو\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 99'\n👤 خورخي دي فروتوس\n🏳️ رايو فاليكانو\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386076"
-          },
-          {
-            "key": "event:a17f02def28e8fc9f96d",
-            "text": "⚽🥅 غول من ضربة جزاء!\n\nريكرياتيفو هويلفا — رايو فاليكانو\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 109'\n👤 باولو روميرو\n🏳️ ريكرياتيفو هويلفا\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386076"
-          },
-          {
-            "key": "event:43b17cd4075fe9f4ffb2",
-            "text": "🟥 بطاقة حمراء\n\nريكرياتيفو هويلفا — رايو فاليكانو\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 41'\n👤 روان ريرا\n🏳️ ريكرياتيفو هويلفا\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386076"
-          },
-          {
-            "key": "event:217a7b707fb4f0edc275",
-            "text": "🟥 بطاقة حمراء\n\nريكرياتيفو هويلفا — رايو فاليكانو\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 108'\n👤 فلوريان لوجون\n🏳️ رايو فاليكانو\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386076"
-          },
-          {
-            "key": "finish:2 - 3",
-            "text": "🏁 نهاية المباراة\n\nريكرياتيفو هويلفا — رايو فاليكانو\n🏆 🇪🇸 كأس ملك إسبانيا\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386076"
-          }
-        ]
-      },
       "6386077": {
         "date": "2026-10-28",
         "home": "ريوس",
@@ -7458,20 +6888,6 @@
             "text": "🏁 نهاية المباراة\n\nريباديسيللا كف — راسينغ سانتاندر\n🏆 🇪🇸 كأس ملك إسبانيا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386078"
           }
         ]
-      },
-      "6386079": {
-        "date": "2026-10-27",
-        "home": "رسد الكالا",
-        "away": "لاس بالماس",
-        "status": "finished",
-        "score": "1 - 3",
-        "eventKeys": [
-          "b44594cb97bef470882e",
-          "739384038d3d3f79546d",
-          "db8c5b2f2b9cd87cbfa7",
-          "9d51c0ecde28707b5af6"
-        ],
-        "pending": []
       },
       "6386080": {
         "date": "2026-10-28",
@@ -7516,23 +6932,6 @@
             "text": "🟥 بطاقة حمراء\n\nسان سباستيان دي لوس رييس — كد كوريا\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 93'\n👤 كيفن دي لا للاف\n🏳️ سان سباستيان دي لوس رييس\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386081"
           }
         ]
-      },
-      "6386082": {
-        "date": "2026-10-27",
-        "home": "سيستاو",
-        "away": "إسبانيول",
-        "status": "finished",
-        "score": "4 - 3",
-        "eventKeys": [
-          "589b199a7128a89506e8",
-          "a8e4becbe0ca2b9fceb3",
-          "6ebc68bab37b9b739d08",
-          "5260b8c492f54fd369ce",
-          "2b57cffa3bd407cb3aec",
-          "64ba8c704de79ed04fc9",
-          "76b26f9f5cf2dbab0117"
-        ],
-        "pending": []
       },
       "6386083": {
         "date": "2026-10-28",
@@ -7599,41 +6998,6 @@
         "score": "0 - 0",
         "eventKeys": [],
         "pending": []
-      },
-      "6386087": {
-        "date": "2026-10-27",
-        "home": "توديلانو",
-        "away": "ريال زاراغوزا",
-        "status": "finished",
-        "score": "0 - 4",
-        "eventKeys": [
-          "7fa950c7eab1f4366496",
-          "541531361a34c6c9e255",
-          "a53af8fb34c78ef11688",
-          "066bde948292e89317b2"
-        ],
-        "pending": [
-          {
-            "key": "event:7fa950c7eab1f4366496",
-            "text": "⚽ غوووووول!\n\nتوديلانو — ريال سرقسطة\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 14'\n👤 جواكين ديلغادو\n🏳️ ريال سرقسطة\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386087"
-          },
-          {
-            "key": "event:541531361a34c6c9e255",
-            "text": "⚽🥅 غول من ضربة جزاء!\n\nتوديلانو — ريال سرقسطة\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 19'\n👤 باو سانس\n🏳️ ريال سرقسطة\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386087"
-          },
-          {
-            "key": "event:a53af8fb34c78ef11688",
-            "text": "⚽🥅 غول من ضربة جزاء!\n\nتوديلانو — ريال سرقسطة\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 37'\n👤 باو سانس\n🏳️ ريال سرقسطة\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386087"
-          },
-          {
-            "key": "event:066bde948292e89317b2",
-            "text": "⚽ غوووووول!\n\nتوديلانو — ريال سرقسطة\n🏆 🇪🇸 كأس ملك إسبانيا\n⏱️ 41'\n👤 هوغو بينيللا\n🏳️ ريال سرقسطة\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386087"
-          },
-          {
-            "key": "finish:0 - 4",
-            "text": "🏁 نهاية المباراة\n\nتوديلانو — ريال سرقسطة\n🏆 🇪🇸 كأس ملك إسبانيا\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6386087"
-          }
-        ]
       },
       "6386088": {
         "date": "2026-10-28",
@@ -7753,15 +7117,6 @@
           }
         ]
       },
-      "6420056": {
-        "date": "2026-10-27",
-        "home": "يلازيغسبور",
-        "away": "يرسييس 38",
-        "status": "finished",
-        "score": "0 - 2",
-        "eventKeys": [],
-        "pending": []
-      },
       "6420057": {
         "date": "2026-10-28",
         "home": "كاستامونوسبور 1966",
@@ -7805,33 +7160,6 @@
             "text": "🏁 نهاية المباراة\n\nكاستامونوسبور 1966 — 24 يرزينكانسبور\n🏆 🇹🇷 كأس تركيا\n📊 1 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6420057"
           }
         ]
-      },
-      "6420058": {
-        "date": "2026-10-27",
-        "home": "يتيميسغوت سبور كولوبو",
-        "away": "غزي عنتب",
-        "status": "finished",
-        "score": "0 - 4",
-        "eventKeys": [],
-        "pending": []
-      },
-      "6420059": {
-        "date": "2026-10-27",
-        "home": "ساريير",
-        "away": "ايفاليكغوكو بيليدييسبور",
-        "status": "finished",
-        "score": "1 - 0",
-        "eventKeys": [],
-        "pending": []
-      },
-      "6420060": {
-        "date": "2026-10-27",
-        "home": "اغري 1970 سبور",
-        "away": "يستانبولسبور",
-        "status": "finished",
-        "score": "1 - 2",
-        "eventKeys": [],
-        "pending": []
       },
       "6420061": {
         "date": "2026-10-28",
@@ -7911,15 +7239,6 @@
           }
         ]
       },
-      "6420065": {
-        "date": "2026-10-27",
-        "home": "قوجالي سبور",
-        "away": "مازيداجي فوسفات سبور",
-        "status": "finished",
-        "score": "3 - 0",
-        "eventKeys": [],
-        "pending": []
-      },
       "6420066": {
         "date": "2026-10-28",
         "home": "ادانا 01 فك",
@@ -7949,33 +7268,6 @@
             "text": "🏁 نهاية المباراة\n\nادانا 01 فك — كوتاهياسبور\n🏆 🇹🇷 كأس تركيا\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6420066"
           }
         ]
-      },
-      "6420067": {
-        "date": "2026-10-27",
-        "home": "ييني ميرسين يدمانيوردو",
-        "away": "موس سبور",
-        "status": "finished",
-        "score": "1 - 2",
-        "eventKeys": [],
-        "pending": []
-      },
-      "6420068": {
-        "date": "2026-10-27",
-        "home": "بازارسبور",
-        "away": "الياغا",
-        "status": "finished",
-        "score": "0 - 1",
-        "eventKeys": [],
-        "pending": []
-      },
-      "6420069": {
-        "date": "2026-10-27",
-        "home": "ألانيا سبور",
-        "away": "12 بينغولسبور",
-        "status": "finished",
-        "score": "4 - 1",
-        "eventKeys": [],
-        "pending": []
       },
       "6420070": {
         "date": "2026-10-28",
@@ -8049,15 +7341,6 @@
             "text": "🏁 نهاية المباراة\n\nسيريك سبور — هاككاري زاب سبور\n🏆 🇹🇷 كأس تركيا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6420071"
           }
         ]
-      },
-      "6420072": {
-        "date": "2026-10-27",
-        "home": "وردوسبور 1967",
-        "away": "فان سبور كولوبو",
-        "status": "finished",
-        "score": "2 - 0",
-        "eventKeys": [],
-        "pending": []
       },
       "6420073": {
         "date": "2026-10-28",
@@ -8233,15 +7516,6 @@
           }
         ]
       },
-      "6420080": {
-        "date": "2026-10-27",
-        "home": "ينيغول كافكاس",
-        "away": "كاهرامانماراس يستيكلالسبور",
-        "status": "finished",
-        "score": "1 - 4",
-        "eventKeys": [],
-        "pending": []
-      },
       "6420081": {
         "date": "2026-10-28",
         "home": "سيليفريسبور",
@@ -8340,15 +7614,6 @@
           }
         ]
       },
-      "6420084": {
-        "date": "2026-10-27",
-        "home": "ادانا اداليتغوكو سف",
-        "away": "انكاراغوكو",
-        "status": "finished",
-        "score": "1 - 2",
-        "eventKeys": [],
-        "pending": []
-      },
       "6420085": {
         "date": "2026-10-29",
         "home": "بيتليس 1916",
@@ -8399,15 +7664,6 @@
           "f74b39ec76416459d4e4",
           "ca7b1fe59bef0c228296"
         ],
-        "pending": []
-      },
-      "6420087": {
-        "date": "2026-10-27",
-        "home": "بولوسبور",
-        "away": "كارسيياكا",
-        "status": "finished",
-        "score": "1 - 3",
-        "eventKeys": [],
         "pending": []
       },
       "6420088": {
@@ -8728,12 +7984,17 @@
         "date": "2026-10-30",
         "home": "الدفاع الحسني الجديدي",
         "away": "اتحاد تواركة",
-        "status": "live",
-        "score": "0 - 1",
+        "status": "finished",
+        "score": "1 - 1",
         "eventKeys": [
           "843a98fb9a4375899f36",
+          "15404c30fe52f12698d1",
           "bd3be384b256714e20f9",
-          "1d99d1ecff952ea6cd1e"
+          "1ad324c867276a5a990e",
+          "1d99d1ecff952ea6cd1e",
+          "bbf2ea044696e7d9ba45",
+          "21b9feee2a9607e6942e",
+          "a552c120fb74978622c8"
         ],
         "pending": [
           {
@@ -8751,8 +8012,59 @@
           {
             "key": "event:1d99d1ecff952ea6cd1e",
             "text": "🟨 بطاقة صفراء\n\nالدفاع الحسني الجديدي — اتحاد تواركة\n🏆 🇲🇦 البطولة المغربية\n⏱️ 58'\n👤 ابديررازاك ينناكوسس\n🏳️ الدفاع الحسني الجديدي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487505"
+          },
+          {
+            "key": "event:15404c30fe52f12698d1",
+            "text": "⚽🥅 غول من ضربة جزاء!\n\nالدفاع الحسني الجديدي — اتحاد تواركة\n🏆 🇲🇦 البطولة المغربية\n⏱️ 66'\n👤 ابديررازاك ينناكوسس\n🏳️ الدفاع الحسني الجديدي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487505"
+          },
+          {
+            "key": "event:1ad324c867276a5a990e",
+            "text": "🟨 بطاقة صفراء\n\nالدفاع الحسني الجديدي — اتحاد تواركة\n🏆 🇲🇦 البطولة المغربية\n⏱️ 55'\n👤 معاد ضحاك\n🏳️ اتحاد تواركة\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487505"
+          },
+          {
+            "key": "event:bbf2ea044696e7d9ba45",
+            "text": "🟨 بطاقة صفراء\n\nالدفاع الحسني الجديدي — اتحاد تواركة\n🏆 🇲🇦 البطولة المغربية\n⏱️ 60'\n👤 ميهدي اشابي\n🏳️ اتحاد تواركة\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487505"
+          },
+          {
+            "key": "event:21b9feee2a9607e6942e",
+            "text": "🟥 بطاقة حمراء\n\nالدفاع الحسني الجديدي — اتحاد تواركة\n🏆 🇲🇦 البطولة المغربية\n⏱️ 90 + 4'\n👤 عمر العرجون\n🏳️ اتحاد تواركة\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487505"
+          },
+          {
+            "key": "event:a552c120fb74978622c8",
+            "text": "🟨 بطاقة صفراء\n\nالدفاع الحسني الجديدي — اتحاد تواركة\n🏆 🇲🇦 البطولة المغربية\n⏱️ 90 + 25'\n👤 عبد الله فرح\n🏳️ الدفاع الحسني الجديدي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487505"
+          },
+          {
+            "key": "finish:1 - 1",
+            "text": "🏁 نهاية المباراة\n\nالدفاع الحسني الجديدي — اتحاد تواركة\n🏆 🇲🇦 البطولة المغربية\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487505"
           }
         ]
+      },
+      "6487506": {
+        "date": "2026-10-31",
+        "home": "أمل تزنيت",
+        "away": "الكوكب المراكشي",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "6487507": {
+        "date": "2026-10-31",
+        "home": "الوداد الرياضي",
+        "away": "المغرب التطواني",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "6487508": {
+        "date": "2026-10-31",
+        "home": "الفتح الرباطي",
+        "away": "الحسنية أكادير",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
       },
       "6503683": {
         "date": "2026-10-28",
@@ -8772,81 +8084,39 @@
         "eventKeys": [],
         "pending": []
       },
-      "1000019594": {
-        "date": "2026-10-27",
-        "home": "ينستيتوتو",
-        "away": "ديبورتيفو ريسترا",
-        "status": "finished",
-        "score": "1 - 0",
+      "1000019606": {
+        "date": "2026-10-31",
+        "home": "ديبورتيفو ريسترا",
+        "away": "تالليريس",
+        "status": "scheduled",
+        "score": "0 - 0",
         "eventKeys": [],
         "pending": []
       },
-      "1000019597": {
-        "date": "2026-10-27",
-        "home": "ارجينتينوس جونيورس",
-        "away": "ينديبيندينت ريفادافيا",
-        "status": "finished",
-        "score": "1 - 0",
+      "1000019609": {
+        "date": "2026-10-31",
+        "home": "فيليز سارسفيلد",
+        "away": "سان لورينزو",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "1000019612": {
+        "date": "2026-10-31",
+        "home": "نادي راسينغ",
+        "away": "الدوسيفي",
+        "status": "live",
+        "score": "1 - 1",
         "eventKeys": [
-          "b4b4d74b8e9bfc7d1029",
-          "483c6298bdddb604c566",
-          "1d8d2ea730b9a7a12171",
-          "a8922b0470f10fac3b21",
-          "feea0548ad26d9ba06d5",
-          "62ee9a78a5c34277bcde",
-          "b6948148fa13caa2a460",
-          "3fd9241494290240ceeb",
-          "9a6980ef734b51f7870a",
-          "55f183f245f364698576"
+          "ed69155091705b603cd6",
+          "e208b356a7d3971ed76e",
+          "081dbdbd7deccaedb6da"
         ],
         "pending": [
           {
-            "key": "start:1 - 0",
-            "text": "🔴 بداية المباراة\n\nارجينتينوس جونيورس — إندبندينتي ريفادافيا\n🏆 🇦🇷 الدوري الأرجنتيني\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019597"
-          },
-          {
-            "key": "event:b4b4d74b8e9bfc7d1029",
-            "text": "⚽ غوووووول!\n\nارجينتينوس جونيورس — إندبندينتي ريفادافيا\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 67'\n👤 سيباستيان برييتو\n🎯 تمريرة حاسمة: غاستون فرون\n🏳️ ارجينتينوس جونيورس\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019597"
-          },
-          {
-            "key": "event:483c6298bdddb604c566",
-            "text": "🟨 بطاقة صفراء\n\nارجينتينوس جونيورس — إندبندينتي ريفادافيا\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 4'\n👤 نيكولاس أوروز\n🏳️ ارجينتينوس جونيورس\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019597"
-          },
-          {
-            "key": "event:1d8d2ea730b9a7a12171",
-            "text": "🟨 بطاقة صفراء\n\nارجينتينوس جونيورس — إندبندينتي ريفادافيا\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 37'\n👤 جوسي فلورنتين\n🏳️ إندبندينتي ريفادافيا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019597"
-          },
-          {
-            "key": "event:a8922b0470f10fac3b21",
-            "text": "🟨 بطاقة صفراء\n\nارجينتينوس جونيورس — إندبندينتي ريفادافيا\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 42'\n👤 غاستون فرون\n🏳️ ارجينتينوس جونيورس\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019597"
-          },
-          {
-            "key": "event:feea0548ad26d9ba06d5",
-            "text": "🟨 بطاقة صفراء\n\nارجينتينوس جونيورس — إندبندينتي ريفادافيا\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 49'\n👤 فاكوندو كارريزو\n🏳️ ارجينتينوس جونيورس\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019597"
-          },
-          {
-            "key": "event:62ee9a78a5c34277bcde",
-            "text": "🟨 بطاقة صفراء\n\nارجينتينوس جونيورس — إندبندينتي ريفادافيا\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 75'\n👤 ماتياس فرنانديز\n🏳️ إندبندينتي ريفادافيا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019597"
-          },
-          {
-            "key": "event:b6948148fa13caa2a460",
-            "text": "🟨 بطاقة صفراء\n\nارجينتينوس جونيورس — إندبندينتي ريفادافيا\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 83'\n👤 كيفن كورونيل\n🏳️ ارجينتينوس جونيورس\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019597"
-          },
-          {
-            "key": "event:3fd9241494290240ceeb",
-            "text": "🟨 بطاقة صفراء\n\nارجينتينوس جونيورس — إندبندينتي ريفادافيا\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 86'\n👤 دييغو بورسل\n🏳️ ارجينتينوس جونيورس\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019597"
-          },
-          {
-            "key": "event:9a6980ef734b51f7870a",
-            "text": "🟨 بطاقة صفراء\n\nارجينتينوس جونيورس — إندبندينتي ريفادافيا\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 89'\n👤 ليونل بوكا\n🏳️ إندبندينتي ريفادافيا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019597"
-          },
-          {
-            "key": "event:55f183f245f364698576",
-            "text": "🟨 بطاقة صفراء\n\nارجينتينوس جونيورس — إندبندينتي ريفادافيا\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 89'\n👤 ماتيو ميندوزا\n🏳️ ارجينتينوس جونيورس\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019597"
-          },
-          {
-            "key": "finish:1 - 0",
-            "text": "🏁 نهاية المباراة\n\nارجينتينوس جونيورس — إندبندينتي ريفادافيا\n🏆 🇦🇷 الدوري الأرجنتيني\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019597"
+            "key": "start:1 - 1",
+            "text": "🔴 بداية المباراة\n\nنادي راسينغ — الدوسيفي\n🏆 🇦🇷 الدوري الأرجنتيني\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019612"
           }
         ]
       },
@@ -8854,19 +8124,156 @@
         "date": "2026-10-30",
         "home": "يستوديانتيس دي ريو كوارتو",
         "away": "جيمناسيا لب",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "1 - 2",
+        "eventKeys": [
+          "d27af1154dbc561512d0",
+          "4ce44f2d6a53627cac0f",
+          "1433aa6f9639e09e7a5f",
+          "f89bb5d8059f4349a8ac",
+          "60ade79ea6d4a810e13c",
+          "196c75b2c077d5c9eccc",
+          "bc509e2e04fa749cfa47",
+          "029b8ab5cfde4b8d852b",
+          "eff80267c17a2c5a9f48",
+          "45bcb0565edfccf29ea1",
+          "41a77e2991fd1ae2e160"
+        ],
+        "pending": [
+          {
+            "key": "event:d27af1154dbc561512d0",
+            "text": "⚽ غوووووول!\n\nيستوديانتيس دي ريو كوارتو — جيمناسيا لب\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 24'\n👤 مارسلو تورس\n🎯 تمريرة حاسمة: إغناسيو فرنانديز\n🏳️ جيمناسيا لب\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019614"
+          },
+          {
+            "key": "event:4ce44f2d6a53627cac0f",
+            "text": "⚽ غوووووول!\n\nيستوديانتيس دي ريو كوارتو — جيمناسيا لب\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 40'\n👤 إغناسيو فرنانديز\n🎯 تمريرة حاسمة: أغوستين أوزمندي\n🏳️ جيمناسيا لب\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019614"
+          },
+          {
+            "key": "event:1433aa6f9639e09e7a5f",
+            "text": "⚽ غوووووول!\n\nيستوديانتيس دي ريو كوارتو — جيمناسيا لب\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 54'\n👤 غابريل ألانيس\n🎯 تمريرة حاسمة: إبراهيم هسار\n🏳️ يستوديانتيس دي ريو كوارتو\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019614"
+          },
+          {
+            "key": "event:f89bb5d8059f4349a8ac",
+            "text": "🟨 بطاقة صفراء\n\nيستوديانتيس دي ريو كوارتو — جيمناسيا لب\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 12'\n👤 اغوستين كيروغا\n🏳️ يستوديانتيس دي ريو كوارتو\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019614"
+          },
+          {
+            "key": "event:60ade79ea6d4a810e13c",
+            "text": "🟨 بطاقة صفراء\n\nيستوديانتيس دي ريو كوارتو — جيمناسيا لب\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 51'\n👤 سرجيو أوجيدا\n🏳️ يستوديانتيس دي ريو كوارتو\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019614"
+          },
+          {
+            "key": "event:196c75b2c077d5c9eccc",
+            "text": "🟨 بطاقة صفراء\n\nيستوديانتيس دي ريو كوارتو — جيمناسيا لب\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 53'\n👤 ألكسيس ستامباش\n🏳️ جيمناسيا لب\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019614"
+          },
+          {
+            "key": "event:bc509e2e04fa749cfa47",
+            "text": "🟥 بطاقة حمراء\n\nيستوديانتيس دي ريو كوارتو — جيمناسيا لب\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 57'\n👤 ألكسيس ستامباش\n🏳️ جيمناسيا لب\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019614"
+          },
+          {
+            "key": "event:029b8ab5cfde4b8d852b",
+            "text": "🟨 بطاقة صفراء\n\nيستوديانتيس دي ريو كوارتو — جيمناسيا لب\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 66'\n👤 بيدرو سيلفا تورجون\n🏳️ جيمناسيا لب\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019614"
+          },
+          {
+            "key": "event:eff80267c17a2c5a9f48",
+            "text": "🟨 بطاقة صفراء\n\nيستوديانتيس دي ريو كوارتو — جيمناسيا لب\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 74'\n👤 هارلين كاستيللو\n🏳️ جيمناسيا لب\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019614"
+          },
+          {
+            "key": "event:45bcb0565edfccf29ea1",
+            "text": "🟨 بطاقة صفراء\n\nيستوديانتيس دي ريو كوارتو — جيمناسيا لب\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 86'\n👤 أليخاندرو كابريرا\n🏳️ يستوديانتيس دي ريو كوارتو\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019614"
+          },
+          {
+            "key": "event:41a77e2991fd1ae2e160",
+            "text": "🟥 بطاقة حمراء\n\nيستوديانتيس دي ريو كوارتو — جيمناسيا لب\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 86'\n👤 خوان انتونيني\n🏳️ يستوديانتيس دي ريو كوارتو\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019614"
+          },
+          {
+            "key": "finish:1 - 2",
+            "text": "🏁 نهاية المباراة\n\nيستوديانتيس دي ريو كوارتو — جيمناسيا لب\n🏆 🇦🇷 الدوري الأرجنتيني\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019614"
+          }
+        ]
+      },
+      "1000019615": {
+        "date": "2026-10-31",
+        "home": "أوليمبو",
+        "away": "روساريو سينترال",
+        "status": "live",
+        "score": "1 - 1",
+        "eventKeys": [
+          "d3fb1e2a508f2642a9fa",
+          "9d1c3ded1c163d487d7a",
+          "42059382dbeeaafb15db",
+          "8e9e6d5a9ccf95d24afa",
+          "3ea7bab751f1edac4f95"
+        ],
+        "pending": [
+          {
+            "key": "start:1 - 1",
+            "text": "🔴 بداية المباراة\n\nأوليمبو — روساريو سينترال\n🏆 🇦🇷 الدوري الأرجنتيني\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019615"
+          }
+        ]
       },
       "1000019616": {
         "date": "2026-10-30",
         "home": "الإعصار",
         "away": "تيغري، مقاطعة بوينس آيرس",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "0 - 2",
+        "eventKeys": [
+          "29a785c829ed5e8042f5",
+          "1193ffc1a8410d7fdfa9",
+          "44d5bb64aaeddb010978",
+          "431af973484a535163c2",
+          "ce9eda8b9ee11b6961b7",
+          "36d1644b4f9f9fede871",
+          "895bd8094e474afeddc6",
+          "9e12241db72fe528a803",
+          "ffd32b8ad8ecde20e921",
+          "e2d586f850db5a7c1bef"
+        ],
+        "pending": [
+          {
+            "key": "event:29a785c829ed5e8042f5",
+            "text": "⚽ غوووووول!\n\nالإعصار — تيغري، مقاطعة بوينس آيرس\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 48'\n👤 جرونيمو دومينا\n🎯 تمريرة حاسمة: غونزالو مارتينيز\n🏳️ تيغري، مقاطعة بوينس آيرس\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019616"
+          },
+          {
+            "key": "event:1193ffc1a8410d7fdfa9",
+            "text": "⚽ غوووووول!\n\nالإعصار — تيغري، مقاطعة بوينس آيرس\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 90 + 7'\n👤 تياغو سراغو\n🎯 تمريرة حاسمة: مارتين غاراي\n🏳️ تيغري، مقاطعة بوينس آيرس\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019616"
+          },
+          {
+            "key": "event:44d5bb64aaeddb010978",
+            "text": "🟨 بطاقة صفراء\n\nالإعصار — تيغري، مقاطعة بوينس آيرس\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 34'\n👤 سانتياغو غونزاليس\n🏳️ تيغري، مقاطعة بوينس آيرس\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019616"
+          },
+          {
+            "key": "event:431af973484a535163c2",
+            "text": "🟨 بطاقة صفراء\n\nالإعصار — تيغري، مقاطعة بوينس آيرس\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 51'\n👤 ليوناردو جيل\n🏳️ الإعصار\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019616"
+          },
+          {
+            "key": "event:ce9eda8b9ee11b6961b7",
+            "text": "🟨 بطاقة صفراء\n\nالإعصار — تيغري، مقاطعة بوينس آيرس\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 55'\n👤 ماكسيمو بالاززو\n🏳️ الإعصار\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019616"
+          },
+          {
+            "key": "event:36d1644b4f9f9fede871",
+            "text": "🟨 بطاقة صفراء\n\nالإعصار — تيغري، مقاطعة بوينس آيرس\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 58'\n👤 يغناسيو بيلوففو\n🏳️ تيغري، مقاطعة بوينس آيرس\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019616"
+          },
+          {
+            "key": "event:895bd8094e474afeddc6",
+            "text": "🟨 بطاقة صفراء\n\nالإعصار — تيغري، مقاطعة بوينس آيرس\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 71'\n👤 إغناسيو بوسيتو\n🏳️ الإعصار\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019616"
+          },
+          {
+            "key": "event:9e12241db72fe528a803",
+            "text": "🟥 بطاقة حمراء\n\nالإعصار — تيغري، مقاطعة بوينس آيرس\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 87'\n👤 فابيو بيرييرا\n🏳️ الإعصار\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019616"
+          },
+          {
+            "key": "event:ffd32b8ad8ecde20e921",
+            "text": "🟨 بطاقة صفراء\n\nالإعصار — تيغري، مقاطعة بوينس آيرس\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 90 + 2'\n👤 فاكوندو فالر\n🏳️ الإعصار\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019616"
+          },
+          {
+            "key": "event:e2d586f850db5a7c1bef",
+            "text": "🟨 بطاقة صفراء\n\nالإعصار — تيغري، مقاطعة بوينس آيرس\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 90 + 8'\n👤 تياغو سراغو\n🏳️ تيغري، مقاطعة بوينس آيرس\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019616"
+          },
+          {
+            "key": "finish:0 - 2",
+            "text": "🏁 نهاية المباراة\n\nالإعصار — تيغري، مقاطعة بوينس آيرس\n🏆 🇦🇷 الدوري الأرجنتيني\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019616"
+          }
+        ]
       },
       "1000021079": {
         "date": "2026-10-28",
