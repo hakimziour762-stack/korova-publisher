@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "1153395067818776205": {
+          "at": "2026-10-31T13:43:19.440Z",
+          "status": "sent",
+          "messageId": 3535,
+          "postId": null
+        },
+        "9172647162520429648": {
+          "at": "2026-10-31T13:43:19.033Z",
+          "status": "sent",
+          "messageId": 3534,
+          "postId": null
+        },
         "7707021177169863880": {
           "at": "2026-10-31T07:04:54.165Z",
           "status": "sent",
@@ -395,6 +407,18 @@
     "facebook": {
       "initialized": true,
       "sent": {
+        "1153395067818776205": {
+          "at": "2026-10-31T13:43:39.267Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122134774821457191"
+        },
+        "9172647162520429648": {
+          "at": "2026-10-31T13:43:27.911Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122134774773457191"
+        },
         "7707021177169863880": {
           "at": "2026-10-31T07:05:08.700Z",
           "status": "sent",
@@ -1898,10 +1922,26 @@
         "date": "2026-10-31",
         "home": "تشيلسي",
         "away": "مانشستر يونايتد",
-        "status": "scheduled",
+        "status": "live",
         "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "eventKeys": [
+          "dc22ef1471e30e4cd9c4",
+          "5f5e2bf03f38a4cacda3"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 0",
+            "text": "🔴 بداية المباراة\n\nتشيلسي — مانشستر يونايتد\n🏆 🏴 الدوري الإنجليزي الممتاز\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5795498"
+          },
+          {
+            "key": "event:dc22ef1471e30e4cd9c4",
+            "text": "⚽ غوووووول!\n\nتشيلسي — مانشستر يونايتد\n🏆 🏴 الدوري الإنجليزي الممتاز\n⏱️ 50'\n👤 مورغان روجرز\n🎯 تمريرة حاسمة: روميو لافيا\n🏳️ تشيلسي\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5795498"
+          },
+          {
+            "key": "event:5f5e2bf03f38a4cacda3",
+            "text": "⛔ هدف ملغى بعد الفار\n\nتشيلسي — مانشستر يونايتد\n🏆 🏴 الدوري الإنجليزي الممتاز\n⏱️ 34''\n👤 ماتيو كونيا\n📌 ⛔ هدف ملغى بعد الفار — 🚩 تسلل\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5795498"
+          }
+        ]
       },
       "5795499": {
         "date": "2026-10-31",
@@ -2239,10 +2279,31 @@
         "date": "2026-10-31",
         "home": "ليفانتي",
         "away": "أتلتيكو مدريد",
-        "status": "scheduled",
+        "status": "live",
         "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "eventKeys": [
+          "10b55cef16cd233ba59b",
+          "60a8b3532f5fee215af7",
+          "24af6c4586fac0e737db"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 0",
+            "text": "🔴 بداية المباراة\n\nليفانتي — أتلتيكو مدريد\n🏆 🇪🇸 الدوري الإسباني\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5868117"
+          },
+          {
+            "key": "event:10b55cef16cd233ba59b",
+            "text": "⚽ غوووووول!\n\nليفانتي — أتلتيكو مدريد\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 36'\n👤 أليخاندرو غريمالدو\n🏳️ أتلتيكو مدريد\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5868117"
+          },
+          {
+            "key": "event:60a8b3532f5fee215af7",
+            "text": "🟨 بطاقة صفراء\n\nليفانتي — أتلتيكو مدريد\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 18'\n👤 لويس كاسترو\n🏳️ ليفانتي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5868117"
+          },
+          {
+            "key": "event:24af6c4586fac0e737db",
+            "text": "⛔ هدف ملغى بعد الفار\n\nليفانتي — أتلتيكو مدريد\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 16''\n👤 مورتن هجولماند\n📌 ⛔ هدف ملغى بعد الفار — 🚩 تسلل\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5868117"
+          }
+        ]
       },
       "5868119": {
         "date": "2026-10-31",
@@ -2573,19 +2634,76 @@
         "date": "2026-10-31",
         "home": "قوجالي سبور",
         "away": "ريزا سبور",
-        "status": "scheduled",
+        "status": "live",
         "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "eventKeys": [
+          "bd75b6ad87895f4d4d7e",
+          "01e0d6aaa0d1551e818d"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 0",
+            "text": "🔴 بداية المباراة\n\nقوجالي سبور — ريزا سبور\n🏆 🇹🇷 الدوري التركي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5904792"
+          },
+          {
+            "key": "event:bd75b6ad87895f4d4d7e",
+            "text": "🟨 بطاقة صفراء\n\nقوجالي سبور — ريزا سبور\n🏆 🇹🇷 الدوري التركي\n⏱️ 16'\n👤 ماهامادو سوسوهو\n🏳️ قوجالي سبور\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5904792"
+          },
+          {
+            "key": "event:01e0d6aaa0d1551e818d",
+            "text": "🟨 بطاقة صفراء\n\nقوجالي سبور — ريزا سبور\n🏆 🇹🇷 الدوري التركي\n⏱️ 30'\n👤 أوغور ييلديز\n🏳️ قوجالي سبور\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5904792"
+          }
+        ]
       },
       "5904793": {
         "date": "2026-10-31",
         "home": "ارزروم سبور",
         "away": "تشوروم",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "1 - 3",
+        "eventKeys": [
+          "02876fe904f6c547dbdd",
+          "601fb2a257730bb3bc02",
+          "2c712eff3383be7dff4e",
+          "cc260e2662e4cbb1e004",
+          "8e3b244f715c22ebaf09",
+          "f783ed05cf6737e707c3",
+          "271b09ff382cb2cbfd65"
+        ],
+        "pending": [
+          {
+            "key": "event:02876fe904f6c547dbdd",
+            "text": "⚽ غوووووول!\n\nارزروم سبور — تشوروم\n🏆 🇹🇷 الدوري التركي\n⏱️ 20'\n👤 تشالار سوينجو\n🎯 تمريرة حاسمة: سنجيز أوندر\n🏳️ تشوروم\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5904793"
+          },
+          {
+            "key": "event:601fb2a257730bb3bc02",
+            "text": "⚽ غوووووول!\n\nارزروم سبور — تشوروم\n🏆 🇹🇷 الدوري التركي\n⏱️ 71'\n👤 خيسوس راميريز\n🏳️ تشوروم\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5904793"
+          },
+          {
+            "key": "event:2c712eff3383be7dff4e",
+            "text": "⚽ غوووووول!\n\nارزروم سبور — تشوروم\n🏆 🇹🇷 الدوري التركي\n⏱️ 74'\n👤 إبراهيم دياباتي\n🎯 تمريرة حاسمة: غيرانو كرك\n🏳️ ارزروم سبور\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5904793"
+          },
+          {
+            "key": "event:cc260e2662e4cbb1e004",
+            "text": "⚽🥅 غول من ضربة جزاء!\n\nارزروم سبور — تشوروم\n🏆 🇹🇷 الدوري التركي\n⏱️ 79'\n👤 خيسوس راميريز\n🏳️ تشوروم\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5904793"
+          },
+          {
+            "key": "event:8e3b244f715c22ebaf09",
+            "text": "🟨 بطاقة صفراء\n\nارزروم سبور — تشوروم\n🏆 🇹🇷 الدوري التركي\n⏱️ 28'\n👤 إرين توزلو\n🏳️ ارزروم سبور\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5904793"
+          },
+          {
+            "key": "event:f783ed05cf6737e707c3",
+            "text": "🟨 بطاقة صفراء\n\nارزروم سبور — تشوروم\n🏆 🇹🇷 الدوري التركي\n⏱️ 34'\n👤 غوخان سازداجي\n🏳️ تشوروم\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5904793"
+          },
+          {
+            "key": "event:271b09ff382cb2cbfd65",
+            "text": "🟨 بطاقة صفراء\n\nارزروم سبور — تشوروم\n🏆 🇹🇷 الدوري التركي\n⏱️ 65'\n👤 غورام جيوربليدزي\n🏳️ ارزروم سبور\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5904793"
+          },
+          {
+            "key": "finish:1 - 3",
+            "text": "🏁 نهاية المباراة\n\nارزروم سبور — تشوروم\n🏆 🇹🇷 الدوري التركي\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5904793"
+          }
+        ]
       },
       "5952290": {
         "date": "2026-10-30",
@@ -2602,32 +2720,7 @@
           "51b5a52f4520a457ad28",
           "44d08d9fe3caaf8e32ab"
         ],
-        "pending": [
-          {
-            "key": "event:bd231622ccafeb6d99cc",
-            "text": "⚽ غوووووول!\n\nالشحانية — الأهلي\n🏆 🇶🇦 الدوري القطري\n⏱️ 87'\n👤 إدريس فتوحي\n🎯 تمريرة حاسمة: بنجامين بوريجو\n🏳️ الأهلي\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952290"
-          },
-          {
-            "key": "event:988e9200ce1e518b6797",
-            "text": "🟨 بطاقة صفراء\n\nالشحانية — الأهلي\n🏆 🇶🇦 الدوري القطري\n⏱️ 18'\n👤 غانم المينهالي\n🏳️ الأهلي\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952290"
-          },
-          {
-            "key": "event:b5ca54978315d95ac39b",
-            "text": "🟨 بطاقة صفراء\n\nالشحانية — الأهلي\n🏆 🇶🇦 الدوري القطري\n⏱️ 45 + 2'\n👤 زفونيمير شارليا\n🏳️ الشحانية\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952290"
-          },
-          {
-            "key": "event:51b5a52f4520a457ad28",
-            "text": "🟨 بطاقة صفراء\n\nالشحانية — الأهلي\n🏆 🇶🇦 الدوري القطري\n⏱️ 63'\n👤 سفن فان بيك\n🏳️ الشحانية\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952290"
-          },
-          {
-            "key": "event:44d08d9fe3caaf8e32ab",
-            "text": "🟨 بطاقة صفراء\n\nالشحانية — الأهلي\n🏆 🇶🇦 الدوري القطري\n⏱️ 90 + 8'\n👤 إدريس فتوحي\n🏳️ الأهلي\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952290"
-          },
-          {
-            "key": "finish:1 - 2",
-            "text": "🏁 نهاية المباراة\n\nالشحانية — الأهلي\n🏆 🇶🇦 الدوري القطري\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952290"
-          }
-        ]
+        "pending": []
       },
       "5952291": {
         "date": "2026-10-31",
@@ -2785,28 +2878,7 @@
           "c13cac0b738d4e2b662c",
           "2cde8e2a129edc72df70"
         ],
-        "pending": [
-          {
-            "key": "event:6c4dc366d50612687fde",
-            "text": "⚽ غوووووول!\n\nالدرعية — نيوم\n🏆 🇸🇦 الدوري السعودي\n⏱️ 17'\n👤 إدريسا غانا غي\n🎯 تمريرة حاسمة: داروين نونيز\n🏳️ الدرعية\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5970184"
-          },
-          {
-            "key": "event:a348cd9289c1f437f5e8",
-            "text": "⚽🥅 غول من ضربة جزاء!\n\nالدرعية — نيوم\n🏆 🇸🇦 الدوري السعودي\n⏱️ 45 + 5'\n👤 صايد بن رحمة\n🏳️ نيوم\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5970184"
-          },
-          {
-            "key": "event:c13cac0b738d4e2b662c",
-            "text": "⚽ غوووووول!\n\nالدرعية — نيوم\n🏆 🇸🇦 الدوري السعودي\n⏱️ 68'\n👤 ألكسندر لاكازيت\n🎯 تمريرة حاسمة: صايد بن رحمة\n🏳️ نيوم\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5970184"
-          },
-          {
-            "key": "event:2cde8e2a129edc72df70",
-            "text": "🟨 بطاقة صفراء\n\nالدرعية — نيوم\n🏆 🇸🇦 الدوري السعودي\n⏱️ 90 + 8'\n👤 موحاندد الساد\n🏳️ نيوم\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5970184"
-          },
-          {
-            "key": "finish:1 - 2",
-            "text": "🏁 نهاية المباراة\n\nالدرعية — نيوم\n🏆 🇸🇦 الدوري السعودي\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5970184"
-          }
-        ]
+        "pending": []
       },
       "5970187": {
         "date": "2026-10-31",
@@ -3137,10 +3209,15 @@
         "date": "2026-10-31",
         "home": "التعاون",
         "away": "الاتفاق",
-        "status": "scheduled",
+        "status": "live",
         "score": "0 - 0",
         "eventKeys": [],
-        "pending": []
+        "pending": [
+          {
+            "key": "start:0 - 0",
+            "text": "🔴 بداية المباراة\n\nالتعاون — الاتفاق\n🏆 🇸🇦 الدوري السعودي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5970196"
+          }
+        ]
       },
       "5989862": {
         "date": "2026-10-31",
@@ -3569,10 +3646,6 @@
           "88a3665148a7a0a2deb7"
         ],
         "pending": [
-          {
-            "key": "event:877feaf44bf667820cbd",
-            "text": "⚽🥅 غول من ضربة جزاء!\n\nبترول أسيوط — الجونة\n🏆 🇪🇬 الدوري المصري\n⏱️ 36'\n👤 مروان محسن\n🏳️ الجونة\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5996756"
-          },
           {
             "key": "event:ac82f1304818d34062a5",
             "text": "⚽ غوووووول!\n\nبترول أسيوط — الجونة\n🏆 🇪🇬 الدوري المصري\n⏱️ 74'\n👤 جوشوا يغاجي\n🎯 تمريرة حاسمة: تش بودن\n🏳️ بترول أسيوط\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5996756"
@@ -8233,8 +8306,8 @@
       },
       "1000019616": {
         "date": "2026-10-30",
-        "home": "الإعصار",
-        "away": "تيغري، مقاطعة بوينس آيرس",
+        "home": "هوراكان",
+        "away": "تيغر",
         "status": "finished",
         "score": "0 - 2",
         "eventKeys": [
@@ -8413,6 +8486,11 @@
       "status": "sent",
       "postId": "122133829329457191"
     },
+    "5749732": {
+      "at": "2026-10-31T13:44:03.819Z",
+      "status": "sent",
+      "postId": "122134774971457191"
+    },
     "5802973": {
       "at": "2026-10-30T17:17:40.446Z",
       "status": "sent",
@@ -8422,6 +8500,16 @@
       "at": "2026-10-30T17:17:51.494Z",
       "status": "sent",
       "postId": "122134555479457191"
+    },
+    "5881206": {
+      "at": "2026-10-31T13:44:23.909Z",
+      "status": "sent",
+      "postId": "122134775391457191"
+    },
+    "5952292": {
+      "at": "2026-10-31T13:44:16.489Z",
+      "status": "sent",
+      "postId": "122134775139457191"
     },
     "5970182": {
       "at": "2026-10-30T11:37:10.110Z",
