@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "7707021177169863880": {
+          "at": "2026-10-31T07:04:54.165Z",
+          "status": "sent",
+          "messageId": 3507,
+          "postId": null
+        },
+        "4284161332322924652": {
+          "at": "2026-10-31T07:04:52.744Z",
+          "status": "sent",
+          "messageId": 3506,
+          "postId": null
+        },
         "8279304578445008410": {
           "at": "2026-10-31T01:06:29.019Z",
           "status": "sent",
@@ -383,6 +395,18 @@
     "facebook": {
       "initialized": true,
       "sent": {
+        "7707021177169863880": {
+          "at": "2026-10-31T07:05:08.700Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122134681953457191"
+        },
+        "4284161332322924652": {
+          "at": "2026-10-31T07:05:02.528Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122134681929457191"
+        },
         "8279304578445008410": {
           "at": "2026-10-31T01:06:43.083Z",
           "status": "sent",
@@ -1376,20 +1400,7 @@
           "0bdf77867b52e24f3b4f",
           "10cd945cac3a2460e0bb"
         ],
-        "pending": [
-          {
-            "key": "event:0bdf77867b52e24f3b4f",
-            "text": "🟨 بطاقة صفراء\n\nغريميو — اتليتيكو باراناينزي\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 88'\n👤 برونو زابلي\n🏳️ اتليتيكو باراناينزي\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103690"
-          },
-          {
-            "key": "event:10cd945cac3a2460e0bb",
-            "text": "🟨 بطاقة صفراء\n\nغريميو — اتليتيكو باراناينزي\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 90 + 2'\n👤 ففرتون\n🏳️ غريميو\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103690"
-          },
-          {
-            "key": "finish:2 - 0",
-            "text": "🏁 نهاية المباراة\n\nغريميو — اتليتيكو باراناينزي\n🏆 🇧🇷 الدوري البرازيلي\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103690"
-          }
-        ]
+        "pending": []
       },
       "5103691": {
         "date": "2026-10-31",
@@ -2593,14 +2604,6 @@
         ],
         "pending": [
           {
-            "key": "event:e68071c2cc7e0c767b2d",
-            "text": "⚽ غوووووول!\n\nالشحانية — الأهلي\n🏆 🇶🇦 الدوري القطري\n⏱️ 57'\n👤 غانم المينهالي\n🎯 تمريرة حاسمة: إريك إكسبوسيتو\n🏳️ الأهلي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952290"
-          },
-          {
-            "key": "event:ef4c390435e0b787aada",
-            "text": "⚽ غوووووول!\n\nالشحانية — الأهلي\n🏆 🇶🇦 الدوري القطري\n⏱️ 85'\n👤 أبدولاي تراوري\n🎯 تمريرة حاسمة: سفن فان بيك\n🏳️ الشحانية\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952290"
-          },
-          {
             "key": "event:bd231622ccafeb6d99cc",
             "text": "⚽ غوووووول!\n\nالشحانية — الأهلي\n🏆 🇶🇦 الدوري القطري\n⏱️ 87'\n👤 إدريس فتوحي\n🎯 تمريرة حاسمة: بنجامين بوريجو\n🏳️ الأهلي\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952290"
           },
@@ -2768,36 +2771,7 @@
           "0d46a4c8863dc98ba1db",
           "10466cd12747ba28c5bb"
         ],
-        "pending": [
-          {
-            "key": "event:6e7ea67e84c444027f3c",
-            "text": "⚽ غوووووول!\n\nأبها — الاتحاد\n🏆 🇸🇦 الدوري السعودي\n⏱️ 52'\n👤 هوسم أوار\n🏳️ الاتحاد\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5970182"
-          },
-          {
-            "key": "event:583995eae65f585ac653",
-            "text": "⚽ غوووووول!\n\nأبها — الاتحاد\n🏆 🇸🇦 الدوري السعودي\n⏱️ 87'\n👤 فيصل الصبياني\n🏳️ أبها\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5970182"
-          },
-          {
-            "key": "event:879596d5225248a88ab8",
-            "text": "🟨 بطاقة صفراء\n\nأبها — الاتحاد\n🏆 🇸🇦 الدوري السعودي\n⏱️ 25'\n👤 لورينتز روزييه\n🏳️ أبها\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5970182"
-          },
-          {
-            "key": "event:181b53910d0acdce17eb",
-            "text": "🟨 بطاقة صفراء\n\nأبها — الاتحاد\n🏆 🇸🇦 الدوري السعودي\n⏱️ 49'\n👤 ممحمد الدوساري\n🏳️ أبها\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5970182"
-          },
-          {
-            "key": "event:0d46a4c8863dc98ba1db",
-            "text": "🟨 بطاقة صفراء\n\nأبها — الاتحاد\n🏆 🇸🇦 الدوري السعودي\n⏱️ 90 + 3'\n👤 كاميل بوميدميد\n🏳️ أبها\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5970182"
-          },
-          {
-            "key": "event:10466cd12747ba28c5bb",
-            "text": "🟨 بطاقة صفراء\n\nأبها — الاتحاد\n🏆 🇸🇦 الدوري السعودي\n⏱️ 90 + 4'\n👤 ناصر الدعجاني\n🏳️ أبها\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5970182"
-          },
-          {
-            "key": "finish:1 - 1",
-            "text": "🏁 نهاية المباراة\n\nأبها — الاتحاد\n🏆 🇸🇦 الدوري السعودي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5970182"
-          }
-        ]
+        "pending": []
       },
       "5970184": {
         "date": "2026-10-30",
@@ -8106,8 +8080,8 @@
         "date": "2026-10-31",
         "home": "نادي راسينغ",
         "away": "الدوسيفي",
-        "status": "live",
-        "score": "1 - 1",
+        "status": "finished",
+        "score": "2 - 1",
         "eventKeys": [
           "ed69155091705b603cd6",
           "e208b356a7d3971ed76e",
@@ -8117,6 +8091,14 @@
           {
             "key": "start:1 - 1",
             "text": "🔴 بداية المباراة\n\nنادي راسينغ — الدوسيفي\n🏆 🇦🇷 الدوري الأرجنتيني\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019612"
+          },
+          {
+            "key": "score:2 - 1",
+            "text": "⚽ تغيّرت النتيجة\n\nنادي راسينغ — الدوسيفي\n🏆 🇦🇷 الدوري الأرجنتيني\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019612"
+          },
+          {
+            "key": "finish:2 - 1",
+            "text": "🏁 نهاية المباراة\n\nنادي راسينغ — الدوسيفي\n🏆 🇦🇷 الدوري الأرجنتيني\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019612"
           }
         ]
       },
@@ -8194,19 +8176,58 @@
         "date": "2026-10-31",
         "home": "أوليمبو",
         "away": "روساريو سينترال",
-        "status": "live",
-        "score": "1 - 1",
+        "status": "finished",
+        "score": "1 - 2",
         "eventKeys": [
           "d3fb1e2a508f2642a9fa",
           "9d1c3ded1c163d487d7a",
+          "ed6fdc56bda5cc775cd6",
           "42059382dbeeaafb15db",
           "8e9e6d5a9ccf95d24afa",
-          "3ea7bab751f1edac4f95"
+          "3ea7bab751f1edac4f95",
+          "87eda1038910eafe69ee",
+          "17dd5965ca517c68b7d7",
+          "7f9dfa3528da6f70bdef",
+          "1b0d3ef4c45de73c3788",
+          "6e4d069f59145c71fa0a",
+          "aa179070380f3c3bbd58"
         ],
         "pending": [
           {
             "key": "start:1 - 1",
             "text": "🔴 بداية المباراة\n\nأوليمبو — روساريو سينترال\n🏆 🇦🇷 الدوري الأرجنتيني\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019615"
+          },
+          {
+            "key": "event:ed6fdc56bda5cc775cd6",
+            "text": "⚽ غوووووول!\n\nأوليمبو — روساريو سينترال\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 90 + 5'\n👤 غاستون أفيلا\n🎯 تمريرة حاسمة: إغناسيو أوفاندو\n🏳️ روساريو سينترال\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019615"
+          },
+          {
+            "key": "event:87eda1038910eafe69ee",
+            "text": "🟨 بطاقة صفراء\n\nأوليمبو — روساريو سينترال\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 43'\n👤 جوليان مافيلا\n🏳️ أوليمبو\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019615"
+          },
+          {
+            "key": "event:17dd5965ca517c68b7d7",
+            "text": "🟨 بطاقة صفراء\n\nأوليمبو — روساريو سينترال\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 51'\n👤 ثياغو سانتاماريا\n🏳️ أوليمبو\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019615"
+          },
+          {
+            "key": "event:7f9dfa3528da6f70bdef",
+            "text": "🟨 بطاقة صفراء\n\nأوليمبو — روساريو سينترال\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 65'\n👤 إمانول كورونل\n🏳️ روساريو سينترال\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019615"
+          },
+          {
+            "key": "event:1b0d3ef4c45de73c3788",
+            "text": "🟥 بطاقة حمراء\n\nأوليمبو — روساريو سينترال\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 67'\n👤 رنزو أوريهولا\n🏳️ أوليمبو\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019615"
+          },
+          {
+            "key": "event:6e4d069f59145c71fa0a",
+            "text": "🟥 بطاقة حمراء\n\nأوليمبو — روساريو سينترال\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 78'\n👤 فاكوندو سافا\n🏳️ أوليمبو\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019615"
+          },
+          {
+            "key": "event:aa179070380f3c3bbd58",
+            "text": "🟥 بطاقة حمراء\n\nأوليمبو — روساريو سينترال\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 90'\n👤 سانتياغو سالي\n🏳️ أوليمبو\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019615"
+          },
+          {
+            "key": "finish:1 - 2",
+            "text": "🏁 نهاية المباراة\n\nأوليمبو — روساريو سينترال\n🏆 🇦🇷 الدوري الأرجنتيني\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019615"
           }
         ]
       },
