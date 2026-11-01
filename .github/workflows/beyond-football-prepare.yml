@@ -1,0 +1,41 @@
+name: Beyond Football Prepare Draft
+
+on:
+  workflow_dispatch:
+    inputs:
+      matchId:
+        description: 'Worker matchId for a finished match'
+        required: true
+        type: string
+
+concurrency:
+  group: beyond-football-prepare-${{ inputs.matchId }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  prepare-draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run guard and dynamic-renderer tests
+        run: node --test .github/workflows/beyond-football-guard.test.mjs .github/workflows/beyond-football-render.test.mjs
+      - name: Fetch Worker data, render article, and run editorial guard
+        env:
+          MATCH_ID: ${{ inputs.matchId }}
+        run: node .github/workflows/beyond-football-render.mjs "$MATCH_ID" --out "$RUNNER_TEMP/beyond-football-draft" --embed-logos
+      - name: Upload manual-review draft
+        uses: actions/upload-artifact@v4
+        with:
+          name: beyond-football-draft-${{ inputs.matchId }}
+          path: |
+            ${{ runner.temp }}/beyond-football-draft-*.html
+            ${{ runner.temp }}/beyond-football-draft-*.json
+          if-no-files-found: error
+          retention-days: 7
