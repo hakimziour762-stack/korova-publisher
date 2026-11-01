@@ -1,22 +1,22 @@
-name: Beyond Football Prepare Draft
+name: Beyond Football Publish Live
 
 on:
   workflow_dispatch:
     inputs:
       matchId:
-        description: 'Worker matchId for a finished match'
+        description: 'Numbers only, for example 5749735'
         required: true
         type: string
 
 concurrency:
-  group: beyond-football-prepare-${{ inputs.matchId }}
-  cancel-in-progress: true
+  group: beyond-football-publish-${{ inputs.matchId }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
-  prepare-draft:
+  publish-live:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -24,18 +24,27 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Run guard and dynamic-renderer tests
-        run: node --test .github/workflows/beyond-football-guard.test.mjs .github/workflows/beyond-football-render.test.mjs
+      - name: Run guard, renderer, and Blogger publisher tests
+        run: node --test .github/workflows/beyond-football-guard.test.mjs .github/workflows/beyond-football-render.test.mjs .github/workflows/beyond-football-publish.test.mjs
       - name: Fetch Worker data, render article, and run editorial guard
         env:
           MATCH_ID: ${{ inputs.matchId }}
         run: node .github/workflows/beyond-football-render.mjs "$MATCH_ID" --out "$RUNNER_TEMP/beyond-football-draft" --embed-logos
-      - name: Upload manual-review draft
+      - name: Publish live to Blogger and write the URL to Summary
+        env:
+          MATCH_ID: ${{ inputs.matchId }}
+          BEYOND_FOOTBALL_BLOG_ID: ${{ vars.BEYOND_FOOTBALL_BLOG_ID }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+        run: node .github/workflows/beyond-football-publish.mjs "$RUNNER_TEMP/beyond-football-draft-$MATCH_ID"
+      - name: Upload draft files only when the job fails
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: beyond-football-draft-${{ inputs.matchId }}
+          name: beyond-football-failed-${{ inputs.matchId }}
           path: |
             ${{ runner.temp }}/beyond-football-draft-*.html
             ${{ runner.temp }}/beyond-football-draft-*.json
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 7
