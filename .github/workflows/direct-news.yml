@@ -15,7 +15,7 @@ concurrency:
 jobs:
   publish-one:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -35,7 +35,7 @@ jobs:
           NEWS_REQUIRE_LEGACY_PAUSE: '1'
           NEWS_MIN_INTERVAL_MIN: '55'
           NEWS_DAILY_CAP: '24'
-          NEWS_MAX_CANDIDATES: '6'
+          NEWS_MAX_CANDIDATES: '10'
           NEWS_AI_ORDER: 'nvidia,groq,gemini'
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
