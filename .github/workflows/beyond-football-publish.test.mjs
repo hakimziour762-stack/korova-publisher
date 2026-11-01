@@ -58,8 +58,11 @@ test('publishes live with marker, labels, description, and a confirmed URL', asy
   assert.match(body.content, /KOROVA_BEYOND_MATCH_ID:5749735;/);
   assert.equal(body.kind, 'blogger#post');
   assert.ok(body.labels.includes('ما وراء كرة القدم'));
-  assert.ok(body.searchDescription.length >= 20);
-  assert.match(await fs.readFile(f.summaryPath, 'utf8'), /فتح التدوينة/);
+  assert.equal(body.searchDescription, undefined);
+  assert.ok(result.seoDescription.length >= 20);
+  const summary = await fs.readFile(f.summaryPath, 'utf8');
+  assert.match(summary, /فتح التدوينة/);
+  assert.match(summary, /وصف SEO للنسخ اليدوي/);
   assert.equal(JSON.parse(await fs.readFile(`${f.prefix}-published.json`, 'utf8')).id, 'post-1');
 });
 

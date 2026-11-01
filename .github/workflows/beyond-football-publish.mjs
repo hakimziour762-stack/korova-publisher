@@ -57,6 +57,24 @@ function hasMatchMarker(content, matchId) {
   const escapedId = String(matchId).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return html.includes(`KOROVA_BEYOND_MATCH_ID:${matchId};`) || new RegExp(`matchId:\\s*${escapedId}(?:\\D|$)`).test(html);
 }
+export async function listBeyondFootballPosts({ env = process.env, fetchImpl = fetch } = {}) {
+  const token = await accessToken(env, fetchImpl);
+  const blogId = String(env.BEYOND_FOOTBALL_BLOG_ID || env.BLOG_ID || DEFAULT_BLOG_ID).trim();
+  const base = `https://www.googleapis.com/blogger/v3/blogs/${encodeURIComponent(blogId)}/posts`;
+  const auth = { Authorization: `Bearer ${token}` };
+  const posts = [];
+  let pageToken = '';
+  for (let page = 0; page < 5; page += 1) {
+    const query = new URLSearchParams({ labels: SERIES_LABEL, maxResults: '100', fetchBodies: 'true' });
+    if (pageToken) query.set('pageToken', pageToken);
+    const data = await api(fetchImpl, `${base}?${query}`, { headers: auth, timeoutMs: 25000 }, 'Blogger series state');
+    posts.push(...(data.items || []));
+    pageToken = data.nextPageToken || '';
+    if (!pageToken) break;
+  }
+  return { posts, blogId };
+}
+
 async function findExisting({ base, auth, matchId, fetchImpl }) {
   let pageToken = '';
   for (let page = 0; page < 5; page += 1) {
@@ -100,20 +118,20 @@ export async function publishBeyondFootball({ prefix, env = process.env, fetchIm
   const base = `https://www.googleapis.com/blogger/v3/blogs/${encodeURIComponent(blogId)}/posts`;
   const auth = { Authorization: `Bearer ${token}` };
   const existing = await findExisting({ base, auth, matchId, fetchImpl });
+  const seoDescription = cleanText(input.seo?.description || input.question || '').slice(0, 150);
   if (existing) {
     const url = existing.url || `https://www.blogger.com/blog/post/edit/${encodeURIComponent(blogId)}/${encodeURIComponent(existing.id)}`;
-    const result = { ok: true, published: false, alreadyPublished: true, matchId, id: existing.id, url, title: existing.title || input.title };
+    const result = { ok: true, published: false, alreadyPublished: true, matchId, id: existing.id, url, title: existing.title || input.title, seoDescription };
     await writeSummary(summaryPath, result);
     return result;
   }
 
   const labels = [...new Set([SERIES_LABEL, ...(input.seo?.labels || [])].map(label => String(label).trim()).filter(Boolean))].slice(0, 8);
-  const searchDescription = cleanText(input.seo?.description || input.question || '').slice(0, 150);
   const content = `${postMarker(matchId)}\n${fragment}`;
   const data = await api(fetchImpl, `${base}?isDraft=false`, {
     method: 'POST',
     headers: { ...auth, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ kind: 'blogger#post', title: input.title, content, labels, ...(searchDescription ? { searchDescription } : {}) }),
+    body: JSON.stringify({ kind: 'blogger#post', title: input.title, content, labels }),
     timeoutMs: 30000
   }, 'Blogger publish');
   if (!data.id || !data.url) {
@@ -121,7 +139,7 @@ export async function publishBeyondFootball({ prefix, env = process.env, fetchIm
     error.code = 'BLOGGER_CONFIRMATION_MISSING';
     throw error;
   }
-  const result = { ok: true, published: true, alreadyPublished: false, matchId, id: data.id, url: data.url, title: data.title || input.title };
+  const result = { ok: true, published: true, alreadyPublished: false, matchId, id: data.id, url: data.url, title: data.title || input.title, seoDescription };
   await fs.writeFile(`${prefix}-published.json`, JSON.stringify(result, null, 2));
   await writeSummary(summaryPath, result);
   return result;
@@ -131,7 +149,7 @@ async function writeSummary(summaryPath, result) {
   const line = result.alreadyPublished
     ? `هذه المباراة منشورة مسبقًا؛ لم يتم إنشاء تدوينة مكررة.`
     : `تم نشر تدوينة ما وراء كرة القدم مباشرة على Blogger.`;
-  const markdown = `\n## KOROVA – ما وراء كرة القدم\n\n${line}\n\n- **العنوان:** ${result.title}\n- **matchId:** \`${result.matchId}\`\n- **Blogger post ID:** \`${result.id}\`\n- **[فتح التدوينة](${result.url})**\n`;
+  const markdown = `\n## KOROVA – ما وراء كرة القدم\n\n${line}\n\n- **العنوان:** ${result.title}\n- **matchId:** \`${result.matchId}\`\n- **Blogger post ID:** \`${result.id}\`\n- **[فتح التدوينة](${result.url})**${result.seoDescription ? `\n- **وصف SEO للنسخ اليدوي:** ${result.seoDescription}` : ''}\n`;
   if (summaryPath) await fs.appendFile(summaryPath, markdown);
   console.log(JSON.stringify(result, null, 2));
   console.log(`PUBLISHED_URL=${result.url}`);

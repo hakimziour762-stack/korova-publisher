@@ -1,0 +1,35 @@
+name: Beyond Football Auto Publisher
+
+on:
+  schedule:
+    # Every hour at minute 17. The script itself limits publication to one run and five posts/day.
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: beyond-football-auto-publisher
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  select-and-publish-one:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run guard, renderer, publisher, and automation tests
+        run: node --test .github/workflows/beyond-football-guard.test.mjs .github/workflows/beyond-football-render.test.mjs .github/workflows/beyond-football-publish.test.mjs .github/workflows/beyond-football-auto.test.mjs
+      - name: Select one strong recent match and publish at most one article
+        env:
+          BEYOND_FOOTBALL_BLOG_ID: ${{ vars.BEYOND_FOOTBALL_BLOG_ID }}
+          BEYOND_FOOTBALL_DAILY_LIMIT: ${{ vars.BEYOND_FOOTBALL_DAILY_LIMIT }}
+          BEYOND_FOOTBALL_MAX_CANDIDATES: ${{ vars.BEYOND_FOOTBALL_MAX_CANDIDATES }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+        run: node .github/workflows/beyond-football-auto.mjs
