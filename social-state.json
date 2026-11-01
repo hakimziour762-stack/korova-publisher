@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "2019417194042312774": {
+          "at": "2026-11-01T06:45:37.891Z",
+          "status": "sent",
+          "messageId": 4138,
+          "postId": null
+        },
+        "516417505235780619": {
+          "at": "2026-11-01T06:45:37.556Z",
+          "status": "sent",
+          "messageId": 4137,
+          "postId": null
+        },
         "8976102575398408003": {
           "at": "2026-11-01T00:24:23.446Z",
           "status": "sent",
@@ -443,6 +455,18 @@
     "facebook": {
       "initialized": true,
       "sent": {
+        "2019417194042312774": {
+          "at": "2026-11-01T06:45:51.790Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122134938825457191"
+        },
+        "516417505235780619": {
+          "at": "2026-11-01T06:45:46.448Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122134938801457191"
+        },
         "8976102575398408003": {
           "at": "2026-11-01T00:24:40.176Z",
           "status": "sent",
@@ -1404,10 +1428,76 @@
         "date": "2026-11-01",
         "home": "كولورادو رابيدز",
         "away": "شيكاغو فاير",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "2 - 4",
+        "eventKeys": [
+          "479ee4a2eaea0c537a0f",
+          "1c61d6bd1b491336ecd9",
+          "e29e6720c3e3c78fdbb2",
+          "39420cb45bd5558cdaae",
+          "2ac8fc553e9fc9af9ba7",
+          "68766d0d8bfed5a42add",
+          "bba55e0d484709db493e",
+          "9f1ac8f62661d14791fc",
+          "10edd4546fd7e7615830",
+          "ef29385edc268bf95565",
+          "045f2de8ebc8d365410d",
+          "f4fdbfb0530d74053153"
+        ],
+        "pending": [
+          {
+            "key": "event:479ee4a2eaea0c537a0f",
+            "text": "⚽ غوووووول!\n\nكولورادو رابيدز — شيكاغو فاير\n🏆 🇺🇸 الدوري الأمريكي MLS\n⏱️ 22'\n👤 مورغان ويتاكر\n🎯 تمريرة حاسمة: جورجي مينونجو\n🏳️ كولورادو رابيدز\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071475"
+          },
+          {
+            "key": "event:1c61d6bd1b491336ecd9",
+            "text": "⚽ غوووووول!\n\nكولورادو رابيدز — شيكاغو فاير\n🏆 🇺🇸 الدوري الأمريكي MLS\n⏱️ 41'\n👤 جوناثان بامبا\n🏳️ شيكاغو فاير\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071475"
+          },
+          {
+            "key": "event:e29e6720c3e3c78fdbb2",
+            "text": "⚽ غوووووول!\n\nكولورادو رابيدز — شيكاغو فاير\n🏆 🇺🇸 الدوري الأمريكي MLS\n⏱️ 56'\n👤 جوناثان بامبا\n🎯 تمريرة حاسمة: جوناثان دين\n🏳️ شيكاغو فاير\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071475"
+          },
+          {
+            "key": "event:39420cb45bd5558cdaae",
+            "text": "⚽ غوووووول!\n\nكولورادو رابيدز — شيكاغو فاير\n🏆 🇺🇸 الدوري الأمريكي MLS\n⏱️ 58'\n👤 باكستن آرونسون\n🎯 تمريرة حاسمة: جورجي مينونجو\n🏳️ كولورادو رابيدز\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071475"
+          },
+          {
+            "key": "event:2ac8fc553e9fc9af9ba7",
+            "text": "⚽ غوووووول!\n\nكولورادو رابيدز — شيكاغو فاير\n🏆 🇺🇸 الدوري الأمريكي MLS\n⏱️ 74'\n👤 روبرت ليفاندوفسكي\n🎯 تمريرة حاسمة: فيليب زينكرناجل\n🏳️ شيكاغو فاير\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071475"
+          },
+          {
+            "key": "event:68766d0d8bfed5a42add",
+            "text": "⚽ غوووووول!\n\nكولورادو رابيدز — شيكاغو فاير\n🏆 🇺🇸 الدوري الأمريكي MLS\n⏱️ 88'\n👤 بوسو ديثجاني\n🎯 تمريرة حاسمة: روبرت ليفاندوفسكي\n🏳️ شيكاغو فاير\n📊 2 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071475"
+          },
+          {
+            "key": "event:bba55e0d484709db493e",
+            "text": "🟨 بطاقة صفراء\n\nكولورادو رابيدز — شيكاغو فاير\n🏆 🇺🇸 الدوري الأمريكي MLS\n⏱️ 45 + 1'\n👤 نواه ألن\n🏳️ شيكاغو فاير\n📊 2 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071475"
+          },
+          {
+            "key": "event:9f1ac8f62661d14791fc",
+            "text": "🟨 بطاقة صفراء\n\nكولورادو رابيدز — شيكاغو فاير\n🏆 🇺🇸 الدوري الأمريكي MLS\n⏱️ 51'\n👤 ميغول نافارو\n🏳️ كولورادو رابيدز\n📊 2 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071475"
+          },
+          {
+            "key": "event:10edd4546fd7e7615830",
+            "text": "🟨 بطاقة صفراء\n\nكولورادو رابيدز — شيكاغو فاير\n🏆 🇺🇸 الدوري الأمريكي MLS\n⏱️ 68'\n👤 هامزات أوجيديران\n🏳️ كولورادو رابيدز\n📊 2 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071475"
+          },
+          {
+            "key": "event:ef29385edc268bf95565",
+            "text": "🟨 بطاقة صفراء\n\nكولورادو رابيدز — شيكاغو فاير\n🏆 🇺🇸 الدوري الأمريكي MLS\n⏱️ 70'\n👤 ثيودور كو-ديبيترو\n🏳️ كولورادو رابيدز\n📊 2 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071475"
+          },
+          {
+            "key": "event:045f2de8ebc8d365410d",
+            "text": "🟨 بطاقة صفراء\n\nكولورادو رابيدز — شيكاغو فاير\n🏆 🇺🇸 الدوري الأمريكي MLS\n⏱️ 90'\n👤 روب هولدينغ\n🏳️ كولورادو رابيدز\n📊 2 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071475"
+          },
+          {
+            "key": "event:f4fdbfb0530d74053153",
+            "text": "🟨 بطاقة صفراء\n\nكولورادو رابيدز — شيكاغو فاير\n🏆 🇺🇸 الدوري الأمريكي MLS\n⏱️ 90 + 2'\n👤 أندرو غوتمان\n🏳️ شيكاغو فاير\n📊 2 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071475"
+          },
+          {
+            "key": "finish:2 - 4",
+            "text": "🏁 نهاية المباراة\n\nكولورادو رابيدز — شيكاغو فاير\n🏆 🇺🇸 الدوري الأمريكي MLS\n📊 2 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071475"
+          }
+        ]
       },
       "5071476": {
         "date": "2026-10-31",
@@ -2640,22 +2730,6 @@
           "b4e815861a34e2cfd299"
         ],
         "pending": [
-          {
-            "key": "start:0 - 0",
-            "text": "🔴 بداية المباراة\n\nتشيلسي — مانشستر يونايتد\n🏆 🏴 الدوري الإنجليزي الممتاز\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5795498"
-          },
-          {
-            "key": "event:dc22ef1471e30e4cd9c4",
-            "text": "⚽ غوووووول!\n\nتشيلسي — مانشستر يونايتد\n🏆 🏴 الدوري الإنجليزي الممتاز\n⏱️ 50'\n👤 مورغان روجرز\n🎯 تمريرة حاسمة: روميو لافيا\n🏳️ تشيلسي\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5795498"
-          },
-          {
-            "key": "event:5f5e2bf03f38a4cacda3",
-            "text": "⛔ هدف ملغى بعد الفار\n\nتشيلسي — مانشستر يونايتد\n🏆 🏴 الدوري الإنجليزي الممتاز\n⏱️ 34''\n👤 ماتيو كونيا\n📌 ⛔ هدف ملغى بعد الفار — 🚩 تسلل\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5795498"
-          },
-          {
-            "key": "event:fcd7484e068abe5cb6ea",
-            "text": "⚽🥅 غول من ضربة جزاء!\n\nتشيلسي، لندن — مانشستر يونايتد\n🏆 🏴 الدوري الإنجليزي الممتاز\n⏱️ 64'\n👤 كول بالمر\n🏳️ تشيلسي، لندن\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5795498"
-          },
           {
             "key": "event:7eee901b87bc65beba8a",
             "text": "🟨 بطاقة صفراء\n\nتشيلسي، لندن — مانشستر يونايتد\n🏆 🏴 الدوري الإنجليزي الممتاز\n⏱️ 59'\n👤 ليساندرو مارتينيز\n🏳️ مانشستر يونايتد\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5795498"
@@ -4636,40 +4710,7 @@
           "f783ed05cf6737e707c3",
           "271b09ff382cb2cbfd65"
         ],
-        "pending": [
-          {
-            "key": "event:02876fe904f6c547dbdd",
-            "text": "⚽ غوووووول!\n\nارزروم سبور — تشوروم\n🏆 🇹🇷 الدوري التركي\n⏱️ 20'\n👤 تشالار سوينجو\n🎯 تمريرة حاسمة: سنجيز أوندر\n🏳️ تشوروم\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5904793"
-          },
-          {
-            "key": "event:601fb2a257730bb3bc02",
-            "text": "⚽ غوووووول!\n\nارزروم سبور — تشوروم\n🏆 🇹🇷 الدوري التركي\n⏱️ 71'\n👤 خيسوس راميريز\n🏳️ تشوروم\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5904793"
-          },
-          {
-            "key": "event:2c712eff3383be7dff4e",
-            "text": "⚽ غوووووول!\n\nارزروم سبور — تشوروم\n🏆 🇹🇷 الدوري التركي\n⏱️ 74'\n👤 إبراهيم دياباتي\n🎯 تمريرة حاسمة: غيرانو كرك\n🏳️ ارزروم سبور\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5904793"
-          },
-          {
-            "key": "event:cc260e2662e4cbb1e004",
-            "text": "⚽🥅 غول من ضربة جزاء!\n\nارزروم سبور — تشوروم\n🏆 🇹🇷 الدوري التركي\n⏱️ 79'\n👤 خيسوس راميريز\n🏳️ تشوروم\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5904793"
-          },
-          {
-            "key": "event:8e3b244f715c22ebaf09",
-            "text": "🟨 بطاقة صفراء\n\nارزروم سبور — تشوروم\n🏆 🇹🇷 الدوري التركي\n⏱️ 28'\n👤 إرين توزلو\n🏳️ ارزروم سبور\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5904793"
-          },
-          {
-            "key": "event:f783ed05cf6737e707c3",
-            "text": "🟨 بطاقة صفراء\n\nارزروم سبور — تشوروم\n🏆 🇹🇷 الدوري التركي\n⏱️ 34'\n👤 غوخان سازداجي\n🏳️ تشوروم\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5904793"
-          },
-          {
-            "key": "event:271b09ff382cb2cbfd65",
-            "text": "🟨 بطاقة صفراء\n\nارزروم سبور — تشوروم\n🏆 🇹🇷 الدوري التركي\n⏱️ 65'\n👤 غورام جيوربليدزي\n🏳️ ارزروم سبور\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5904793"
-          },
-          {
-            "key": "finish:1 - 3",
-            "text": "🏁 نهاية المباراة\n\nارزروم سبور — تشوروم\n🏆 🇹🇷 الدوري التركي\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5904793"
-          }
-        ]
+        "pending": []
       },
       "5952290": {
         "date": "2026-10-30",
@@ -8059,15 +8100,101 @@
         "date": "2026-11-01",
         "home": "يستوديانتيس",
         "away": "ينستيتوتو",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "3 - 3",
+        "eventKeys": [
+          "a9bfc25fb907c853ecec",
+          "cdfc6696d5bc3d4d7fb7",
+          "9293d56e7b7109c6dd9c",
+          "648dafbecd1f6d5d1433",
+          "fe2f06a9a38aab489d4a",
+          "104306b449b6ca7d8306",
+          "ebbb241a6923adb3bbfc",
+          "2390d73b8a26225cb6f4",
+          "29dcab439348c827ff30",
+          "22f59e5ae627f94c501c",
+          "2e2b722e48d35669bfd1",
+          "bd3a924fedcc80da70b7",
+          "7f6d036388f14212adef",
+          "9038b17323d5d6d07905",
+          "08463f9dfeef7f7afa75",
+          "cb5aa47b68a299fc0ea9"
+        ],
+        "pending": [
+          {
+            "key": "event:a9bfc25fb907c853ecec",
+            "text": "⚽ غوووووول!\n\nيستوديانتيس — ينستيتوتو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 3'\n👤 فاكوندو سواريز\n🏳️ ينستيتوتو\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019607"
+          },
+          {
+            "key": "event:cdfc6696d5bc3d4d7fb7",
+            "text": "⚽ غوووووول!\n\nيستوديانتيس — ينستيتوتو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 48'\n👤 ليونل موسفيش\n🎯 تمريرة حاسمة: ألكس لونا\n🏳️ ينستيتوتو\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019607"
+          },
+          {
+            "key": "event:9293d56e7b7109c6dd9c",
+            "text": "⚽ غوووووول!\n\nيستوديانتيس — ينستيتوتو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 52'\n👤 جهون كوردوبا\n🎯 تمريرة حاسمة: ألكس لونا\n🏳️ ينستيتوتو\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019607"
+          },
+          {
+            "key": "event:648dafbecd1f6d5d1433",
+            "text": "⚽ غوووووول!\n\nيستوديانتيس — ينستيتوتو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 58'\n👤 غويدو كاريلو\n🎯 تمريرة حاسمة: إزيكويل بيوفي\n🏳️ يستوديانتيس\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019607"
+          },
+          {
+            "key": "event:fe2f06a9a38aab489d4a",
+            "text": "⚽ غوووووول!\n\nيستوديانتيس — ينستيتوتو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 65'\n👤 تياغو بالاسيوس\n🏳️ يستوديانتيس\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019607"
+          },
+          {
+            "key": "event:104306b449b6ca7d8306",
+            "text": "⚽ غوووووول!\n\nيستوديانتيس — ينستيتوتو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 86'\n👤 فابريسيو بريز\n🎯 تمريرة حاسمة: إدوين سيتري\n🏳️ يستوديانتيس\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019607"
+          },
+          {
+            "key": "event:ebbb241a6923adb3bbfc",
+            "text": "🟨 بطاقة صفراء\n\nيستوديانتيس — ينستيتوتو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 12'\n👤 فرناندو ألاركون\n🏳️ ينستيتوتو\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019607"
+          },
+          {
+            "key": "event:2390d73b8a26225cb6f4",
+            "text": "🟨 بطاقة صفراء\n\nيستوديانتيس — ينستيتوتو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 19'\n👤 دييغو سوسا\n🏳️ ينستيتوتو\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019607"
+          },
+          {
+            "key": "event:29dcab439348c827ff30",
+            "text": "🟨 بطاقة صفراء\n\nيستوديانتيس — ينستيتوتو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 20'\n👤 إزيكويل بيوفي\n🏳️ يستوديانتيس\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019607"
+          },
+          {
+            "key": "event:22f59e5ae627f94c501c",
+            "text": "🟨 بطاقة صفراء\n\nيستوديانتيس — ينستيتوتو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 27'\n👤 سانتياغو نونيز\n🏳️ يستوديانتيس\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019607"
+          },
+          {
+            "key": "event:2e2b722e48d35669bfd1",
+            "text": "🟨 بطاقة صفراء\n\nيستوديانتيس — ينستيتوتو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 34'\n👤 ليونل موسفيش\n🏳️ ينستيتوتو\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019607"
+          },
+          {
+            "key": "event:bd3a924fedcc80da70b7",
+            "text": "🟨 بطاقة صفراء\n\nيستوديانتيس — ينستيتوتو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 45 + 2'\n👤 ألكسيس كاسترو\n🏳️ يستوديانتيس\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019607"
+          },
+          {
+            "key": "event:7f6d036388f14212adef",
+            "text": "🟥 بطاقة حمراء\n\nيستوديانتيس — ينستيتوتو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 50'\n👤 سانتياغو نونيز\n🏳️ يستوديانتيس\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019607"
+          },
+          {
+            "key": "event:9038b17323d5d6d07905",
+            "text": "🟨 بطاقة صفراء\n\nيستوديانتيس — ينستيتوتو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 61'\n👤 إروس مانكوسو\n🏳️ يستوديانتيس\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019607"
+          },
+          {
+            "key": "event:08463f9dfeef7f7afa75",
+            "text": "🟨 بطاقة صفراء\n\nيستوديانتيس — ينستيتوتو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 63'\n👤 هرنان دي لا فونتي\n🏳️ ينستيتوتو\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019607"
+          },
+          {
+            "key": "event:cb5aa47b68a299fc0ea9",
+            "text": "🟨 بطاقة صفراء\n\nيستوديانتيس — ينستيتوتو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 76'\n👤 اغوستين ماسساكسيسي\n🏳️ ينستيتوتو\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019607"
+          },
+          {
+            "key": "finish:3 - 3",
+            "text": "🏁 نهاية المباراة\n\nيستوديانتيس — ينستيتوتو\n🏆 🇦🇷 الدوري الأرجنتيني\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019607"
+          }
+        ]
       },
       "1000019608": {
         "date": "2026-11-01",
-        "home": "نيويللس ولد بويس",
-        "away": "ونيون",
+        "home": "نيولز أولد بويز",
+        "away": "يونيون",
         "status": "scheduled",
         "score": "0 - 0",
         "eventKeys": [],
@@ -8077,7 +8204,7 @@
         "date": "2026-10-31",
         "home": "فيليز سارسفيلد",
         "away": "سان لورينزو",
-        "status": "live",
+        "status": "finished",
         "score": "2 - 2",
         "eventKeys": [
           "8e34911f25034493c5c9",
@@ -8087,7 +8214,7 @@
           "f746237706f6edbf822e",
           "2b4bed37c069475b8541",
           "c851227e7145adc9471d",
-          "6beee7686523187c0239",
+          "0d539b6d3ef15b283774",
           "34108d331c3f3344c62f",
           "a732086492fc15b72247",
           "607001242ad5a020fba8",
@@ -8155,6 +8282,14 @@
           {
             "key": "event:dae2307c5b14ef64ab0a",
             "text": "⛔ هدف ملغى بعد الفار\n\nفيليز سارسفيلد — سان لورينزو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 55''\n👤 مانول لانزيني\n📌 ⛔ هدف ملغى بعد الفار\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019609"
+          },
+          {
+            "key": "event:0d539b6d3ef15b283774",
+            "text": "🟨 بطاقة صفراء\n\nفيليز سارسفيلد — سان لورينزو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 55'\n👤 خوسيه ديفيشي\n🏳️ سان لورينزو\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019609"
+          },
+          {
+            "key": "finish:2 - 2",
+            "text": "🏁 نهاية المباراة\n\nفيليز سارسفيلد — سان لورينزو\n🏆 🇦🇷 الدوري الأرجنتيني\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019609"
           }
         ]
       },
