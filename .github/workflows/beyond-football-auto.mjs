@@ -85,7 +85,8 @@ export async function runBeyondFootballAuto(options = {}) {
   const listPosts = options.listPostsImpl || listBeyondFootballPosts;
   const render = options.renderImpl || renderMatchArticle;
   const publish = options.publishImpl || publishBeyondFootball;
-  const summaryPath = options.summaryPath ?? process.env.GITHUB_STEP_SUMMARY;
+  // An explicit null disables summaries in tests; only undefined falls back to GitHub.
+  const summaryPath = options.summaryPath === undefined ? process.env.GITHUB_STEP_SUMMARY : options.summaryPath;
   const dailyLimit = numberSetting(env.BEYOND_FOOTBALL_DAILY_LIMIT, 5, 10);
   const maxCandidates = Math.max(1, numberSetting(env.BEYOND_FOOTBALL_MAX_CANDIDATES, 8, 15));
   const state = await listPosts({ env, fetchImpl });
