@@ -22,6 +22,9 @@ export const NEWS_SOURCES = [
 const MARKER = 'KOROVA_DIRECT_NEWS_V1';
 const DEFAULT_FEED = 'https://korovasa.blogspot.com/feeds/posts/default?alt=json&max-results=150';
 const NON_FOOTBALL = /كرة السلة|الكرة الطائرة|كرة اليد|التنس|الملاكمة|الجمباز|ألعاب القوى|السباحة|الفورمولا|فورمولا|\bNBA\b|\bNFL\b|\brugby\b|\bcricket\b|\btennis\b|\bbasketball\b|\bgymnastics\b|\bswimming\b|formula\s*1/i;
+/* المطلوب خبر واحد واضح، لا صفحة تجمع نتائج وإصابات وأخبارًا مختلفة. */
+const MULTI_STORY_PAGE = /\bround\s*-?up\b|\broundup\b|\blive\s+blog\b|\blatest\s+(?:news|updates)\b|ملخص مباريات|نشرة أخبار|مستجدات|آخر التطورات/i;
+const WOMENS_FOOTBALL = /\bwsl\b|\bwomen(?:'s|s)?\b|السيدات|للسيدات|النساء|نسائية|f[ée]minine|femenil|femminile|frauen/i;
 
 function num(env, key, fallback, min, max) {
   const n = Number(env[key] ?? fallback);
@@ -70,9 +73,10 @@ export function parseRss(source, xml, now = Date.now(), maxAgeHours = 6) {
     let link = '';
     try { link = cleanNewsUrl(xmlTag(block, 'link')); } catch { continue; }
     if (!title || title.length < 12 || !published || published > now + 3600000 || now - published > maxAgeHours * 3600000) continue;
-    if (/\blive\b|مباشر|مباشرة|بث مباشر/i.test(title + ' ' + description) || /\/live(?:\/|$)/i.test(link)) continue;
+    const context = title + ' ' + description + ' ' + link;
+    if (/\blive\b|مباشر|مباشرة|بث مباشر/i.test(title + ' ' + description) || /\/live(?:\/|$)/i.test(link) || MULTI_STORY_PAGE.test(context)) continue;
     if (!hostMatches(link, source.hosts) || NON_FOOTBALL.test(title + ' ' + description)) continue;
-    out.push({ sourceId: source.id, sourceName: source.name, title, description, link, published, arabic: !!source.arabic });
+    out.push({ sourceId: source.id, sourceName: source.name, title, description, link, published, arabic: !!source.arabic, women: WOMENS_FOOTBALL.test(context) });
   }
   return out;
 }
@@ -230,10 +234,11 @@ function longestRun(a, b) {
 function digits(value) {
   return String(value).replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632)).replace(/[۰-۹]/g, c => String(c.charCodeAt(0) - 1776));
 }
-export function validateGeneratedArticle(article, sourceText) {
+export function validateGeneratedArticle(article, sourceText, context = {}) {
   const title = cleanText(article.title), body = String(article.body || '').trim();
   const words = cleanText(body).split(/\s+/).filter(Boolean).length;
   if (title.length < 20 || title.length > 110) throw new Error('عنوان المقال غير صالح');
+  if (context.women && !/السيدات|للسيدات|النساء|نسائية/.test(title)) throw new Error('عنوان خبر السيدات لا يوضح أنه عن كرة قدم السيدات');
   if (words < 150 || words > 650) throw new Error('طول المقال غير صالح: ' + words);
   if (body.split(/\n{2,}/).filter(x => x.trim()).length < 3) throw new Error('المقال يحتاج 3 فقرات على الأقل');
   if (/https?:\/\//i.test(body)) throw new Error('المقال يحتوي رابطًا غير مطلوب');
@@ -301,6 +306,7 @@ export async function writeOriginalArticle(env, item, sourceText, fetchImpl = fe
   const prompt = 'اكتب مقالًا إخباريًا عربيًا كاملًا بصياغة أصلية، من 3 إلى 7 فقرات، وعادة بين 220 و450 كلمة حسب كفاية المادة. '
     + 'إذا كانت المادة قصيرة فالمقال 150 كلمة على الأقل دون حشو. اجعل العنوان دقيقًا وأقل من 100 حرف. لا تضف نتائج أو أرقامًا أو تصريحات أو خلفية غير موجودة في المادة. '
     + 'إذا كان الخبر احتمالًا أو رأيًا فوضح ذلك ولا تجعله رسميًا. لا تستخدم روابط ولا قوائم ولا Markdown إلا ## لعنوان فرعي اختياري. '
+    + (item.women ? 'هذا الخبر عن كرة قدم السيدات؛ يجب أن يتضمن العنوان كلمة «السيدات» أو «الكرة النسائية» حتى لا يُفهم أنه عن فريق الرجال. ' : '')
     + 'أخرج JSON بالشكل {"title":"...","summary":"وصف من 120 حرفًا","body":"فقرة\\n\\nفقرة\\n\\nفقرة"}.\n\n'
     + 'الناشر: ' + item.sourceName + '\nعنوان المادة: ' + item.title + '\nالمادة للوقائع فقط:\n' + sourceText.slice(0, 12500);
   const order = String(env.NEWS_AI_ORDER || 'nvidia,groq,gemini').split(/[,\s]+/).filter(x => ['nvidia', 'groq', 'gemini'].includes(x));
@@ -311,14 +317,14 @@ export async function writeOriginalArticle(env, item, sourceText, fetchImpl = fe
       try {
         const attemptPrompt = prompt + correction;
         const raw = provider === 'gemini' ? await callGemini(env, attemptPrompt, fetchImpl) : await callProvider(provider, env, attemptPrompt, fetchImpl);
-        const article = validateGeneratedArticle(parseJsonText(raw), item.title + '\n' + sourceText);
+        const article = validateGeneratedArticle(parseJsonText(raw), item.title + '\n' + sourceText, item);
         return { ...article, provider };
       } catch (e) {
         const message = cleanText(e.message || e).slice(0, 180);
         errors.push(provider + (attempt === 2 ? ' (إعادة)' : '') + ': ' + message);
         /* الشبكة وBlogger لا يُعادان هنا. نعيد الكتابة مرة واحدة فقط إذا
            رفض الحارس JSON أو الصياغة أو الطول أو رقمًا غير موثق. */
-        const retryable = /طول المقال|أرقام غير موجودة|صياغة قريبة|المقال يحتاج|عنوان المقال|JSON/i.test(message);
+        const retryable = /طول المقال|أرقام غير موجودة|صياغة قريبة|المقال يحتاج|عنوان المقال|خبر السيدات|JSON/i.test(message);
         if (attempt === 2 || !retryable) break;
         correction = '\n\nالمحاولة السابقة رُفضت لهذا السبب: ' + message
           + '. أعد إنشاء المقال من الوقائع الأصلية فقط، وصحح السبب حرفيًا. ممنوع نقل الرقم المرفوض أو أي رقم غير موجود في المادة.';
