@@ -234,7 +234,7 @@ export function validateGeneratedArticle(article, sourceText) {
   const title = cleanText(article.title), body = String(article.body || '').trim();
   const words = cleanText(body).split(/\s+/).filter(Boolean).length;
   if (title.length < 20 || title.length > 110) throw new Error('عنوان المقال غير صالح');
-  if (words < 180 || words > 650) throw new Error('طول المقال غير صالح: ' + words);
+  if (words < 150 || words > 650) throw new Error('طول المقال غير صالح: ' + words);
   if (body.split(/\n{2,}/).filter(x => x.trim()).length < 3) throw new Error('المقال يحتاج 3 فقرات على الأقل');
   if (/https?:\/\//i.test(body)) throw new Error('المقال يحتوي رابطًا غير مطلوب');
   if (longestRun(title + ' ' + body, sourceText) > 10) throw new Error('صياغة قريبة حرفيًا من المصدر');
@@ -299,18 +299,31 @@ async function callGemini(env, prompt, fetchImpl) {
 
 export async function writeOriginalArticle(env, item, sourceText, fetchImpl = fetch) {
   const prompt = 'اكتب مقالًا إخباريًا عربيًا كاملًا بصياغة أصلية، من 3 إلى 7 فقرات، وعادة بين 220 و450 كلمة حسب كفاية المادة. '
-    + 'إذا كانت المادة قصيرة فالمقال 180 كلمة على الأقل دون حشو. اجعل العنوان دقيقًا وأقل من 100 حرف. لا تضف نتائج أو أرقامًا أو تصريحات أو خلفية غير موجودة في المادة. '
+    + 'إذا كانت المادة قصيرة فالمقال 150 كلمة على الأقل دون حشو. اجعل العنوان دقيقًا وأقل من 100 حرف. لا تضف نتائج أو أرقامًا أو تصريحات أو خلفية غير موجودة في المادة. '
     + 'إذا كان الخبر احتمالًا أو رأيًا فوضح ذلك ولا تجعله رسميًا. لا تستخدم روابط ولا قوائم ولا Markdown إلا ## لعنوان فرعي اختياري. '
     + 'أخرج JSON بالشكل {"title":"...","summary":"وصف من 120 حرفًا","body":"فقرة\\n\\nفقرة\\n\\nفقرة"}.\n\n'
     + 'الناشر: ' + item.sourceName + '\nعنوان المادة: ' + item.title + '\nالمادة للوقائع فقط:\n' + sourceText.slice(0, 12500);
   const order = String(env.NEWS_AI_ORDER || 'nvidia,groq,gemini').split(/[,\s]+/).filter(x => ['nvidia', 'groq', 'gemini'].includes(x));
   const maxCalls = num(env, 'NEWS_MAX_AI_CALLS_PER_CANDIDATE', 3, 1, 3), errors = [];
   for (const provider of order.slice(0, maxCalls)) {
-    try {
-      const raw = provider === 'gemini' ? await callGemini(env, prompt, fetchImpl) : await callProvider(provider, env, prompt, fetchImpl);
-      const article = validateGeneratedArticle(parseJsonText(raw), item.title + '\n' + sourceText);
-      return { ...article, provider };
-    } catch (e) { errors.push(provider + ': ' + cleanText(e.message || e).slice(0, 180)); }
+    let correction = '';
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const attemptPrompt = prompt + correction;
+        const raw = provider === 'gemini' ? await callGemini(env, attemptPrompt, fetchImpl) : await callProvider(provider, env, attemptPrompt, fetchImpl);
+        const article = validateGeneratedArticle(parseJsonText(raw), item.title + '\n' + sourceText);
+        return { ...article, provider };
+      } catch (e) {
+        const message = cleanText(e.message || e).slice(0, 180);
+        errors.push(provider + (attempt === 2 ? ' (إعادة)' : '') + ': ' + message);
+        /* الشبكة وBlogger لا يُعادان هنا. نعيد الكتابة مرة واحدة فقط إذا
+           رفض الحارس JSON أو الصياغة أو الطول أو رقمًا غير موثق. */
+        const retryable = /طول المقال|أرقام غير موجودة|صياغة قريبة|المقال يحتاج|عنوان المقال|JSON/i.test(message);
+        if (attempt === 2 || !retryable) break;
+        correction = '\n\nالمحاولة السابقة رُفضت لهذا السبب: ' + message
+          + '. أعد إنشاء المقال من الوقائع الأصلية فقط، وصحح السبب حرفيًا. ممنوع نقل الرقم المرفوض أو أي رقم غير موجود في المادة.';
+      }
+    }
   }
   throw new Error(errors.join(' | ') || 'لا يوجد كاتب متاح');
 }
@@ -415,7 +428,7 @@ export async function runDirectNews(env = process.env, options = {}) {
   const { candidates, feeds } = await collectCandidates(env, fetchImpl);
   const fresh = candidates.filter(x => !state.sources.has(x.link) && !state.titles.has(normalizeTitle(x.title)));
   if (!fresh.length) return { ok: true, skipped: 'no-fresh-news', candidates: candidates.length, feeds, legacyPause, imageRepair };
-  const maxCandidates = num(env, 'NEWS_MAX_CANDIDATES', 6, 1, 10), errors = [];
+  const maxCandidates = num(env, 'NEWS_MAX_CANDIDATES', 10, 1, 10), errors = [];
   let publishAttempted = false;
   for (const item of fresh.slice(0, maxCandidates)) {
     try {
