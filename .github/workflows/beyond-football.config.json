@@ -1,0 +1,64 @@
+{
+  "series": "KOROVA – ما وراء كرة القدم",
+  "version": "1.0.0",
+  "updatedAt": "2026-11-01",
+  "currentSeason": "2026-2027",
+  "minBodyCharacters": 800,
+  "maxSourceRetrievalAgeDays": 7,
+  "workerHost": "korovasa.hakimziour762.workers.dev",
+  "categories": {
+    "tactics": { "historical": false, "maxDataAgeDays": 31 },
+    "historical_comparison": { "historical": true },
+    "transfers": { "historical": false, "maxDataAgeDays": 45 },
+    "stories": { "historical": true },
+    "algerian_memory": { "historical": true },
+    "analytics": { "historical": false, "maxDataAgeDays": 31 },
+    "talents": { "historical": false, "maxDataAgeDays": 31 },
+    "match_file": { "historical": false, "maxDataAgeDays": 14, "workerOnly": true },
+    "clip_breakdown": { "historical": false, "maxDataAgeDays": 31 },
+    "laws": { "historical": false, "maxDataAgeDays": 62 },
+    "glossary": { "historical": false, "maxDataAgeDays": 62 }
+  },
+  "sources": {
+    "worker": {
+      "approved": true,
+      "hosts": ["korovasa.hakimziour762.workers.dev"]
+    },
+    "fifa": {
+      "approved": true,
+      "hosts": ["www.fifatrainingcentre.com", "fifatrainingcentre.com", "inside.fifa.com"]
+    },
+    "uefa": {
+      "approved": true,
+      "hosts": ["www.uefa.com", "uefa.com", "www.uefatechnicalreports.com", "uefatechnicalreports.com"]
+    },
+    "opta_definitions": {
+      "approved": true,
+      "hosts": ["theanalyst.com", "www.theanalyst.com", "developers.statsperform.com", "www.statsperform.com"]
+    },
+    "statsbomb_open": {
+      "approved": true,
+      "hosts": ["github.com", "raw.githubusercontent.com", "statsbomb.com", "www.statsbomb.com"]
+    },
+    "ifab": {
+      "approved": true,
+      "hosts": ["www.theifab.com", "theifab.com"]
+    },
+    "official_club": {
+      "approved": true,
+      "hosts": []
+    },
+    "caf": {
+      "approved": true,
+      "hosts": ["www.cafonline.com", "cafonline.com"]
+    },
+    "faf": {
+      "approved": true,
+      "hosts": ["www.faf.dz", "faf.dz"]
+    },
+    "sportmonks_test": {
+      "approved": false,
+      "hosts": ["www.sportmonks.com", "docs.sportmonks.com", "api.sportmonks.com"]
+    }
+  }
+}
