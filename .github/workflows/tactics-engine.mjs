@@ -261,35 +261,61 @@ function korovaTelegramFetchMatches_() {
   throw new Error('تعذر الاتصال بـ Worker المباريات بعد ' + maxRetries + ' محاولات (HTTP ' + lastCode + '). يرجى التحقق من حالة الـ Cloudflare Worker أو إعادة المحاولة.');
 }
 
+/* لا نقبل تفاصيل Worker إلا إذا كانت لنفس المباراة، بنفس النتيجة،
+   وحالتها النهائية ثابتة. رد live/94′ أو matchId قديم لا يدخل للتحليل. */
+function korovaWorkerDetailsExact_(details, target) {
+  if (!details || !target) return false;
+  var targetId = String(target.id || target.event_key || '').trim();
+  var detailId = String(details.id || details.event_key || '').trim();
+  if (!targetId || detailId !== targetId) return false;
+  var status = String(details.status || details.status_ar || '').trim().toLowerCase();
+  if (['ft', 'aet', 'pen', 'finished', 'full time', 'full-time', 'انتهت'].indexOf(status) === -1) return false;
+  if (target.home_score == null || target.away_score == null || details.home_score == null || details.away_score == null) return false;
+  if (String(details.home_score) !== String(target.home_score) || String(details.away_score) !== String(target.away_score)) return false;
+  var targetHome = korovaTacticalTitleKey_(target.home), detailHome = korovaTacticalTitleKey_(details.home);
+  var targetAway = korovaTacticalTitleKey_(target.away), detailAway = korovaTacticalTitleKey_(details.away);
+  if (targetHome && detailHome && targetHome !== detailHome) return false;
+  if (targetAway && detailAway && targetAway !== detailAway) return false;
+  return true;
+}
+
 function korovaTelegramFetchMatchDetails_(m) {
   var id = String(m && (m.id || m.event_key || '')).trim();
   if (!id) return null;
   var base = String(KTN_CFG.LINEUP_WORKER || '').replace(/\/+$/, '');
-  var altBase = String(KTN_CFG.WORKER || '').replace(/\/+$/, '');
-  
-  for (var attempt = 1; attempt <= 3; attempt++) {
-    var currentBase = (attempt === 3 && altBase && altBase !== base) ? altBase : base;
-    var u = currentBase + '/?type=details&matchId=' + encodeURIComponent(id) + '&t=' + Date.now();
+  if (!base) return null;
+
+  /* Worker قد يعيد نسخة كاش live ثم النسخة النهائية لنفس matchId.
+     لا نخلط ردين: نعيد المحاولة حتى يصل رد واحد نهائي ومطابق، ونأخذ
+     منه وحده الإحصائيات والأحداث والتشكيلات. */
+  for (var attempt = 1; attempt <= 5; attempt++) {
+    var u = base + '/?type=details&matchId=' + encodeURIComponent(id) + '&t=' + Date.now() + '-' + attempt;
     try {
       var r = UrlFetchApp.fetch(u, {
-        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
+        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36', 'Accept': 'application/json' },
         muteHttpExceptions: true,
         followRedirects: true
       });
       var code = r.getResponseCode();
       if (code === 200) {
         var j = JSON.parse(r.getContentText());
-        return (j && (j.match || j.data)) || j || null;
-      } else if (code === 503 || code === 502 || code === 504) {
-        if (attempt < 3) Utilities.sleep(1000 * attempt);
+        var details = (j && (j.match || j.data)) || j || null;
+        if (korovaWorkerDetailsExact_(details, m) && korovaHasRealStats_(details.statistics)) {
+          Logger.log('✅ Worker الموقع: اعتمدنا الرد النهائي المطابق للمباراة ' + id + ' في المحاولة ' + attempt + '.');
+          return details;
+        }
+        Logger.log('⚠️ Worker الموقع: رفضنا ردًا قديمًا أو غير مطابق أو ناقص الإحصائيات للمباراة ' + id +
+          ' (المحاولة ' + attempt + '/5، الحالة: ' + String(details && (details.status || details.status_ar) || 'غير معروفة') + ').');
       } else {
-        return null;
+        Logger.log('⚠️ Worker الموقع: HTTP ' + code + ' للمباراة ' + id + ' (المحاولة ' + attempt + '/5).');
+        if (code === 400 || code === 404) return null;
       }
     } catch (e) {
-      if (attempt < 3) Utilities.sleep(1000 * attempt);
-      else Logger.log('⚠️ تفاصيل المباراة ' + id + ': ' + e);
+      Logger.log('⚠️ Worker الموقع: فشل قراءة المباراة ' + id + ' في المحاولة ' + attempt + '/5: ' + String(e && e.message || e).slice(0, 180));
     }
+    if (attempt < 5) Utilities.sleep(400 * attempt);
   }
+  Logger.log('⛔ Worker الموقع: لم يعطِ نسخة نهائية موثقة ومطابقة للمباراة ' + id + '؛ لن ننشر إحصائيات من مصدر آخر.');
   return null;
 }
 
@@ -1182,6 +1208,39 @@ function korovaRankMatchForTacticalAnalysis_(m) {
   return score;
 }
 
+/* قسم التبديلات حقيقة من Worker، وليس فقرة اختيارية يكتبها AI أو يحذفها.
+   لا نخمّن سبب التبديل ولا دقيقة غير موجودة؛ نعرض الواصلين فقط. */
+function korovaTacticalSubstitutionSection_(events) {
+  var subs = (Array.isArray(events) ? events : []).filter(function(e) {
+    return e && e.type === 'sub' && (String(e.player_in || '').trim() || String(e.player_out || '').trim());
+  }).slice();
+  function minute(e) {
+    var m = String(e && e.time || '').match(/\d+/g) || [];
+    return m.length ? Number(m[0]) + (m[1] ? Number(m[1]) / 100 : 0) : Number.MAX_SAFE_INTEGER;
+  }
+  subs.sort(function(a, b) { return minute(a) - minute(b); });
+  if (!subs.length) return '';
+  var lines = subs.map(function(s) {
+    var time = String(s.time || '').trim(), pIn = String(s.player_in || '').trim(), pOut = String(s.player_out || '').trim();
+    var action = pIn && pOut ? ('دخول ' + pIn + ' بدلاً من ' + pOut) : (pIn ? ('دخول ' + pIn) : ('خروج ' + pOut));
+    return '• ' + (time ? ('د.' + time + ': ') : '') + action + (s.team ? (' (' + String(s.team).trim() + ')') : '');
+  });
+  return '## 5. 🔄 التبديلات\n\n' + lines.join('\n\n');
+}
+
+function korovaEnsureTacticalSubstitutions_(text, events) {
+  var t = String(text == null ? '' : text);
+  var section = korovaTacticalSubstitutionSection_(events);
+  var existing = korovaAiExtractSection_(t, 5);
+  if (existing) t = t.replace(existing, '');
+  if (section) {
+    var sixth = korovaAiExtractSection_(t, 6);
+    if (sixth) t = t.replace(sixth, function() { return section + '\n\n' + sixth; });
+    else t = t.replace(/\s+$/g, '') + (t.trim() ? '\n\n' : '') + section;
+  }
+  return t.replace(/\n{3,}/g, '\n\n').trim();
+}
+
 function korovaGenerateFallbackTacticalText_(home, away, result, comp, notes, stats, events, potm, context) {
   var resStr = result ? ('(' + result + ')') : '';
   events = events || [];
@@ -1214,7 +1273,6 @@ function korovaGenerateFallbackTacticalText_(home, away, result, comp, notes, st
   var isDraw = hScore === aScore;
 
   var goals = events.filter(function(e){ return e.type === 'goal'; });
-  var subs = events.filter(function(e){ return e.type === 'sub'; });
 
   // 1. القصة والملخص التنفيذي
   var pSummary = '';
@@ -1313,11 +1371,8 @@ function korovaGenerateFallbackTacticalText_(home, away, result, comp, notes, st
   }
   var p4 = '## 4. 🌟 تقييم أبرز اللاعبين\n\n' + (p4Players.length ? p4Players.join('\n\n') : '• لا تتوفر بيانات كافية لتقييم لاعبين بعينهم.');
 
-  // 5. التبديلات
-  var p5 = '';
-  if (subs.length) {
-    p5 = '## 5. 🔄 التبديلات\n\n' + subs.map(function(s){ return '• د.' + s.time + ': دخول ' + s.player_in + ' بدلاً من ' + s.player_out + ' (' + (s.team || '') + ')'; }).join('\n\n');
-  }
+  // 5. التبديلات — نفس البناء الحتمي المستعمل في الحارس النهائي.
+  var p5 = korovaTacticalSubstitutionSection_(events);
 
   // 6. ماذا بعد؟
   var p6 = '## 6. 🔮 ماذا بعد؟\n\n' +
@@ -1532,6 +1587,10 @@ function korovaBuildTacticalArticle_(opts) {
       analysisText = korovaFallbackText_;
     }
   }
+
+  /* فرض القسم بعد اكتمال النص: إذا AI حذف التبديلات نعيد بناءها كلها
+     من Worker، وإذا اخترع قسمًا بلا بيانات نحذفه. */
+  analysisText = korovaEnsureTacticalSubstitutions_(analysisText, events);
 
   var finalNumberAudit_ = korovaAuditTacticalNumbers_(analysisText, tacticalNumberFacts_);
   if (!finalNumberAudit_.ok) throw new Error('أرقام غير موثقة في التحليل النهائي: ' + finalNumberAudit_.unknown.join(', '));
@@ -2058,34 +2117,22 @@ function korovaProcessEndedMatchesForTacticalAnalysis() {
 
   Logger.log('🏆 اختيار المباراة الأعلى أولوية للتحليل: ' + target.home + ' ضد ' + target.away + ' (الوزن: ' + targetItem.rank + ')');
 
-  // الأحداث والتشكيل من Worker؛ الأرقام من FotMob المباشر لنفس matchId حتى
-  // لا ننشر نسخة كاش قديمة. ESPN احتياطي إذا تعذر المصدر المباشر.
+  /* مصدر واحد فقط: رد Worker النهائي المطابق. لا FotMob مباشر ولا ESPN
+     ولا دمج إحصائيات من رد مع أحداث/تشكيلات من رد آخر. */
   var details = korovaTelegramFetchMatchDetails_(target);
-  var directStats = korovaFotmobDirectStats_(target);
-  var parsedStats = directStats ? korovaParseMatchStatistics_(directStats) : null;
+  var workerStats = details && Array.isArray(details.statistics) ? details.statistics : null;
+  var parsedStats = workerStats && korovaHasRealStats_(workerStats) ? korovaParseMatchStatistics_(workerStats) : null;
   var events = korovaTelegramDetailsEvents_(details, target);
   var lineups = details && details.lineups ? details.lineups : null;
-  var statsSource = directStats ? 'FotMob' : '';
+  var statsSource = parsedStats ? 'Worker الموقع' : '';
 
+  /* لا قيم 50/50 أو PPDA=120 أو xG تقديري عندما يفشل Worker.
+     لا نسجل المباراة كمنشورة: الدورة التالية تعيد المحاولة بعد وصول النسخة النهائية. */
   if (!parsedStats) {
-    Logger.log('ℹ️ FotMob المباشر غير متاح أو غير متسق؛ محاولة المصدر الثاني ESPN...');
-    var espn = korovaEspnFallback_(target, details);
-    if (espn) {
-      parsedStats = espn.stats;
-      statsSource = 'ESPN';
-      if (!events.length && espn.events.length) events = espn.events;
-      if (!korovaHasRealLineups_(lineups) && espn.lineups) lineups = espn.lineups;
-      if (espn.venue && details && !details.venue) details.venue = espn.venue;
-    }
-  }
-
-  /* لا قيم 50/50 أو PPDA=120 أو xG تقديري عندما يفشل المصدران.
-     لا نسجل المباراة كمنشورة: الدورة التالية تعيد المحاولة بعد وصول البيانات. */
-  if (!parsedStats) {
-    Logger.log('⛔ تخطي نشر التحليل: لا توجد إحصائيات حقيقية كافية من FotMob أو ESPN للمباراة ' + targetId + '.');
+    Logger.log('⛔ تخطي نشر التحليل: Worker الموقع لم يعطِ إحصائيات نهائية حقيقية ومطابقة للمباراة ' + targetId + '.');
     return { status: 'insufficient_match_data', id: targetId, title: target.home + ' ضد ' + target.away };
   }
-  Logger.log('📊 مصدر إحصائيات التحليل: ' + statsSource + '.');
+  Logger.log('📊 مصدر إحصائيات التحليل: Worker الموقع فقط، من نفس رد المباراة النهائي.');
   var homeFormation = String(details && details.home_formation || lineups && lineups.home_team && lineups.home_team.formation || '').trim();
   var awayFormation = String(details && details.away_formation || lineups && lineups.away_team && lineups.away_team.formation || '').trim();
   var hasRealBoard = korovaHasRealLineups_(lineups) && !!homeFormation && !!awayFormation;
@@ -2961,9 +3008,12 @@ export {
   korovaGenerateTacticalScorecardSvg_,
   korovaTelegramFetchMatches_,
   korovaTelegramFetchMatchDetails_,
+  korovaWorkerDetailsExact_,
   korovaTelegramDetailsEvents_,
   korovaParseMatchStatistics_,
   korovaGenerateFallbackTacticalText_,
+  korovaTacticalSubstitutionSection_,
+  korovaEnsureTacticalSubstitutions_,
   korovaHasRealStats_,
   korovaHasRealLineups_,
   korovaEspnFallback_,
