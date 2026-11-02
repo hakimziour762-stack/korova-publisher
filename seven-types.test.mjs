@@ -1,0 +1,286 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import {
+  CONTENT_TYPES, AUTOMATED_TYPE_IDS, DAILY_TYPE_IDS, CURATED_TOPICS, postTypeIds,
+  parseRss, selectNewsCandidate, classifyTransferReport, articleText, buildTypeArticle,
+  contentKeys, runSevenTypes, validateGroundedText, listAllBloggerPosts,
+} from './seven-types.mjs';
+
+const NOW = new Date('2026-11-02T12:00:00Z');
+const keyHash = value => createHash('sha256').update(String(value)).digest('hex').slice(0, 20);
+const sourceText = 'كرة القدم لعبة جماعية تتطلب تنظيمًا واضحًا وقراءة هادئة للمساحات والتحركات والقرارات المتصلة بين اللاعبين في مختلف أطوار اللعب مع شرح مستفيض للسياق والوقائع والتفاصيل الفنية. '.repeat(30);
+function aiText() {
+  return `## مدخل واضح
+ينطلق هذا التحليل من الوقائع المتاحة ويعيد ترتيبها بأسلوب مستقل يشرح الفكرة للقارئ دون إضافة واقعة أو رقم خارج المادة المصدرية، مع التركيز على المعنى العملي بدل السرد العام.
+## قراءة التفاصيل
+تظهر الفائدة التكتيكية عندما تترابط التفاصيل الصغيرة بدل قراءتها منفصلة، لذلك تركز الفقرات على العلاقة بين الحركة والقرار والمساحة وما يمكن استنتاجه من السياق الموثق.
+لا تكفي التسمية الشائعة لفهم الموضوع، بل نحتاج إلى توضيح كيفية تطبيقه وما الذي يميزه، مع بقاء الحدود واضحة بين ما ورد في المصدر وما يقدمه التحليل.
+## الخلاصة
+يحافظ هذا الشرح على الفرق بين الواقعة والاستنتاج، ويستخدم الاستنتاج بوصفه قراءة فنية مشروطة بالمعلومات الموجودة لا حقيقة جديدة أو ادعاء لا يمكن التحقق منه.
+يبقى الهدف أن يخرج القارئ بفهم عملي واضح ولغة بسيطة ومصادر ظاهرة، من دون مبالغة أو أحكام نهائية أو حشو لمجرد زيادة طول المقال.`;
+}
+function officialFetcher(calls) {
+  return async url => { calls?.push(String(url)); return `<article><p>${sourceText}</p><p>${sourceText}</p></article>`; };
+}
+function archiveFetcher() {
+  const trainingArticle = 'https://www.fifatrainingcentre.com/en/game/game-analysis/new-pressing-principles.php';
+  const fifaUrls = [
+    'https://inside.fifa.com/news/zidane-the-players-believe-in-my-message',
+    'https://inside.fifa.com/news/iniesta-inspired-dimas-out-to-defend-pride',
+    'https://inside.fifa.com/news/zidane-legend-career-record',
+    'https://inside.fifa.com/news/iniesta-history-greatest-moments',
+    'https://inside.fifa.com/tournaments/mens/worldcup/qatar2022/news/classic-final-comeback-story',
+  ];
+  const pages = new Map([
+    ['https://www.fifatrainingcentre.com/en/', `<a href="${trainingArticle}">Pressing</a>`],
+    ['https://inside.fifa.com/sitemaps/sitemapindex', '<sitemapindex><sitemap><loc>https://inside.fifa.com/sitemaps/articles/0</loc></sitemap></sitemapindex>'],
+    ['https://inside.fifa.com/sitemaps/articles/0', `<urlset>${fifaUrls.map(url => `<url><loc>${url}</loc></url>`).join('')}</urlset>`],
+  ]);
+  return async url => {
+    const value = String(url);
+    if (pages.has(value)) return pages.get(value);
+    if (value.startsWith('https://www.cafonline.com/umbraco/api/Article/News')) return JSON.stringify({ items: [{ title: 'Madjer backs Portugal to defend their beach soccer title', description: 'A beach soccer preview', date: '2020-01-02T00:00:00Z', url: '/news/madjer-backs-portugal-beach-soccer-title/' }, { title: 'Algeria historic champions recall their title', description: 'A retrospective on Algerian football history', date: '2020-01-01T00:00:00Z', url: '/caf-africa-cup-of-nations/news/algeria-historic-champions-recall/' }], totalPagesCount: 1 });
+    if (/fifatrainingcentre\.com\/en\/(?:game|practice|resources)\/.+\.php$/.test(value) && !value.includes('new-pressing-principles')) return '';
+    if (/^(?:https:\/\/inside\.fifa\.com|https:\/\/www\.cafonline\.com|https:\/\/www\.fifatrainingcentre\.com)\//.test(value)) return `<article><h1>Official archive source</h1><p>${sourceText}</p><p>${sourceText}</p></article>`;
+    throw new Error(`Unexpected test URL: ${value}`);
+  };
+}
+function builtArticle(typeId = 'tactical_secrets') {
+  const labels = Object.fromEntries(CONTENT_TYPES.map(x => [x.id, x.label]));
+  return { typeId, key: `${typeId}:fixture`, label: labels[typeId], title: 'عنوان اختبار أصلي', description: 'وصف تحليلي صالح للاختبار.', topic: 'اختبار', text: aiText(), words: 220, status: typeId === 'transfer_analysis' ? 'تقرير إعلامي' : '', sources: [{ title: 'مصدر', url: 'https://example.test/source' }], html: '<article class="kbf">محتوى اختباري</article>' };
+}
+
+test('all seven types are explicit, and six builders no longer depend on legacy History', async () => {
+  assert.equal(CONTENT_TYPES.length, 7);
+  assert.deepEqual(CONTENT_TYPES.map(x => x.number), [1, 2, 3, 4, 5, 6, 7]);
+  assert.deepEqual(AUTOMATED_TYPE_IDS, ['tactical_secrets', 'historical_comparisons', 'transfer_analysis', 'unforgettable_stories', 'algerian_memory', 'future_talents']);
+  assert.equal(DAILY_TYPE_IDS.length, 7);
+  assert.equal(CONTENT_TYPES.find(x => x.id === 'numbers_tell').owner, 'beyond-football-auto');
+  assert.equal(CONTENT_TYPES.find(x => x.id === 'algerian_memory').owner, 'seven-types');
+  assert.deepEqual(postTypeIds({ labels: ['قصص كروية غريبة'] }), ['unforgettable_stories']);
+  assert.deepEqual(postTypeIds({ labels: ['شبيبة القبائل'] }), ['algerian_memory']);
+  assert.deepEqual(postTypeIds({ labels: ['ما وراء كرة القدم'] }), ['numbers_tell']);
+  const source = await fs.readFile(new URL('./seven-types.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /wikipedia\.org|history-articles\.mjs|history-daily\.mjs/i);
+});
+
+test('official tactical sources build a concise complete article without an 800-word floor', async () => {
+  const calls = [];
+  const article = await buildTypeArticle('tactical_secrets', { fetchText: officialFetcher(calls), generateText: async () => aiText() });
+  assert.equal(article.label, 'أسرار التكتيك');
+  assert.match(article.title, /الضغط العالي/);
+  assert.ok(article.words > 100 && article.words < 400);
+  assert.equal(article.sources.length, 2);
+  assert.ok(calls.every(url => /fifatrainingcentre\.com/.test(url)));
+  assert.ok(article.sources.every(source => source.role.includes('رسمي')));
+  assert.match(article.html, /تاريخ المراجعة/);
+  assert.match(article.html, /class="kbf"/);
+});
+
+test('historical comparison uses two official FIFA sources', async () => {
+  const calls = [];
+  const article = await buildTypeArticle('historical_comparisons', { fetchText: officialFetcher(calls), generateText: async () => aiText() });
+  assert.equal(article.label, 'المقارنات التاريخية');
+  assert.equal(article.sources.length, 2);
+  assert.match(article.title, /زيدان وإنييستا/);
+  assert.ok(calls.every(url => /inside\.fifa\.com/.test(url)));
+});
+
+test('unforgettable stories and Algerian memory use their own official sources', async () => {
+  for (const [typeId, label, host] of [['unforgettable_stories', 'قصص لا تُنسى', 'inside.fifa.com'], ['algerian_memory', 'ذاكرة الكرة الجزائرية', 'inside.fifa.com']]) {
+    const calls = [];
+    const article = await buildTypeArticle(typeId, { fetchText: officialFetcher(calls), generateText: async () => aiText() });
+    assert.equal(article.label, label);
+    assert.equal(article.sources.length, 2);
+    assert.ok(calls.every(url => url.includes(host)));
+    assert.equal(article.typeId, typeId);
+  }
+});
+
+test('all four curated series continue into unique official-archive materials after their short lists are used', async () => {
+  const titles = { tactical_secrets: 'قراءة تكتيكية جديدة من الأرشيف الرسمي', historical_comparisons: 'مقارنة تاريخية جديدة من مصدرين رسميين', unforgettable_stories: 'قصة كروية جديدة من الأرشيف الرسمي', algerian_memory: 'ذاكرة جزائرية جديدة من الأرشيف الرسمي' };
+  for (const typeId of ['tactical_secrets', 'historical_comparisons', 'unforgettable_stories', 'algerian_memory']) {
+    const usedKeys = new Set((CURATED_TOPICS[typeId] || []).map(topic => `${typeId}:${topic.id}`));
+    const article = await buildTypeArticle(typeId, { now: NOW, archiveCache: {}, fetchText: archiveFetcher(), generateText: async () => `TITLE: ${titles[typeId]}\n${aiText()}` }, usedKeys, new Set());
+    assert.ok(article.key.startsWith(`${typeId}:archive-`));
+    assert.equal(article.title, titles[typeId]);
+    assert.equal(article.sources.length, typeId === 'historical_comparisons' ? 2 : 1);
+    if (typeId === 'historical_comparisons') assert.deepEqual(article.sources.map(source => source.url), ['https://inside.fifa.com/news/zidane-legend-career-record', 'https://inside.fifa.com/news/iniesta-history-greatest-moments']);
+    if (typeId === 'algerian_memory') assert.match(article.sources[0].url, /algeria-historic-champions-recall/);
+    assert.ok(article.sources.every(source => !/wikipedia/i.test(source.url)));
+  }
+});
+
+test('archive candidate pools are not truncated at eight, fourteen or one hundred twenty', async () => {
+  const articleHtml = `<article><p>${sourceText}</p><p>${sourceText}</p></article>`;
+  const fetchForUrls = urls => async value => {
+    const url = String(value);
+    if (url === 'https://inside.fifa.com/sitemaps/sitemapindex') return '<sitemapindex><sitemap><loc>https://inside.fifa.com/sitemaps/articles/0</loc></sitemap></sitemapindex>';
+    if (url === 'https://inside.fifa.com/sitemaps/articles/0') return `<urlset>${urls.map(item => `<url><loc>${item}</loc></url>`).join('')}</urlset>`;
+    if (url.startsWith('https://www.cafonline.com/umbraco/api/')) return JSON.stringify({ items: [], totalPagesCount: 1 });
+    return articleHtml;
+  };
+  const stories = Array.from({ length: 121 }, (_, index) => `https://inside.fifa.com/tournaments/mens/worldcup/qatar2022/news/classic-story-${index + 1}`);
+  const storyUsed = new Set(CURATED_TOPICS.unforgettable_stories.map(topic => `unforgettable_stories:${topic.id}`));
+  for (const url of stories.slice(0, 120)) storyUsed.add(`unforgettable_stories:archive-${keyHash(url)}`);
+  const story = await buildTypeArticle('unforgettable_stories', { now: NOW, archiveCache: {}, fetchText: fetchForUrls(stories), generateText: async () => 'TITLE: قصة جديدة بعد كل المواد السابقة\n' + aiText() }, storyUsed, new Set());
+  assert.equal(story.sources[0].url, stories[120]);
+
+  const left = Array.from({ length: 15 }, (_, index) => `https://inside.fifa.com/news/zidane-career-record-${index + 1}`);
+  const right = 'https://inside.fifa.com/news/iniesta-history-record';
+  const comparisonUsed = new Set(CURATED_TOPICS.historical_comparisons.map(topic => `historical_comparisons:${topic.id}`));
+  for (const url of left.slice(0, 14)) comparisonUsed.add(`historical_comparisons:archive-${keyHash(`${url}|${right}`)}`);
+  const comparison = await buildTypeArticle('historical_comparisons', { now: NOW, archiveCache: {}, fetchText: fetchForUrls([...left, right]), generateText: async () => 'TITLE: مقارنة جديدة بعد كل التركيبات السابقة\n' + aiText() }, comparisonUsed, new Set());
+  assert.equal(comparison.sources[0].url, left[14]);
+});
+
+test('CAF archive follows pages beyond forty when a valid Algerian source is there', async () => {
+  const requested = [];
+  const article = await buildTypeArticle('algerian_memory', { now: NOW, archiveCache: {}, fetchText: async value => {
+    const url = new URL(String(value));
+    if (url.href === 'https://inside.fifa.com/sitemaps/sitemapindex') return '<sitemapindex><sitemap><loc>https://inside.fifa.com/sitemaps/articles/0</loc></sitemap></sitemapindex>';
+    if (url.href === 'https://inside.fifa.com/sitemaps/articles/0') return '<urlset></urlset>';
+    if (url.pathname === '/umbraco/api/Article/News') {
+      const page = Number(url.searchParams.get('pageNumber')); requested.push(page);
+      return JSON.stringify({ items: page === 41 ? [{ title: 'Algeria historic champions recall their title', description: 'Algerian football history', date: '2020-01-01T00:00:00Z', url: '/caf-africa-cup-of-nations/news/algeria-historic-champions-recall/' }] : [], totalPagesCount: 41 });
+    }
+    return `<article><p>${sourceText}</p><p>${sourceText}</p></article>`;
+  }, generateText: async () => 'TITLE: ذاكرة جزائرية من صفحة بعيدة في الأرشيف\n' + aiText() }, new Set(CURATED_TOPICS.algerian_memory.map(topic => `algerian_memory:${topic.id}`)), new Set());
+  assert.match(article.sources[0].url, /algeria-historic-champions-recall/);
+  assert.ok(requested.includes(41));
+});
+
+test('fresh news parsing and candidate selection enforce type and age', () => {
+  const xml = `<?xml version="1.0"?><rss><channel><item><title><![CDATA[Teenager signs for example club]]></title><link>https://www.theguardian.com/football/example</link><pubDate>Mon, 02 Nov 2026 10:00:00 GMT</pubDate><description>Young academy prospect</description></item><item><title>Old transfer report</title><link>https://www.theguardian.com/football/old</link><pubDate>Mon, 19 Oct 2026 10:00:00 GMT</pubDate></item></channel></rss>`;
+  const entries = parseRss(xml);
+  assert.equal(entries.length, 2);
+  assert.equal(selectNewsCandidate(entries, 'future_talents', NOW).title, 'Teenager signs for example club');
+  assert.equal(selectNewsCandidate(entries, 'transfer_analysis', NOW).title, 'Teenager signs for example club');
+  assert.equal(selectNewsCandidate([entries[1]], 'transfer_analysis', NOW), null);
+  const used = new Set([`future_talents:${createHash('sha256').update(entries[0].url).digest('hex').slice(0, 20)}`]);
+  assert.equal(selectNewsCandidate(entries, 'future_talents', NOW, used), null);
+});
+
+test('article text keeps factual paragraphs and removes script and subscription noise', () => {
+  const text = articleText('<article><script>bad()</script><p>This is a sufficiently long factual paragraph about a football player and his reported move.</p><p>Subscribe now to our newsletter</p></article>');
+  assert.match(text, /reported move/);
+  assert.doesNotMatch(text, /bad\(\)|Subscribe/i);
+});
+
+test('future talents produces an Arabic title from a fresh grounded report', async () => {
+  const report = 'https://www.theguardian.com/football/young-player';
+  const feed = `<rss><channel><item><title>Teenager prospect impresses after breakthrough</title><link>${report}</link><pubDate>Mon, 02 Nov 2026 10:00:00 GMT</pubDate></item></channel></rss>`;
+  const paragraph = 'The young footballer has shown composure and technical quality since 2019 while coaches continue to manage development carefully according to the report. ';
+  const article = await buildTypeArticle('future_talents', { now: NOW, fetchText: async url => String(url).includes('/rss') ? feed : `<article><p>${paragraph.repeat(30)}</p></article>`, generateText: async () => 'TITLE: موهبة شابة تلفت الانتباه بتطورها الفني منذ 2019\n' + aiText() });
+  assert.equal(article.title, 'موهبة شابة تلفت الانتباه بتطورها الفني منذ 2019');
+  assert.equal(article.label, 'مواهب المستقبل');
+  assert.equal(article.sources[0].url, report);
+  assert.equal(article.sources[0].role, 'تقرير إعلامي');
+});
+
+test('transfer status distinguishes official announcements, negotiations and media reports', () => {
+  assert.equal(classifyTransferReport({ title: 'Club confirms defender signs new contract' }, { official: true }), 'رسمي');
+  assert.equal(classifyTransferReport({ title: 'Club in talks over forward' }), 'مفاوضات');
+  assert.equal(classifyTransferReport({ title: 'Club signs forward, according to report' }), 'تقرير إعلامي');
+});
+
+test('transfer analysis remains visibly a media report, never an official confirmation', async () => {
+  const report = 'https://www.theguardian.com/football/transfer-report';
+  const feed = `<rss><channel><item><title>Club linked with transfer bid for forward</title><link>${report}</link><pubDate>Mon, 02 Nov 2026 10:00:00 GMT</pubDate></item></channel></rss>`;
+  const paragraph = 'The report says a club is considering an offer while no agreement or official announcement has been published by either team. ';
+  const article = await buildTypeArticle('transfer_analysis', { now: NOW, fetchText: async url => String(url).includes('/rss') ? feed : `<article><p>${paragraph.repeat(30)}</p></article>`, generateText: async () => 'TITLE: تقرير انتقال يحتاج إلى قراءة هادئة قبل الحكم\n' + aiText() });
+  assert.equal(article.status, 'تقرير إعلامي');
+  assert.match(article.html, /تقرير إعلامي/);
+  assert.doesNotMatch(article.html, /انتقال رسمي/);
+});
+
+test('news builder continues past three unusable reports to the next eligible source', async () => {
+  const reports = [1, 2, 3, 4].map(index => `https://www.theguardian.com/football/talent-report-${index}`);
+  const feed = `<rss><channel>${reports.map((url, index) => `<item><title>Teenager prospect breakthrough ${String.fromCharCode(65 + index)}</title><link>${url}</link><pubDate>Mon, 02 Nov 2026 0${9 - index}:00:00 GMT</pubDate></item>`).join('')}</channel></rss>`;
+  let generations = 0;
+  const article = await buildTypeArticle('future_talents', { now: NOW, fetchText: async url => { const value = String(url); if (value.includes('/rss')) return feed; if (value === reports[3]) return `<article><p>${'A sufficiently detailed youth football report with verified development context and careful coaching observations. '.repeat(35)}</p></article>`; return '<article><p>Short unusable source.</p></article>'; }, generateText: async () => { generations++; return 'TITLE: موهبة شابة في قراءة جديدة من تقرير صالح\n' + aiText(); } });
+  assert.equal(article.sources[0].url, reports[3]);
+  assert.equal(generations, 1);
+});
+
+test('number and copied-phrase guards remain active after removing the length floor', () => {
+  assert.equal(validateGroundedText(aiText(), sourceText).ok, true);
+  assert.equal(validateGroundedText(aiText() + '\nالرقم الجديد 937.', sourceText).ok, false);
+  const copied = sourceText.split(/\s+/).slice(0, 18).join(' ');
+  assert.equal(validateGroundedText(aiText() + '\n' + copied, sourceText).ok, false);
+});
+
+test('Blogger memory follows every page instead of forgetting posts after two pages', async () => {
+  const calls = [];
+  const pages = new Map([
+    ['LIVE:', { items: [{ id: 'one' }], nextPageToken: 'next-a' }],
+    ['LIVE:next-a', { items: [{ id: 'two' }], nextPageToken: 'next-b' }],
+    ['LIVE:next-b', { items: [{ id: 'three' }] }],
+    ['DRAFT:', { items: [{ id: 'draft' }] }],
+  ]);
+  const posts = await listAllBloggerPosts(async (status, token) => { const key = `${status}:${token}`; calls.push(key); return pages.get(key); });
+  assert.deepEqual(posts.map(post => post.id), ['one', 'two', 'three', 'draft']);
+  assert.deepEqual(calls, ['LIVE:', 'LIVE:next-a', 'LIVE:next-b', 'DRAFT:']);
+});
+
+test('a requested live type publishes one article with explicit label and confirmed URL', async () => {
+  const calls = [], dir = await fs.mkdtemp(path.join(os.tmpdir(), 'seven-types-')), summaryPath = path.join(dir, 'summary.md');
+  const result = await runSevenTypes({ publish: true, now: NOW, posts: [], summaryPath, typeId: 'tactical_secrets', buildArticleImpl: async () => builtArticle(), blogger: { publish: async article => { calls.push(article); return { id: 'post1', url: 'https://blog.test/post1', title: article.title }; } } });
+  assert.equal(result.published, 1);
+  assert.equal(result.results[0].reason, 'published');
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].label, 'أسرار التكتيك');
+  assert.match(await fs.readFile(summaryPath, 'utf8'), /https:\/\/blog.test\/post1/);
+});
+
+test('auto mode publishes one article for every one of the seven types', async () => {
+  const bloggerCalls = [], beyondCalls = [];
+  const result = await runSevenTypes({ publish: true, now: NOW, posts: [], buildArticleImpl: async typeId => builtArticle(typeId), runBeyondImpl: async () => { beyondCalls.push('run'); return { reason: 'published', published: 1, title: 'مقال الأرقام', url: 'https://blog.test/numbers', seoDescription: 'وصف' }; }, blogger: { publish: async article => { bloggerCalls.push(article.typeId); return { id: article.typeId, url: `https://blog.test/${article.typeId}`, title: article.title }; } } });
+  assert.equal(result.published, 7);
+  assert.equal(bloggerCalls.length, 6);
+  assert.equal(beyondCalls.length, 1);
+  assert.equal(new Set(result.results.filter(x => x.reason === 'published').map(x => x.typeId)).size, 7);
+});
+
+test('daily coverage is per type: a covered type stops, the others may continue', async () => {
+  let builds = 0;
+  const posts = [{ title: 'قديم', published: NOW.toISOString(), content: '<!-- KOROVA_CONTENT_TYPE:tactical_secrets;KOROVA_CONTENT_KEY:tactical_secrets:fixture; -->' }];
+  const coveredOnly = await runSevenTypes({ publish: true, now: NOW, posts, typeId: 'tactical_secrets', blogger: {}, buildArticleImpl: async () => { builds++; return builtArticle(); } });
+  assert.equal(coveredOnly.published, 0);
+  assert.equal(coveredOnly.results[0].reason, 'already_covered');
+  assert.equal(builds, 0);
+  assert.ok(contentKeys(posts).has('tactical_secrets:fixture'));
+  const rest = await runSevenTypes({ publish: true, now: NOW, posts, buildArticleImpl: async typeId => { builds++; return builtArticle(typeId); }, runBeyondImpl: async () => ({ reason: 'published', published: 1, title: 'أرقام', url: 'https://blog.test/numbers' }), blogger: { publish: async article => ({ id: article.typeId, url: `https://blog.test/${article.typeId}`, title: article.title }) } });
+  assert.equal(rest.published, 6);
+  assert.equal(rest.results[0].reason, 'already_covered');
+});
+
+test('a shared series prefix is not mistaken for a duplicate full title', async () => {
+  const result = await runSevenTypes({ publish: false, now: NOW, typeId: 'tactical_secrets', env: {}, posts: [{ title: 'أسرار التكتيك: موضوع قديم', content: '' }], fetchText: officialFetcher(), generateText: async () => aiText(), writeFileImpl: async () => {} });
+  assert.equal(result.results[0].reason, 'preview');
+  assert.match(result.results[0].title, /الضغط العالي/);
+});
+
+test('an AI or source quota error stops the run without burning more attempts', async () => {
+  let builds = 0;
+  await assert.rejects(runSevenTypes({ publish: false, now: NOW, posts: [], buildArticleImpl: async () => { builds++; throw new Error('429 quota exceeded'); } }), /429 quota/);
+  assert.equal(builds, 1);
+});
+
+test('a Blogger failure never falls through to a second topic or second POST', async () => {
+  let builds = 0;
+  await assert.rejects(runSevenTypes({ publish: true, now: NOW, posts: [], typeId: 'tactical_secrets', buildArticleImpl: async () => { builds++; return builtArticle(); }, blogger: { publish: async () => { throw new Error('AMBIGUOUS_BLOGGER_FAILURE'); } } }), /AMBIGUOUS_BLOGGER_FAILURE/);
+  assert.equal(builds, 1);
+});
+
+test('preview works without OAuth and writes no Blogger post', async () => {
+  let written = '';
+  const result = await runSevenTypes({ publish: false, now: NOW, posts: [], env: {}, typeId: 'future_talents', buildArticleImpl: async () => builtArticle('future_talents'), writeFileImpl: async (file, html) => { written = html; } });
+  assert.equal(result.results[0].reason, 'preview');
+  assert.equal(result.results[0].typeId, 'future_talents');
+  assert.match(written, /class="kbf"/);
+});
