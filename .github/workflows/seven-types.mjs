@@ -21,6 +21,48 @@ export const DAILY_TYPE_IDS = Object.freeze(CONTENT_TYPES.map(x => x.id));
 
 const FTC = 'https://www.fifatrainingcentre.com';
 const CAF = 'https://www.cafonline.com';
+export const TACTICAL_COMPETITIONS = Object.freeze({
+  'world-cup': { label: 'كأس العالم', priority: 115, currentBonus: 25 },
+  euro: { label: 'كأس أمم أوروبا', priority: 112, currentBonus: 26 },
+  'copa-america': { label: 'كوبا أمريكا', priority: 112, currentBonus: 24 },
+  afcon: { label: 'كأس أمم إفريقيا', priority: 112, currentBonus: 22 },
+  ucl: { label: 'دوري أبطال أوروبا', priority: 125 },
+  'premier-league': { label: 'الدوري الإنجليزي', priority: 115 },
+  'la-liga': { label: 'الدوري الإسباني', priority: 115 },
+  'serie-a': { label: 'الدوري الإيطالي', priority: 115 },
+  bundesliga: { label: 'الدوري الألماني', priority: 115 },
+  'ligue-1': { label: 'الدوري الفرنسي', priority: 115 },
+  uel: { label: 'الدوري الأوروبي', priority: 105 },
+  'nations-league': { label: 'دوري الأمم الأوروبية', priority: 104 },
+  'saudi-pro-league': { label: 'الدوري السعودي', priority: 95 },
+  'club-world-cup': { label: 'كأس العالم للأندية', priority: 92 },
+  libertadores: { label: 'كوبا ليبرتادوريس', priority: 90 },
+  uecl: { label: 'دوري المؤتمر الأوروبي', priority: 88 },
+  'caf-champions-league': { label: 'دوري أبطال إفريقيا', priority: 86 },
+  chan: { label: 'بطولة أمم إفريقيا للمحليين', priority: 84 },
+  'global-tactics': { label: 'المكتبة التكتيكية', priority: 20 },
+});
+const TACTICAL_ENTITIES = [
+  ['algeria', 'الجزائر', ['algeria', 'algerian', 'les fennecs'], 30],
+  ['argentina', 'الأرجنتين', ['argentina', 'argentinian'], 24], ['brazil', 'البرازيل', ['brazil', 'brasil', 'brazilian'], 24],
+  ['france', 'فرنسا', ['france', 'french'], 24], ['spain', 'إسبانيا', ['spain', 'spanish', 'espana'], 24],
+  ['england', 'إنجلترا', ['england', 'english'], 24], ['germany', 'ألمانيا', ['germany', 'german', 'deutschland'], 24],
+  ['italy', 'إيطاليا', ['italy', 'italian', 'italia'], 24], ['portugal', 'البرتغال', ['portugal', 'portuguese'], 24],
+  ['netherlands', 'هولندا', ['netherlands', 'holland', 'dutch'], 24], ['uruguay', 'الأوروغواي', ['uruguay', 'uruguayan'], 22],
+  ['morocco', 'المغرب', ['morocco', 'moroccan', 'maroc'], 22], ['senegal', 'السنغال', ['senegal', 'senegalese'], 22],
+  ['egypt', 'مصر', ['egypt', 'egyptian'], 22], ['nigeria', 'نيجيريا', ['nigeria', 'nigerian'], 22],
+  ['real-madrid', 'ريال مدريد', ['real madrid', 'realmadrid'], 24], ['barcelona', 'برشلونة', ['barcelona', 'barca', 'fc barcelona'], 24],
+  ['atletico-madrid', 'أتلتيكو مدريد', ['atletico madrid', 'atletico de madrid', 'atleti'], 24],
+  ['man-city', 'مانشستر سيتي', ['manchester city', 'man city', 'mancity'], 24], ['liverpool', 'ليفربول', ['liverpool'], 24],
+  ['arsenal', 'أرسنال', ['arsenal'], 24], ['man-united', 'مانشستر يونايتد', ['manchester united', 'man united', 'man utd'], 24],
+  ['chelsea', 'تشيلسي', ['chelsea'], 24], ['tottenham', 'توتنهام', ['tottenham', 'spurs'], 22],
+  ['inter', 'إنتر', ['inter milan', 'internazionale', 'inter'], 24], ['milan', 'ميلان', ['ac milan', 'milan'], 24],
+  ['juventus', 'يوفنتوس', ['juventus', 'juve'], 24], ['napoli', 'نابولي', ['napoli', 'naples'], 24], ['roma', 'روما', ['as roma', 'roma'], 22],
+  ['bayern', 'بايرن ميونخ', ['bayern munich', 'bayern munchen', 'bayern'], 24], ['dortmund', 'دورتموند', ['borussia dortmund', 'dortmund', 'bvb'], 24],
+  ['leverkusen', 'ليفركوزن', ['bayer leverkusen', 'leverkusen'], 24], ['psg', 'باريس سان جيرمان', ['paris saint germain', 'psg', 'paris sg'], 24],
+  ['al-hilal', 'الهلال', ['al hilal', 'alhilal'], 22], ['al-nassr', 'النصر', ['al nassr', 'alnassr'], 22],
+  ['al-ittihad', 'الاتحاد', ['al ittihad', 'alittihad'], 22], ['al-ahli', 'الأهلي', ['al ahli', 'alahli'], 22],
+].map(([id, label, aliases, weight]) => ({ id, label, aliases, weight }));
 export const CURATED_TOPICS = {
   tactical_secrets: [
     { id: 'high-press', title: 'أسرار التكتيك: كيف يعمل الضغط العالي الجماعي؟', topic: 'الضغط العالي وتوقيته ومحفزاته', sources: [
@@ -97,7 +139,7 @@ export function classifyTransferReport(item, { official = false } = {}) {
   return 'تقرير إعلامي';
 }
 const ALGERIAN_LABELS = new Set(['مولودية الجزائر', 'شبيبة القبائل', 'وفاق سطيف', 'شباب قسنطينة', 'رابح ماجر', 'لخضر بلومي', 'جمال بلماضي']);
-const OFFICIAL_HOSTS = /(?:^|\.)(?:fifa\.com|fifatrainingcentre\.com|uefa\.com|cafonline\.com|faf\.dz)$/i;
+const OFFICIAL_HOSTS = /(?:^|\.)(?:fifa\.com|fifatrainingcentre\.com|uefa\.com|cafonline\.com|faf\.dz|premierleague\.com|laliga\.com|bundesliga\.com|legaseriea\.it|ligue1\.com|spl\.com\.sa|conmebol\.com|copaamerica\.com|rfef\.es|dfb\.de)$/i;
 const ARCHIVE_TYPES = new Set(['tactical_secrets', 'historical_comparisons', 'unforgettable_stories', 'algerian_memory']);
 const TRAINING_INDEXES = [
   `${FTC}/en/`,
@@ -106,6 +148,39 @@ const TRAINING_INDEXES = [
   `${FTC}/en/practice/elite.php`,
   `${FTC}/en/practice/talent_development.php`,
   `${FTC}/en/resources/game-library/index.php`,
+  `${FTC}/en/fifa-world-cup-2026/tournament-page--fifa-world-cup-2026.php`,
+];
+const TACTICAL_INDEXES = [
+  { url: 'https://www.uefa.com/uefachampionsleague/news/', competition: 'ucl', include: /^\/uefachampionsleague\/news\//i },
+  { url: 'https://www.uefa.com/uefaeuropaleague/news/', competition: 'uel', include: /^\/uefaeuropaleague\/news\//i },
+  { url: 'https://www.uefa.com/uefaconferenceleague/news/', competition: 'uecl', include: /^\/uefaconferenceleague\/news\//i },
+  { url: 'https://www.uefa.com/uefanationsleague/news/', competition: 'nations-league', include: /^\/uefanationsleague\/news\//i },
+  { url: 'https://www.uefa.com/uefaeuro/news/', competition: 'euro', include: /^\/uefaeuro\/news\//i },
+  { url: 'https://www.laliga.com/en-GB/news', competition: 'la-liga', include: /^\/en-GB\/(?:news|match|beyondstats)\//i },
+  { url: 'https://www.laliga.com/en-GB/laliga-easports/results', competition: 'la-liga', include: /^\/en-GB\/match\//i },
+  { url: 'https://www.bundesliga.com/en/bundesliga/news', competition: 'bundesliga', include: /^\/en\/bundesliga\/news\//i },
+  { url: 'https://en.legaseriea.it/serie-a', competition: 'serie-a', include: /^\/serie-a\/(?:news|match)\//i },
+  { url: 'https://en.legaseriea.it/serie-a/news', competition: 'serie-a', include: /^\/serie-a\/(?:news|match)\//i },
+  { url: 'https://www.spl.com.sa/en/news', competition: 'saudi-pro-league', include: /^\/en\/news\//i },
+  { url: 'https://www.conmebol.com/noticias/', include: /^\/(?:noticias|es)\//i, exclude: /^\/noticias-argentina\/?$/i },
+  { url: 'https://copaamerica.com/en/copa-america-2024/matches', competition: 'copa-america', include: /^\/en\/copa-america-2024\/matches\/match-/i },
+];
+const TACTICAL_SITEMAPS = [
+  { url: 'https://www.premierleague.com/en/sitemap/news.xml', competition: 'premier-league', include: /^\/en\/news\/\d+\//i },
+  { url: 'https://ligue1.com/api/sitemap/sitemap-articles-l1-en', competition: 'ligue-1', include: /^\/en\/articles\/l1_article_/i },
+];
+const TACTICAL_REFERENCE_ENTRIES = [
+  { url: 'https://www.uefa.com/uefachampionsleague/news/02a6-20d7f1dee946-a9e92820d7fc-1000--read-the-official-2025-26-technical-reports/', title: 'Read the official 2025/26 UEFA Champions League technical reports', competition: 'ucl', date: '2026-06-12T00:00:00Z' },
+  { url: 'https://www.uefa.com/uefaeuropaleague/news/02a5-20997d1f4081-9b506d718627-1000--europa-league-performance-insights-how-unai-emery-s-tactical/', title: 'Europa League Performance Insights: Unai Emery tactical adjustments', competition: 'uel', date: '2026-05-11T00:00:00Z' },
+  { url: 'https://www.uefa.com/uefanationsleague/news/029a-1def9aef1ac0-b45c673cf084-1000--uefa-nations-league-insights-ruthless-spain-and-france-att/', title: 'UEFA Nations League tactical insights: Spain and France attacking', competition: 'nations-league', date: '2025-06-08T00:00:00Z' },
+  { url: 'https://www.uefa.com/uefaeuro/history/news/0291-1bde164db7c4-e4b2f7db6f83-1000--euro-2024-technical-report/', title: 'EURO 2024 technical report: tactical and technical trends', competition: 'euro', date: '2024-09-16T00:00:00Z' },
+  { url: 'https://www.uefa.com/uefaconferenceleague/news/0297-1d46baea6f17-70fa2976b38e-1000--uefa-conference-league-tactical-analysis-how-real-betis-sw/', title: 'UEFA Conference League tactical analysis: Real Betis collective structure', competition: 'uecl', date: '2025-03-14T00:00:00Z' },
+  { url: 'https://www.premierleague.com/en/news/4625340/analysis-where-chelsea-v-man-city-will-be-won-and-lost', title: 'Analysis: Where Chelsea v Man City will be won and lost', competition: 'premier-league', date: '2026-04-11T00:00:00Z' },
+  { url: 'https://rfef.es/en/noticias/match-report-an-ode-to-football-as-spain-reach-the-grand-final', title: 'MATCH REPORT | Spain 5-4 France: Nations League semi-final', competition: 'nations-league', date: '2025-06-05T00:00:00Z' },
+  { url: 'https://rfef.es/en/noticias/match-report-glorious-spain-reach-nations-league-final-four', title: 'MATCH REPORT | Spain 3-3 Netherlands: Nations League quarter-final', competition: 'nations-league', date: '2025-03-23T00:00:00Z' },
+  { url: 'https://rfef.es/en/noticias/match-report-spain-reach-immortality', title: 'MATCH REPORT | Spain 2-1 England: EURO 2024 final', competition: 'euro', date: '2024-07-14T00:00:00Z' },
+  { url: 'https://rfef.es/en/noticias/match-report-spain-give-themselves-a-shot-at-glory-2-1', title: 'MATCH REPORT | Spain 2-1 France: EURO 2024 semi-final', competition: 'euro', date: '2024-07-09T00:00:00Z' },
+  { url: 'https://www.dfb.de/news/detail/traum-geplatzt-dfb-team-unterliegt-spanien-262938', title: 'MATCH REPORT | Spain 2-1 Germany: EURO 2024 quarter-final', competition: 'euro', date: '2024-07-05T00:00:00Z' },
 ];
 const FIFA_SITEMAP_INDEX = 'https://inside.fifa.com/sitemaps/sitemapindex';
 const CAF_NEWS_API = 'https://www.cafonline.com/umbraco/api/Article/News';
@@ -116,11 +191,13 @@ const COMPARISON_PAIRS = [
   ['ancelotti', 'guardiola'], ['mourinho', 'guardiola'], ['ronaldinho', 'neymar'],
 ];
 const ENTITY_LABELS = { zidane: 'زيدان', iniesta: 'إنييستا', pele: 'بيليه', maradona: 'مارادونا', messi: 'ميسي', mbappe: 'مبابي', 'cristiano ronaldo': 'كريستيانو رونالدو', xavi: 'تشافي', ronaldinho: 'رونالدينيو', neymar: 'نيمار', salah: 'صلاح', mane: 'ماني', guardiola: 'غوارديولا', klopp: 'كلوب', ancelotti: 'أنشيلوتي', mourinho: 'مورينيو' };
-const TACTICAL_RX = /press|possession|build|transition|attack|defen[cs]e|midfield|compact|counter|passing|receiving|movement|space|width|depth|line|block|goal.kick|set.play|corner|scanning|switch|intercept|tackle|position|formation|outplaying|combination|playmaker|number.9/i;
+const TACTICAL_RX = /analy|tactic|technical|press|possession|build|transition|attack|defen[cs]e|midfield|compact|counter|passing|receiving|movement|space|width|depth|line|block|goal.kick|set.play|set.piece|corner|scanning|switch|intercept|tackle|position|formation|outplaying|combination|playmaker|number.9|expected.goals|\bxg\b|match.report|statistics|shape|system|review|derby|clash|t[áa]ctic|an[áa]lisis|presi[óo]n|posesi[óo]n|transici|defensa|ataque|formaci[óo]n/i;
+const TACTICAL_MATCH_RX = /\/(?:match-report|match-sheet|match|matches|partido)\//i;
+const TACTICAL_EXCLUDE_RX = /match-report-hub|tournament-page--|video-highlights|watch-matchday|highlights|fantasy|\bfpl\b|mercato|transfer|injur/i;
 const STORY_CUE_RX = /history|historic|classic|remember|recall|retro|story|greatest|best|legend|icon|anniversary|years?.ago|on.this.day|throwback|magic|miracle|shock|upset|comeback|heartbreak|glory|heroes|memorable|unforgettable|debut|first|final|title|champion/i;
 const STORY_CONTEXT_RX = /worldcup|world.cup|africa.cup|afcon|champions.league|olympic/i;
 const ALGERIAN_RX = /algeria|algerian|madjer|belloumi|belmadi|mahrez|slimani|bougherra|halilhodzic/i;
-const ARCHIVE_EXCLUDE_RX = /where.to.watch|tickets?|broadcast|volunteer|referee|draw|squad|fixture|schedule|stadium|fan.park|festival|trophy.tour|newsletter|sign.up|privacy|terms.of.service|landing.page|home\.php|index\.php/i;
+const ARCHIVE_EXCLUDE_RX = /where.to.watch|tickets?|broadcast|volunteer|referee|tournament draw|final draw|qualifying draw|group draw|draw ceremony|draw for the|draw made|draw takes place|squad|fixture|schedule|stadium|fan.park|festival|trophy.tour|newsletter|sign.up|privacy|terms.of.service|landing.page|home\.php|index\.php/i;
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const hash = value => createHash('sha256').update(String(value)).digest('hex').slice(0, 20);
@@ -200,8 +277,8 @@ export async function generateAiText({ system, user, env = process.env }) {
   throw new Error('CONTENT_AI_PROVIDER يجب أن يكون nvidia أو gemini.');
 }
 function decodeXml(value) {
-  return String(value ?? '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&(#x?[0-9a-f]+|amp|lt|gt|quot|apos|nbsp);/gi, (all, entity) => {
-    const table = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+  return String(value ?? '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&(#x?[0-9a-f]+|[a-z][a-z0-9]+);/gi, (all, entity) => {
+    const table = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', trade: '™', reg: '®', copy: '©', hellip: '…', ndash: '–', mdash: '—', eacute: 'é', egrave: 'è', agrave: 'à', ccedil: 'ç', oacute: 'ó', aacute: 'á', iacute: 'í', uacute: 'ú', ouml: 'ö', uuml: 'ü', auml: 'ä', szlig: 'ß', laquo: '«', raquo: '»', times: '×', divide: '÷', deg: '°', middot: '·' };
     if (table[entity.toLowerCase()]) return table[entity.toLowerCase()];
     const hex = entity[1]?.toLowerCase() === 'x', number = Number.parseInt(entity.slice(hex ? 2 : 1), hex ? 16 : 10);
     return Number.isFinite(number) ? String.fromCodePoint(number) : all;
@@ -223,9 +300,11 @@ export function selectNewsCandidate(entries, typeId, now = new Date(), usedKeys 
 }
 export function articleText(html) {
   const source = String(html || '').replace(/<script\b[\s\S]*?<\/script>/gi, ' ').replace(/<style\b[\s\S]*?<\/style>/gi, ' ').replace(/<noscript\b[\s\S]*?<\/noscript>/gi, ' ');
-  const extract = scope => [...scope.matchAll(/<(p|li)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map(m => cleanText(decodeXml(m[2]))).filter(text => text.length >= 40 && !/cookie|newsletter|sign up|subscribe|advertisement|all rights reserved|download the app|follow us on/i.test(text)).join('\n');
+  const extract = scope => [...scope.matchAll(/<(p|li)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map(m => cleanText(decodeXml(m[2]))).filter(text => text.length >= 40 && !/cookie|newsletter|sign up|subscribe|advertisement|all rights reserved|download the app|follow us on|lp-|data-reverse|var\(--|style=|@media|_img,_|recaptcha|training centre community area|email address:|first name:|last name:|member association|community & content preferences|personal details|you have successfully updated|close window|join the global football|exclusive live content|tailored navigation|expert discussions|interactive e-learning|we[’']ve sent you an e-mail|register now to unlock/i.test(text)).join('\n');
   const preferred = source.match(/<article\b[^>]*>[\s\S]*?<\/article>/i)?.[0] || source.match(/<main\b[^>]*>[\s\S]*?<\/main>/i)?.[0] || '';
   const first = extract(preferred); if (wordCount(first) >= 120) return first.slice(0, 30000);
+  const matchCenter = decodeXml(cleanText(preferred));
+  if (wordCount(matchCenter) >= 120 && /formation used|match statistics|key stats|expected goals|match info|possession/i.test(matchCenter)) return matchCenter.slice(0, 30000);
   return extract(source).slice(0, 30000);
 }
 export function articleImages(html, pageUrl, fallbackAlt = '') {
@@ -253,6 +332,31 @@ export function articleImages(html, pageUrl, fallbackAlt = '') {
   }
   return [...unique.values()].slice(0, 4).map(image => ({ ...image, alt: image.alt || fallbackAlt }));
 }
+function isoDateParts(year, month, day) {
+  const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+  return Number(year) >= 2000 && date.getUTCFullYear() === Number(year) && date.getUTCMonth() === Number(month) - 1 && date.getUTCDate() === Number(day) ? date.toISOString().slice(0, 10) : '';
+}
+function inferSourceDate(html, text, pageUrl) {
+  const meta = String(html).match(/<meta[^>]+(?:article:published_time|datepublished|publishdate)[^>]*content=["']([^"']+)["']/i)?.[1] || String(html).match(/<time[^>]+datetime=["']([^"']+)["']/i)?.[1] || '';
+  if (meta && Number.isFinite(Date.parse(meta))) return new Date(meta).toISOString().slice(0, 10);
+  const iso = String(text).match(/\b20\d{2}-\d{2}-\d{2}\b/)?.[0]; if (iso) { const [year, month, day] = iso.split('-').map(Number); return isoDateParts(year, month, day); }
+  const numeric = String(text).match(/\b(\d{1,2})[\/-](\d{1,2})[\/-](20\d{2})\b/);
+  if (numeric) {
+    const a = Number(numeric[1]), b = Number(numeric[2]), year = Number(numeric[3]), host = new URL(pageUrl).hostname;
+    const candidates = /copaamerica\.com/.test(host) ? [[b, a], [a, b]] : [[a, b], [b, a]];
+    const prefix = text.slice(Math.max(0, numeric.index - 24), numeric.index).toLowerCase(), weekdays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+    const expected = weekdays.findIndex(day => prefix.includes(day));
+    if (expected >= 0) candidates.sort((x, y) => Math.abs(new Date(Date.UTC(year, x[0] - 1, x[1])).getUTCDay() - expected) - Math.abs(new Date(Date.UTC(year, y[0] - 1, y[1])).getUTCDay() - expected));
+    for (const [month, day] of candidates) { const valid = isoDateParts(year, month, day); if (valid) return valid; }
+  }
+  const months = { january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12 };
+  const named = String(text).match(new RegExp(`\\b(${Object.keys(months).join('|')})\\s+(\\d{1,2})(?:,\\s*(20\\d{2}))?`, 'i'));
+  if (named) {
+    const year = Number(named[3] || String(pageUrl).match(/20\d{2}/)?.[0]);
+    if (year) return isoDateParts(year, months[named[1].toLowerCase()], Number(named[2]));
+  }
+  return '';
+}
 export async function officialSource(reference, options = {}) {
   const url = new URL(reference.url);
   if (!OFFICIAL_HOSTS.test(url.hostname) || url.protocol !== 'https:') throw new Error(`UNAPPROVED_SOURCE:${url.hostname}`);
@@ -260,7 +364,7 @@ export async function officialSource(reference, options = {}) {
   const text = articleText(html);
   if (wordCount(text) < 120) throw new Error(`OFFICIAL_SOURCE_TOO_SHORT:${reference.title}`);
   const heading = cleanText(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || ''), title = heading || reference.title;
-  return { title, url: reference.url, text, role: 'مصدر رسمي أو تقني', images: articleImages(html, reference.url, title) };
+  return { title, url: reference.url, text, date: inferSourceDate(html, text, reference.url), role: 'مصدر رسمي أو تقني', images: articleImages(html, reference.url, title) };
 }
 async function mapLimit(items, limit, worker) {
   const results = new Array(items.length); let next = 0;
@@ -278,11 +382,11 @@ function cachedArchive(options, key, loader) {
 function titleFromUrl(value) {
   try {
     const url = new URL(value), parts = url.pathname.split('/').filter(Boolean);
-    const slug = decodeURIComponent(parts.at(-1) || '').replace(/\.php$/i, '').replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const slug = decodeURIComponent(parts.at(-1) || '').replace(/\.php$/i, '').replace(/[-_]+/g, ' ').replace(/^l1 article \d+\s*/i, '').replace(/\s+/g, ' ').trim();
     return slug || url.hostname;
   } catch { return String(value); }
 }
-function archiveEntry(url, extra = {}) { return { url, title: extra.title || titleFromUrl(url), description: extra.description || '', date: extra.date || '' }; }
+function archiveEntry(url, extra = {}) { return { url, title: extra.title || titleFromUrl(url), description: extra.description || '', date: extra.date || '', competition: extra.competition || '' }; }
 function archiveText(entry) { return `${entry.title} ${entry.description} ${entry.url}`.replace(/[-_]+/g, ' '); }
 function dedupeEntries(entries) { const map = new Map(); for (const entry of entries.flat()) if (entry?.url && !map.has(entry.url)) map.set(entry.url, entry); return [...map.values()]; }
 async function loadTrainingArchive(options) {
@@ -297,6 +401,43 @@ async function loadTrainingArchive(options) {
       if (/edit-account|code-of-conduct|terms-of-service|privacy-policy|faq|contact|sign-up|newsletter|learning-hub|upcoming-on-demand/i.test(url.pathname)) continue;
       entries.push(archiveEntry(url.href));
     } catch { /* Ignore malformed navigation links. */ }
+  }
+  return dedupeEntries(entries);
+}
+async function loadTacticalIndexes(options) {
+  const fetcher = textFetcher(options);
+  const pages = await mapLimit(TACTICAL_INDEXES, 4, async config => {
+    try { return { config, html: await fetcher(config.url) }; } catch { return { config, html: '' }; }
+  });
+  const entries = [];
+  for (const { config, html } of pages) {
+    const indexPath = new URL(config.url).pathname.replace(/\/$/, '');
+    for (const match of String(html).matchAll(/<a\b[^>]*?href\s*=\s*(?:\"([^\"]+)\"|'([^']+)'|([^\s>]+))[^>]*>([\s\S]*?)<\/a>/gi)) {
+      try {
+        const raw = decodeXml(match[1] || match[2] || match[3] || ''), url = new URL(raw, config.url);
+        url.hash = ''; url.search = '';
+        if (url.protocol !== 'https:' || !OFFICIAL_HOSTS.test(url.hostname) || !config.include.test(url.pathname)) continue;
+        if (url.pathname.replace(/\/$/, '') === indexPath || config.exclude?.test(url.pathname) || /\.(?:pdf|jpg|jpeg|png|webp|svg)$/i.test(url.pathname)) continue;
+        const anchorTitle = decodeXml(cleanText(match[4])).slice(0, 220), genericTitle = /^(?:view|read|watch|more|details|live|open|click)(?:\s+(?:more|details|here|now|article|match))*\.?$/i;
+        entries.push(archiveEntry(url.href, { title: anchorTitle.length >= 8 && !genericTitle.test(anchorTitle) ? anchorTitle : titleFromUrl(url.href), competition: config.competition }));
+      } catch { /* Ignore malformed or non-editorial links. */ }
+    }
+  }
+  return dedupeEntries(entries);
+}
+async function loadTacticalSitemaps(options) {
+  const fetcher = textFetcher(options);
+  const pages = await mapLimit(TACTICAL_SITEMAPS, 2, async config => {
+    try { return { config, xml: await fetcher(config.url) }; } catch { return { config, xml: '' }; }
+  });
+  const entries = [];
+  for (const { config, xml } of pages) for (const block of String(xml).matchAll(/<url\b[^>]*>([\s\S]*?)<\/url>/gi)) {
+    const url = decodeXml(block[1].match(/<loc>([\s\S]*?)<\/loc>/i)?.[1] || '').trim();
+    try {
+      const parsed = new URL(url); if (parsed.protocol !== 'https:' || !OFFICIAL_HOSTS.test(parsed.hostname) || !config.include.test(parsed.pathname)) continue;
+      const date = decodeXml(block[1].match(/<lastmod>([\s\S]*?)<\/lastmod>/i)?.[1] || '').trim();
+      entries.push(archiveEntry(parsed.href, { competition: config.competition, date }));
+    } catch { /* Ignore invalid sitemap URLs. */ }
   }
   return dedupeEntries(entries);
 }
@@ -326,7 +467,13 @@ async function loadCafArchive(options) {
 }
 async function loadArchiveEntries(typeId, options) {
   const jobs = [];
-  if (typeId === 'tactical_secrets') jobs.push(['training', () => loadTrainingArchive(options)]);
+  if (typeId === 'tactical_secrets') jobs.push(
+    ['tactical-references', async () => TACTICAL_REFERENCE_ENTRIES.map(entry => archiveEntry(entry.url, entry))],
+    ['training', () => loadTrainingArchive(options)],
+    ['tactical-indexes', () => loadTacticalIndexes(options)],
+    ['tactical-sitemaps', () => loadTacticalSitemaps(options)],
+    ['caf', () => loadCafArchive(options)],
+  );
   if (typeId !== 'tactical_secrets') jobs.push(['fifa', () => loadFifaArchive(options)]);
   if (typeId === 'unforgettable_stories' || typeId === 'algerian_memory') jobs.push(['caf', () => loadCafArchive(options)]);
   const settled = await Promise.allSettled(jobs.map(([key, loader]) => cachedArchive(options, key, loader)));
@@ -334,6 +481,7 @@ async function loadArchiveEntries(typeId, options) {
   settled.forEach((result, index) => { if (result.status === 'fulfilled') entries.push(...result.value); else errors.push(`${jobs[index][0]}: ${String(result.reason?.message || result.reason).slice(0, 120)}`); });
   return { entries: dedupeEntries(entries), errors };
 }
+export async function discoverTacticalEntries(options = {}) { return loadArchiveEntries('tactical_secrets', options); }
 function entityMatcher(entity) { return new RegExp(`(?:^|\\s)${entity}(?:\\s|$)`, 'i'); }
 function entityEntries(entries, entity, role = 'player') {
   const matcher = entityMatcher(entity);
@@ -366,7 +514,81 @@ function historicalEnough(entry, now) {
   if (Number.isFinite(timestamp)) return now.getTime() - timestamp > 45 * 86400000;
   return !/(?:2026|2027)/.test(text);
 }
+function competitionForEntry(entry) {
+  const url = String(entry.url || ''), host = new URL(url).hostname, text = url.toLowerCase(), path = new URL(url).pathname.toLowerCase();
+  if (/cafonline\.com/.test(host)) {
+    if (/african.nations.championship|\bchan\b/.test(path)) return 'chan';
+    if (/caf.champions.league/.test(path)) return 'caf-champions-league';
+    if (/^\/(?:afcon|caf-africa-cup-of-nations)/.test(path)) return 'afcon';
+  }
+  if (/copaamerica\.com/.test(host)) return 'copa-america';
+  if (/conmebol\.com/.test(host)) {
+    if (/libertadores/.test(text)) return 'libertadores';
+    if (/copa.america|copaam[ée]rica/.test(text)) return 'copa-america';
+  }
+  if (/african.nations.championship|\bchan\b/.test(text)) return 'chan';
+  if (/caf.champions.league/.test(text)) return 'caf-champions-league';
+  if (/uefanationsleague|nations.league/.test(text)) return 'nations-league';
+  if (/uefaconferenceleague|conference.league/.test(text)) return 'uecl';
+  if (/uefaeuropaleague|europa.league/.test(text)) return 'uel';
+  if (/uefachampionsleague|champions.league/.test(text)) return 'ucl';
+  if (/uefaeuro|euro.20\d\d/.test(text)) return 'euro';
+  if (/club.world.cup|\/fcwc\//.test(text)) return 'club-world-cup';
+  if (/fifa.world.cup|world.cup|worldcup/.test(text)) return 'world-cup';
+  if (/africa.cup|afcon/.test(text)) return 'afcon';
+  if (/libertadores/.test(text)) return 'libertadores';
+  if (/copa.america|copaam[ée]rica/.test(text)) return 'copa-america';
+  if (/coupe.de.france|copa.del.rey|fa.cup|dfb.pokal|coppa.italia|supercup|super.cup/.test(text)) return 'global-tactics';
+  if (/premierleague\.com/.test(host)) return 'premier-league';
+  if (/laliga\.com/.test(host)) return 'la-liga';
+  if (/bundesliga\.com/.test(host)) return 'bundesliga';
+  if (/legaseriea\.it/.test(host)) return 'serie-a';
+  if (/ligue1\.com/.test(host)) return 'ligue-1';
+  if (/spl\.com\.sa/.test(host)) return 'saudi-pro-league';
+  return entry.competition && TACTICAL_COMPETITIONS[entry.competition] ? entry.competition : 'global-tactics';
+}
+function tacticalEntities(entry) {
+  const text = ` ${norm(`${entry.title || ''} ${entry.url || ''}`)} `;
+  return TACTICAL_ENTITIES.filter(entity => entity.aliases.some(alias => text.includes(` ${norm(alias)} `))).map(entity => entity.id);
+}
+function tacticalSourceQuality(entry) {
+  const text = `${entry.title || ''} ${entry.url || ''}`;
+  let score = 0;
+  if (/analy|tactic|technical|beyond.stats|formation|pressing|build.up|transition|set.piece|t[áa]ctic|an[áa]lisis/i.test(text)) score += 22;
+  if (/match.report|match.sheet|statistics|key.stats|match centre|matchday|derby|klassiker|review|comeback|\bxg\b|expected.goals/i.test(text)) score += 10;
+  if (TACTICAL_MATCH_RX.test(entry.url)) score += 8;
+  return score;
+}
+function currentTournament(entry, now) {
+  const timestamp = Date.parse(entry.date), age = Number.isFinite(timestamp) ? now.getTime() - timestamp : null;
+  if (age !== null && age >= -7 * 86400000 && age <= 120 * 86400000) return true;
+  const years = [...String(entry.url || '').matchAll(/20\d{2}/g)].map(match => Number(match[0]));
+  return years.includes(now.getUTCFullYear());
+}
+export function tacticalArchiveTopics(entries, options = {}) {
+  const usage = options.tacticalUsage || {}, now = options.now instanceof Date ? options.now : new Date();
+  return (entries || []).filter(entry => {
+    try {
+      const url = new URL(entry.url), text = archiveText(entry), rawText = `${entry.title || ''} ${entry.description || ''} ${entry.url || ''}`;
+      if (url.protocol !== 'https:' || !OFFICIAL_HOSTS.test(url.hostname) || ARCHIVE_EXCLUDE_RX.test(text) || TACTICAL_EXCLUDE_RX.test(rawText)) return false;
+      const competition = competitionForEntry(entry), trainingHost = /fifatrainingcentre\.com/.test(url.hostname);
+      if (trainingHost) return TACTICAL_RX.test(text);
+      return competition !== 'global-tactics' && tacticalSourceQuality(entry) > 0;
+    } catch { return false; }
+  }).map(entry => {
+    const competition = competitionForEntry(entry), config = TACTICAL_COMPETITIONS[competition], entities = tacticalEntities(entry);
+    const entityScore = entities.reduce((sum, id) => sum + (TACTICAL_ENTITIES.find(x => x.id === id)?.weight || 0), 0);
+    const timestamp = Date.parse(entry.date), ageDays = Number.isFinite(timestamp) ? Math.max(0, (now.getTime() - timestamp) / 86400000) : null;
+    const recency = ageDays === null ? 0 : Math.max(0, 20 - Math.floor(ageDays / 15));
+    const competitionUses = Number(usage.competitions?.[competition] || 0), entityUses = entities.reduce((sum, id) => sum + Number(usage.entities?.[id] || 0), 0);
+    const rotationPenalty = Math.min(30, competitionUses * 10) + Math.min(48, entityUses * 16);
+    const priority = config.priority + (config.currentBonus && currentTournament(entry, now) ? config.currentBonus : 0);
+    const score = priority * 1000 + entityScore + (entities.length >= 2 ? 25 : 0) + tacticalSourceQuality(entry) + recency - rotationPenalty;
+    return { id: `archive-${hash(entry.url)}`, title: `أسرار التكتيك: ${entry.title}`, topic: `تحليل تكتيكي في ${config.label} انطلاقًا من المادة الرسمية: ${entry.title}`, dynamicTitle: true, sources: [{ title: entry.title, url: entry.url }], competition, entities, score, date: entry.date };
+  }).sort((a, b) => b.score - a.score || (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0) || a.title.localeCompare(b.title));
+}
 function archiveTopics(typeId, entries, options) {
+  if (typeId === 'tactical_secrets') return tacticalArchiveTopics(entries, options);
   if (typeId === 'historical_comparisons') {
     const topics = [];
     for (const [left, right] of COMPARISON_PAIRS) {
@@ -449,6 +671,34 @@ function renderGallery(article) {
   const figures = images.map(image => `<figure><img src="${esc(image.url)}" alt="${esc(image.alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer"><figcaption>مصدر الصورة: <a href="${esc(image.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(image.sourceTitle)}</a></figcaption></figure>`).join('');
   return `<section class="kbf-gallery${images.length === 1 ? ' single' : ''}${article.typeId === 'historical_comparisons' ? ' kbf-compare' : ''}" aria-label="صور من المصادر">${figures}</section>`;
 }
+function tacticalDiagramModel(article, packet) {
+  if (article.typeId !== 'tactical_secrets') return null;
+  const cues = [
+    [/maintaining width|\bwidth\b|switching play|switch play/i, 'العرض وتبديل اللعب'],
+    [/inside channel|half.space|between the opponent.{0,80}full.back/i, 'الممر الداخلي'],
+    [/overload/i, 'الكثافة ثم التحرير'],
+    [/build.up|building up|play out of/i, 'البناء من الخلف'],
+    [/counter.press|counterpress|gegenpressing/i, 'الضغط المرتد'],
+    [/rest defence/i, 'بقية الدفاع'],
+    [/low block|compact|central channel/i, 'حماية الوسط والتكتل'],
+    [/transition|counter.attack/i, 'التحول والمرتدة'],
+    [/set piece|corner/i, 'الكرات الثابتة'],
+    [/formation used/i, 'التشكيلة وبنية الفريق'],
+    [/pressing|\bpress\b/i, 'الضغط'],
+  ];
+  const labels = []; for (const [regex, label] of cues) if (regex.test(packet) && !labels.includes(label)) labels.push(label);
+  if (labels.length < 2 || !article.sourceDate) return null;
+  return { labels: labels.slice(0, 3), sourceTitle: article.sources[0]?.title || 'المصدر الرسمي', sourceUrl: article.sources[0]?.url || '', date: article.sourceDate };
+}
+function renderTacticalDiagram(article) {
+  const model = tacticalDiagramModel(article, article.sources.map(source => source.text).join('\n'));
+  if (!model) return '';
+  const count = model.labels.length, positions = count === 2 ? [170, 550] : [90, 360, 630];
+  const nodes = model.labels.map((label, index) => `<g><rect x="${positions[index]}" y="88" width="180" height="76" rx="16" fill="#111d28" stroke="#d9ad54" stroke-width="2"/><circle cx="${positions[index] + 90}" cy="76" r="8" fill="#d9ad54"/><text x="${positions[index] + 90}" y="126" text-anchor="middle" fill="#f4f7fa" font-size="17" font-weight="700" font-family="Cairo,Tahoma,Arial,sans-serif">${esc(label)}</text></g>`).join('');
+  const connectors = positions.slice(1).map((x, index) => `<path d="M${positions[index] + 180} 126 H${x}" stroke="#6f8292" stroke-width="2" stroke-dasharray="5 7"/>`).join('');
+  const svg = `<svg viewBox="0 0 900 220" width="100%" role="img" aria-label="خريطة KOROVA للمفاهيم التكتيكية الواردة في المصدر" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="12" width="876" height="196" rx="22" fill="#0b141d" stroke="#2b3c4b"/><path d="M450 28V192M30 110H870" stroke="#233441" stroke-dasharray="3 8"/>${connectors}${nodes}<text x="450" y="194" text-anchor="middle" fill="#91a5b5" font-size="13" font-family="Cairo,Tahoma,Arial,sans-serif">خريطة مفاهيم مترابطة، وليست تشكيلة أو تسلسلًا زمنيًا للهجمة</text></svg>`;
+  return `<figure class="kbf-diagram"><figcaption><strong>رسم KOROVA أصلي:</strong> تلخيص بصري للمفاهيم الواردة في المصدر. المعلومات: <a href="${esc(model.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(model.sourceTitle)}</a>${model.date ? ` · تاريخ المباراة/المادة: ${esc(model.date.slice(0, 10))}` : ''}</figcaption>${svg}</figure>`;
+}
 function renderArticle(article) {
   const type = typeOf(article.typeId), content = [];
   for (const raw of String(article.text || '').replace(/\r/g, '').split('\n')) {
@@ -459,12 +709,12 @@ function renderArticle(article) {
   }
   const sources = article.sources.map((source, index) => `<tr><td>${index + 1}</td><td>${esc(source.role || 'مصدر وقائع')}</td><td><a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.title)}</a></td></tr>`).join('');
   const status = article.status ? `<span class="kbf-status">${esc(article.status)}</span>` : '';
-  return `<style>@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');.kbf{direction:rtl;text-align:right;max-width:880px;margin:0 auto;padding:24px;background:#0b1118;color:#e5edf5;border-radius:18px;font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;font-weight:400;line-height:1.9;letter-spacing:0}.kbf *{box-sizing:border-box}.kbf .kbf-tag{display:inline-block;color:#0b1118;background:${type.accent};padding:5px 12px;border-radius:999px;font-weight:800;font-size:13px}.kbf .kbf-status{display:inline-block;margin-right:8px;padding:4px 10px;border:1px solid ${type.accent};color:${type.accent};border-radius:999px;font-size:12px;font-weight:600}.kbf h1{color:#fff;line-height:1.55;font-size:28px;font-weight:800}.kbf .kbf-lead{color:#b8c5d2;border-right:3px solid ${type.accent};padding-right:14px;font-weight:500}.kbf-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}.kbf-gallery.single{grid-template-columns:1fr}.kbf-gallery figure{margin:0;overflow:hidden;background:#111a24;border:1px solid #2b3642;border-radius:14px}.kbf-gallery img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#111a24}.kbf-gallery.kbf-compare img{aspect-ratio:4/3;object-position:center top}.kbf-gallery figcaption{padding:8px 10px;font-size:12px;line-height:1.6;color:#aebdca}.kbf h2{color:${type.accent};font-size:23px;margin-top:28px;font-weight:800;line-height:1.6}.kbf h3{color:#9fc5ef;font-weight:700;line-height:1.6}.kbf p{font-size:17px}.kbf strong{font-weight:700}.kbf table{width:100%;border-collapse:collapse;font-size:13px}.kbf td{padding:7px;border-bottom:1px solid #2b3642;vertical-align:top}.kbf a{color:#8fc5ff;overflow-wrap:anywhere}.kbf .kbf-sources{margin-top:28px;padding-top:16px;border-top:1px solid #2b3642;color:#aebdca}@media(max-width:600px){.kbf{padding:16px}.kbf h1{font-size:23px}.kbf table{font-size:12px}.kbf-gallery{gap:10px}.kbf-gallery:not(.kbf-compare){grid-template-columns:1fr}.kbf-gallery.kbf-compare{grid-template-columns:repeat(2,minmax(0,1fr))}.kbf-gallery figcaption{font-size:11px}}</style><article class="kbf" dir="rtl"><span class="kbf-tag">${esc(type.series)}</span>${status}<h1>${esc(article.title)}</h1><p class="kbf-lead">${esc(article.description)}</p>${renderGallery(article)}${content.join('')}<footer class="kbf-sources"><strong>المراجع والمصادر</strong><table><tbody>${sources}<tr><td>—</td><td>التحليل والصياغة</td><td>KOROVA، مع فصل الاستنتاج عن الواقعة</td></tr></tbody></table><p>تاريخ المراجعة: ${esc(article.reviewedAt)} · لا إضافة رقمية خارج المصادر.</p></footer></article>`;
+  return `<style>@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');.kbf{direction:rtl;text-align:right;max-width:880px;margin:0 auto;padding:24px;background:#0b1118;color:#e5edf5;border-radius:18px;font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;font-weight:400;line-height:1.9;letter-spacing:0}.kbf *{box-sizing:border-box}.kbf .kbf-tag{display:inline-block;color:#0b1118;background:${type.accent};padding:5px 12px;border-radius:999px;font-weight:800;font-size:13px}.kbf .kbf-status{display:inline-block;margin-right:8px;padding:4px 10px;border:1px solid ${type.accent};color:${type.accent};border-radius:999px;font-size:12px;font-weight:600}.kbf h1{color:#fff;line-height:1.55;font-size:28px;font-weight:800}.kbf .kbf-lead{color:#b8c5d2;border-right:3px solid ${type.accent};padding-right:14px;font-weight:500}.kbf-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}.kbf-gallery.single{grid-template-columns:1fr}.kbf-gallery figure{margin:0;overflow:hidden;background:#111a24;border:1px solid #2b3642;border-radius:14px}.kbf-gallery img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#111a24}.kbf-gallery.kbf-compare img{aspect-ratio:4/3;object-position:center top}.kbf-gallery figcaption{padding:8px 10px;font-size:12px;line-height:1.6;color:#aebdca}.kbf-diagram{margin:22px 0;padding:12px;background:#0e1720;border:1px solid #2b3642;border-radius:14px}.kbf-diagram figcaption{margin-bottom:10px;color:#aebdca;font-size:12px;line-height:1.8}.kbf-diagram svg{display:block;height:auto}.kbf h2{color:${type.accent};font-size:23px;margin-top:28px;font-weight:800;line-height:1.6}.kbf h3{color:#9fc5ef;font-weight:700;line-height:1.6}.kbf p{font-size:17px}.kbf strong{font-weight:700}.kbf table{width:100%;border-collapse:collapse;font-size:13px}.kbf td{padding:7px;border-bottom:1px solid #2b3642;vertical-align:top}.kbf a{color:#8fc5ff;overflow-wrap:anywhere}.kbf .kbf-sources{margin-top:28px;padding-top:16px;border-top:1px solid #2b3642;color:#aebdca}@media(max-width:600px){.kbf{padding:16px}.kbf h1{font-size:23px}.kbf table{font-size:12px}.kbf-gallery{gap:10px}.kbf-gallery:not(.kbf-compare){grid-template-columns:1fr}.kbf-gallery.kbf-compare{grid-template-columns:repeat(2,minmax(0,1fr))}.kbf-gallery figcaption{font-size:11px}}</style><article class="kbf" dir="rtl"><span class="kbf-tag">${esc(type.series)}</span>${status}<h1>${esc(article.title)}</h1><p class="kbf-lead">${esc(article.description)}</p>${renderGallery(article)}${renderTacticalDiagram(article)}${content.join('')}<footer class="kbf-sources"><strong>المراجع والمصادر</strong><table><tbody>${sources}<tr><td>—</td><td>التحليل والصياغة</td><td>KOROVA، مع فصل الاستنتاج عن الواقعة</td></tr></tbody></table><p>تاريخ المراجعة: ${esc(article.reviewedAt)} · لا إضافة رقمية خارج المصادر.</p></footer></article>`;
 }
 async function buildGrounded(typeId, seed, sources, options) {
   const type = typeOf(typeId), images = collectArticleImages(typeId, sources), imageRule = ARTICLE_IMAGE_RULES[typeId];
   if (imageRule?.required && images.length < imageRule.required) throw new Error(`ARTICLE_IMAGES_MISSING:${images.length}/${imageRule.required}`);
-  const base = { typeId, label: type.label, key: `${typeId}:${seed.id}`, title: seed.title, topic: seed.topic, dynamicTitle: Boolean(seed.dynamicTitle), status: seed.status || (typeId === 'transfer_analysis' ? 'تقرير إعلامي' : ''), description: String(seed.description || `${type.label}: ${seed.topic}، بمصادر واضحة وتحليل مستقل.`).slice(0, 150), sources, images, reviewedAt: (options.now instanceof Date ? options.now : new Date()).toISOString().slice(0, 10) };
+  const base = { typeId, label: type.label, key: `${typeId}:${seed.id}`, title: seed.title, topic: seed.topic, dynamicTitle: Boolean(seed.dynamicTitle), status: seed.status || (typeId === 'transfer_analysis' ? 'تقرير إعلامي' : ''), description: String(seed.description || `${type.label}: ${seed.topic}، بمصادر واضحة وتحليل مستقل.`).slice(0, 150), competition: seed.competition || '', entities: Array.isArray(seed.entities) ? seed.entities : [], sourceDate: seed.date || sources.find(source => source.date)?.date || '', sources, images, reviewedAt: (options.now instanceof Date ? options.now : new Date()).toISOString().slice(0, 10) };
   const packet = sources.map(x => x.text).join('\n');
   const generate = options.generateText || (prompt => generateAiText({ ...prompt, env: options.env || process.env }));
   let feedback = '', reason = '';
@@ -485,6 +735,10 @@ async function buildGrounded(typeId, seed, sources, options) {
 }
 async function buildCurated(typeId, options, usedKeys, usedTitles) {
   const errors = [];
+  if (typeId === 'tactical_secrets') {
+    try { return await buildFromOfficialArchive(typeId, options, usedKeys, usedTitles, errors); }
+    catch (error) { if (quotaError(error)) throw error; errors.push(String(error.message || error).slice(0, 160)); }
+  }
   for (const topic of CURATED_TOPICS[typeId] || []) {
     const key = `${typeId}:${topic.id}`;
     if (usedKeys.has(key) || usedTitles.has(titleKey(topic.title))) continue;
@@ -494,7 +748,7 @@ async function buildCurated(typeId, options, usedKeys, usedTitles) {
       return await buildGrounded(typeId, topic, sources, options);
     } catch (error) { if (quotaError(error)) throw error; errors.push(`${topic.id}: ${String(error.message || error).slice(0, 150)}`); }
   }
-  if (ARCHIVE_TYPES.has(typeId)) {
+  if (ARCHIVE_TYPES.has(typeId) && typeId !== 'tactical_secrets') {
     try { return await buildFromOfficialArchive(typeId, options, usedKeys, usedTitles, errors); }
     catch (error) { if (quotaError(error)) throw error; errors.push(String(error.message || error).slice(0, 160)); }
   }
@@ -524,6 +778,17 @@ export async function buildTypeArticle(typeId, options = {}, usedKeys = new Set(
   return CURATED_TOPICS[typeId] ? buildCurated(typeId, options, usedKeys, usedTitles) : buildNews(typeId, options, usedKeys, usedTitles);
 }
 export function contentKeys(posts) { const keys = new Set(); for (const post of posts || []) for (const match of String(post.content || '').matchAll(/KOROVA_CONTENT_KEY:([a-z_]+:[A-Za-z0-9_-]+);/g)) keys.add(match[1]); return keys; }
+export function tacticalUsage(posts, now = new Date()) {
+  const usage = { competitions: {}, entities: {} }, cutoff = now.getTime() - 21 * 86400000;
+  for (const post of posts || []) {
+    const published = Date.parse(post.published || ''); if (!Number.isFinite(published) || published < cutoff || published > now.getTime() + 86400000) continue;
+    const content = String(post.content || ''), competition = content.match(/KOROVA_TACTICAL_COMPETITION:([a-z0-9-]+);/i)?.[1];
+    if (competition && TACTICAL_COMPETITIONS[competition]) usage.competitions[competition] = (usage.competitions[competition] || 0) + 1;
+    const entities = content.match(/KOROVA_TACTICAL_ENTITIES:([a-z0-9,-]*);/i)?.[1]?.split(',').filter(Boolean) || [];
+    for (const entity of entities) if (TACTICAL_ENTITIES.some(x => x.id === entity)) usage.entities[entity] = (usage.entities[entity] || 0) + 1;
+  }
+  return usage;
+}
 export function postTypeIds(post) {
   const ids = new Set(), content = String(post?.content || ''), labels = new Set(post?.labels || []), marker = content.match(/KOROVA_CONTENT_TYPE:([a-z_]+);/)?.[1];
   if (DAILY_TYPE_IDS.includes(marker)) ids.add(marker);
@@ -562,7 +827,8 @@ async function makeBlogger(env) {
       });
     },
     async publish(article) {
-      const content = `<!-- KOROVA_CONTENT_TYPE:${article.typeId};KOROVA_CONTENT_KEY:${article.key}; -->\n${article.html}`;
+      const tacticalMeta = article.typeId === 'tactical_secrets' && article.competition ? `KOROVA_TACTICAL_COMPETITION:${article.competition};KOROVA_TACTICAL_ENTITIES:${(article.entities || []).join(',')};` : '';
+      const content = `<!-- KOROVA_CONTENT_TYPE:${article.typeId};KOROVA_CONTENT_KEY:${article.key};${tacticalMeta} -->\n${article.html}`;
       const data = await fetchJson(`${base}?isDraft=false`, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'blogger#post', title: article.title, content, labels: [...new Set([article.label, 'مقالات', 'KOROVA أصلي', 'كرة القدم'])].slice(0, 8) }) });
       if (!data.id || !data.url) throw new Error('BLOGGER_CONFIRMATION_MISSING'); return data;
     },
@@ -586,7 +852,7 @@ export async function runSevenTypes(options = {}) {
   const requested = String(options.typeId || env.CONTENT_TYPE || 'auto').trim();
   if (requested !== 'auto' && !DAILY_TYPE_IDS.includes(requested)) throw new Error('INVALID_CONTENT_TYPE');
   const order = requested === 'auto' ? [...DAILY_TYPE_IDS] : [requested], results = [], errors = [];
-  const buildOptions = { ...options, env, now, archiveCache: options.archiveCache || {} };
+  const buildOptions = { ...options, env, now, archiveCache: options.archiveCache || {}, tacticalUsage: options.tacticalUsage || tacticalUsage(posts, now) };
   for (const typeId of order) {
     const type = typeOf(typeId);
     if (covered.has(typeId)) { results.push({ ok: true, published: 0, reason: 'already_covered', typeId, label: type.label }); continue; }

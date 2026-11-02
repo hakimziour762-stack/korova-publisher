@@ -5,9 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import {
-  CONTENT_TYPES, AUTOMATED_TYPE_IDS, DAILY_TYPE_IDS, CURATED_TOPICS, postTypeIds,
-  parseRss, selectNewsCandidate, classifyTransferReport, articleText, articleImages, buildTypeArticle,
-  contentKeys, runSevenTypes, validateGroundedText, listAllBloggerPosts,
+  CONTENT_TYPES, AUTOMATED_TYPE_IDS, DAILY_TYPE_IDS, CURATED_TOPICS, TACTICAL_COMPETITIONS, postTypeIds,
+  parseRss, selectNewsCandidate, classifyTransferReport, articleText, articleImages, officialSource, buildTypeArticle,
+  contentKeys, tacticalUsage, tacticalArchiveTopics, discoverTacticalEntries, runSevenTypes, validateGroundedText, listAllBloggerPosts,
 } from './seven-types.mjs';
 
 const NOW = new Date('2026-11-02T12:00:00Z');
@@ -78,7 +78,8 @@ test('official tactical sources build a concise complete article without an 800-
   assert.equal(article.sources.length, 2);
   assert.equal(article.images.length, 2);
   assert.match(article.html, /kbf-gallery/);
-  assert.ok(calls.every(url => /fifatrainingcentre\.com/.test(url)));
+  assert.ok(article.sources.every(source => /fifatrainingcentre\.com/.test(source.url)));
+  assert.ok(calls.some(url => /fifa-world-cup-2026/.test(url)));
   assert.ok(article.sources.every(source => source.role.includes('رسمي')));
   assert.match(article.html, /تاريخ المراجعة/);
   assert.match(article.html, /family=Cairo:wght@400;500;600;700;800/);
@@ -182,6 +183,12 @@ test('article text and image extraction keep factual content and remove noise an
   assert.equal(images.length, 1);
   assert.equal(images[0].url, 'https://inside.fifa.com/media/photo.jpg?width=1200');
   assert.equal(images[0].alt, 'Historic final photograph');
+  const matchCenter = articleText(`<main><h1>Uruguay v Brazil</h1><div>Formation used</div><div>${'Possession passes shots and transitions '.repeat(30)}</div></main>`);
+  assert.ok(matchCenter.split(/\s+/).filter(Boolean).length >= 120);
+  assert.match(matchCenter, /Formation used/);
+  const cleanTraining = articleText('<article><p>Training Centre Community Area Profile Email address and other account form noise that must not reach the writer.</p><p>Spain&rsquo;s official tactical analysis explains compact defending and patient possession with enough factual detail for the article.</p></article>');
+  assert.match(cleanTraining, /Spain’s official tactical analysis/);
+  assert.doesNotMatch(cleanTraining, /Community Area/);
 });
 
 test('future talents produces an Arabic title from a fresh grounded report', async () => {
@@ -296,4 +303,146 @@ test('preview works without OAuth and writes no Blogger post', async () => {
   assert.equal(result.results[0].reason, 'preview');
   assert.equal(result.results[0].typeId, 'future_talents');
   assert.match(written, /class="kbf"/);
+});
+
+test('tactical registry covers every requested competition and useful reserves', () => {
+  const required = ['world-cup', 'euro', 'copa-america', 'afcon', 'ucl', 'premier-league', 'la-liga', 'serie-a', 'bundesliga', 'ligue-1', 'uel', 'nations-league', 'saudi-pro-league'];
+  for (const id of required) assert.ok(TACTICAL_COMPETITIONS[id], id);
+  for (const id of ['uecl', 'caf-champions-league', 'chan', 'libertadores', 'club-world-cup']) assert.ok(TACTICAL_COMPETITIONS[id], id);
+  assert.ok(TACTICAL_COMPETITIONS['world-cup'].priority + TACTICAL_COMPETITIONS['world-cup'].currentBonus > TACTICAL_COMPETITIONS.ucl.priority);
+  assert.ok(TACTICAL_COMPETITIONS.ucl.priority > TACTICAL_COMPETITIONS['premier-league'].priority);
+  assert.ok(TACTICAL_COMPETITIONS['premier-league'].priority > TACTICAL_COMPETITIONS.uel.priority);
+  assert.ok(TACTICAL_COMPETITIONS.uel.priority > TACTICAL_COMPETITIONS['saudi-pro-league'].priority);
+  for (const id of ['premier-league', 'la-liga', 'serie-a', 'bundesliga', 'ligue-1']) assert.equal(TACTICAL_COMPETITIONS[id].priority, 115);
+});
+
+test('competition priority comes first, then big matches and big teams inside it', () => {
+  const entries = [
+    { url: 'https://www.fifatrainingcentre.com/en/fifa-world-cup-2026/japan-mid-block-analysis.php', title: 'Mid-block tactical analysis' },
+    { url: 'https://www.uefa.com/uefachampionsleague/news/analysis-real-madrid-man-city', title: 'Tactical analysis Real Madrid v Manchester City' },
+    { url: 'https://www.uefa.com/uefachampionsleague/news/analysis-real-madrid-pressing', title: 'Real Madrid pressing analysis' },
+    { url: 'https://www.uefa.com/uefachampionsleague/news/analysis-compact-defending', title: 'Analysis of compact defending' },
+  ];
+  const topics = tacticalArchiveTopics(entries, { now: NOW });
+  assert.equal(topics[0].competition, 'world-cup');
+  const europe = topics.filter(x => x.competition === 'ucl');
+  assert.deepEqual(europe.map(x => x.entities), [['real-madrid', 'man-city'], ['real-madrid'], []]);
+  assert.ok(europe[0].score > europe[1].score && europe[1].score > europe[2].score);
+});
+
+test('an older continental tournament does not bury a current Champions League source', () => {
+  const topics = tacticalArchiveTopics([
+    { url: 'https://copaamerica.com/en/copa-america-2024/matches/match-27-uruguay-brazil', title: 'Uruguay v Brazil match statistics' },
+    { url: 'https://www.uefa.com/uefachampionsleague/news/02a6-current-technical-analysis', title: 'Current Champions League technical analysis', date: '2026-10-30T00:00:00Z' },
+  ], { now: NOW });
+  assert.equal(topics[0].competition, 'ucl');
+  assert.equal(topics[1].competition, 'copa-america');
+});
+
+test('explicit competition cues override publisher defaults and highlight pages are rejected', () => {
+  const topics = tacticalArchiveTopics([
+    { url: 'https://ligue1.com/en/articles/l1_article_931-champions-league-preview-arsenal-vs-psg', title: 'Champions League tactical preview Arsenal v PSG', competition: 'ligue-1' },
+    { url: 'https://ligue1.com/en/articles/l1_article_1-coupe-de-france-psg-derby', title: 'Coupe de France derby review', competition: 'ligue-1' },
+    { url: 'https://www.bundesliga.com/en/bundesliga/news/bundesliga-video-highlights-bayern-dortmund-937', title: 'Watch Matchday highlights', competition: 'bundesliga' },
+    { url: 'https://www.fifatrainingcentre.com/en/fifa-world-cup-2026/match-report-hub-knockout-stage.php', title: 'Match report hub knockout stage' },
+  ], { now: NOW });
+  assert.equal(topics.length, 1);
+  assert.equal(topics[0].competition, 'ucl');
+});
+
+test('a Klassiker report remains eligible as a Bundesliga match source', () => {
+  const topics = tacticalArchiveTopics([{ url: 'https://www.bundesliga.com/en/bundesliga/news/borussia-dortmund-klassiker-bayern-munich-draw-kovac-guirassy-39818', title: 'Borussia Dortmund and Bayern Munich share Klassiker draw' }], { now: NOW });
+  assert.equal(topics.length, 1);
+  assert.equal(topics[0].competition, 'bundesliga');
+  assert.deepEqual(topics[0].entities.sort(), ['bayern', 'dortmund']);
+});
+
+test('CAF competition paths beat stray World Cup mentions and administrative news is rejected', () => {
+  const topics = tacticalArchiveTopics([
+    { url: 'https://www.cafonline.com/afcon2025/news/caf-re-opens-bids-for-totalenergies-afcon-2025/', title: 'CAF re-opens bids for AFCON', description: 'World Cup and technical meeting' },
+    { url: 'https://www.cafonline.com/afcon2025/news/tactical-analysis-algeria-pressing-and-world-cup-lessons/', title: 'Tactical analysis: Algeria pressing and World Cup lessons' },
+  ], { now: NOW });
+  assert.equal(topics.length, 1);
+  assert.equal(topics[0].competition, 'afcon');
+  assert.deepEqual(topics[0].entities, ['algeria']);
+});
+
+test('recent tactical usage rotates comparable leagues and repeated big teams', () => {
+  const entries = [
+    { url: 'https://www.premierleague.com/en/news/1/analysis-arsenal-pressing', title: 'Arsenal pressing analysis' },
+    { url: 'https://www.laliga.com/en-GB/news/analysis-real-madrid-pressing', title: 'Real Madrid pressing analysis' },
+  ];
+  const topics = tacticalArchiveTopics(entries, { now: NOW, tacticalUsage: { competitions: { 'premier-league': 1 }, entities: { arsenal: 1 } } });
+  assert.equal(topics[0].competition, 'la-liga');
+  assert.deepEqual(topics[0].entities, ['real-madrid']);
+});
+
+test('Blogger tactical markers produce a twenty-one-day competition and entity memory', () => {
+  const marker = 'KOROVA_TACTICAL_COMPETITION:ucl;KOROVA_TACTICAL_ENTITIES:real-madrid,man-city;';
+  const usage = tacticalUsage([
+    { published: NOW.toISOString(), content: marker },
+    { published: new Date(NOW.getTime() - 22 * 86400000).toISOString(), content: marker },
+    { published: NOW.toISOString(), content: 'KOROVA_TACTICAL_COMPETITION:unknown;KOROVA_TACTICAL_ENTITIES:unknown;' },
+  ], NOW);
+  assert.deepEqual(usage, { competitions: { ucl: 1 }, entities: { 'real-madrid': 1, 'man-city': 1 } });
+});
+
+test('official tactical discovery reads sitemaps, match indexes and unquoted CONMEBOL links', async () => {
+  const pl = 'https://www.premierleague.com/en/news/1/analysis-arsenal-pressing';
+  const l1 = 'https://ligue1.com/en/articles/l1_article_1-psg-tactical-analysis';
+  const serieA = 'https://en.legaseriea.it/serie-a/match/abc/juventus-vs-napoli';
+  const conmebol = 'https://www.conmebol.com/noticias/grupo-de-estudio-tactico-copa-america-2024/';
+  const copaMatch = 'https://copaamerica.com/en/copa-america-2024/matches/match-32-argentina-colombia';
+  const { entries, errors } = await discoverTacticalEntries({ now: NOW, archiveCache: {}, fetchText: async value => {
+    const url = String(value);
+    if (url === 'https://www.premierleague.com/en/sitemap/news.xml') return `<urlset><url><loc>${pl}</loc><lastmod>2026-11-01T10:00:00Z</lastmod></url></urlset>`;
+    if (url === 'https://ligue1.com/api/sitemap/sitemap-articles-l1-en') return `<urlset><url><loc>${l1}</loc></url></urlset>`;
+    if (url === 'https://en.legaseriea.it/serie-a') return `<a href="${serieA}">Juventus&#x27; tactical match report v Napoli</a>`;
+    if (url === 'https://www.conmebol.com/noticias/') return `<a href=${conmebol}>Grupo de estudio táctico de Copa América</a>`;
+    if (url === 'https://copaamerica.com/en/copa-america-2024/matches') return `<a href="${copaMatch}">View details</a>`;
+    if (url.startsWith('https://www.cafonline.com/umbraco/api/Article/News')) return JSON.stringify({ items: [], totalPagesCount: 1 });
+    return '';
+  } });
+  const topics = tacticalArchiveTopics(entries, { now: NOW });
+  const competitions = new Set(topics.map(x => x.competition));
+  for (const id of ['premier-league', 'ligue-1', 'serie-a', 'copa-america']) assert.ok(competitions.has(id), id);
+  assert.ok(topics.some(x => x.sources[0].url === conmebol));
+  assert.ok(topics.some(x => x.sources[0].url === copaMatch && /argentina colombia/.test(x.title) && !/View details/.test(x.title)));
+  assert.ok(topics.some(x => x.sources[0].url === serieA && x.title.includes('Juventus') && !x.title.includes('&#x27;')));
+  assert.equal(errors.length, 0);
+});
+
+test('clear tactical source cues produce an original KOROVA diagram with source and date', async () => {
+  const url = 'https://www.fifatrainingcentre.com/en/fifa-world-cup-2026/spain-width-and-counter-press.php';
+  const entry = { url, title: 'Spain width and counter-press tactical analysis', competition: 'world-cup' };
+  const archiveCache = { 'tactical-references': Promise.resolve([]), training: Promise.resolve([entry]), 'tactical-indexes': Promise.resolve([]), 'tactical-sitemaps': Promise.resolve([]), caf: Promise.resolve([]) };
+  const facts = 'The final is on Sunday, July 19. Spain maintain width and attack through the inside channel. They counter-press after losing possession and protect the central channel with compact lines. '.repeat(20);
+  const article = await buildTypeArticle('tactical_secrets', { now: NOW, archiveCache, fetchText: async () => `<article><h1>Official tactical analysis</h1><p>${facts}</p></article>`, generateText: async () => 'TITLE: قراءة تكتيكية في العرض والضغط المرتد\n' + aiText() });
+  assert.match(article.html, /<figure class="kbf-diagram">/);
+  assert.match(article.html, /الممر الداخلي/);
+  assert.match(article.html, /الضغط المرتد/);
+  assert.match(article.html, /2026-07-19/);
+  assert.match(article.html, /ليست تشكيلة أو تسلسلًا زمنيًا/);
+});
+
+test('Copa match-center dates use the weekday to avoid swapping day and month', async () => {
+  const url = 'https://copaamerica.com/en/copa-america-2024/matches/match-27-uruguay-brazil';
+  const stats = 'Match info Formation used Possession passes shots and transitions with both teams and their official lineups. '.repeat(12);
+  const source = await officialSource({ title: 'Uruguay v Brazil', url }, { fetchText: async () => `<main><h1>Uruguay v Brazil</h1><div>Match info Date and time Saturday, 07/06/2024 Formation used ${stats}</div></main>` });
+  assert.equal(source.date, '2024-07-06');
+});
+
+test('a priority UEFA archive match beats the old curated tactical library and keeps metadata', async () => {
+  const uclArticle = 'https://www.uefa.com/uefachampionsleague/news/02a6-analysis-real-madrid-man-city';
+  const article = await buildTypeArticle('tactical_secrets', { now: NOW, archiveCache: {}, fetchText: async value => {
+    const url = String(value);
+    if (url === 'https://www.uefa.com/uefachampionsleague/news/') return `<a href="${uclArticle}">Tactical analysis: Real Madrid v Manchester City</a>`;
+    if (url === uclArticle) return articleHtmlFor(url);
+    if (url.startsWith('https://www.cafonline.com/umbraco/api/Article/News')) return JSON.stringify({ items: [], totalPagesCount: 1 });
+    return '';
+  }, generateText: async () => 'TITLE: قراءة تكتيكية في قمة أوروبية بين فريقين كبيرين\n' + aiText() });
+  assert.ok(article.key.startsWith('tactical_secrets:archive-'));
+  assert.equal(article.sources[0].url, uclArticle);
+  assert.equal(article.competition, 'ucl');
+  assert.deepEqual(article.entities, ['real-madrid', 'man-city']);
 });
