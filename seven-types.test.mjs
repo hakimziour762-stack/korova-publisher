@@ -78,6 +78,8 @@ test('official tactical sources build a concise complete article without an 800-
   assert.ok(calls.every(url => /fifatrainingcentre\.com/.test(url)));
   assert.ok(article.sources.every(source => source.role.includes('رسمي')));
   assert.match(article.html, /تاريخ المراجعة/);
+  assert.match(article.html, /family=Cairo:wght@400;500;600;700;800/);
+  assert.match(article.html, /font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif/);
   assert.match(article.html, /class="kbf"/);
 });
 
