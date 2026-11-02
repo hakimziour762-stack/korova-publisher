@@ -2,12 +2,12 @@ name: Korova Seven Content Types
 
 on:
   schedule:
-    # One new dedicated article per day at most. Existing History and Beyond Football remain separate.
+    # One eligible article per type per day; existing Beyond Football extras stay separate.
     - cron: '41 6 * * *'
   workflow_dispatch:
     inputs:
       mode:
-        description: 'preview = no Blogger write; publish = one live article if eligible'
+        description: 'preview = no Blogger write; publish = eligible article per selected type'
         required: true
         default: preview
         type: choice
@@ -24,6 +24,9 @@ on:
           - tactical_secrets
           - historical_comparisons
           - transfer_analysis
+          - unforgettable_stories
+          - algerian_memory
+          - numbers_tell
           - future_talents
 
 permissions:
@@ -36,9 +39,11 @@ concurrency:
 jobs:
   publish-one:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       CONTENT_TYPE: ${{ inputs.type || 'auto' }}
+      CONTENT_AI_PROVIDER: ${{ vars.CONTENT_AI_PROVIDER || vars.HISTORY_AI_PROVIDER }}
+      CONTENT_AI_MODEL: ${{ vars.CONTENT_AI_MODEL || vars.HISTORY_AI_MODEL }}
       HISTORY_AI_PROVIDER: ${{ vars.HISTORY_AI_PROVIDER }}
       HISTORY_AI_MODEL: ${{ vars.HISTORY_AI_MODEL }}
       CONTENT_BLOG_ID: ${{ vars.CONTENT_BLOG_ID }}
@@ -52,9 +57,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Test all seven-type routing and publication guards
+      - name: Test seven-type archives, routing and publication guards
         run: node --test .github/workflows/seven-types.test.mjs
-      - name: Build one grounded preview or publish one article
+      - name: Build grounded previews or publish eligible daily types
         env:
           PUBLISH_MODE: ${{ inputs.mode || 'publish' }}
         run: |
@@ -65,10 +70,10 @@ jobs:
             node .github/workflows/seven-types.mjs --publish --type "$CONTENT_TYPE"
           fi
       - name: Upload preview only when preview was requested
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'preview' && hashFiles('seven-types-preview.html') != '' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'preview' && hashFiles('seven-types-preview-*.html') != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: korova-seven-types-preview
-          path: seven-types-preview.html
+          path: seven-types-preview-*.html
           if-no-files-found: ignore
           retention-days: 7
