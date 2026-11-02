@@ -1,0 +1,74 @@
+name: Korova Seven Content Types
+
+on:
+  schedule:
+    # One new dedicated article per day at most. Existing History and Beyond Football remain separate.
+    - cron: '41 6 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'preview = no Blogger write; publish = one live article if eligible'
+        required: true
+        default: preview
+        type: choice
+        options:
+          - preview
+          - publish
+      type:
+        description: 'Article family to build'
+        required: true
+        default: auto
+        type: choice
+        options:
+          - auto
+          - tactical_secrets
+          - historical_comparisons
+          - transfer_analysis
+          - future_talents
+
+permissions:
+  contents: read
+
+concurrency:
+  group: korova-seven-content-types
+  cancel-in-progress: false
+
+jobs:
+  publish-one:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CONTENT_TYPE: ${{ inputs.type || 'auto' }}
+      HISTORY_AI_PROVIDER: ${{ vars.HISTORY_AI_PROVIDER }}
+      HISTORY_AI_MODEL: ${{ vars.HISTORY_AI_MODEL }}
+      CONTENT_BLOG_ID: ${{ vars.CONTENT_BLOG_ID }}
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+      GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+      GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test all seven-type routing and publication guards
+        run: node --test .github/workflows/seven-types.test.mjs
+      - name: Build one grounded preview or publish one article
+        env:
+          PUBLISH_MODE: ${{ inputs.mode || 'publish' }}
+        run: |
+          set -euo pipefail
+          if [ "$PUBLISH_MODE" = "preview" ]; then
+            node .github/workflows/seven-types.mjs --type "$CONTENT_TYPE"
+          else
+            node .github/workflows/seven-types.mjs --publish --type "$CONTENT_TYPE"
+          fi
+      - name: Upload preview only when preview was requested
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'preview' && hashFiles('seven-types-preview.html') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: korova-seven-types-preview
+          path: seven-types-preview.html
+          if-no-files-found: ignore
+          retention-days: 7
