@@ -425,10 +425,10 @@ export async function runDirectNews(env = process.env, options = {}) {
       return { ok: true, repairedImage: true, published: false, title: state.missingImages[0].title, url: fixed.url, id: fixed.id, image: fixed.image, legacyPause };
     } catch (e) { imageRepair = { ok: false, error: cleanText(e.message || e).slice(0, 240) }; }
   }
-  const minInterval = num(env, 'NEWS_MIN_INTERVAL_MIN', 55, 0, 180);
+  const minInterval = num(env, 'NEWS_MIN_INTERVAL_MIN', 25, 0, 180);
   if (state.lastPublishAt && Date.now() - state.lastPublishAt < minInterval * 60000)
     return { ok: true, skipped: 'recent-direct-news', lastPublishAt: new Date(state.lastPublishAt).toISOString(), legacyPause, imageRepair };
-  const dailyCap = num(env, 'NEWS_DAILY_CAP', 24, 1, 30);
+  const dailyCap = num(env, 'NEWS_DAILY_CAP', 36, 1, 48);
   if (state.todayCount >= dailyCap) return { ok: true, skipped: 'daily-cap', todayCount: state.todayCount, dailyCap, legacyPause, imageRepair };
 
   const { candidates, feeds } = await collectCandidates(env, fetchImpl);
