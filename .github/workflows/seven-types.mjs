@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 export const CONTENT_TYPES = Object.freeze([
   { id: 'tactical_secrets', number: 1, label: 'أسرار التكتيك', series: 'KOROVA TACTICS', owner: 'seven-types', accent: '#e7aa20', brief: 'اشرح التنظيم وبناء اللعب والضغط والتحولات ونقاط القوة والثغرات. لا تستنتج أسلوبًا من لقطة منفردة؛ اربط الاستنتاج بمبدأ أو مشهد موثق.' },
   { id: 'historical_comparisons', number: 2, label: 'المقارنات التاريخية', series: 'KOROVA COMPARISONS', owner: 'seven-types', accent: '#8fc5ff', brief: 'قارن بالمعايير نفسها: الدور، الفترة، الأرقام، الألقاب، التأثير والمباريات الكبرى. افصل أفضل فترة عن الإجمالي ولا تجعلها تصويتًا.' },
-  { id: 'transfer_analysis', number: 3, label: 'كواليس الانتقالات', series: 'KOROVA TRANSFER ROOM', owner: 'seven-types', accent: '#72d6a0', brief: 'ابدأ بحالة الخبر: رسمي أو مفاوضات أو تقرير إعلامي. حلل الدور والملاءمة والمنافسة والمخاطر، ولا تضف عقدًا أو رسمًا أو تأكيدًا غير منشور.' },
+  { id: 'transfer_analysis', number: 3, label: 'كواليس الانتقالات', series: 'KOROVA TRANSFER ROOM', owner: 'seven-types', accent: '#72d6a0', brief: 'ابدأ بحالة الخبر: رسمي أو مفاوضات أو تقرير إعلامي. حلل الدور والملاءمة والمنافسة والمخاطر، ولا تضف عقدًا أو رسمًا أو تأكيدًا غير منشور. لا تفترض سعرًا أو مدة تفاوض أو سبب قرار نادٍ، ولا تستدعِ صفقات أو أندية أو مدنًا من خارج المصدر.' },
   { id: 'unforgettable_stories', number: 4, label: 'قصص لا تُنسى', series: 'KOROVA LEGENDS', owner: 'seven-types', accent: '#f0a36c', brief: 'ابنِ القصة بالسياق والرهان والظروف واللحظات المفصلية والقرارات والنهاية والأثر التاريخي. لا تسرد الأهداف وحدها ولا تضف ردود فعل غير موثقة.' },
   { id: 'algerian_memory', number: 5, label: 'ذاكرة الكرة الجزائرية', series: 'KOROVA DZ HISTORY', owner: 'seven-types', accent: '#69c788', brief: 'اربط الواقعة بهوية الكرة الجزائرية ومسار المنتخب أو النادي، مع سياقها ونتائجها وأثرها. ميّز الواقعة الرسمية عن القراءة التحريرية.' },
   { id: 'numbers_tell', number: 6, label: 'الأرقام تحكي', series: 'KOROVA DATA LAB', owner: 'beyond-football-auto', accent: '#b69ae7', brief: 'الأرقام والأحداث من Worker الموقع فقط، مع تعريف المؤشر والعينة والمصدر والاستنتاج المنفصل عن الرقم.' },
@@ -234,6 +234,28 @@ function blocks(value) {
   }
   return output;
 }
+const GROUNDED_NAME_GUARDS = [
+  [/أولد ترافورد|old trafford/i, /old trafford/i, 'أولد ترافورد'],
+  [/جوديسون بارك|goodison park/i, /goodison park/i, 'جوديسون بارك'],
+  [/هيل ديكنسون|hill dickinson/i, /hill dickinson/i, 'هيل ديكنسون'],
+  [/غلاسكو|glasgow/i, /glasgow/i, 'غلاسكو'],
+  [/ماراكانا|maracan/i, /maracan/i, 'ماراكانا'],
+  [/ويمبلي|wembley/i, /wembley/i, 'ويمبلي'],
+  [/كامب نو|camp nou/i, /camp nou/i, 'كامب نو'],
+  [/برنابيو|bernab/i, /bernab/i, 'سانتياغو برنابيو'],
+  [/أنفيلد|آنفيلد|anfield/i, /anfield/i, 'أنفيلد'],
+  [/سان سيرو|san siro/i, /san siro/i, 'سان سيرو'],
+  [/ريال مدريد|real madrid/i, /real madrid/i, 'ريال مدريد'],
+  [/برشلونة|barcelona/i, /barcelona/i, 'برشلونة'],
+  [/مانشستر سيتي|manchester city/i, /manchester city|man city/i, 'مانشستر سيتي'],
+  [/مانشستر يونايتد|manchester united/i, /manchester united|man united/i, 'مانشستر يونايتد'],
+  [/إيفرتون|everton/i, /everton/i, 'إيفرتون'],
+  [/نيوكاسل|newcastle/i, /newcastle/i, 'نيوكاسل'],
+  [/رينجرز|rangers/i, /rangers/i, 'رينجرز'],
+];
+function unsupportedGroundedNames(text, sourceRaw) {
+  return GROUNDED_NAME_GUARDS.filter(([mention, inSource]) => mention.test(text) && !mention.test(sourceRaw) && !inSource.test(sourceRaw)).map(([, , label]) => label);
+}
 export function validateGroundedText(text, sourceRaw) {
   const value = String(text || '').trim(), structure = blocks(value);
   const headings = structure.filter(x => x.kind === 'heading').length;
@@ -243,6 +265,8 @@ export function validateGroundedText(text, sourceRaw) {
   if (headings < 3 || paragraphs < 5) return { ok: false, reason: 'البنية تحتاج ثلاثة عناوين وخمس فقرات مفيدة على الأقل' };
   const unknown = [...numberSet(value)].filter(n => !numberSet(sourceRaw).has(n));
   if (unknown.length) return { ok: false, reason: `أرقام خارج المصدر: ${unknown.slice(0, 6).join('، ')}` };
+  const unsupportedNames = unsupportedGroundedNames(value, sourceRaw);
+  if (unsupportedNames.length) return { ok: false, reason: `أسماء خارج المصدر: ${unsupportedNames.slice(0, 5).join('، ')}` };
   if (copiedPhrase(sourceRaw, value)) return { ok: false, reason: 'مقطع منسوخ من المصدر' };
   return { ok: true, words: wordCount(value), headings, paragraphs };
 }
@@ -642,7 +666,7 @@ async function buildFromOfficialArchive(typeId, options, usedKeys, usedTitles, e
 function groundedPrompt(type, article, sources, feedback = '') {
   const packet = sources.map((source, index) => `المصدر ${index + 1} (${source.role}): ${source.title}\n${source.text}`).join('\n\n');
   return {
-    system: 'أنت محرر ومحلل رياضي عربي في KOROVA. الوقائع من المصدر، والتحليل استنتاجك المنفصل، والصياغة أصلية. لا تختلق واقعة أو اسمًا أو رقمًا أو اقتباسًا أو حالة نفسية. لا تنسخ، ولا تكمل نقص المصدر بمعرفة عامة.',
+    system: 'أنت محرر ومحلل رياضي عربي في KOROVA. الوقائع من المصدر، والتحليل استنتاجك المنفصل، والصياغة أصلية. لا تختلق واقعة أو اسمًا أو رقمًا أو اقتباسًا أو حالة نفسية. لا تنسخ، ولا تكمل نقص المصدر بمعرفة عامة. ممنوع إدخال ملعب أو مدينة أو نادٍ أو لاعب أو بطولة أو حدث تاريخي أو مقارنة خارجية لم يرد في المصدر، حتى لو كان معروفًا. لا تحول استنتاجًا أو سببًا محتملًا إلى حقيقة قاطعة.',
     user: `السلسلة: ${type.series}\nالنوع: ${type.label}\nالعنوان المرجعي: ${article.title}\nالموضوع: ${article.topic}\nحالة المادة: ${article.status || 'وقائع موثقة'}\n\n${type.brief}\n\nاكتب مقالًا عربيًا أصليًا بالطول الذي تقتضيه الفكرة، دون حشو ودون هدف عددي للكلمات. استخدم مقدمة تحريرية، و4 إلى 7 عناوين فرعية مفيدة، وأدلة وأرقامًا عند توفرها، وخلاصة تضيف استنتاجًا حقيقيًا. ${article.dynamicTitle ? 'ابدأ بسطر TITLE: متبوعًا بعنوان عربي خاص وواضح، ثم ابدأ المقال.' : 'لا تكتب العنوان الرئيسي.'} استعمل ## و### وخمس فقرات مفيدة على الأقل، بلا روابط أو HTML أو شرح تعليمات. كل رقم يجب أن يظهر في المصدر، وكل تحليل يجب أن يبدو كاستنتاج لا كواقعة إضافية.\n\nالوقائع المسموح بها فقط:\n${packet}${feedback ? `\n\nرُفضت المسودة السابقة: ${feedback}. صحح السبب دون حشو.` : ''}`,
   };
 }
@@ -728,7 +752,10 @@ async function buildGrounded(typeId, seed, sources, options) {
       if (!match || title.length < 15 || title.length > 110 || !/[\u0600-\u06ff]/.test(title) || /[<>{}\[\]\\/]/.test(title) || unsupportedTitleNumbers.length) { reason = 'العنوان العربي المولد غير صالح أو يتضمن رقمًا خارج المصدر'; feedback = reason; continue; }
     }
     const check = validateGroundedText(text, packet);
-    if (check.ok) { const output = { ...base, title, text }; return { ...output, words: check.words, html: renderArticle(output) }; }
+    if (check.ok) {
+      const description = base.dynamicTitle ? `${type.label}: ${title}، بمصادر واضحة وتحليل مستقل.`.slice(0, 150) : base.description;
+      const output = { ...base, title, description, text }; return { ...output, words: check.words, html: renderArticle(output) };
+    }
     reason = check.reason; feedback = reason;
   }
   throw new Error(`WRITER_REJECTED:${reason}`);

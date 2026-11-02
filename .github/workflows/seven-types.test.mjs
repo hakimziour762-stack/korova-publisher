@@ -234,6 +234,14 @@ test('number and copied-phrase guards remain active after removing the length fl
   assert.equal(validateGroundedText(aiText() + '\n' + copied, sourceText).ok, false);
 });
 
+test('ungrounded stadiums, cities and clubs are rejected while sourced names remain allowed', () => {
+  const badVenue = validateGroundedText(aiText() + '\nانتقل الفريق إلى ملعب أولد ترافورد الجديد في هذه الرواية.', sourceText);
+  assert.equal(badVenue.ok, false);
+  assert.match(badVenue.reason, /أسماء خارج المصدر/);
+  assert.equal(validateGroundedText(aiText() + '\nذكر التقرير ملعب أولد ترافورد بوصفه مكان المباراة.', sourceText + ' Old Trafford').ok, true);
+  assert.equal(validateGroundedText(aiText() + '\nتحدث الكاتب عن قطبي غلاسكو دون دليل.', sourceText).ok, false);
+});
+
 test('Blogger memory follows every page instead of forgetting posts after two pages', async () => {
   const calls = [];
   const pages = new Map([
@@ -445,4 +453,6 @@ test('a priority UEFA archive match beats the old curated tactical library and k
   assert.equal(article.sources[0].url, uclArticle);
   assert.equal(article.competition, 'ucl');
   assert.deepEqual(article.entities, ['real-madrid', 'man-city']);
+  assert.ok(article.description.includes('قراءة تكتيكية في قمة أوروبية'));
+  assert.doesNotMatch(article.description, /analysis-real-madrid|man-city/);
 });
