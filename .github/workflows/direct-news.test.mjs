@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import {
   NEWS_SOURCES, parseRss, extractArticleText, extractArticleImages, validateGeneratedArticle,
-  runDirectNews,
+  writeOriginalArticle, runDirectNews,
 } from './direct-news.mjs';
 
 const now = Date.now();
@@ -68,6 +69,21 @@ test('RSS extracts fresh football news and rejects old or other sports', () => {
   assert.equal(list[0].link, 'https://arabic.cnn.com/sport/one');
 });
 
+test('roundup pages are rejected and a single women football story keeps its context', () => {
+  const guardian = NEWS_SOURCES.find(s => s.id === 'guardian');
+  const fresh = new Date(now - 60000).toUTCString();
+  const roundup = 'https://www.theguardian.com/football/2026/nov/01/wsl-roundup-arsenal-aston-villa';
+  const single = 'https://www.theguardian.com/football/2026/nov/01/arsenal-women-liverpool-wsl';
+  const xml = '<rss><channel>'
+    + '<item><title>WSL roundup: Arsenal draw and Chelsea win</title><link>' + roundup + '</link><pubDate>' + fresh + '</pubDate></item>'
+    + '<item><title>Arsenal Women beat Liverpool in WSL</title><link>' + single + '</link><pubDate>' + fresh + '</pubDate></item>'
+    + '</channel></rss>';
+  const list = parseRss(guardian, xml, now, 6);
+  assert.equal(list.length, 1);
+  assert.equal(list[0].link, single);
+  assert.equal(list[0].women, true);
+});
+
 test('article extractor keeps article paragraphs', () => {
   const html = '<html><script>bad()</script><article>' + sourceParagraphs.map(x => '<p>' + x + '</p>').join('') + '</article></html>';
   const text = extractArticleText(html);
@@ -88,6 +104,46 @@ test('generated article rejects copied runs and unsupported numbers', () => {
   assert.throws(() => validateGeneratedArticle({ ...goodArticle, body: goodBody + '\n\nفي 2027 ستكون الصورة واضحة تماما لجميع الأطراف المعنية بالملف.' }, source), /أرقام/);
   const valid = validateGeneratedArticle(goodArticle, source);
   assert(valid.words >= 180);
+});
+
+test('women football titles must say السيدات and the writer corrects an ambiguous title', async () => {
+  const source = sourceParagraphs.join('\n');
+  assert.throws(() => validateGeneratedArticle(goodArticle, source, { women: true }), /السيدات/);
+  const womenArticle = { ...goodArticle, title: 'أرسنال للسيدات يراجع موعده المرتقب ويواصل التحضيرات' };
+  assert.equal(validateGeneratedArticle(womenArticle, source, { women: true }).title, womenArticle.title);
+  let calls = 0;
+  const fetchImpl = async () => {
+    calls++;
+    return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(calls === 1 ? goodArticle : womenArticle) } }] }), { status: 200 });
+  };
+  const out = await writeOriginalArticle({ NEWS_AI_ORDER: 'nvidia', NVIDIA_API_KEY: 'test' }, { sourceName: 'The Guardian', title: 'Arsenal Women latest', women: true }, source, fetchImpl);
+  assert.equal(calls, 2);
+  assert(/السيدات|للسيدات|النساء|نسائية/.test(out.title));
+});
+
+test('a complete original 150-word news article is accepted without weakening number checks', () => {
+  const conciseBody = goodBody.split('\n\n').slice(0, 5).map(p => p.split(/\s+/).slice(0, 30).join(' ')).join('\n\n');
+  const valid = validateGeneratedArticle({ ...goodArticle, body: conciseBody }, sourceParagraphs.join('\n'));
+  assert.equal(valid.words, 150);
+  assert.throws(() => validateGeneratedArticle({ ...goodArticle, body: conciseBody + '\n\nفي 2027 يقع التقييم.' }, sourceParagraphs.join('\n')), /أرقام/);
+});
+
+test('writer retries one invalid AI article with the audit reason but never retries an abort', async () => {
+  let calls = 0;
+  const fetchImpl = async url => {
+    if (!String(url).includes('integrate.api.nvidia.com')) throw new Error('Unexpected fetch');
+    calls++;
+    const article = calls === 1 ? { ...goodArticle, body: goodBody + '\n\nفي 2027 يقع التقييم.' } : goodArticle;
+    return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(article) } }] }), { status: 200 });
+  };
+  const out = await writeOriginalArticle({ NEWS_AI_ORDER: 'nvidia', NVIDIA_API_KEY: 'test' }, { sourceName: 'CNN', title: 'النادي يراجع موعده المرتقب' }, sourceParagraphs.join('\n'), fetchImpl);
+  assert.equal(calls, 2);
+  assert.equal(out.provider, 'nvidia');
+
+  let abortedCalls = 0;
+  const abortFetch = async () => { abortedCalls++; throw new Error('This operation was aborted'); };
+  await assert.rejects(() => writeOriginalArticle({ NEWS_AI_ORDER: 'nvidia', NVIDIA_API_KEY: 'test' }, { sourceName: 'CNN', title: 'النادي يراجع موعده المرتقب' }, sourceParagraphs.join('\n'), abortFetch), /aborted/);
+  assert.equal(abortedCalls, 1);
 });
 
 test('publishes one original Blogger article with dedup marker and no Worker state', async () => {
@@ -207,4 +263,13 @@ test('an uncertain Blogger POST stops the cycle instead of publishing a second a
   assert.equal(result.publishAttempted, true);
   assert.equal(posts, 1);
   assert.equal(writes, 1);
+});
+
+test('daytime throughput uses two spaced runs per hour without removing dedup safeguards', async () => {
+  const workflow = await readFile(new URL('./direct-news-workflow.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /cron: '\*\/30 \* \* \* \*'/);
+  assert.match(workflow, /NEWS_MIN_INTERVAL_MIN: '25'/);
+  assert.match(workflow, /NEWS_DAILY_CAP: '36'/);
+  assert.match(workflow, /NEWS_MAX_CANDIDATES: '10'/);
+  assert.match(workflow, /cancel-in-progress: false/);
 });
