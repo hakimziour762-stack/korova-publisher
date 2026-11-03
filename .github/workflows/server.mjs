@@ -1,7 +1,6 @@
 // server.mjs — كيجيب الووركر ديال Cloudflare ويجريه فوق Node فالـVPS:
 // HTTP server + كرون داخلي + ربطات KV/R2/AI من الديسك وAPI خارجي.
 import http from "node:http";
-import { execFile } from "node:child_process";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { KVFS } from "./kvfs.mjs";
@@ -70,8 +69,8 @@ server.listen(PORT, "0.0.0.0", () => console.log(`[shim] خدّام على 0.0.0
 // الكرون: نفس scheduled() ديال الووركر، كل CRON_MS
 setInterval(() => {
   try {
-    /* مجدول التحليل الوحيد هو runTacticalAnalysis بالأسفل. نعطّل حارة التحليل
-       داخل worker.scheduled فقط باش ما ينطلقوا زوج عداءات لنفس المباراة. */
+    /* نعطّل أي حارة تكتيكية قديمة داخل worker.scheduled: هذا الخادم للأخبار
+       فقط، والتحليل له tactics-service.mjs المستقل. */
     const scheduledEnv = Object.assign({}, env, { KT_TACTICS_AUTOPUB: "0" });
     const p = worker.scheduled({ cron: "*/15 * * * *", scheduledTime: Date.now() }, scheduledEnv, ctx);
     Promise.resolve(p).catch((e) => console.error("[cron]", e && e.message));
@@ -79,46 +78,5 @@ setInterval(() => {
 }, CRON_MS);
 
 
-/* 🧠 التحليل التكتيكي: مجدول مستقل عن ووركر الأخبار.
-   النسخة السابقة كانت تشغّل scheduled() تاع الأخبار فقط؛ أما tactics-runner
-   فما كان عندو حتى منادٍ هنا، وبالتالي يقف حتى لو الملفات والمفاتيح صحيحة. */
-const KT_ENABLED = String(process.env.KT_TACTICS_AUTOPUB || "") === "1";
-const KT_RUNNER = path.resolve(process.env.KT_RUNNER_PATH || path.join(process.cwd(), "tactics-runner.mjs"));
-const KT_CWD = path.resolve(process.env.KT_RUNNER_CWD || path.dirname(KT_RUNNER));
-const KT_EVERY_MS = Math.max(10, Number(process.env.KT_TACTICS_EVERY_MIN || 30)) * 60 * 1000;
-const KT_BOOT_DELAY_MS = Math.max(0, Number(process.env.KT_TACTICS_BOOT_DELAY_MS || 20000));
-const KT_LOG = path.resolve(process.env.KT_LOG_FILE || path.join(DATA, "tactics.log"));
-let ktRunning = false;
-let ktLastStart = 0;
-
-function runTacticalAnalysis(reason) {
-  if (!KT_ENABLED || ktRunning) return;
-  const now = Date.now();
-  if (reason !== "boot" && now - ktLastStart < KT_EVERY_MS) return;
-  ktRunning = true;
-  ktLastStart = now;
-  console.log(`[tactics] تشغيل (${reason}) ← ${KT_RUNNER}`);
-  try {
-    execFile(process.execPath, [KT_RUNNER], {
-      cwd: KT_CWD,
-      env: Object.assign({}, process.env, { KT_LOG_FILE: KT_LOG }),
-      detached: true,
-      stdio: "ignore"
-    }, (error) => {
-      ktRunning = false;
-      if (error) console.error("[tactics] الدورة فشلت:", error.code || error.message);
-      else console.log("[tactics] الدورة كملت بنجاح");
-    });
-  } catch (e) {
-    ktRunning = false;
-    console.error("[tactics] تعذر إطلاق العداء:", e && e.message);
-  }
-}
-
-if (KT_ENABLED) {
-  console.log(`[tactics] المجدول مفعّل · كل ${KT_EVERY_MS / 60000} دقيقة · السجل ${KT_LOG}`);
-  setTimeout(() => runTacticalAnalysis("boot"), KT_BOOT_DELAY_MS);
-  setInterval(() => runTacticalAnalysis("interval"), Math.min(60000, KT_EVERY_MS));
-} else {
-  console.log("[tactics] المجدول غير مفعّل — KT_TACTICS_AUTOPUB=1 مطلوب");
-}
+/* هذا الخادم للأخبار فقط. التحليل التكتيكي يعمل في tactics-service.mjs
+   بعملية وسجل وقفل وحالة مستقلة؛ لا runner ولا scheduler تكتيكي هنا. */
