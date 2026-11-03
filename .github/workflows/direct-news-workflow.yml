@@ -28,11 +28,10 @@ jobs:
       - name: Run mocked safety tests
         run: node --test .github/workflows/direct-news.test.mjs
 
-      - name: Pause legacy publisher and post at most one article
+      - name: Post at most one article from the independent news runtime
         run: node .github/workflows/direct-news.mjs
         env:
           NEWS_PUBLISH_LIVE: '1'
-          NEWS_REQUIRE_LEGACY_PAUSE: '1'
           NEWS_MIN_INTERVAL_MIN: '25'
           NEWS_DAILY_CAP: '36'
           NEWS_MAX_CANDIDATES: '10'
@@ -43,4 +42,3 @@ jobs:
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
-          KH_NEWS_OP_KEY: ${{ secrets.KH_NEWS_OP_KEY }}

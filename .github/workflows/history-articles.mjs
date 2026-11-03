@@ -234,10 +234,10 @@ function hasCopiedPhrase(source, generated, length = 12) {
   return false;
 }
 
-export function validateGeneratedText(text, factsPacket, sourceRaw = factsPacket) {
+export function validateGeneratedText(text, factsPacket, sourceRaw = factsPacket, options = {}) {
   const value = String(text || "").trim();
   const words = wordCount(value);
-  if (words < HISTORY_CFG.minWords) return { ok: false, reason: `النص ${words}/${HISTORY_CFG.minWords} كلمة`, words };
+  if (options.enforceMinWords !== false && words < HISTORY_CFG.minWords) return { ok: false, reason: `النص ${words}/${HISTORY_CFG.minWords} كلمة`, words };
   if (/<[a-z][^>]*>/i.test(value) || /```|https?:\/\//i.test(value)) {
     return { ok: false, reason: "النص يحتوي HTML أو رابطًا أو كتلة كود", words };
   }
@@ -634,8 +634,11 @@ function historyDesign(topic) {
 }
 
 function imageFigure(image, topic, index) {
-  const alt = `صورة ${index} مرتبطة بـ ${topic.name}`;
-  return `<figure class="history-photo history-photo-${index}"><img src="${escapeAttr(image.url)}" alt="${escapeAttr(alt)}" loading="lazy" decoding="async" width="1200" height="675"><figcaption>${escapeHtml(alt)}</figcaption></figure>`;
+  const alt = cleanText(image.alt || `صورة ${index} مرتبطة بـ ${topic.name}`).slice(0, 220);
+  const credit = image.sourceUrl
+    ? ` <a href="${escapeAttr(image.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(image.sourceTitle || image.publisher || "المصدر الرسمي")}</a>`
+    : "";
+  return `<figure class="history-photo history-photo-${index}"><img src="${escapeAttr(image.url)}" alt="${escapeAttr(alt)}" loading="lazy" decoding="async" width="1200" height="675"><figcaption>${escapeHtml(alt)}${credit}</figcaption></figure>`;
 }
 
 
@@ -745,21 +748,33 @@ function historyCard(title, items, fallback) {
   return `<div class="club-stat club-fact"><h2>${escapeHtml(title)}</h2><ul>${values.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul></div>`;
 }
 
-export function buildArticleHtml({ topic, title, content, images }) {
+export function buildArticleHtml({ topic, title, content, images, sources = [] }) {
   const photos = (images || []).filter(image => image && image.url).slice(0, HISTORY_CFG.imageCount);
   if (photos.length !== HISTORY_CFG.imageCount) {
     throw new Error(`القالب يحتاج ${HISTORY_CFG.imageCount} صور مرتبطة؛ المتاح ${photos.length}.`);
   }
   const design = historyDesign(topic);
+  const discoveryMeta = topic.discoveryKey ? `<meta content="${escapeAttr(topic.discoveryKey)}" itemprop="identifier"><meta content="${escapeAttr((topic.discoveryAnchors || []).join(","))}" itemprop="keywords">` : "";
   const blocks = parseBlocks(content);
   const paragraphCount = blocks.filter(x => x.kind === "p").length;
   const thirdAfter = Math.max(3, Math.ceil(paragraphCount * 0.65));
   const topicCards = historyTopicCards(content);
+  const heroCredit = photos[0].sourceUrl
+    ? `<p class="history-hero-credit">صورة الغلاف: <a href="${escapeAttr(photos[0].sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(photos[0].sourceTitle || photos[0].publisher || "المصدر الرسمي")}</a></p>`
+    : "";
+  const officialSources = [];
+  const seenSources = new Set();
+  for (const source of sources || []) {
+    const url = String(source?.url || "").trim();
+    if (!/^https:\/\//i.test(url) || seenSources.has(url)) continue;
+    seenSources.add(url);
+    officialSources.push({ url, title: cleanText(source.title || source.publisher || "مصدر رسمي").slice(0, 220) });
+  }
   let paragraphs = 0, secondInserted = false, thirdInserted = false;
   let html = `<!-- KOROVA_ORIGINAL_V1 --><!-- KOROVA_HISTORY_V2 --><article class="korova-club-report" dir="rtl" lang="ar" itemscope itemtype="https://schema.org/${design.schema}" style="--accent:${design.accent};--accent2:${design.accent2};--dark:#08090c;--card:#111318;--soft:#191c23;">` +
-    `<meta content="${escapeAttr(topic.name)}" itemprop="name"><meta content="${escapeAttr(title)}" itemprop="headline"><style>` +
-    `.korova-club-report{max-width:1000px;margin:auto;background:var(--dark);color:#edf0f5;font-family:Arial,Tahoma,sans-serif;border-radius:18px;overflow:hidden}.korova-club-report *{box-sizing:border-box}.korova-club-report .club-hero{background:linear-gradient(135deg,#15130b,#403512,#090b0f);padding:15px}.korova-club-report .club-hero figure{height:420px;margin:0;border-radius:18px;overflow:hidden;position:relative;background:#111318}.korova-club-report .club-hero img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}.korova-club-report .club-overlay{position:absolute;right:0;bottom:0;left:0;padding:70px 40px 35px;background:linear-gradient(to top,rgba(3,4,6,.98),transparent)}.korova-club-report .club-tag{display:inline-block;background:var(--accent);color:#19150a;padding:5px 16px;border-radius:20px;font-size:13px;font-weight:bold}.korova-club-report .club-overlay h1{font-size:44px;line-height:1.3;color:#fff;margin:12px 0 5px}.korova-club-report .club-sub{color:var(--accent2);font-size:18px;font-weight:bold;margin:0}.korova-club-report .club-body{padding:35px}.korova-club-report .club-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}.korova-club-report .club-stat{background:linear-gradient(145deg,#292312,#13151b);border:1px solid #63542c;border-radius:16px;padding:21px 18px;text-align:right}.korova-club-report .club-stat b{display:block;font-size:31px;color:var(--accent2)}.korova-club-report .club-stat span{display:block;color:#fff;font-size:13px;font-weight:bold;margin-top:5px}.korova-club-report .club-stat h2{color:var(--accent2);font-size:21px;margin:0 0 14px;border-right:4px solid var(--accent);padding-right:10px}.korova-club-report .club-stat ul{list-style:none;padding:0;margin:0}.korova-club-report .club-stat li{color:#f2f3f5;font-size:14px;line-height:1.85;margin:0 0 10px;padding-right:12px;border-right:2px solid #4b4230}.korova-club-report .club-stat li:last-child{margin-bottom:0}.korova-club-report .club-info{display:grid;grid-template-columns:.8fr 1.2fr;gap:20px;margin:30px 0}.korova-club-report .club-box{background:var(--card);border:1px solid #30343d;border-radius:18px;padding:25px}.korova-club-report .club-box h2{color:var(--accent2);font-size:22px;margin:0 0 18px;border-right:4px solid var(--accent);padding-right:12px}.korova-club-report dt{color:#9d9b90;font-size:13px;margin-top:9px}.korova-club-report dd{color:#fff;margin:0}.korova-club-report .club-box p{line-height:1.9;margin:0}.korova-club-report .club-content{max-width:900px;margin:auto;font-size:16px;line-height:2.12}.korova-club-report .club-content h2{font-size:28px;line-height:1.5;color:var(--accent2);border-right:5px solid var(--accent);padding-right:15px;margin:42px 0 18px}.korova-club-report .club-content h3{font-size:21px;line-height:1.5;color:#fff;margin:32px 0 14px}.korova-club-report .club-content p{margin:0 0 24px}.korova-club-report .club-highlight{background:linear-gradient(90deg,rgba(212,175,55,.03),rgba(212,175,55,.12));border-right:3px solid var(--accent);border-radius:12px;padding:20px;margin:0 0 24px}.korova-club-report .history-photo{margin:28px 0;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid #30343d}.korova-club-report .history-photo img{width:100%;height:360px;object-fit:cover;object-position:center 30%;display:block}.korova-club-report .history-photo figcaption{padding:10px 14px;color:#c6c9d1;font-size:13px;text-align:center}@media(max-width:760px){.korova-club-report .club-hero{padding:10px}.korova-club-report .club-hero figure{height:310px}.korova-club-report .club-overlay{padding:60px 20px 24px}.korova-club-report .club-overlay h1{font-size:32px}.korova-club-report .club-sub{font-size:15px}.korova-club-report .club-body{padding:20px}.korova-club-report .club-stats{grid-template-columns:1fr;gap:10px}.korova-club-report .club-stat{padding:15px 8px}.korova-club-report .club-stat b{font-size:25px}.korova-club-report .club-info{grid-template-columns:1fr}.korova-club-report .club-content h2{font-size:23px}.korova-club-report .history-photo img{height:250px}}@media(max-width:380px){.korova-club-report .club-stats{grid-template-columns:1fr}.korova-club-report .club-overlay h1{font-size:27px}}</style>` +
-    `<header class="club-hero"><figure><img src="${escapeAttr(photos[0].url)}" alt="${escapeAttr(`صورة رئيسية مرتبطة بـ ${topic.name}`)}" decoding="async" itemprop="image" loading="eager" width="1200" height="675"><div class="club-overlay"><span class="club-tag">KOROVA | ${escapeHtml(design.tag)}</span><h1 itemprop="name">${escapeHtml(design.hero(topic.name))}</h1><p class="club-sub">${escapeHtml(design.subtitle)}</p></div></figure></header>` +
+    `<meta content="${escapeAttr(topic.name)}" itemprop="name"><meta content="${escapeAttr(title)}" itemprop="headline">${discoveryMeta}<style>` +
+    `.korova-club-report{max-width:1000px;margin:auto;background:var(--dark);color:#edf0f5;font-family:Arial,Tahoma,sans-serif;border-radius:18px;overflow:hidden}.korova-club-report *{box-sizing:border-box}.korova-club-report .club-hero{background:linear-gradient(135deg,#15130b,#403512,#090b0f);padding:15px}.korova-club-report .club-hero figure{height:420px;margin:0;border-radius:18px;overflow:hidden;position:relative;background:#111318}.korova-club-report .club-hero img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}.korova-club-report .club-overlay{position:absolute;right:0;bottom:0;left:0;padding:70px 40px 35px;background:linear-gradient(to top,rgba(3,4,6,.98),transparent)}.korova-club-report .club-tag{display:inline-block;background:var(--accent);color:#19150a;padding:5px 16px;border-radius:20px;font-size:13px;font-weight:bold}.korova-club-report .club-overlay h1{font-size:44px;line-height:1.3;color:#fff;margin:12px 0 5px}.korova-club-report .club-sub{color:var(--accent2);font-size:18px;font-weight:bold;margin:0}.korova-club-report .club-body{padding:35px}.korova-club-report .club-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}.korova-club-report .club-stat{background:linear-gradient(145deg,#292312,#13151b);border:1px solid #63542c;border-radius:16px;padding:21px 18px;text-align:right}.korova-club-report .club-stat b{display:block;font-size:31px;color:var(--accent2)}.korova-club-report .club-stat span{display:block;color:#fff;font-size:13px;font-weight:bold;margin-top:5px}.korova-club-report .club-stat h2{color:var(--accent2);font-size:21px;margin:0 0 14px;border-right:4px solid var(--accent);padding-right:10px}.korova-club-report .club-stat ul{list-style:none;padding:0;margin:0}.korova-club-report .club-stat li{color:#f2f3f5;font-size:14px;line-height:1.85;margin:0 0 10px;padding-right:12px;border-right:2px solid #4b4230}.korova-club-report .club-stat li:last-child{margin-bottom:0}.korova-club-report .club-info{display:grid;grid-template-columns:.8fr 1.2fr;gap:20px;margin:30px 0}.korova-club-report .club-box{background:var(--card);border:1px solid #30343d;border-radius:18px;padding:25px}.korova-club-report .club-box h2{color:var(--accent2);font-size:22px;margin:0 0 18px;border-right:4px solid var(--accent);padding-right:12px}.korova-club-report dt{color:#9d9b90;font-size:13px;margin-top:9px}.korova-club-report dd{color:#fff;margin:0}.korova-club-report .club-box p{line-height:1.9;margin:0}.korova-club-report .club-content{max-width:900px;margin:auto;font-size:16px;line-height:2.12}.korova-club-report .club-content h2{font-size:28px;line-height:1.5;color:var(--accent2);border-right:5px solid var(--accent);padding-right:15px;margin:42px 0 18px}.korova-club-report .club-content h3{font-size:21px;line-height:1.5;color:#fff;margin:32px 0 14px}.korova-club-report .club-content p{margin:0 0 24px}.korova-club-report .club-highlight{background:linear-gradient(90deg,rgba(212,175,55,.03),rgba(212,175,55,.12));border-right:3px solid var(--accent);border-radius:12px;padding:20px;margin:0 0 24px}.korova-club-report .history-photo{margin:28px 0;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid #30343d}.korova-club-report .history-photo img{width:100%;height:360px;object-fit:cover;object-position:center 30%;display:block}.korova-club-report .history-photo figcaption{padding:10px 14px;color:#c6c9d1;font-size:13px;text-align:center}.korova-club-report .history-photo figcaption a,.korova-club-report .history-hero-credit a,.korova-club-report .history-references a{color:var(--accent2);text-decoration:underline}.korova-club-report .history-hero-credit{margin:10px 4px 0;color:#c6c9d1;font-size:12px;text-align:left}.korova-club-report .history-references{margin:36px 0 0;padding:22px;background:var(--card);border:1px solid #30343d;border-radius:16px}.korova-club-report .history-references h2{margin:0 0 14px;color:var(--accent2);font-size:21px}.korova-club-report .history-references ol{margin:0;padding-right:22px}.korova-club-report .history-references li{margin:0 0 10px;line-height:1.8}@media(max-width:760px){.korova-club-report .club-hero{padding:10px}.korova-club-report .club-hero figure{height:310px}.korova-club-report .club-overlay{padding:60px 20px 24px}.korova-club-report .club-overlay h1{font-size:32px}.korova-club-report .club-sub{font-size:15px}.korova-club-report .club-body{padding:20px}.korova-club-report .club-stats{grid-template-columns:1fr;gap:10px}.korova-club-report .club-stat{padding:15px 8px}.korova-club-report .club-stat b{font-size:25px}.korova-club-report .club-info{grid-template-columns:1fr}.korova-club-report .club-content h2{font-size:23px}.korova-club-report .history-photo img{height:250px}}@media(max-width:380px){.korova-club-report .club-stats{grid-template-columns:1fr}.korova-club-report .club-overlay h1{font-size:27px}}</style>` +
+    `<header class="club-hero"><figure><img src="${escapeAttr(photos[0].url)}" alt="${escapeAttr(cleanText(photos[0].alt || `صورة رئيسية مرتبطة بـ ${topic.name}`).slice(0, 220))}" decoding="async" itemprop="image" loading="eager" width="1200" height="675"><div class="club-overlay"><span class="club-tag">KOROVA | ${escapeHtml(design.tag)}</span><h1 itemprop="name">${escapeHtml(design.hero(topic.name))}</h1><p class="club-sub">${escapeHtml(design.subtitle)}</p></div></figure>${heroCredit}</header>` +
     `<section class="club-body"><div class="club-stats">${topicCards.map(card => historyCard(card.title, card.items, "محطات موثقة في متن الملف.")).join("")}</div><main class="club-content">`;
 
   const addSecond = () => { if (!secondInserted) { html += imageFigure(photos[1], topic, 2); secondInserted = true; } };
@@ -778,6 +793,9 @@ export function buildArticleHtml({ topic, title, content, images }) {
   }
   addSecond();
   addThird();
+  if (officialSources.length) {
+    html += `<aside class="history-references" aria-label="المصادر الرسمية"><h2>المصادر الرسمية</h2><ol>${officialSources.map(source => `<li><a href="${escapeAttr(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.title)}</a></li>`).join("")}</ol></aside>`;
+  }
   html += `</main></section></article>`;
   return html;
 }
@@ -785,7 +803,7 @@ export function buildArticleHtml({ topic, title, content, images }) {
 /* إصلاح المقالات المنشورة بالقالب القديم من دون إعادة كتابة المتن أو
    اختلاق حقائق: نستخرج النص والصور من HTML نفسه ثم نعيد بناءه بلا
    إحصاءات قالب وبطاقات ملف وبلا رابط مصدر ظاهر. */
-const HISTORY_LEGACY_VISIBLE = /كلمة في الملف|صور مرتبطة|محاور تحريرية|>\s*فقرات\s*<\/span>|بطاقة الملف|زاوية القراءة|class=["'][^"']*history-source|class=["'][^"']*club-info|<a\b[^>]*href=["'][^"']*wikipedia\.org/i;
+const HISTORY_LEGACY_VISIBLE = /كلمة في الملف|صور مرتبطة|محاور تحريرية|>\s*فقرات\s*<\/span>|بطاقة الملف|زاوية القراءة|class=["'][^"']*history-source(?:["'\s]|$)|class=["'][^"']*club-info/i;
 
 function historyAttr(tag, name) {
   const match = String(tag || '').match(new RegExp(`\\s${name}\\s*=\\s*["']([^"']*)["']`, 'i'));
@@ -998,28 +1016,6 @@ export async function runHistory(options = {}) {
   return { ok: false, published: false, error: "لم يجتز أي موضوع الحراس في هذه الدورة.", errors };
 }
 
-function argumentValue(args, name) {
-  const exact = args.indexOf(name);
-  if (exact >= 0) return args[exact + 1] || "";
-  const prefix = `${name}=`;
-  const found = args.find(arg => arg.startsWith(prefix));
-  return found ? found.slice(prefix.length) : "";
-}
-
-async function main() {
-  const args = process.argv.slice(2);
-  const publish = args.includes("--publish");
-  const topic = argumentValue(args, "--topic");
-  try {
-    const result = await runHistory({ publish, topic });
-    console.log(JSON.stringify(result, null, 2));
-    if (!result.ok) process.exitCode = 1;
-  } catch (error) {
-    console.error(`KOROVA HISTORY ERROR: ${String(error.message || error)}`);
-    process.exitCode = 1;
-  }
-}
-
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await main();
-}
+/* The daily entry point owns execution. This shared module deliberately has
+   no legacy CLI side effect, so obsolete source adapters cannot be pulled into
+   the official-only daily bundle. */

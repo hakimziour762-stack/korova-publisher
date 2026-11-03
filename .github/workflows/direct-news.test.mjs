@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
   NEWS_SOURCES, parseRss, extractArticleText, extractArticleImages, validateGeneratedArticle,
-  writeOriginalArticle, runDirectNews,
+  writeOriginalArticle, runDirectNews, readBloggerState, normalizeTitle,
 } from './direct-news.mjs';
 
 const now = Date.now();
@@ -178,33 +178,37 @@ test('recent publication and no fresh feed do not call the writer', async () => 
   assert(!empty.calls.some(x => x.url.includes('integrate.api.nvidia.com')));
 });
 
-test('required legacy pause blocks publishing when its key is missing', async () => {
-  const mock = mockNewsFetch();
-  await assert.rejects(() => runDirectNews({ NEWS_PUBLISH_LIVE: '1', NEWS_REQUIRE_LEGACY_PAUSE: '1' }, { fetchImpl: mock.fetchImpl }), /أوقف الناشر القديم/);
-  assert.equal(mock.calls.length, 0);
-});
-
-test('legacy pause happens before Blogger publishing', async () => {
-  let posted = null;
+test('direct news ignores stale legacy switches and never calls another runtime', async () => {
+  let posted = null, pauseCalls = 0;
   const mock = mockNewsFetch({ onPost: x => { posted = x; } });
-  const order = [];
   const fetchImpl = async (url, options = {}) => {
-    if (String(url).includes('?type=pause')) {
-      order.push('pause');
-      return new Response(JSON.stringify({ ok: true, paused: true }), { status: 200 });
-    }
-    if (String(url).includes('/blogger/v3/blogs/') && options.method === 'POST') order.push('publish');
+    if (String(url).includes('?type=pause')) { pauseCalls++; throw new Error('legacy runtime must not be called'); }
     return mock.fetchImpl(url, options);
   };
   const result = await runDirectNews({
-    NEWS_PUBLISH_LIVE: '1', NEWS_REQUIRE_LEGACY_PAUSE: '1', KH_NEWS_OP_KEY: 'existing-key',
+    NEWS_PUBLISH_LIVE: '1', NEWS_REQUIRE_LEGACY_PAUSE: '1', KH_NEWS_OP_KEY: 'stale-key',
     NEWS_AI_ORDER: 'nvidia', NVIDIA_API_KEY: 'test', GOOGLE_CLIENT_ID: 'id',
     GOOGLE_CLIENT_SECRET: 'secret', GOOGLE_REFRESH_TOKEN: 'refresh',
   }, { fetchImpl });
   assert.equal(result.published, true);
-  assert.equal(result.legacyPause.ok, true);
+  assert.equal(result.legacyPause, undefined);
+  assert.equal(pauseCalls, 0);
   assert(posted);
-  assert.deepEqual(order, ['pause', 'publish']);
+});
+
+test('History and Seven titles stay outside News duplicate memory', async () => {
+  const foreignTitle = 'عنوان مشترك لا يجب أن يحجب الخبر';
+  const entries = [
+    { title: { $t: foreignTitle }, content: { $t: '<!-- KOROVA_HISTORY_V2 --><article>تاريخ</article>' } },
+    { title: { $t: foreignTitle }, content: { $t: '<!-- KOROVA_CONTENT_TYPE:tactical_secrets; --><article>تكتيك</article>' } },
+    { title: { $t: 'خبر مباشر سابق' }, content: { $t: '<article class="korova-direct-news"><!-- KOROVA_DIRECT_NEWS_V1;SOURCE:https%3A%2F%2Fexample.com%2Fold --></article>' } },
+    { title: { $t: 'خبر الناشر الإخباري السابق' }, content: { $t: '<!-- KOROVA_NEWS_ORIGINAL_V1 --><article>خبر</article>' } },
+  ];
+  const mock = mockNewsFetch({ entries });
+  const state = await readBloggerState({}, mock.fetchImpl);
+  assert.equal(state.titles.has(normalizeTitle(foreignTitle)), false);
+  assert.equal(state.titles.has(normalizeTitle('خبر مباشر سابق')), true);
+  assert.equal(state.titles.has(normalizeTitle('خبر الناشر الإخباري السابق')), true);
 });
 
 test('repairs the current direct article with a real image before another publication', async () => {
@@ -272,4 +276,5 @@ test('daytime throughput uses two spaced runs per hour without removing dedup sa
   assert.match(workflow, /NEWS_DAILY_CAP: '36'/);
   assert.match(workflow, /NEWS_MAX_CANDIDATES: '10'/);
   assert.match(workflow, /cancel-in-progress: false/);
+  assert.doesNotMatch(workflow, /NEWS_REQUIRE_LEGACY_PAUSE|KH_NEWS_OP_KEY|type=pause/);
 });

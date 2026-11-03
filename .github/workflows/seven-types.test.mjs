@@ -55,18 +55,20 @@ function builtArticle(typeId = 'tactical_secrets') {
   return { typeId, key: `${typeId}:fixture`, label: labels[typeId], title: 'عنوان اختبار أصلي', description: 'وصف تحليلي صالح للاختبار.', topic: 'اختبار', text: aiText(), words: 220, status: typeId === 'transfer_analysis' ? 'تقرير إعلامي' : '', sources: [{ title: 'مصدر', url: 'https://example.test/source' }], html: '<article class="kbf">محتوى اختباري</article>' };
 }
 
-test('all seven types are explicit, and six builders no longer depend on legacy History', async () => {
+test('all seven types are explicit and their runtime does not depend on legacy History', async () => {
   assert.equal(CONTENT_TYPES.length, 7);
   assert.deepEqual(CONTENT_TYPES.map(x => x.number), [1, 2, 3, 4, 5, 6, 7]);
   assert.deepEqual(AUTOMATED_TYPE_IDS, ['tactical_secrets', 'historical_comparisons', 'transfer_analysis', 'unforgettable_stories', 'algerian_memory', 'future_talents']);
   assert.equal(DAILY_TYPE_IDS.length, 7);
-  assert.equal(CONTENT_TYPES.find(x => x.id === 'numbers_tell').owner, 'beyond-football-auto');
+  assert.equal(CONTENT_TYPES.find(x => x.id === 'numbers_tell').owner, 'seven-types');
   assert.equal(CONTENT_TYPES.find(x => x.id === 'algerian_memory').owner, 'seven-types');
-  assert.deepEqual(postTypeIds({ labels: ['قصص كروية غريبة'] }), ['unforgettable_stories']);
-  assert.deepEqual(postTypeIds({ labels: ['شبيبة القبائل'] }), ['algerian_memory']);
-  assert.deepEqual(postTypeIds({ labels: ['ما وراء كرة القدم'] }), ['numbers_tell']);
+  assert.deepEqual(postTypeIds({ labels: ['قصص كروية غريبة'] }), []);
+  assert.deepEqual(postTypeIds({ labels: ['شبيبة القبائل'] }), []);
+  assert.deepEqual(postTypeIds({ labels: ['قصص لا تُنسى'] }), ['unforgettable_stories']);
+  assert.deepEqual(postTypeIds({ labels: ['ما وراء كرة القدم'] }), []);
+  assert.deepEqual(postTypeIds({ labels: ['الأرقام تحكي'] }), ['numbers_tell']);
   const source = await fs.readFile(new URL('./seven-types.mjs', import.meta.url), 'utf8');
-  assert.doesNotMatch(source, /wikipedia\.org|history-articles\.mjs|history-daily\.mjs/i);
+  assert.doesNotMatch(source, /wikipedia\.org|history-articles\.mjs|history-daily\.mjs|HISTORY_AI_|HISTORY_BLOG_ID|KH_NEWS_BLOG_ID/i);
 });
 
 test('official tactical sources build a concise complete article without an 800-word floor', async () => {
@@ -266,12 +268,51 @@ test('a requested live type publishes one article with explicit label and confir
 });
 
 test('auto mode publishes one article for every one of the seven types', async () => {
-  const bloggerCalls = [], beyondCalls = [];
-  const result = await runSevenTypes({ publish: true, now: NOW, posts: [], buildArticleImpl: async typeId => builtArticle(typeId), runBeyondImpl: async () => { beyondCalls.push('run'); return { reason: 'published', published: 1, title: 'مقال الأرقام', url: 'https://blog.test/numbers', seoDescription: 'وصف' }; }, blogger: { publish: async article => { bloggerCalls.push(article.typeId); return { id: article.typeId, url: `https://blog.test/${article.typeId}`, title: article.title }; } } });
+  const bloggerCalls = [], numbersCalls = [];
+  const result = await runSevenTypes({ publish: true, now: NOW, posts: [], buildArticleImpl: async typeId => builtArticle(typeId), runNumbersImpl: async () => { numbersCalls.push('run'); return { reason: 'published', published: 1, title: 'مقال الأرقام', url: 'https://blog.test/numbers', seoDescription: 'وصف' }; }, blogger: { publish: async article => { bloggerCalls.push(article.typeId); return { id: article.typeId, url: `https://blog.test/${article.typeId}`, title: article.title }; } } });
   assert.equal(result.published, 7);
   assert.equal(bloggerCalls.length, 6);
-  assert.equal(beyondCalls.length, 1);
+  assert.equal(numbersCalls.length, 1);
   assert.equal(new Set(result.results.filter(x => x.reason === 'published').map(x => x.typeId)).size, 7);
+});
+
+test('History posts neither cover a Seven type nor reserve its titles', async () => {
+  let foreignTitleCount = -1;
+  const historyPost = { title: 'عنوان اختبار أصلي', published: NOW.toISOString(), labels: ['شبيبة القبائل'], content: '<!-- KOROVA_HISTORY_V2 -->' };
+  const result = await runSevenTypes({
+    publish: true, now: NOW, posts: [historyPost], typeId: 'algerian_memory',
+    buildArticleImpl: async (typeId, options, keys, titles) => { foreignTitleCount = titles.size; return builtArticle(typeId); },
+    blogger: { publish: async article => ({ id: 'independent-seven', url: 'https://blog.test/independent-seven', title: article.title }) },
+  });
+  assert.equal(result.published, 1);
+  assert.equal(result.results[0].reason, 'published');
+  assert.equal(foreignTitleCount, 0);
+});
+
+test('an external Beyond post does not cover or stop the internal numbers type', async () => {
+  let calls = 0;
+  const external = { title: 'منشور خارجي', published: NOW.toISOString(), labels: ['ما وراء كرة القدم'], content: '<!-- KOROVA_BEYOND_MATCH_ID:123456; -->' };
+  const result = await runSevenTypes({
+    publish: true, now: NOW, posts: [external], typeId: 'numbers_tell', blogger: {},
+    runNumbersImpl: async () => { calls++; return { reason: 'no_eligible_match', published: 0 }; },
+  });
+  assert.equal(calls, 1);
+  assert.equal(result.results[0].reason, 'no_eligible_match');
+});
+
+test('the numbers runtime is shipped inside the Seven service with local imports only', async () => {
+  const local = await import('./seven-types-numbers-auto.mjs');
+  assert.equal(typeof local.runBeyondFootballAuto, 'function');
+  for (const file of ['seven-types-numbers-auto.mjs', 'seven-types-numbers-render.mjs', 'seven-types-numbers-publish.mjs', 'seven-types-numbers-guard.mjs']) {
+    const source = await fs.readFile(new URL('./' + file, import.meta.url), 'utf8');
+    for (const match of source.matchAll(/from\s+['"]([^'"]+)['"]/g)) {
+      if (!match[1].startsWith('node:')) assert.match(match[1], /^\.\/seven-types-numbers-/);
+    }
+  }
+  const publisher = await fs.readFile(new URL('./seven-types-numbers-publish.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(publisher, /HISTORY_|KH_NEWS|BEYOND_FOOTBALL_BLOG_ID|env\.BLOG_ID/);
+  assert.match(publisher, /SERIES_LABEL = 'الأرقام تحكي'/);
+  assert.match(publisher, /KOROVA_CONTENT_TYPE:numbers_tell;KOROVA_CONTENT_KEY:numbers_tell:/);
 });
 
 test('daily coverage is per type: a covered type stops, the others may continue', async () => {
@@ -282,7 +323,7 @@ test('daily coverage is per type: a covered type stops, the others may continue'
   assert.equal(coveredOnly.results[0].reason, 'already_covered');
   assert.equal(builds, 0);
   assert.ok(contentKeys(posts).has('tactical_secrets:fixture'));
-  const rest = await runSevenTypes({ publish: true, now: NOW, posts, buildArticleImpl: async typeId => { builds++; return builtArticle(typeId); }, runBeyondImpl: async () => ({ reason: 'published', published: 1, title: 'أرقام', url: 'https://blog.test/numbers' }), blogger: { publish: async article => ({ id: article.typeId, url: `https://blog.test/${article.typeId}`, title: article.title }) } });
+  const rest = await runSevenTypes({ publish: true, now: NOW, posts, buildArticleImpl: async typeId => { builds++; return builtArticle(typeId); }, runNumbersImpl: async () => ({ reason: 'published', published: 1, title: 'أرقام', url: 'https://blog.test/numbers' }), blogger: { publish: async article => ({ id: article.typeId, url: `https://blog.test/${article.typeId}`, title: article.title }) } });
   assert.equal(rest.published, 6);
   assert.equal(rest.results[0].reason, 'already_covered');
 });

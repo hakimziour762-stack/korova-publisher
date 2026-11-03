@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * KOROVA — seven editorial series, official-source first, no fixed word count.
- * One article per type per day; existing Beyond Football extras remain intact.
+ * One article per type per day; the numbers runtime is bundled locally.
  */
 import { writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -13,10 +13,10 @@ export const CONTENT_TYPES = Object.freeze([
   { id: 'transfer_analysis', number: 3, label: 'كواليس الانتقالات', series: 'KOROVA TRANSFER ROOM', owner: 'seven-types', accent: '#72d6a0', brief: 'ابدأ بحالة الخبر: رسمي أو مفاوضات أو تقرير إعلامي. حلل الدور والملاءمة والمنافسة والمخاطر، ولا تضف عقدًا أو رسمًا أو تأكيدًا غير منشور. لا تفترض سعرًا أو مدة تفاوض أو سبب قرار نادٍ، ولا تستدعِ صفقات أو أندية أو مدنًا من خارج المصدر.' },
   { id: 'unforgettable_stories', number: 4, label: 'قصص لا تُنسى', series: 'KOROVA LEGENDS', owner: 'seven-types', accent: '#f0a36c', brief: 'ابنِ القصة بالسياق والرهان والظروف واللحظات المفصلية والقرارات والنهاية والأثر التاريخي. لا تسرد الأهداف وحدها ولا تضف ردود فعل غير موثقة.' },
   { id: 'algerian_memory', number: 5, label: 'ذاكرة الكرة الجزائرية', series: 'KOROVA DZ HISTORY', owner: 'seven-types', accent: '#69c788', brief: 'اربط الواقعة بهوية الكرة الجزائرية ومسار المنتخب أو النادي، مع سياقها ونتائجها وأثرها. ميّز الواقعة الرسمية عن القراءة التحريرية.' },
-  { id: 'numbers_tell', number: 6, label: 'الأرقام تحكي', series: 'KOROVA DATA LAB', owner: 'beyond-football-auto', accent: '#b69ae7', brief: 'الأرقام والأحداث من Worker الموقع فقط، مع تعريف المؤشر والعينة والمصدر والاستنتاج المنفصل عن الرقم.' },
+  { id: 'numbers_tell', number: 6, label: 'الأرقام تحكي', series: 'KOROVA DATA LAB', owner: 'seven-types', accent: '#b69ae7', brief: 'الأرقام والأحداث من Worker الموقع فقط، مع تعريف المؤشر والعينة والمصدر والاستنتاج المنفصل عن الرقم.' },
   { id: 'future_talents', number: 7, label: 'مواهب المستقبل', series: 'KOROVA SCOUTING', owner: 'seven-types', accent: '#f1d36a', brief: 'العمر والنادي والمركز والدقائق والمهارات فقط إذا وردت بالمصدر. ناقش القوة والتطور والدور الممكن، ولا تقدم النجومية المستقبلية كحقيقة.' },
 ]);
-export const AUTOMATED_TYPE_IDS = Object.freeze(CONTENT_TYPES.filter(x => x.owner === 'seven-types').map(x => x.id));
+export const AUTOMATED_TYPE_IDS = Object.freeze(CONTENT_TYPES.filter(x => x.owner === 'seven-types' && x.id !== 'numbers_tell').map(x => x.id));
 export const DAILY_TYPE_IDS = Object.freeze(CONTENT_TYPES.map(x => x.id));
 
 const FTC = 'https://www.fifatrainingcentre.com';
@@ -138,7 +138,6 @@ export function classifyTransferReport(item, { official = false } = {}) {
   if (official && /\b(?:signs?|signed|joins?|joined|completes?|confirmed|contract)\b/i.test(text)) return 'رسمي';
   return 'تقرير إعلامي';
 }
-const ALGERIAN_LABELS = new Set(['مولودية الجزائر', 'شبيبة القبائل', 'وفاق سطيف', 'شباب قسنطينة', 'رابح ماجر', 'لخضر بلومي', 'جمال بلماضي']);
 const OFFICIAL_HOSTS = /(?:^|\.)(?:fifa\.com|fifatrainingcentre\.com|uefa\.com|cafonline\.com|faf\.dz|premierleague\.com|laliga\.com|bundesliga\.com|legaseriea\.it|ligue1\.com|spl\.com\.sa|conmebol\.com|copaamerica\.com|rfef\.es|dfb\.de)$/i;
 const ARCHIVE_TYPES = new Set(['tactical_secrets', 'historical_comparisons', 'unforgettable_stories', 'algerian_memory']);
 const TRAINING_INDEXES = [
@@ -284,17 +283,17 @@ async function fetchText(url, fetchImpl = fetch) {
 }
 function textFetcher(options = {}) { return options.fetchText || (url => fetchText(url, options.fetchImpl)); }
 export async function generateAiText({ system, user, env = process.env }) {
-  const provider = String(env.CONTENT_AI_PROVIDER || env.HISTORY_AI_PROVIDER || (env.NVIDIA_API_KEY ? 'nvidia' : 'gemini')).toLowerCase();
+  const provider = String(env.CONTENT_AI_PROVIDER || (env.NVIDIA_API_KEY ? 'nvidia' : 'gemini')).toLowerCase();
   if (provider === 'nvidia') {
     if (!env.NVIDIA_API_KEY) throw new Error('NVIDIA_API_KEY ناقص.');
-    const model = env.CONTENT_AI_MODEL || env.HISTORY_AI_MODEL || 'nvidia/nemotron-3-ultra-550b-a55b';
+    const model = env.CONTENT_AI_MODEL || 'nvidia/nemotron-3-ultra-550b-a55b';
     const data = await fetchJson('https://integrate.api.nvidia.com/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${env.NVIDIA_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model, messages: [{ role: 'system', content: system }, { role: 'user', content: user }], temperature: 0.45, max_tokens: 6500 }) });
     const content = data?.choices?.[0]?.message?.content;
     return Array.isArray(content) ? content.map(x => x.text || '').join('\n') : String(content || '');
   }
   if (provider === 'gemini') {
     if (!env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY ناقص.');
-    const model = String(env.CONTENT_AI_MODEL || env.HISTORY_AI_MODEL || 'gemini-3.8-flash').replace(/^models\//, '');
+    const model = String(env.CONTENT_AI_MODEL || 'gemini-3.8-flash').replace(/^models\//, '');
     const data = await fetchJson(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'x-goog-api-key': env.GEMINI_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { temperature: 0.45, maxOutputTokens: 6500 } }) });
     return (data?.candidates?.[0]?.content?.parts || []).map(x => x.text || '').join('\n');
   }
@@ -819,10 +818,11 @@ export function tacticalUsage(posts, now = new Date()) {
 export function postTypeIds(post) {
   const ids = new Set(), content = String(post?.content || ''), labels = new Set(post?.labels || []), marker = content.match(/KOROVA_CONTENT_TYPE:([a-z_]+);/)?.[1];
   if (DAILY_TYPE_IDS.includes(marker)) ids.add(marker);
-  if (labels.has('ما وراء كرة القدم') || /KOROVA_BEYOND_MATCH_ID:/.test(content)) ids.add('numbers_tell');
-  if ([...ALGERIAN_LABELS].some(name => labels.has(name))) ids.add('algerian_memory');
-  else if (labels.has('قصص كروية غريبة') || labels.has('حروب وأحداث استثنائية')) ids.add('unforgettable_stories');
+  for (const type of CONTENT_TYPES) if (labels.has(type.label)) ids.add(type.id);
   return [...ids];
+}
+export function isSevenTypesPost(post) {
+  return postTypeIds(post).length > 0 || /KOROVA_CONTENT_KEY:[a-z_]+:/.test(String(post?.content || ''));
 }
 function dayKey(value) { const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(value)), get = type => parts.find(x => x.type === type)?.value || ''; return `${get('year')}-${get('month')}-${get('day')}`; }
 function requiredGoogle(env) { const missing = ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REFRESH_TOKEN'].filter(x => !String(env[x] || '').trim()); if (missing.length) throw new Error(`GOOGLE_OAUTH_ENV_MISSING:${missing.join(',')}`); }
@@ -844,7 +844,7 @@ async function makeBlogger(env) {
   requiredGoogle(env);
   const token = await fetchJson('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, refresh_token: env.GOOGLE_REFRESH_TOKEN, grant_type: 'refresh_token' }).toString() });
   if (!token.access_token) throw new Error('GOOGLE_TOKEN_MISSING');
-  const blogId = String(env.CONTENT_BLOG_ID || env.HISTORY_BLOG_ID || env.KH_NEWS_BLOG_ID || env.BLOG_ID || '5853455550669758392'), base = `https://www.googleapis.com/blogger/v3/blogs/${encodeURIComponent(blogId)}/posts`, headers = { Authorization: `Bearer ${token.access_token}` };
+  const blogId = String(env.CONTENT_BLOG_ID || '5853455550669758392'), base = `https://www.googleapis.com/blogger/v3/blogs/${encodeURIComponent(blogId)}/posts`, headers = { Authorization: `Bearer ${token.access_token}` };
   return {
     async listPosts() {
       return listAllBloggerPosts(async (status, pageToken) => {
@@ -866,28 +866,29 @@ async function writeSummary(path, result) {
   const lines = ['\n## KOROVA – الأنواع السبعة\n'];
   if (result.reason === 'published') lines.push(`- **النوع:** ${result.label}`, `- **العنوان:** ${result.title}`, `- **[فتح التدوينة](${result.url})**`, `- **وصف SEO للنسخ اليدوي:** ${result.description}`);
   else if (result.reason === 'preview') lines.push(`معاينة بلا نشر: **${result.label} — ${result.title}**`);
-  else if (result.reason === 'delegated_preview') lines.push(`- **${result.label}:** ${result.title}.`);
+  else if (result.reason === 'internal_preview') lines.push(`- **${result.label}:** ${result.title}.`);
   else if (result.reason === 'completed') lines.push(`اكتملت الدورة: **${result.published} مقالات جديدة**؛ الحد اليومي لكل صنف مستقل.`);
   else lines.push('لا يوجد موضوع صالح جديد لهذا الصنف.');
   const { appendFile } = await import('node:fs/promises'); await appendFile(path, lines.join('\n') + '\n');
 }
 export async function runSevenTypes(options = {}) {
   const env = options.env || process.env, now = options.now instanceof Date ? options.now : new Date(), publish = options.publish === true;
-  const blogger = options.blogger || (publish ? await makeBlogger(env) : null), posts = options.posts || (blogger ? await blogger.listPosts() : []);
+  const blogger = options.blogger || (publish ? await makeBlogger(env) : null), allPosts = options.posts || (blogger ? await blogger.listPosts() : []);
+  const posts = allPosts.filter(isSevenTypesPost);
   const keys = contentKeys(posts), titles = new Set(posts.map(x => titleKey(x.title || '')).filter(Boolean)), today = dayKey(now);
   const covered = new Set(posts.filter(x => x.published && dayKey(x.published) === today).flatMap(postTypeIds));
   const requested = String(options.typeId || env.CONTENT_TYPE || 'auto').trim();
   if (requested !== 'auto' && !DAILY_TYPE_IDS.includes(requested)) throw new Error('INVALID_CONTENT_TYPE');
   const order = requested === 'auto' ? [...DAILY_TYPE_IDS] : [requested], results = [], errors = [];
-  const buildOptions = { ...options, env, now, archiveCache: options.archiveCache || {}, tacticalUsage: options.tacticalUsage || tacticalUsage(posts, now) };
+  const buildOptions = { ...options, env, now, posts, archiveCache: options.archiveCache || {}, tacticalUsage: options.tacticalUsage || tacticalUsage(posts, now) };
   for (const typeId of order) {
     const type = typeOf(typeId);
     if (covered.has(typeId)) { results.push({ ok: true, published: 0, reason: 'already_covered', typeId, label: type.label }); continue; }
     if (typeId === 'numbers_tell') {
-      if (!publish) { const result = { ok: true, published: 0, reason: 'delegated_preview', typeId, label: type.label, title: 'المعاينة والنشر عبر Beyond Football Auto Publisher' }; results.push(result); await writeSummary(options.summaryPath, result); continue; }
+      if (!publish) { const result = { ok: true, published: 0, reason: 'internal_preview', typeId, label: type.label, title: 'باني الأرقام الداخلي — بلا نشر في وضع المعاينة' }; results.push(result); await writeSummary(options.summaryPath, result); continue; }
       let output;
-      try { const beyond = options.runBeyondImpl || (await import('./beyond-football-auto.mjs')).runBeyondFootballAuto; output = await beyond({ env, now, summaryPath: null }); }
-      catch (error) { errors.push(`${typeId}: ${String(error.message || error).slice(0, 180)}`); results.push({ ok: false, published: 0, reason: 'beyond_failed', typeId, label: type.label }); continue; }
+      try { const runNumbers = options.runNumbersImpl || (await import('./seven-types-numbers-auto.mjs')).runBeyondFootballAuto; output = await runNumbers({ env, now, summaryPath: null }); }
+      catch (error) { errors.push(`${typeId}: ${String(error.message || error).slice(0, 180)}`); results.push({ ok: false, published: 0, reason: 'numbers_failed', typeId, label: type.label }); continue; }
       if (output?.reason === 'published' && output.url) { const result = { ok: true, published: 1, reason: 'published', typeId, label: type.label, title: output.title, url: output.url, description: output.seoDescription || '', words: output.words || 0 }; results.push(result); covered.add(typeId); await writeSummary(options.summaryPath, result); }
       else results.push({ ok: true, published: 0, reason: output?.reason || 'no_eligible_content', typeId, label: type.label });
       continue;

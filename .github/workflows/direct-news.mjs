@@ -197,10 +197,11 @@ export async function readBloggerState(env = {}, fetchImpl = fetch) {
   let lastPublishAt = 0, todayCount = 0;
   for (const entry of entries) {
     const title = entry.title && entry.title.$t || '';
-    if (title) titles.add(normalizeTitle(title));
     const html = entry.content && entry.content.$t || '';
     const marker = new RegExp(MARKER + ';SOURCE:([^\\s]+)').exec(html);
     const directPost = html.includes(MARKER) || /<article\b[^>]*class=["'][^"']*korova-direct-news/i.test(html);
+    const legacyNewsPost = /KOROVA_NEWS(?:_|\b)/.test(html) || /<article\b[^>]*class=["'][^"']*korova-news/i.test(html);
+    if (title && (directPost || legacyNewsPost)) titles.add(normalizeTitle(title));
     if (directPost) {
       let sourceUrl = '';
       if (marker) {
@@ -397,43 +398,26 @@ async function repairMissingImage(env, task, fetchImpl) {
   return { id: data.id || task.postId, url: data.url || task.url, image };
 }
 
-async function pauseLegacy(env, fetchImpl) {
-  const key = String(env.KH_NEWS_OP_KEY || '').trim();
-  if (!key) return { attempted: false, reason: 'KH_NEWS_OP_KEY غير موجود في GitHub Secrets' };
-  const base = String(env.NEWS_LEGACY_WORKER || 'https://yellow-river-8e14.hkym25608.workers.dev').replace(/\/$/, '');
-  const res = await fetchWithTimeout(fetchImpl, base + '/?type=pause', { headers: { 'x-kh-news-op-key': key, Accept: 'application/json' } }, 15000);
-  const text = await res.text();
-  let data = {};
-  try { data = JSON.parse(text); } catch { /* A non-JSON response is not proof of a pause. */ }
-  return { attempted: true, ok: res.ok && data.ok === true && data.paused === true, status: res.status };
-}
-
 export async function runDirectNews(env = process.env, options = {}) {
   const fetchImpl = options.fetchImpl || fetch;
   const live = String(env.NEWS_PUBLISH_LIVE || '0') === '1';
-  let legacyPause = { attempted: false, reason: 'الوضع التجريبي أو مفتاح القديم غير موجود' };
-  if (live && (String(env.KH_NEWS_OP_KEY || '').trim() || String(env.NEWS_REQUIRE_LEGACY_PAUSE || '0') === '1')) {
-    legacyPause = await pauseLegacy(env, fetchImpl);
-    if (!legacyPause.attempted) throw new Error('أوقف الناشر القديم أولًا أو أضف KH_NEWS_OP_KEY إلى GitHub Secrets؛ لن يبدأ النشر المزدوج');
-    if (!legacyPause.ok) throw new Error('تعذر إيقاف الناشر القديم: HTTP ' + legacyPause.status + '؛ لم يُنشر الخبر الجديد');
-  }
   const state = await readBloggerState(env, fetchImpl);
   let imageRepair = null;
   if (live && state.missingImages.length) {
     try {
       const fixed = await repairMissingImage(env, state.missingImages[0], fetchImpl);
-      return { ok: true, repairedImage: true, published: false, title: state.missingImages[0].title, url: fixed.url, id: fixed.id, image: fixed.image, legacyPause };
+      return { ok: true, repairedImage: true, published: false, title: state.missingImages[0].title, url: fixed.url, id: fixed.id, image: fixed.image };
     } catch (e) { imageRepair = { ok: false, error: cleanText(e.message || e).slice(0, 240) }; }
   }
   const minInterval = num(env, 'NEWS_MIN_INTERVAL_MIN', 25, 0, 180);
   if (state.lastPublishAt && Date.now() - state.lastPublishAt < minInterval * 60000)
-    return { ok: true, skipped: 'recent-direct-news', lastPublishAt: new Date(state.lastPublishAt).toISOString(), legacyPause, imageRepair };
+    return { ok: true, skipped: 'recent-direct-news', lastPublishAt: new Date(state.lastPublishAt).toISOString(), imageRepair };
   const dailyCap = num(env, 'NEWS_DAILY_CAP', 36, 1, 48);
-  if (state.todayCount >= dailyCap) return { ok: true, skipped: 'daily-cap', todayCount: state.todayCount, dailyCap, legacyPause, imageRepair };
+  if (state.todayCount >= dailyCap) return { ok: true, skipped: 'daily-cap', todayCount: state.todayCount, dailyCap, imageRepair };
 
   const { candidates, feeds } = await collectCandidates(env, fetchImpl);
   const fresh = candidates.filter(x => !state.sources.has(x.link) && !state.titles.has(normalizeTitle(x.title)));
-  if (!fresh.length) return { ok: true, skipped: 'no-fresh-news', candidates: candidates.length, feeds, legacyPause, imageRepair };
+  if (!fresh.length) return { ok: true, skipped: 'no-fresh-news', candidates: candidates.length, feeds, imageRepair };
   const maxCandidates = num(env, 'NEWS_MAX_CANDIDATES', 10, 1, 10), errors = [];
   let publishAttempted = false;
   for (const item of fresh.slice(0, maxCandidates)) {
@@ -457,14 +441,14 @@ export async function runDirectNews(env = process.env, options = {}) {
       }
       publishAttempted = true;
       const posted = await publishBlogger(env, { ...article, html: article.html }, fetchImpl);
-      return { ok: true, published: true, title: article.title, words: article.words, provider: article.provider, source: finalItem.sourceName, image: finalItem.image, url: posted.url, id: posted.id, legacyPause, imageRepair, feeds };
+      return { ok: true, published: true, title: article.title, words: article.words, provider: article.provider, source: finalItem.sourceName, image: finalItem.image, url: posted.url, id: posted.id, imageRepair, feeds };
     } catch (e) {
       errors.push({ title: item.title.slice(0, 90), error: cleanText(e.message || e).slice(0, 300) });
       // Once a POST was attempted, never try a second article: the first post may exist despite a lost response.
       if (publishAttempted) break;
     }
   }
-  return { ok: false, published: false, reason: publishAttempted ? 'تعذر تأكيد نشر Blogger؛ توقفت الدورة لمنع التكرار' : 'لا يوجد خبر جديد صالح في هذه الدورة', candidates: candidates.length, fresh: fresh.length, feeds, legacyPause, imageRepair, publishAttempted, errors: errors.slice(0, 8) };
+  return { ok: false, published: false, reason: publishAttempted ? 'تعذر تأكيد نشر Blogger؛ توقفت الدورة لمنع التكرار' : 'لا يوجد خبر جديد صالح في هذه الدورة', candidates: candidates.length, fresh: fresh.length, feeds, imageRepair, publishAttempted, errors: errors.slice(0, 8) };
 }
 
 async function main() {

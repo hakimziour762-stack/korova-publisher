@@ -1,155 +1,298 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  DAILY_CATEGORIES,
-  cleanGeneratedDraft,
-  createRobustWriter,
-  createTextSanitizer,
-  fetchDailyWiki,
-  fetchDailyImages,
-  runDailyHistory,
-} from "./history-daily.mjs";
-import { HISTORY_TOPICS, buildArticleHtml, historyTitle, wordCount } from "./history-articles.mjs";
+  HISTORY_TOPICS,
+  buildArticleHtml,
+  buildHistoryArticle,
+  cleanImages,
+  createBloggerClient,
+  entityKey,
+  extractFacts,
+  historyTitle,
+  historyHtmlNeedsRepair,
+  repairHistoryHtml,
+  runHistory,
+  strictFileMatch,
+  validateGeneratedText,
+} from "./history-articles.mjs";
 
-const gapless = { HISTORY_HTTP_GAP_MS: "0" };
-function longArticle() {
-  const p = "تحافظ هذه القراءة على السياق التاريخي وتشرح دلالة المحطات بأسلوب مستقل من دون إضافة وقائع أو أرقام جديدة. ";
-  return "## مدخل\n" + p.repeat(45) + "\n## محطات\n" + p.repeat(45) + "\n### تحليل\n" + p.repeat(45);
+const topic = HISTORY_TOPICS.find(x => x.name === "رابح ماجر");
+const sourceText = [
+  "رابح ماجر هو لاعب كرة القدم جزائري سابق، ويذكر المصدر مسيرته كلاعب ومدرب.",
+  "شارك رابح ماجر مع منتخب الجزائر في كأس العالم 1982، وكانت المشاركة محطة موثقة في تاريخه الكروي.",
+  "تناولت المسيرة محطات مع أندية كرة القدم، ثم انتقل اللاعب بعد الاعتزال إلى أعمال مرتبطة بالتدريب والتحليل.",
+  "تحتاج كتابة تاريخ اللاعب إلى التمييز بين الواقعة الموثقة والقراءة التحريرية التي تشرح سياقها للقارئ.",
+  "تظهر السنوات في هذا النص لتثبيت التسلسل الزمني، ولا تعني إضافة أي لقب أو إحصائية غير مذكورة في المصدر.",
+  "تساعد المراجعة على منع خلط الأسماء والأحداث، خصوصا عندما تتناول المقالات مسيرات طويلة ومتعددة المحطات.",
+].join(" ");
+
+const wiki = {
+  text: sourceText,
+  pageTitle: "رابح ماجر",
+  image: "https://upload.wikimedia.org/wikipedia/commons/a/a1/Rabah_Madjer_1982.jpg",
+  sourceUrl: "https://ar.wikipedia.org/wiki/رابح_ماجر",
+};
+
+function imageInfo(file) {
+  return {
+    title: `File:${file}`,
+    imageinfo: [{
+      thumburl: `https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/${file}/1400px-${file}`,
+      url: `https://upload.wikimedia.org/wikipedia/commons/a/a1/${file}`,
+      mime: /\.png$/i.test(file) ? "image/png" : "image/jpeg", width: 1400, size: 200000,
+    }],
+  };
 }
-function fakeArticle(topic) {
-  return { title: historyTitle(topic), description: "d", labels: [], words: 1000, images: ["1", "2", "3"], html: `<article>${topic.name}</article>` };
+
+async function fixtureFetch(url) {
+  const u = new URL(url);
+  if (u.hostname === "ar.wikipedia.org" && (u.searchParams.get("prop") || "").includes("extracts")) {
+    return { query: { pages: { "1": { title: "رابح ماجر", extract: sourceText, original: { source: wiki.image } } } } };
+  }
+  if (u.hostname === "ar.wikipedia.org") {
+    return { query: { pages: { "1": {
+      title: "رابح ماجر",
+      images: [
+        { title: "File:Rabah_Madjer_1982.jpg" },
+        { title: "File:Football_Spain.png" },
+        { title: "File:Rabah_Madjer_1986.jpg" },
+        { title: "File:Rabah_Madjer_1990.jpg" },
+        { title: "File:Flag_of_Algeria.svg" },
+      ],
+      langlinks: [{ lang: "en", title: "Rabah Madjer" }],
+    } } } };
+  }
+  if (u.hostname === "commons.wikimedia.org" && u.searchParams.get("titles")) {
+    const titles = u.searchParams.get("titles").split("|").filter(Boolean);
+    return { query: { pages: Object.fromEntries(titles.map((title, i) => [String(i + 1), imageInfo(title.replace(/^File:/i, ""))])) } };
+  }
+  if (u.hostname === "commons.wikimedia.org") return { query: { pages: {} } };
+  throw new Error(`Unexpected fixture URL: ${u.hostname}`);
 }
 
-test("daily plan has six requested categories and candidates", () => {
-  assert.equal(DAILY_CATEGORIES.length, 6);
-  for (const category of DAILY_CATEGORIES) assert.equal(HISTORY_TOPICS.some(category.match), true, category.label);
+function validArticleText() {
+  const paragraph = "تقدم هذه القراءة شرحا تحريريا مستقلا للسياق، وتربط المحطات ببعضها بطريقة واضحة تساعد القارئ على فهم المسار من دون اختلاق تفاصيل أو إضافة ادعاءات جديدة. ";
+  return "## مدخل تاريخي\n" + paragraph.repeat(12) +
+    "\n## التسلسل والمحطات\n" + paragraph.repeat(12) +
+    "\n### قراءة في السياق\n" + paragraph.repeat(12) +
+    "\n## الدلالة الكروية\n" + paragraph.repeat(12) +
+    "\n### خلاصة\n" + paragraph.repeat(12) +
+    "\n## خاتمة\n" + paragraph.repeat(12) + " وتظهر سنة 1982 هنا لأنها واردة في دفتر الوقائع.";
+}
+
+test("entityKey distinguishes a historical article from the ordinary profile", () => {
+  assert.notEqual(entityKey(historyTitle(topic)), entityKey(topic.name));
+  assert.match(historyTitle(topic), /^ملف تاريخي عن رابح ماجر/);
 });
 
-test("meta preamble and writing instructions are removed", () => {
-  const cleaned = cleanGeneratedDraft("إليك ملفًا بين 1000 و1200 كلمة.\n" + longArticle() + "\nعدد الكلمات المطلوبة 950");
-  assert.equal(cleaned.includes("1000"), false);
-  assert.match(cleaned, /^## مدخل/);
+test("fact and number guards accept sourced numbers and reject an invented year", () => {
+  const facts = extractFacts(topic, wiki);
+  const text = validArticleText();
+  const valid = validateGeneratedText(text, facts.packet, facts.raw);
+  assert.equal(valid.ok, true, valid.reason);
+  const invalid = validateGeneratedText(text.replace("1982", "1999"), facts.packet, facts.raw);
+  assert.equal(invalid.ok, false);
+  assert.match(invalid.reason, /1999/);
+  const sourcedOutsidePacket = validateGeneratedText(
+    text + "\nكانت سنة 1893 محطة إضافية موثقة في المصدر الكامل.",
+    facts.packet,
+    facts.raw + " وانضم الفريق إلى المنافسة في موسم 1893–94."
+  );
+  assert.equal(sourcedOutsidePacket.ok, true, sourcedOutsidePacket.reason);
 });
 
-test("robust writer expands a short draft", async () => {
-  let calls = 0;
-  const writer = createRobustWriter({}, async () => ++calls === 1 ? "## مدخل\nنص قصير." : longArticle());
-  const result = await writer({ system: "writer", user: "دفتر الوقائع" });
-  assert.equal(calls, 2);
-  assert.equal(wordCount(result) >= 800, true);
+test("thousands separators stay one sourced number instead of becoming 40 and 000", () => {
+  const facts = extractFacts(topic, wiki);
+  const packet = facts.packet + "\n- ورد في المصدر حضور 40000 متفرج في واقعة موثقة.";
+  const raw = facts.raw + " ورد أيضا حضور 40000 متفرج في واقعة موثقة.";
+  const text = validArticleText() + "\nبلغ الحضور في تلك الواقعة 40,000 متفرج كما ورد في دفتر الوقائع.";
+  const valid = validateGeneratedText(text, packet, raw);
+  assert.equal(valid.ok, true, valid.reason);
+  const invalid = validateGeneratedText(text.replace("40,000", "40,001"), packet, raw);
+  assert.equal(invalid.ok, false);
+  assert.match(invalid.reason, /40001/);
 });
 
-test("sanitizer removes copied and unsupported numeric sentences only", () => {
-  const source = "هذه جملة تاريخية موثقة تحتوي على اثنتي عشرة كلمة متتالية لاختبار النسخ الحرفي بوضوح.";
-  const sanitize = createTextSanitizer(source);
-  const output = sanitize(`${source}\nهذه واقعة في عام 1999 غير موجودة في المصدر.\nهذه جملة مستقلة آمنة.`);
-  assert.equal(output.includes("هذه جملة تاريخية"), false);
-  assert.equal(output.includes("1999"), false);
-  assert.equal(output.includes("آمنة"), true);
-});
-
-test("wiki reader accepts كرة قدم and an explicit spelling alias", async () => {
-  const zidane = HISTORY_TOPICS.find(x => x.name === "زين الدين زيدان");
-  const wiki = await fetchDailyWiki(zidane, async () => ({ query: { pages: { 1: { title: zidane.name, extract: "زين الدين زيدان لاعب كرة قدم فرنسي سابق ومدرب." } } } }));
-  assert.equal(wiki.pageTitle, zidane.name);
-  const ferguson = HISTORY_TOPICS.find(x => x.name === "أليكس فيرغسون");
-  const alias = await fetchDailyWiki(ferguson, async url => {
-    if (url.includes(encodeURIComponent("ألكس فيرغسون"))) return { query: { pages: { 1: { title: "ألكس فيرغسون", extract: "ألكس فيرغسون مدرب كرة قدم اسكتلندي سابق." } } } };
-    return { query: { pages: { "-1": { missing: true } } } };
-  });
-  assert.equal(alias.pageTitle, "ألكس فيرغسون");
-});
-
-test("curated images return exactly three valid Wikimedia photos", async () => {
-  const images = await fetchDailyImages({ name: "زين الدين زيدان", type: "لاعب" }, {}, async url => {
-    const titles = new URL(url).searchParams.get("titles").split("|");
-    return { query: { pages: Object.fromEntries(titles.map((title, i) => [i, {
-      title,
-      imageinfo: [{ mime: "image/jpeg", width: 1400, size: 200000, url: "https://upload.wikimedia.org/" + encodeURIComponent(title) }],
-    }])) } };
-  });
+test("image guard removes generic URLs and duplicate files", () => {
+  const images = cleanImages([
+    "https://upload.wikimedia.org/wikipedia/commons/Madeira_2018.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/a/a1/Rabah_Madjer_1982.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Rabah_Madjer_1982.jpg/1400px-Rabah_Madjer_1982.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/a/a2/Rabah_Madjer_1986.jpg",
+    "https://upload.wikimedia.org/wikipedia/commons/a/a3/Rabah_Madjer_1990.jpg",
+  ]);
   assert.equal(images.length, 3);
   assert.equal(new Set(images.map(x => x.file)).size, 3);
+  assert.equal(images.some(x => /Madeira/i.test(x.url)), false);
 });
 
-test("daily preview creates six distinct files", async () => {
-  const files = [];
-  const result = await runDailyHistory({
-    publish: false, env: gapless,
-    buildArticle: async topic => fakeArticle(topic),
-    writeFile: async name => { files.push(name); },
+test("club aliases accept team photos but reject a city or an unrelated word", () => {
+  const setif = HISTORY_TOPICS.find(x => x.name === "وفاق سطيف");
+  const mca = HISTORY_TOPICS.find(x => x.name === "مولودية الجزائر");
+  assert.equal(strictFileMatch("Vue aérienne de Sétif (Algérie).jpg", setif, "ES Sétif"), false);
+  assert.equal(strictFileMatch("Ess1990.jpg", setif, "ES Sétif"), true);
+  assert.equal(strictFileMatch("access denied.jpg", setif, "ES Sétif"), false);
+  assert.equal(strictFileMatch("Mca champion 1940.jpg", mca, "MC Alger"), true);
+  assert.equal(strictFileMatch("Wydad Casablanca vs Mouloudia d'Alger.jpg", mca, "MC Alger"), true);
+});
+
+test("full build uses three related images and produces safe HTML", async () => {
+  const article = await buildHistoryArticle(topic, {
+    fetchJson: fixtureFetch,
+    generateText: async () => validArticleText(),
+    env: {},
   });
-  assert.equal(result.ok, true);
-  assert.equal(result.count, 6);
-  assert.equal(new Set(files).size, 6);
+  assert.equal(article.images.length, 3);
+  assert.equal((article.html.match(/<img\b/g) || []).length, 3);
+  assert.match(article.html, /KOROVA_HISTORY_V2/);
+  assert.equal(article.html.includes("history-source"), false);
+  assert.equal(/<a\b[^>]*wikipedia\.org/i.test(article.html), false);
+  assert.equal(article.html.includes("Madeira_2018"), false);
+  assert.equal(article.html.includes("Football_Spain"), false);
+  assert.equal(article.images.some(url => /Rabah_Madjer_1990/.test(url)), true, "generic PNG must be replaced by the next related photo");
 });
 
-test("publisher adds one category label per article", async () => {
-  const labels = [];
-  const result = await runDailyHistory({
-    publish: true, env: gapless,
-    blogger: { listPosts: async () => [], publish: async (article, live, category) => { labels.push(category); return { url: "https://blog.test/p" }; } },
-    buildArticle: async topic => fakeArticle(topic),
-  });
-  assert.equal(result.ok, true);
-  assert.equal(result.published, 6);
-  assert.equal(new Set(labels).size, 6);
+test("topic template changes its identity and keeps all three photos visible", () => {
+  const images = [1, 2, 3].map(i => ({ url: `https://upload.wikimedia.org/photo-${i}.jpg`, file: `photo-${i}.jpg` }));
+  const input = {
+    title: "معاينة تاريخية", content: "## الإنجازات\nفاز رابح ماجر بلقب موثق في سنة 1982.\n## الأحداث\nشارك رابح ماجر في محطة موثقة في سنة 1982.\n## بداية المسيرة\nبدأ رابح ماجر مسيرته في محطة موثقة.\n## محطات الأندية\nلعب رابح ماجر مع أندية موثقة في مسيرته.\n## أسلوب اللعب\nاشتهر رابح ماجر بدوره الكروي في الملعب.\n## الإرث\nبقي رابح ماجر اسما مرتبطا بتاريخ الكرة الجزائرية.",
+    images, sourceUrl: "https://ar.wikipedia.org/wiki/test",
+  };
+  const real = buildArticleHtml({ ...input, topic: HISTORY_TOPICS.find(x => x.name === "ريال مدريد") });
+  const barca = buildArticleHtml({ ...input, topic: HISTORY_TOPICS.find(x => x.name === "برشلونة") });
+  const player = buildArticleHtml({ ...input, topic });
+  assert.match(real, /class="korova-club-report"/);
+  assert.match(real, /--accent:#d4af37/);
+  assert.match(real, /<h1 itemprop="name">تاريخ ريال مدريد<\/h1>/);
+  assert.match(barca, /--accent:#7aa7ff/);
+  assert.match(barca, /<h1 itemprop="name">تاريخ برشلونة<\/h1>/);
+  assert.match(player, /<h1 itemprop="name">مسيرة رابح ماجر<\/h1>/);
+  for (const html of [real, barca, player]) {
+    assert.equal((html.match(/<img\b/g) || []).length, 3);
+    assert.match(html, /history-photo-2/);
+    assert.match(html, /history-photo-3/);
+    assert.match(html, /loading="eager"/);
+    assert.equal(html.includes("display:none"), false);
+    assert.equal((html.match(/class="club-stat club-fact"/g) || []).length, 6);
+    assert.match(html, /<h2>الإنجازات<\/h2>/);
+    assert.match(html, /<h2>الأحداث<\/h2>/);
+    assert.match(html, /فاز رابح ماجر بلقب موثق/);
+    assert.match(html, /شارك رابح ماجر في محطة موثقة/);
+    assert.match(html, /<h2>بداية المسيرة<\/h2>/);
+    assert.match(html, /<h2>محطات الأندية<\/h2>/);
+    assert.match(html, /<h2>أسلوب اللعب<\/h2>/);
+    assert.match(html, /<h2>الإرث<\/h2>/);
+    for (const forbidden of ["كلمة في الملف", "عدد الكلمات", "محاور تحريرية", "فقرات", "3 صور مرتبطة", "بطاقة الملف", "زاوية القراءة"]) {
+      assert.equal(html.includes(forbidden), false, `forbidden visible card text: ${forbidden}`);
+    }
+  }
+  assert.throws(() => buildArticleHtml({ ...input, topic, images: images.slice(0, 2) }), /3 صور/);
 });
 
-test("rerun completes only categories missing today", async () => {
-  const done = ["أندية", "بطولات", "مدربون"];
-  const posts = done.map(label => ({ title: `existing ${label}`, status: "LIVE", published: new Date().toISOString(), labels: [label] }));
-  posts[0] = { title: historyTitle(HISTORY_TOPICS.find(x => x.name === "ليفربول")), status: "LIVE", published: new Date().toISOString(), labels: [] };
-  const result = await runDailyHistory({
-    publish: true, env: gapless,
-    blogger: { listPosts: async () => posts, publish: async () => ({ url: "https://blog.test/p" }) },
-    buildArticle: async topic => fakeArticle(topic),
-  });
-  assert.equal(result.ok, true);
-  assert.equal(result.alreadyPublished, 3);
-  assert.equal(result.count, 3);
-  assert.equal(result.dailyCompleted, 6);
-  assert.equal(result.articles.some(x => done.includes(x.category)), false);
-});
-
-test("unclear Blogger publish failure stops instead of trying another topic", async () => {
-  let builds = 0;
-  await assert.rejects(runDailyHistory({
-    publish: true, env: gapless,
-    blogger: { listPosts: async () => [], publish: async () => { throw new Error("timeout after POST"); } },
-    buildArticle: async topic => { builds++; return fakeArticle(topic); },
-  }), error => error.name === "BloggerPublishError");
-  assert.equal(builds, 1);
-});
-
-test("repair-only updates legacy posts without publishing a new article", async () => {
-  const topic = HISTORY_TOPICS.find(x => x.name === "رابح ماجر");
-  const images = [1, 2, 3].map(i => ({ url: `https://upload.wikimedia.org/repair-${i}.jpg` }));
-  const fresh = buildArticleHtml({ topic, title: historyTitle(topic), content: longArticle(), images });
-  const legacy = fresh.replace("KOROVA_HISTORY_V2", "KOROVA_HISTORY_V1")
+test("legacy published HTML is rebuilt with topic cards and no stats or source link", () => {
+  const images = [1, 2, 3].map(i => ({ url: `https://upload.wikimedia.org/legacy-${i}.jpg` }));
+  const content = "## الإنجازات\nفاز رابح ماجر بلقب موثق في سنة 1982.\n## الأحداث\nشارك رابح ماجر في محطة موثقة في سنة 1982.\n## المسيرة\nبدأ رابح ماجر مسيرته الكروية في محطة موثقة.\n## محطات الأندية\nلعب رابح ماجر مع أندية موثقة في مسيرته.\n## الأسلوب\nاشتهر رابح ماجر بدوره الكروي في الملعب.\n## الإرث\nبقي رابح ماجر اسما مرتبطا بتاريخ الكرة الجزائرية.";
+  const current = buildArticleHtml({ topic, title: "ملف قديم", content, images });
+  const legacy = current.replace("KOROVA_HISTORY_V2", "KOROVA_HISTORY_V1")
     .replace('<main class="club-content">', '<div class="club-info"><p>972 كلمة في الملف</p><h2>بطاقة الملف</h2><h2>زاوية القراءة</h2></div><main class="club-content">')
     .replace("</main>", '<p class="history-source"><a href="https://ar.wikipedia.org/wiki/test">ويكيبيديا</a></p></main>');
-  const updates = [];
-  let builds = 0;
-  const result = await runDailyHistory({
-    publish: true, repairOnly: true, env: gapless,
+  assert.equal(historyHtmlNeedsRepair(legacy), true);
+  const repaired = repairHistoryHtml(legacy);
+  assert.equal(repaired.changed, true);
+  assert.equal(historyHtmlNeedsRepair(repaired.html), false);
+  assert.equal((repaired.html.match(/<img\b/g) || []).length, 3);
+  assert.equal((repaired.html.match(/class="club-stat club-fact"/g) || []).length, 6);
+  for (const forbidden of ["كلمة في الملف", "بطاقة الملف", "زاوية القراءة", "history-source", "wikipedia.org/wiki/"]) {
+    assert.equal(repaired.html.includes(forbidden), false, forbidden);
+  }
+  assert.match(repaired.html, /فاز رابح ماجر بلقب موثق/);
+  assert.match(repaired.html, /legacy-1\.jpg/);
+  assert.equal(repairHistoryHtml(repaired.html).changed, false, "a repaired post must be idempotent");
+});
+
+test("preview writes only an HTML preview and never calls Blogger", async () => {
+  let written = "";
+  let bloggerCalled = false;
+  const result = await runHistory({
+    publish: false,
+    topic: topic.name,
+    fetchJson: fixtureFetch,
+    generateText: async () => validArticleText(),
+    writeFile: async (name, content) => { written = `${name}:${content.length}`; },
     blogger: {
-      listPosts: async withBodies => withBodies
-        ? [{ id: "old-1", title: historyTitle(topic), status: "LIVE", content: legacy }]
-        : [],
-      update: async (id, html) => { updates.push({ id, html }); return { id }; },
-      publish: async () => { throw new Error("repair-only must not publish"); },
+      listTitles: async () => { bloggerCalled = true; return []; },
+      publish: async () => { bloggerCalled = true; },
     },
-    buildArticle: async topic => { builds++; return fakeArticle(topic); },
+    env: {},
   });
   assert.equal(result.ok, true);
-  assert.equal(result.repaired, 1);
-  assert.equal(result.published, 0);
-  assert.equal(builds, 0);
-  assert.equal(updates.length, 1);
-  assert.match(updates[0].html, /KOROVA_HISTORY_V2/);
-  assert.equal((updates[0].html.match(/<img\b/g) || []).length, 3);
-  for (const forbidden of ["كلمة في الملف", "بطاقة الملف", "زاوية القراءة", "history-source", "wikipedia.org/wiki/"]) {
-    assert.equal(updates[0].html.includes(forbidden), false, forbidden);
-  }
+  assert.equal(result.preview, true);
+  assert.match(written, /^history-preview\.html:/);
+  assert.equal(bloggerCalled, false);
+});
+
+test("duplicate historical title is skipped before generation or publication", async () => {
+  let generated = false;
+  let published = false;
+  const result = await runHistory({
+    publish: true,
+    topic: topic.name,
+    blogger: {
+      listTitles: async () => [historyTitle(topic)],
+      publish: async () => { published = true; },
+    },
+    generateText: async () => { generated = true; return validArticleText(); },
+    env: {},
+  });
+  assert.equal(result.skipped, true);
+  assert.equal(generated, false);
+  assert.equal(published, false);
+});
+
+test("publish path calls the injected Blogger client once", async () => {
+  let publishCalls = 0;
+  const result = await runHistory({
+    publish: true,
+    topic: topic.name,
+    fetchJson: fixtureFetch,
+    generateText: async () => validArticleText(),
+    blogger: {
+      listTitles: async () => [],
+      publish: async article => {
+        publishCalls++;
+        assert.equal(article.images.length, 3);
+        return { url: "https://blog.test/history-1" };
+      },
+    },
+    env: { HISTORY_PUBLISH_LIVE: "0" },
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.draft, true);
+  assert.equal(result.url, "https://blog.test/history-1");
+  assert.equal(publishCalls, 1);
+});
+
+test("Blogger client checks live and draft titles and never retries the publish POST", async () => {
+  const calls = [];
+  const fakeFetch = async (url, options = {}) => {
+    calls.push({ url, options });
+    if (url === "https://oauth2.googleapis.com/token") return { access_token: "fixture-token" };
+    if (options.method === "POST") return { id: "draft-1" }; /* Blogger draft may omit public url. */
+    return { items: [] };
+  };
+  const client = await createBloggerClient({
+    GOOGLE_CLIENT_ID: "id",
+    GOOGLE_CLIENT_SECRET: "secret",
+    GOOGLE_REFRESH_TOKEN: "refresh",
+    HISTORY_BLOG_ID: "blog-id",
+  }, fakeFetch);
+  await client.listTitles();
+  const listUrls = calls.filter(x => x.options.method !== "POST").map(x => x.url);
+  assert.equal(listUrls.some(x => x.includes("status=LIVE")), true);
+  assert.equal(listUrls.some(x => x.includes("status=DRAFT")), true);
+  const draft = await client.publish({ title: "t", html: "<p>x</p>", labels: [], description: "d" }, false);
+  assert.equal(draft.url, "https://www.blogger.com/blog/post/edit/blog-id/draft-1");
+  const publishCall = calls.find(x => x.options.method === "POST" && x.url.includes("blogger"));
+  assert.equal(publishCall.options.retries, 0);
+  assert.match(publishCall.url, /isDraft=true/);
 });
