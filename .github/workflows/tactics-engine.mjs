@@ -2109,86 +2109,104 @@ function korovaProcessEndedMatchesForTacticalAnalysis() {
     return { status: 'none_eligible' };
   }
 
-  // ترتيب حسب الأهمية والأولوية
+  // ترتيب حسب الأهمية والأولوية. مباراة ناقصة البيانات لا تحجب باقي
+  // المباريات المؤهلة: نتخطاها بلا تسجيلها كمنشورة ونجرّب التي تليها.
   eligibleMatches.sort(function(a, b) { return b.rank - a.rank; });
-  var targetItem = eligibleMatches[0];
-  var target = targetItem.match;
-  var targetId = targetItem.id;
+  var insufficient = [], alreadyExisting = null;
+  for (var candidateIndex = 0; candidateIndex < eligibleMatches.length; candidateIndex++) {
+    var targetItem = eligibleMatches[candidateIndex];
+    var target = targetItem.match;
+    var targetId = targetItem.id;
 
-  Logger.log('🏆 اختيار المباراة الأعلى أولوية للتحليل: ' + target.home + ' ضد ' + target.away + ' (الوزن: ' + targetItem.rank + ')');
+    Logger.log('🏆 اختيار المباراة الأعلى أولوية للتحليل: ' + target.home + ' ضد ' + target.away + ' (الوزن: ' + targetItem.rank + ')');
 
-  /* مصدر واحد فقط: رد Worker النهائي المطابق. لا FotMob مباشر ولا ESPN
-     ولا دمج إحصائيات من رد مع أحداث/تشكيلات من رد آخر. */
-  var details = korovaTelegramFetchMatchDetails_(target);
-  var workerStats = details && Array.isArray(details.statistics) ? details.statistics : null;
-  var parsedStats = workerStats && korovaHasRealStats_(workerStats) ? korovaParseMatchStatistics_(workerStats) : null;
-  var events = korovaTelegramDetailsEvents_(details, target);
-  var lineups = details && details.lineups ? details.lineups : null;
-  var statsSource = parsedStats ? 'Worker الموقع' : '';
+    /* مصدر واحد فقط: رد Worker النهائي المطابق. لا FotMob مباشر ولا ESPN
+       ولا دمج إحصائيات من رد مع أحداث/تشكيلات من رد آخر. */
+    var details = korovaTelegramFetchMatchDetails_(target);
+    var workerStats = details && Array.isArray(details.statistics) ? details.statistics : null;
+    var parsedStats = workerStats && korovaHasRealStats_(workerStats) ? korovaParseMatchStatistics_(workerStats) : null;
+    var events = korovaTelegramDetailsEvents_(details, target);
+    var lineups = details && details.lineups ? details.lineups : null;
+    var statsSource = parsedStats ? 'Worker الموقع' : '';
 
-  /* لا قيم 50/50 أو PPDA=120 أو xG تقديري عندما يفشل Worker.
-     لا نسجل المباراة كمنشورة: الدورة التالية تعيد المحاولة بعد وصول النسخة النهائية. */
-  if (!parsedStats) {
-    Logger.log('⛔ تخطي نشر التحليل: Worker الموقع لم يعطِ إحصائيات نهائية حقيقية ومطابقة للمباراة ' + targetId + '.');
-    return { status: 'insufficient_match_data', id: targetId, title: target.home + ' ضد ' + target.away };
-  }
-  Logger.log('📊 مصدر إحصائيات التحليل: Worker الموقع فقط، من نفس رد المباراة النهائي.');
-  var homeFormation = String(details && details.home_formation || lineups && lineups.home_team && lineups.home_team.formation || '').trim();
-  var awayFormation = String(details && details.away_formation || lineups && lineups.away_team && lineups.away_team.formation || '').trim();
-  var hasRealBoard = korovaHasRealLineups_(lineups) && !!homeFormation && !!awayFormation;
-
-  var art = korovaBuildTacticalArticle_({
-    matchId: targetId,
-    statsSource: statsSource,
-    hideTacticalBoard: !hasRealBoard,
-    homeTeam: target.home,
-    awayTeam: target.away,
-    result: (target.home_score != null && target.away_score != null) ? (target.home_score + ' - ' + target.away_score) : '',
-    competition: target.league_name,
-    lineups: lineups,
-    homeFormation: homeFormation,
-    awayFormation: awayFormation,
-    stats: parsedStats,
-    events: events,
-    potm: details && (details.player_of_the_match || details.potm) ? (details.player_of_the_match || details.potm) : '',
-    context: {
-      date: target.date || Utilities.formatDate(new Date(), 'GMT', 'yyyy-MM-dd'),
-      venue: details && details.venue ? details.venue : '',
-      referee: details && details.referee ? details.referee : ''
+    /* لا قيم 50/50 أو PPDA=120 أو xG تقديري عندما يفشل Worker.
+       لا نسجل المباراة كمنشورة: ننتقل لمرشح آخر الآن، وتعاد محاولتها لاحقًا. */
+    if (!parsedStats) {
+      insufficient.push({ id: targetId, title: target.home + ' ضد ' + target.away });
+      Logger.log('⛔ تخطي نشر التحليل لهذه المباراة والانتقال للمرشح التالي: Worker الموقع لم يعطِ إحصائيات نهائية حقيقية ومطابقة للمباراة ' + targetId + '.');
+      continue;
     }
-  });
+    Logger.log('📊 مصدر إحصائيات التحليل: Worker الموقع فقط، من نفس رد المباراة النهائي.');
+    var homeFormation = String(details && details.home_formation || lineups && lineups.home_team && lineups.home_team.formation || '').trim();
+    var awayFormation = String(details && details.away_formation || lineups && lineups.away_team && lineups.away_team.formation || '').trim();
+    var hasRealBoard = korovaHasRealLineups_(lineups) && !!homeFormation && !!awayFormation;
 
-  /* مرجع موحّد حتى لو اشتغل عداء آخر خارج هذا السيرفر. إذا فشل الفحص،
-     bloggerFetch_ يرمي خطأ ولا ننشر؛ لا نختار «النشر مع الشك». */
-  var existingPost = korovaTacticalAlreadyOnBlogger_(targetId, art.title);
-  if (existingPost) {
-    var existingUrl = String(existingPost.url || '');
-    publishedMap[targetId] = { title: existingPost.title || art.title, url: existingUrl, time: new Date().toISOString(), dedup: 'blogger' };
-    scriptProps_().setProperty('KOROVA_PUBLISHED_TACTICAL_MATCHES', JSON.stringify(publishedMap));
-    Logger.log('⛔ منع تكرار التحليل: المباراة موجودة أصلًا في Blogger ← ' + existingUrl);
-    return { status: 'already_on_blogger', id: targetId, title: existingPost.title || art.title, url: existingUrl };
-  }
-
-  var post = publishToBlogger_(art.title, art.html, art.labels, art.desc);
-  var url = (post && post.url) ? post.url : ('https://www.blogger.com/blog/post/edit/' + CONFIG.BLOG_ID + '/' + (post && post.id));
-  Logger.log('✅ تم نشر التحليل التكتيكي للمباراة بنجاح: ' + art.title + ' -> ' + url);
-
-  // حفظ معرف المباراة لمنع تكرار التحليل
-  publishedMap[targetId] = { title: art.title, url: url, time: new Date().toISOString() };
-  scriptProps_().setProperty('KOROVA_PUBLISHED_TACTICAL_MATCHES', JSON.stringify(publishedMap));
-
-  try {
-    korovaPostToTelegram_({
-      title: '♟️ تحليل تكتيكي جديد في كوروفا سبور',
-      text: art.title,
-      image: String(art.image || '').trim(),
-      url: String(url || '')
+    var art = korovaBuildTacticalArticle_({
+      matchId: targetId,
+      statsSource: statsSource,
+      hideTacticalBoard: !hasRealBoard,
+      homeTeam: target.home,
+      awayTeam: target.away,
+      result: (target.home_score != null && target.away_score != null) ? (target.home_score + ' - ' + target.away_score) : '',
+      competition: target.league_name,
+      lineups: lineups,
+      homeFormation: homeFormation,
+      awayFormation: awayFormation,
+      stats: parsedStats,
+      events: events,
+      potm: details && (details.player_of_the_match || details.potm) ? (details.player_of_the_match || details.potm) : '',
+      context: {
+        date: target.date || Utilities.formatDate(new Date(), 'GMT', 'yyyy-MM-dd'),
+        venue: details && details.venue ? details.venue : '',
+        referee: details && details.referee ? details.referee : ''
+      }
     });
-  } catch (tgErr) {
-    Logger.log('⚠️ إشعار تلغرام: ' + tgErr);
+
+    /* مرجع موحّد حتى لو اشتغل عداء آخر خارج هذا السيرفر. إذا فشل الفحص،
+       bloggerFetch_ يرمي خطأ ولا ننشر؛ لا نختار «النشر مع الشك». */
+    var existingPost = korovaTacticalAlreadyOnBlogger_(targetId, art.title);
+    if (existingPost) {
+      var existingUrl = String(existingPost.url || '');
+      publishedMap[targetId] = { title: existingPost.title || art.title, url: existingUrl, time: new Date().toISOString(), dedup: 'blogger' };
+      scriptProps_().setProperty('KOROVA_PUBLISHED_TACTICAL_MATCHES', JSON.stringify(publishedMap));
+      Logger.log('⛔ منع تكرار التحليل: المباراة موجودة أصلًا في Blogger ← ' + existingUrl);
+      if (!alreadyExisting) alreadyExisting = { status: 'already_on_blogger', id: targetId, title: existingPost.title || art.title, url: existingUrl };
+      continue;
+    }
+
+    var post = publishToBlogger_(art.title, art.html, art.labels, art.desc);
+    var url = (post && post.url) ? post.url : ('https://www.blogger.com/blog/post/edit/' + CONFIG.BLOG_ID + '/' + (post && post.id));
+    Logger.log('✅ تم نشر التحليل التكتيكي للمباراة بنجاح: ' + art.title + ' -> ' + url);
+
+    // حفظ معرف المباراة لمنع تكرار التحليل
+    publishedMap[targetId] = { title: art.title, url: url, time: new Date().toISOString() };
+    scriptProps_().setProperty('KOROVA_PUBLISHED_TACTICAL_MATCHES', JSON.stringify(publishedMap));
+
+    try {
+      korovaPostToTelegram_({
+        title: '♟️ تحليل تكتيكي جديد في كوروفا سبور',
+        text: art.title,
+        image: String(art.image || '').trim(),
+        url: String(url || '')
+      });
+    } catch (tgErr) {
+      Logger.log('⚠️ إشعار تلغرام: ' + tgErr);
+    }
+
+    return { status: 'published', title: art.title, url: url };
   }
 
-  return { status: 'published', title: art.title, url: url };
+  if (insufficient.length) {
+    return {
+      status: 'insufficient_match_data',
+      id: insufficient[0].id,
+      title: insufficient[0].title,
+      attempted: insufficient.length,
+      skipped: insufficient.slice(0, 10)
+    };
+  }
+  if (alreadyExisting) return alreadyExisting;
+  return { status: 'none_eligible' };
 }
 
 function korovaRelaySecret_() {
