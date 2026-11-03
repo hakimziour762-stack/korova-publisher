@@ -1,0 +1,40 @@
+KOROVA — قائمة ملفات الحزمة الآمنة
+=================================
+
+هذه النسخة تعتمد أسماء خاصة لملفات الأرقام الداخلية.
+لا تحتوي الحزمة على أي ملف باسم beyond-football-*، ولا تستبدل ملفات Beyond القديمة.
+
+1) ملفات معدّلة — تستبدل النسخ السابقة منها
+------------------------------------------
+.github/workflows/history-daily.mjs
+.github/workflows/history-daily.test.mjs
+.github/workflows/seven-types.mjs
+.github/workflows/seven-types.test.mjs
+.github/workflows/seven-types.yml
+.github/workflows/direct-news.mjs
+.github/workflows/direct-news.test.mjs
+.github/workflows/direct-news-workflow.yml
+
+2) ملفات History مرافقة — موجودة لاكتمال التشغيل ولم يتغير محتواها في هذا الإصلاح
+--------------------------------------------------------------------------------
+.github/workflows/history-articles.mjs
+.github/workflows/history-articles.test.mjs
+.github/workflows/history-discovery.mjs
+.github/workflows/korova-history.yml
+
+3) ملفات جديدة خاصة بالنوع السادس داخل الأنواع السبعة
+-----------------------------------------------------
+هذه إضافات جديدة، وليست بدائل لملفات Beyond الموجودة:
+.github/workflows/seven-types-numbers-auto.mjs
+.github/workflows/seven-types-numbers-render.mjs
+.github/workflows/seven-types-numbers-publish.mjs
+.github/workflows/seven-types-numbers-guard.mjs
+.github/workflows/seven-types-numbers.config.json
+.github/workflows/seven-types-numbers-theme.css
+
+4) اختبار جديد للعزل بين الخدمات الثلاث
+---------------------------------------
+.github/workflows/three-services-independence.test.mjs
+
+المجموع داخل .github/workflows: 19 ملفًا، وهذا الدليل هو الملف العشرين في جذر ZIP.
+جلب المصادر الخارجية لم يتغير؛ التغييرات تخص استقلال الإعدادات والذاكرة والنشر.
