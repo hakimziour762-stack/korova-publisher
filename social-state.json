@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "1401360320978081667": {
+          "at": "2026-11-05T19:04:39.165Z",
+          "status": "sent",
+          "messageId": 5024,
+          "postId": null
+        },
+        "6568180713996292550": {
+          "at": "2026-11-05T19:04:38.638Z",
+          "status": "sent",
+          "messageId": 5023,
+          "postId": null
+        },
         "1533625951706740333": {
           "at": "2026-11-05T11:38:13.872Z",
           "status": "sent",
@@ -628,6 +640,18 @@
     "facebook": {
       "initialized": true,
       "sent": {
+        "1401360320978081667": {
+          "at": "2026-11-05T19:04:56.831Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122136218127457191"
+        },
+        "6568180713996292550": {
+          "at": "2026-11-05T19:04:48.197Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122136218097457191"
+        },
         "7896636871236709634": {
           "at": "2026-11-05T11:38:31.010Z",
           "status": "sent",
@@ -2823,10 +2847,6 @@
         "eventKeys": [],
         "pending": [
           {
-            "key": "score:2 - 3",
-            "text": "⚽ تغيّرت النتيجة\n\nنادي الكويت — نادي نسف قرشي\n🏆 دوري الاتحاد الآسيوي الأبطال توو ا\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054378"
-          },
-          {
             "key": "finish:2 - 3",
             "text": "🏁 نهاية المباراة\n\nنادي الكويت — نادي نسف قرشي\n🏆 دوري الاتحاد الآسيوي الأبطال توو ا\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054378"
           }
@@ -2846,36 +2866,7 @@
           "f1d32e5b3d84384c1f41",
           "7482f8865e4ef60ef5b7"
         ],
-        "pending": [
-          {
-            "key": "event:dca82ef5d8a0d0d5741b",
-            "text": "⚽ غوووووول!\n\nال-واهدا — ال خاليديياه\n🏆 دوري الاتحاد الآسيوي الأبطال توو ا\n⏱️ 55'\n👤 كريستيان بينتيك\n🎯 تمريرة حاسمة: سام مارك\n🏳️ ال-واهدا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054379"
-          },
-          {
-            "key": "event:66600eeeecdd1ee35e29",
-            "text": "⚽ غوووووول!\n\nال-واهدا — ال خاليديياه\n🏆 دوري الاتحاد الآسيوي الأبطال توو ا\n⏱️ 67'\n👤 غلايسون\n🎯 تمريرة حاسمة: محمد ال رومايهي\n🏳️ ال خاليديياه\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054379"
-          },
-          {
-            "key": "event:2023504c1bc1167d4cab",
-            "text": "⚽ غوووووول!\n\nال-واهدا — ال خاليديياه\n🏆 دوري الاتحاد الآسيوي الأبطال توو ا\n⏱️ 72'\n👤 سايف يددين بوهرا\n🎯 تمريرة حاسمة: دوماغوج دروجيك\n🏳️ ال خاليديياه\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054379"
-          },
-          {
-            "key": "event:a65c15d67ddf94584c47",
-            "text": "🟨 بطاقة صفراء\n\nال-واهدا — ال خاليديياه\n🏆 دوري الاتحاد الآسيوي الأبطال توو ا\n⏱️ 8'\n👤 سام مارك\n🏳️ ال-واهدا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054379"
-          },
-          {
-            "key": "event:f1d32e5b3d84384c1f41",
-            "text": "🟨 بطاقة صفراء\n\nال-واهدا — ال خاليديياه\n🏆 دوري الاتحاد الآسيوي الأبطال توو ا\n⏱️ 51'\n👤 وسساما شيلي\n🏳️ ال خاليديياه\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054379"
-          },
-          {
-            "key": "event:7482f8865e4ef60ef5b7",
-            "text": "🟨 بطاقة صفراء\n\nال-واهدا — ال خاليديياه\n🏆 دوري الاتحاد الآسيوي الأبطال توو ا\n⏱️ 85'\n👤 سايف يددين بوهرا\n🏳️ ال خاليديياه\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054379"
-          },
-          {
-            "key": "finish:1 - 2",
-            "text": "🏁 نهاية المباراة\n\nال-واهدا — ال خاليديياه\n🏆 دوري الاتحاد الآسيوي الأبطال توو ا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054379"
-          }
-        ]
+        "pending": []
       },
       "6054499": {
         "date": "2026-11-04",
@@ -3077,16 +3068,7 @@
           "f0061ef904ad3c62ee62",
           "94ef2108456ce7d509a1"
         ],
-        "pending": [
-          {
-            "key": "event:94ef2108456ce7d509a1",
-            "text": "🟨 بطاقة صفراء\n\nاركاداغ — غول غوهار\n🏆 دوري الاتحاد الآسيوي الأبطال توو ب\n⏱️ 36'\n👤 غويكميرات انناغولييو\n🏳️ اركاداغ\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054596"
-          },
-          {
-            "key": "finish:1 - 0",
-            "text": "🏁 نهاية المباراة\n\nاركاداغ — غول غوهار\n🏆 دوري الاتحاد الآسيوي الأبطال توو ب\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054596"
-          }
-        ]
+        "pending": []
       },
       "6054597": {
         "date": "2026-11-04",
@@ -3176,10 +3158,17 @@
         "date": "2026-11-05",
         "home": "ليون سيتي سايلورس إف سي",
         "away": "اديلايد يونايتد",
-        "status": "live",
-        "score": "1 - 0",
+        "status": "finished",
+        "score": "5 - 0",
         "eventKeys": [
-          "e7f8ba0e4814fedcf0dd"
+          "e7f8ba0e4814fedcf0dd",
+          "d0a7a6e60ebbc4e68650",
+          "ff81cea2868a4d342394",
+          "4676da0d01dc24a35895",
+          "5f00c8e44573120b37c8",
+          "615efe9979737d3cd3c5",
+          "3e53d15c09b7056bf355",
+          "7340998d2f2d46f4d71a"
         ],
         "pending": [
           {
@@ -3189,6 +3178,38 @@
           {
             "key": "event:e7f8ba0e4814fedcf0dd",
             "text": "⚽ غوووووول!\n\nليون سيتي سايلورس إف سي — اديلايد يونايتد\n🏆 دوري الاتحاد الآسيوي الأبطال توو ف\n⏱️ 5'\n👤 ماتثياس فايتون\n🏳️ ليون سيتي سايلورس إف سي\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054756"
+          },
+          {
+            "key": "event:d0a7a6e60ebbc4e68650",
+            "text": "⚽ غوووووول!\n\nليون سيتي سايلورس إف سي — اديلايد يونايتد\n🏆 دوري الاتحاد الآسيوي الأبطال توو ف\n⏱️ 17'\n👤 بايلي رايت\n🏳️ ليون سيتي سايلورس إف سي\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054756"
+          },
+          {
+            "key": "event:ff81cea2868a4d342394",
+            "text": "⚽ غوووووول!\n\nليون سيتي سايلورس إف سي — اديلايد يونايتد\n🏆 دوري الاتحاد الآسيوي الأبطال توو ف\n⏱️ 41'\n👤 كوغا ناكامورا\n🎯 تمريرة حاسمة: لينارت ثاي\n🏳️ ليون سيتي سايلورس إف سي\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054756"
+          },
+          {
+            "key": "event:4676da0d01dc24a35895",
+            "text": "⚽ غوووووول!\n\nليون سيتي سايلورس إف سي — اديلايد يونايتد\n🏆 دوري الاتحاد الآسيوي الأبطال توو ف\n⏱️ 71'\n👤 يلهان فاندي\n🏳️ ليون سيتي سايلورس إف سي\n📊 4 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054756"
+          },
+          {
+            "key": "event:5f00c8e44573120b37c8",
+            "text": "⚽ غوووووول!\n\nليون سيتي سايلورس إف سي — اديلايد يونايتد\n🏆 دوري الاتحاد الآسيوي الأبطال توو ف\n⏱️ 75'\n👤 ماتثياس فايتون\n🎯 تمريرة حاسمة: بارت رامسيلار\n🏳️ ليون سيتي سايلورس إف سي\n📊 5 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054756"
+          },
+          {
+            "key": "event:615efe9979737d3cd3c5",
+            "text": "🟨 بطاقة صفراء\n\nليون سيتي سايلورس إف سي — اديلايد يونايتد\n🏆 دوري الاتحاد الآسيوي الأبطال توو ف\n⏱️ 89'\n👤 يثان الاجيتش\n🏳️ اديلايد يونايتد\n📊 5 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054756"
+          },
+          {
+            "key": "event:3e53d15c09b7056bf355",
+            "text": "🟨 بطاقة صفراء\n\nليون سيتي سايلورس إف سي — اديلايد يونايتد\n🏆 دوري الاتحاد الآسيوي الأبطال توو ف\n⏱️ 90 + 3'\n👤 سونغ وي-يونغ\n🏳️ ليون سيتي سايلورس إف سي\n📊 5 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054756"
+          },
+          {
+            "key": "event:7340998d2f2d46f4d71a",
+            "text": "🖥️ تدخل الفار\n\nليون سيتي سايلورس إف سي — اديلايد يونايتد\n🏆 دوري الاتحاد الآسيوي الأبطال توو ف\n⏱️ 88''\n👤 ماتثياس فايتون\n📌 🥅❌ ضربة جزاء ضائعة\n📊 5 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054756"
+          },
+          {
+            "key": "finish:5 - 0",
+            "text": "🏁 نهاية المباراة\n\nليون سيتي سايلورس إف سي — اديلايد يونايتد\n🏆 دوري الاتحاد الآسيوي الأبطال توو ف\n📊 5 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054756"
           }
         ]
       },
@@ -3196,24 +3217,71 @@
         "date": "2026-11-05",
         "home": "بغ باثوم يونايتد",
         "away": "تاي بو",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "4 - 1",
+        "eventKeys": [
+          "b382da460d81af2d7104",
+          "996931b62e6c08830b2d",
+          "fb5fb1feb10b1b6455b7",
+          "75b6e36e724ea47d8561",
+          "a5b2aac3de3582717358",
+          "24d6045a9a92e0ef1949",
+          "9a0dbf9ab30f7815c140",
+          "e9f947f8d1db99aa9250"
+        ],
+        "pending": [
+          {
+            "key": "event:b382da460d81af2d7104",
+            "text": "⚽ غوووووول!\n\nبغ باثوم يونايتد — تاي بو\n🏆 دوري الاتحاد الآسيوي الأبطال توو ف\n⏱️ 14'\n👤 مارين جورينا\n🎯 تمريرة حاسمة: ساراتش يوين\n🏳️ بغ باثوم يونايتد\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054757"
+          },
+          {
+            "key": "event:996931b62e6c08830b2d",
+            "text": "⚽ غوووووول!\n\nبغ باثوم يونايتد — تاي بو\n🏆 دوري الاتحاد الآسيوي الأبطال توو ف\n⏱️ 37'\n👤 مارين جورينا\n🎯 تمريرة حاسمة: لوكاس أندرسن\n🏳️ بغ باثوم يونايتد\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054757"
+          },
+          {
+            "key": "event:fb5fb1feb10b1b6455b7",
+            "text": "⚽ غوووووول!\n\nبغ باثوم يونايتد — تاي بو\n🏆 دوري الاتحاد الآسيوي الأبطال توو ف\n⏱️ 57'\n👤 مارين جورينا\n🎯 تمريرة حاسمة: فابيو كاوفمانن\n🏳️ بغ باثوم يونايتد\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054757"
+          },
+          {
+            "key": "event:75b6e36e724ea47d8561",
+            "text": "⚽ غوووووول!\n\nبغ باثوم يونايتد — تاي بو\n🏆 دوري الاتحاد الآسيوي الأبطال توو ف\n⏱️ 63'\n👤 ماتيوس كوستا\n🎯 تمريرة حاسمة: مارين جورينا\n🏳️ بغ باثوم يونايتد\n📊 4 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054757"
+          },
+          {
+            "key": "event:a5b2aac3de3582717358",
+            "text": "⚽ غوووووول!\n\nبغ باثوم يونايتد — تاي بو\n🏆 دوري الاتحاد الآسيوي الأبطال توو ف\n⏱️ 70'\n👤 والليسسون باهيا\n🎯 تمريرة حاسمة: ناندو ويلتير\n🏳️ تاي بو\n📊 4 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054757"
+          },
+          {
+            "key": "event:24d6045a9a92e0ef1949",
+            "text": "🟨 بطاقة صفراء\n\nبغ باثوم يونايتد — تاي بو\n🏆 دوري الاتحاد الآسيوي الأبطال توو ف\n⏱️ 33'\n👤 سيم سيونغ-هييون\n🏳️ تاي بو\n📊 4 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054757"
+          },
+          {
+            "key": "event:9a0dbf9ab30f7815c140",
+            "text": "🟨 بطاقة صفراء\n\nبغ باثوم يونايتد — تاي بو\n🏆 دوري الاتحاد الآسيوي الأبطال توو ف\n⏱️ 83'\n👤 ويتثاوات فراوثايسونغ\n🏳️ بغ باثوم يونايتد\n📊 4 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054757"
+          },
+          {
+            "key": "event:e9f947f8d1db99aa9250",
+            "text": "🟨 بطاقة صفراء\n\nبغ باثوم يونايتد — تاي بو\n🏆 دوري الاتحاد الآسيوي الأبطال توو ف\n⏱️ 90 + 2'\n👤 اشليي كوففيي\n🏳️ بغ باثوم يونايتد\n📊 4 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054757"
+          },
+          {
+            "key": "finish:4 - 1",
+            "text": "🏁 نهاية المباراة\n\nبغ باثوم يونايتد — تاي بو\n🏆 دوري الاتحاد الآسيوي الأبطال توو ف\n📊 4 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054757"
+          }
+        ]
       },
       "6054838": {
         "date": "2026-11-05",
         "home": "ماتشيدا زيلفيا",
         "away": "شانغهاي شنهوا",
-        "status": "live",
+        "status": "finished",
         "score": "2 - 1",
         "eventKeys": [
           "c5c6f7b0969676de0e42",
-          "d95d99d6ee5dbc84a446",
-          "340c3fa63be1ee05b3ec",
-          "48c56c8ec1d1b2970a97",
+          "a8607abaeea0b5f34044",
+          "8610bd5501dc85a05b4e",
+          "da1fd02d79b04d47de23",
           "bcd010d11652e54dd2d8",
-          "b337d482486bdfcbc9a8"
+          "d123f645126abd23de1a",
+          "fc599a48139ddfab0ba5"
         ],
         "pending": [
           {
@@ -3243,6 +3311,30 @@
           {
             "key": "event:b337d482486bdfcbc9a8",
             "text": "🟨 بطاقة صفراء\n\nماتشيدا زيلفيا — شانغهاي شنهوا\n🏆 دوري الاتحاد الآسيوي الأبطال توو غ\n⏱️ 65'\n👤 تاكاهيرو اكيموتو\n🏳️ ماتشيدا زيلفيا\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054838"
+          },
+          {
+            "key": "event:a8607abaeea0b5f34044",
+            "text": "⚽ غوووووول!\n\nماتشيدا زيلفيا — شانغهاي شنهوا\n🏆 دوري الاتحاد الآسيوي الأبطال توو غ\n⏱️ 59'\n👤 رافاييل راتون\n🏳️ شانغهاي شنهوا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054838"
+          },
+          {
+            "key": "event:8610bd5501dc85a05b4e",
+            "text": "⚽ غوووووول!\n\nماتشيدا زيلفيا — شانغهاي شنهوا\n🏆 دوري الاتحاد الآسيوي الأبطال توو غ\n⏱️ 78'\n👤 كييا سانتو\n🏳️ ماتشيدا زيلفيا\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054838"
+          },
+          {
+            "key": "event:da1fd02d79b04d47de23",
+            "text": "🟨 بطاقة صفراء\n\nماتشيدا زيلفيا — شانغهاي شنهوا\n🏆 دوري الاتحاد الآسيوي الأبطال توو غ\n⏱️ 21'\n👤 ميتشيل ديوك\n🏳️ ماتشيدا زيلفيا\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054838"
+          },
+          {
+            "key": "event:d123f645126abd23de1a",
+            "text": "🟨 بطاقة صفراء\n\nماتشيدا زيلفيا — شانغهاي شنهوا\n🏆 دوري الاتحاد الآسيوي الأبطال توو غ\n⏱️ 65'\n👤 تاكاهيرو أكيموتو\n🏳️ ماتشيدا زيلفيا\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054838"
+          },
+          {
+            "key": "event:fc599a48139ddfab0ba5",
+            "text": "🟨 بطاقة صفراء\n\nماتشيدا زيلفيا — شانغهاي شنهوا\n🏆 دوري الاتحاد الآسيوي الأبطال توو غ\n⏱️ 90 + 4'\n👤 كسو هاويانغ\n🏳️ شانغهاي شنهوا\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054838"
+          },
+          {
+            "key": "finish:2 - 1",
+            "text": "🏁 نهاية المباراة\n\nماتشيدا زيلفيا — شانغهاي شنهوا\n🏆 دوري الاتحاد الآسيوي الأبطال توو غ\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054838"
           }
         ]
       },
@@ -3250,23 +3342,42 @@
         "date": "2026-11-05",
         "home": "تاي نينه",
         "away": "نادي تامبينس روفرز",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "2 - 0",
+        "eventKeys": [
+          "212f5951038191258465",
+          "03e53837c07c41ac74a4"
+        ],
+        "pending": [
+          {
+            "key": "event:212f5951038191258465",
+            "text": "⚽ غوووووول!\n\nتاي نينه — نادي تامبينس روفرز\n🏆 دوري الاتحاد الآسيوي الأبطال توو غ\n⏱️ 32'\n👤 تياغو الفيس\n🎯 تمريرة حاسمة: ريو فوجيي\n🏳️ تاي نينه\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054839"
+          },
+          {
+            "key": "event:03e53837c07c41ac74a4",
+            "text": "⚽ غوووووول!\n\nتاي نينه — نادي تامبينس روفرز\n🏆 دوري الاتحاد الآسيوي الأبطال توو غ\n⏱️ 78'\n👤 جوهاننيس تارتاروتتي\n🏳️ تاي نينه\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054839"
+          },
+          {
+            "key": "finish:2 - 0",
+            "text": "🏁 نهاية المباراة\n\nتاي نينه — نادي تامبينس روفرز\n🏆 دوري الاتحاد الآسيوي الأبطال توو غ\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054839"
+          }
+        ]
       },
       "6054850": {
         "date": "2026-11-05",
         "home": "كيتشي",
         "away": "بنوم بنه",
-        "status": "live",
-        "score": "1 - 0",
+        "status": "finished",
+        "score": "2 - 1",
         "eventKeys": [
           "5e1e255f4a376c00c7b5",
+          "97dc4c81480ca132b330",
+          "e8e25f79fffcaa80bff0",
           "e9e237be0c5f2fa2f896",
-          "2e92272f45fc0613799c",
           "cdd637e4866a5e1c2a55",
-          "e08c60d5776aa5434b5e"
+          "2e92272f45fc0613799c",
+          "e08c60d5776aa5434b5e",
+          "cefd94671cb9562e10a8"
         ],
         "pending": [
           {
@@ -3292,17 +3403,74 @@
           {
             "key": "event:e08c60d5776aa5434b5e",
             "text": "🟥 بطاقة حمراء\n\nكيتشي — بنوم بنه\n🏆 دوري الاتحاد الآسيوي الأبطال توو ه\n⏱️ 45'\n👤 كويوت بيتش\n🏳️ بنوم بنه\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054850"
+          },
+          {
+            "key": "event:97dc4c81480ca132b330",
+            "text": "⚽ غوووووول!\n\nكيتشي — بنوم بنه\n🏆 دوري الاتحاد الآسيوي الأبطال توو ه\n⏱️ 85'\n👤 غويثو ميجلاند\n🎯 تمريرة حاسمة: ريكو ماتسودا\n🏳️ بنوم بنه\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054850"
+          },
+          {
+            "key": "event:e8e25f79fffcaa80bff0",
+            "text": "⚽ غوووووول!\n\nكيتشي — بنوم بنه\n🏆 دوري الاتحاد الآسيوي الأبطال توو ه\n⏱️ 90 + 1'\n👤 كيندي\n🎯 تمريرة حاسمة: ادريان ريفيللا\n🏳️ كيتشي\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054850"
+          },
+          {
+            "key": "event:cefd94671cb9562e10a8",
+            "text": "🟨 بطاقة صفراء\n\nكيتشي — بنوم بنه\n🏆 دوري الاتحاد الآسيوي الأبطال توو ه\n⏱️ 88'\n👤 جوهنني هادداو\n🏳️ كيتشي\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054850"
+          },
+          {
+            "key": "finish:2 - 1",
+            "text": "🏁 نهاية المباراة\n\nكيتشي — بنوم بنه\n🏆 دوري الاتحاد الآسيوي الأبطال توو ه\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054850"
           }
         ]
       },
       "6054851": {
         "date": "2026-11-05",
         "home": "كوتشينغ سيتي",
-        "away": "غانغوون إف سي",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "away": "نادي غانغوون",
+        "status": "finished",
+        "score": "2 - 0",
+        "eventKeys": [
+          "9d45381202ac1db68624",
+          "f2d7ed0dde3f61561ac6",
+          "7584b71aac39d6f68c96",
+          "a3ceb9161a199c061b8c",
+          "97ade7d468d75ec474c4",
+          "4e8f9f41c661b09a4839",
+          "b47016df51a6c3d5ee54"
+        ],
+        "pending": [
+          {
+            "key": "event:9d45381202ac1db68624",
+            "text": "⚽ غوووووول!\n\nكوتشينغ سيتي — نادي غانغوون\n🏆 دوري الاتحاد الآسيوي الأبطال توو ه\n⏱️ 13'\n👤 سافاوي راسيد\n🏳️ كوتشينغ سيتي\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054851"
+          },
+          {
+            "key": "event:f2d7ed0dde3f61561ac6",
+            "text": "⚽ غوووووول!\n\nكوتشينغ سيتي — نادي غانغوون\n🏆 دوري الاتحاد الآسيوي الأبطال توو ه\n⏱️ 20'\n👤 سافاوي راسيد\n🎯 تمريرة حاسمة: رامادهان سايفوللاه\n🏳️ كوتشينغ سيتي\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054851"
+          },
+          {
+            "key": "event:7584b71aac39d6f68c96",
+            "text": "🟨 بطاقة صفراء\n\nكوتشينغ سيتي — نادي غانغوون\n🏆 دوري الاتحاد الآسيوي الأبطال توو ه\n⏱️ 45 + 3'\n👤 كانغ يون-غو\n🏳️ نادي غانغوون\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054851"
+          },
+          {
+            "key": "event:a3ceb9161a199c061b8c",
+            "text": "🟨 بطاقة صفراء\n\nكوتشينغ سيتي — نادي غانغوون\n🏆 دوري الاتحاد الآسيوي الأبطال توو ه\n⏱️ 51'\n👤 كيم دونغ-هيون\n🏳️ نادي غانغوون\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054851"
+          },
+          {
+            "key": "event:97ade7d468d75ec474c4",
+            "text": "🟨 بطاقة صفراء\n\nكوتشينغ سيتي — نادي غانغوون\n🏆 دوري الاتحاد الآسيوي الأبطال توو ه\n⏱️ 79'\n👤 جيونغ سيونغ-بن\n🏳️ نادي غانغوون\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054851"
+          },
+          {
+            "key": "event:4e8f9f41c661b09a4839",
+            "text": "🟨 بطاقة صفراء\n\nكوتشينغ سيتي — نادي غانغوون\n🏆 دوري الاتحاد الآسيوي الأبطال توو ه\n⏱️ 81'\n👤 كايشو يامازاكي\n🏳️ كوتشينغ سيتي\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054851"
+          },
+          {
+            "key": "event:b47016df51a6c3d5ee54",
+            "text": "🟨 بطاقة صفراء\n\nكوتشينغ سيتي — نادي غانغوون\n🏆 دوري الاتحاد الآسيوي الأبطال توو ه\n⏱️ 87'\n👤 فيليمون انيي\n🏳️ كوتشينغ سيتي\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054851"
+          },
+          {
+            "key": "finish:2 - 0",
+            "text": "🏁 نهاية المباراة\n\nكوتشينغ سيتي — نادي غانغوون\n🏆 دوري الاتحاد الآسيوي الأبطال توو ه\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054851"
+          }
+        ]
       },
       "6106263": {
         "date": "2026-11-03",
@@ -4364,10 +4532,31 @@
         "date": "2026-11-05",
         "home": "ميلان",
         "away": "فيرينكفاروس",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "live",
+        "score": "0 - 1",
+        "eventKeys": [
+          "625bdfefef92e12c3b15",
+          "32508bd254afaf77507a",
+          "166d45216e2ae0eef9a6"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 1",
+            "text": "🔴 بداية المباراة\n\nميلان — فيرينكفاروس\n🏆 🇪🇺 الدوري الأوروبي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112255"
+          },
+          {
+            "key": "event:625bdfefef92e12c3b15",
+            "text": "⚽ غوووووول!\n\nميلان — فيرينكفاروس\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 52'\n👤 لينني جوزيف\n🎯 تمريرة حاسمة: كريستوففير زاتشارياسسين\n🏳️ فيرينكفاروس\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112255"
+          },
+          {
+            "key": "event:32508bd254afaf77507a",
+            "text": "🟨 بطاقة صفراء\n\nميلان — فيرينكفاروس\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 32'\n👤 ألفادجو سيسيه\n🏳️ ميلان\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112255"
+          },
+          {
+            "key": "event:166d45216e2ae0eef9a6",
+            "text": "🟨 بطاقة صفراء\n\nميلان — فيرينكفاروس\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 51'\n👤 كوني دي فينتر\n🏳️ ميلان\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112255"
+          }
+        ]
       },
       "6112262": {
         "date": "2026-11-05",
@@ -4382,10 +4571,31 @@
         "date": "2026-11-05",
         "home": "ريال سوسيداد",
         "away": "ليون",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "live",
+        "score": "1 - 1",
+        "eventKeys": [
+          "e42091cd6e800476ec75",
+          "0153f9af6568903222a8",
+          "ba575aec5751fd910c87"
+        ],
+        "pending": [
+          {
+            "key": "start:1 - 1",
+            "text": "🔴 بداية المباراة\n\nريال سوسيداد — ليون\n🏆 🇪🇺 الدوري الأوروبي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112270"
+          },
+          {
+            "key": "event:e42091cd6e800476ec75",
+            "text": "⚽ غوووووول!\n\nريال سوسيداد — ليون\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 28'\n👤 أوري أوسكارسون\n🎯 تمريرة حاسمة: أندير بارينيتشيا\n🏳️ ريال سوسيداد\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112270"
+          },
+          {
+            "key": "event:0153f9af6568903222a8",
+            "text": "⚽ غوووووول!\n\nريال سوسيداد — ليون\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 54'\n👤 كورنتين توليسو\n🎯 تمريرة حاسمة: تاننير تيسسمانن\n🏳️ ليون\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112270"
+          },
+          {
+            "key": "event:ba575aec5751fd910c87",
+            "text": "🟨 بطاقة صفراء\n\nريال سوسيداد — ليون\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 38'\n👤 كايل بوداتش\n🏳️ ليون\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112270"
+          }
+        ]
       },
       "6112301": {
         "date": "2026-11-05",
@@ -4400,10 +4610,56 @@
         "date": "2026-11-05",
         "home": "سبارتا براغوي",
         "away": "بورنموث",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "live",
+        "score": "1 - 1",
+        "eventKeys": [
+          "928989096376d2f4a3a8",
+          "9a2087a932610de04ab3",
+          "a4f68ee795b7d9a64c7b",
+          "6f242b1c4f9944a121d0",
+          "58a0ce3e7b01f828d4a3",
+          "ecf3291ed3c3d99da3be",
+          "42b64d17bcaaa545d0fe",
+          "1f244693c4f738a9cfaf"
+        ],
+        "pending": [
+          {
+            "key": "start:1 - 1",
+            "text": "🔴 بداية المباراة\n\nسبارتا براغوي — بورنموث\n🏆 🇪🇺 الدوري الأوروبي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112304"
+          },
+          {
+            "key": "event:928989096376d2f4a3a8",
+            "text": "⚽ غوووووول!\n\nسبارتا براغوي — بورنموث\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 35'\n👤 يبريما سينغاتيه\n🎯 تمريرة حاسمة: جاكوب سوروفسيك\n🏳️ سبارتا براغوي\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112304"
+          },
+          {
+            "key": "event:9a2087a932610de04ab3",
+            "text": "⚽ غوووووول!\n\nسبارتا براغوي — بورنموث\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 57'\n👤 تيلر أدامس\n🏳️ بورنموث\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112304"
+          },
+          {
+            "key": "event:a4f68ee795b7d9a64c7b",
+            "text": "🟨 بطاقة صفراء\n\nسبارتا براغوي — بورنموث\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 6'\n👤 توبياس غوددال\n🏳️ سبارتا براغوي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112304"
+          },
+          {
+            "key": "event:6f242b1c4f9944a121d0",
+            "text": "🟨 بطاقة صفراء\n\nسبارتا براغوي — بورنموث\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 20'\n👤 ريان شريستي\n🏳️ بورنموث\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112304"
+          },
+          {
+            "key": "event:58a0ce3e7b01f828d4a3",
+            "text": "🟨 بطاقة صفراء\n\nسبارتا براغوي — بورنموث\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 30'\n👤 كي-جانا هويفير\n🏳️ سبارتا براغوي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112304"
+          },
+          {
+            "key": "event:ecf3291ed3c3d99da3be",
+            "text": "🟥 بطاقة حمراء\n\nسبارتا براغوي — بورنموث\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 38'\n👤 توبياس غوددال\n🏳️ سبارتا براغوي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112304"
+          },
+          {
+            "key": "event:42b64d17bcaaa545d0fe",
+            "text": "🟨 بطاقة صفراء\n\nسبارتا براغوي — بورنموث\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 56'\n👤 أمين عدلي\n🏳️ بورنموث\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112304"
+          },
+          {
+            "key": "event:1f244693c4f738a9cfaf",
+            "text": "🖥️ تدخل الفار\n\nسبارتا براغوي — بورنموث\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 30''\n👤 لويس كوك\n📌 🥅❌ ضربة جزاء ضائعة\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112304"
+          }
+        ]
       },
       "6112306": {
         "date": "2026-11-04",
@@ -4414,25 +4670,42 @@
         "eventKeys": [
           "738c188e2aa5c91838ce"
         ],
-        "pending": [
-          {
-            "key": "event:738c188e2aa5c91838ce",
-            "text": "🟨 بطاقة صفراء\n\nرين — وليمبياكوس\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 88'\n👤 فالنتين رونجير\n🏳️ رين\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112306"
-          },
-          {
-            "key": "finish:0 - 0",
-            "text": "🏁 نهاية المباراة\n\nرين — وليمبياكوس\n🏆 🇪🇺 الدوري الأوروبي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112306"
-          }
-        ]
+        "pending": []
       },
       "6112311": {
         "date": "2026-11-05",
         "home": "اندلخت",
         "away": "سالزبورغ",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "live",
+        "score": "1 - 0",
+        "eventKeys": [
+          "4f9fbe22698fb5664ebf",
+          "7ef59baa7d3453869dd0",
+          "2f1a1b07d47b8b9ce840",
+          "710f0b0ff0f59f2952c2"
+        ],
+        "pending": [
+          {
+            "key": "start:1 - 0",
+            "text": "🔴 بداية المباراة\n\nاندلخت — سالزبورغ\n🏆 🇪🇺 الدوري الأوروبي\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112311"
+          },
+          {
+            "key": "event:4f9fbe22698fb5664ebf",
+            "text": "⚽ غوووووول!\n\nاندلخت — سالزبورغ\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 20'\n👤 لودويغ اوغوستينسسون\n🏳️ اندلخت\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112311"
+          },
+          {
+            "key": "event:7ef59baa7d3453869dd0",
+            "text": "🟨 بطاقة صفراء\n\nاندلخت — سالزبورغ\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 28'\n👤 ماريو ستروييكينس\n🏳️ اندلخت\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112311"
+          },
+          {
+            "key": "event:2f1a1b07d47b8b9ce840",
+            "text": "🟨 بطاقة صفراء\n\nاندلخت — سالزبورغ\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 35'\n👤 يدموند بايدو\n🏳️ سالزبورغ\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112311"
+          },
+          {
+            "key": "event:710f0b0ff0f59f2952c2",
+            "text": "🟨 بطاقة صفراء\n\nاندلخت — سالزبورغ\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 45'\n👤 هاريس تاباكوفيس\n🏳️ سالزبورغ\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112311"
+          }
+        ]
       },
       "6112316": {
         "date": "2026-11-05",
@@ -4447,10 +4720,46 @@
         "date": "2026-11-05",
         "home": "كريستال بالاس",
         "away": "هوفنهايم",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "live",
+        "score": "0 - 1",
+        "eventKeys": [
+          "6a684e043fc00b64c691",
+          "2ce31e7fb70d86f39b90",
+          "30f137f793ae742d9bdd",
+          "362f5a6ff15dc3963b5f",
+          "f55c68df7ad915c4daff",
+          "3406c9905e0b6945fc93"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 1",
+            "text": "🔴 بداية المباراة\n\nكريستال بالاس — هوفنهايم\n🏆 🇪🇺 الدوري الأوروبي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112325"
+          },
+          {
+            "key": "event:6a684e043fc00b64c691",
+            "text": "⚽ غوووووول!\n\nكريستال بالاس — هوفنهايم\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 7'\n👤 ألكسندر براسس\n🎯 تمريرة حاسمة: تيم لمبيري\n🏳️ هوفنهايم\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112325"
+          },
+          {
+            "key": "event:2ce31e7fb70d86f39b90",
+            "text": "🟨 بطاقة صفراء\n\nكريستال بالاس — هوفنهايم\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 6'\n👤 أوزان كاباك\n🏳️ هوفنهايم\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112325"
+          },
+          {
+            "key": "event:30f137f793ae742d9bdd",
+            "text": "🟨 بطاقة صفراء\n\nكريستال بالاس — هوفنهايم\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 26'\n👤 فوتر بورجر\n🏳️ هوفنهايم\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112325"
+          },
+          {
+            "key": "event:362f5a6ff15dc3963b5f",
+            "text": "🟨 بطاقة صفراء\n\nكريستال بالاس — هوفنهايم\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 32'\n👤 جايدي كانفوت\n🏳️ كريستال بالاس\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112325"
+          },
+          {
+            "key": "event:f55c68df7ad915c4daff",
+            "text": "🟨 بطاقة صفراء\n\nكريستال بالاس — هوفنهايم\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 58'\n👤 أدام وارتون\n🏳️ كريستال بالاس\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112325"
+          },
+          {
+            "key": "event:3406c9905e0b6945fc93",
+            "text": "🟨 بطاقة صفراء\n\nكريستال بالاس — هوفنهايم\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 61'\n👤 هونست أهانور\n🏳️ كريستال بالاس\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112325"
+          }
+        ]
       },
       "6112331": {
         "date": "2026-11-05",
@@ -4483,37 +4792,121 @@
         "date": "2026-11-05",
         "home": "آين سي اي مايس",
         "away": "ومونيا نيكوسيا",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "live",
+        "score": "1 - 1",
+        "eventKeys": [
+          "315b328e85490b594159",
+          "667404e6c394baf00b44",
+          "6a32b1b17256962dec5d"
+        ],
+        "pending": [
+          {
+            "key": "start:1 - 1",
+            "text": "🔴 بداية المباراة\n\nآين سي اي مايس — ومونيا نيكوسيا\n🏆 🇪🇺 الدوري الأوروبي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112368"
+          },
+          {
+            "key": "event:315b328e85490b594159",
+            "text": "⚽ غوووووول!\n\nآين سي اي مايس — ومونيا نيكوسيا\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 23'\n👤 لويس ديوني\n🎯 تمريرة حاسمة: باناجيوتيس أندراو\n🏳️ ومونيا نيكوسيا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112368"
+          },
+          {
+            "key": "event:667404e6c394baf00b44",
+            "text": "⚽ غوووووول!\n\nآين سي اي مايس — ومونيا نيكوسيا\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 50'\n👤 بريان لينسن\n🎯 تمريرة حاسمة: تجارون شري\n🏳️ آين سي اي مايس\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112368"
+          },
+          {
+            "key": "event:6a32b1b17256962dec5d",
+            "text": "🟨 بطاقة صفراء\n\nآين سي اي مايس — ومونيا نيكوسيا\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 32'\n👤 كلمنت بيشوف\n🏳️ آين سي اي مايس\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112368"
+          }
+        ]
       },
       "6112375": {
         "date": "2026-11-05",
         "home": "ليلستروم",
         "away": "فيكتوريا بلزين",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "live",
+        "score": "0 - 1",
+        "eventKeys": [
+          "3c084d560ddeecf84cc1",
+          "642be22eb5daaa060322",
+          "6972e6e33a4fe343ecd9"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 1",
+            "text": "🔴 بداية المباراة\n\nليلستروم — فيكتوريا بلزين\n🏆 🇪🇺 الدوري الأوروبي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112375"
+          },
+          {
+            "key": "event:3c084d560ddeecf84cc1",
+            "text": "⚽ غوووووول!\n\nليلستروم — فيكتوريا بلزين\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 10'\n👤 برينس ادو\n🎯 تمريرة حاسمة: باتريك هروشوفسكي\n🏳️ فيكتوريا بلزين\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112375"
+          },
+          {
+            "key": "event:642be22eb5daaa060322",
+            "text": "🟨 بطاقة صفراء\n\nليلستروم — فيكتوريا بلزين\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 24'\n👤 لارس موغستاد رانجير\n🏳️ ليلستروم\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112375"
+          },
+          {
+            "key": "event:6972e6e33a4fe343ecd9",
+            "text": "🟨 بطاقة صفراء\n\nليلستروم — فيكتوريا بلزين\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 32'\n👤 سامبسون دوه\n🏳️ فيكتوريا بلزين\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112375"
+          }
+        ]
       },
       "6112380": {
         "date": "2026-11-05",
         "home": "ليفسكي سوفيا",
         "away": "ياغيلونيا بياويستوك",
-        "status": "scheduled",
+        "status": "live",
         "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "eventKeys": [
+          "b900b7340826b3e6a975"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 0",
+            "text": "🔴 بداية المباراة\n\nليفسكي سوفيا — ياغيلونيا بياويستوك\n🏆 🇪🇺 الدوري الأوروبي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112380"
+          },
+          {
+            "key": "event:b900b7340826b3e6a975",
+            "text": "🟨 بطاقة صفراء\n\nليفسكي سوفيا — ياغيلونيا بياويستوك\n🏆 🇪🇺 الدوري الأوروبي\n⏱️ 55'\n👤 غويلهيرم مونتويا\n🏳️ ياغيلونيا بياويستوك\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112380"
+          }
+        ]
       },
       "6112388": {
         "date": "2026-11-05",
         "home": "أتالانتا",
         "away": "كايرات الماتي",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "live",
+        "score": "0 - 1",
+        "eventKeys": [
+          "ce693dc3f0efb1148dc0",
+          "d4b539b83bc8ef9c6e26",
+          "0c110ad50e16c9d6ae86",
+          "0fc5969bb0a9a70783a0",
+          "bdb1b3ac722f97e25444"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 1",
+            "text": "🔴 بداية المباراة\n\nأتالانتا — كايرات الماتي\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112388"
+          },
+          {
+            "key": "event:ce693dc3f0efb1148dc0",
+            "text": "⚽ غوووووول!\n\nأتالانتا — كايرات الماتي\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 53'\n👤 مارك غوال\n🎯 تمريرة حاسمة: يدميلسون فيلهو\n🏳️ كايرات الماتي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112388"
+          },
+          {
+            "key": "event:d4b539b83bc8ef9c6e26",
+            "text": "🟨 بطاقة صفراء\n\nأتالانتا — كايرات الماتي\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 20'\n👤 غوستافو ميندونكا\n🏳️ كايرات الماتي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112388"
+          },
+          {
+            "key": "event:0c110ad50e16c9d6ae86",
+            "text": "🟨 بطاقة صفراء\n\nأتالانتا — كايرات الماتي\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 27'\n👤 كامالدين سوليمانا\n🏳️ أتالانتا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112388"
+          },
+          {
+            "key": "event:0fc5969bb0a9a70783a0",
+            "text": "🟨 بطاقة صفراء\n\nأتالانتا — كايرات الماتي\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 39'\n👤 رلجا أوبريس\n🏳️ أتالانتا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112388"
+          },
+          {
+            "key": "event:bdb1b3ac722f97e25444",
+            "text": "🟨 بطاقة صفراء\n\nأتالانتا — كايرات الماتي\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 58'\n👤 جيانلوكا سكاماكا\n🏳️ أتالانتا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112388"
+          }
+        ]
       },
       "6112401": {
         "date": "2026-11-05",
@@ -4537,19 +4930,76 @@
         "date": "2026-11-05",
         "home": "نادي ميتييلاند",
         "away": "اياكس",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "live",
+        "score": "1 - 1",
+        "eventKeys": [
+          "727b5017d8204d59ffb3",
+          "b53198ea5acdd5fd8b90",
+          "2f9ddc241001de9d1ca0",
+          "f8dda8cd410bd220952a",
+          "e9e0b2d114854bfa4708"
+        ],
+        "pending": [
+          {
+            "key": "start:1 - 1",
+            "text": "🔴 بداية المباراة\n\nنادي ميتييلاند — اياكس\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112405"
+          },
+          {
+            "key": "event:727b5017d8204d59ffb3",
+            "text": "⚽ غوووووول!\n\nنادي ميتييلاند — اياكس\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 9'\n👤 تولو أروكوداري\n🎯 تمريرة حاسمة: أوسكار غلوخ\n🏳️ اياكس\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112405"
+          },
+          {
+            "key": "event:b53198ea5acdd5fd8b90",
+            "text": "⚽ غوووووول!\n\nنادي ميتييلاند — اياكس\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 28'\n👤 فريداي يتيم\n🏳️ نادي ميتييلاند\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112405"
+          },
+          {
+            "key": "event:2f9ddc241001de9d1ca0",
+            "text": "🟨 بطاقة صفراء\n\nنادي ميتييلاند — اياكس\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 35'\n👤 كجيلل واتجين\n🏳️ نادي ميتييلاند\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112405"
+          },
+          {
+            "key": "event:f8dda8cd410bd220952a",
+            "text": "🟥 بطاقة حمراء\n\nنادي ميتييلاند — اياكس\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 43'\n👤 كجيلل واتجين\n🏳️ نادي ميتييلاند\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112405"
+          },
+          {
+            "key": "event:e9e0b2d114854bfa4708",
+            "text": "🟨 بطاقة صفراء\n\nنادي ميتييلاند — اياكس\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 45 + 1'\n👤 دنيل كاستيلو\n🏳️ نادي ميتييلاند\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112405"
+          }
+        ]
       },
       "6112410": {
         "date": "2026-11-05",
         "home": "النجم الأحمر بلغراد",
         "away": "ينتير نادي ديسكالديس",
-        "status": "scheduled",
+        "status": "live",
         "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "eventKeys": [
+          "37e9b231427ba9d52a13",
+          "f1706963cb3e8fea0bcd",
+          "cf7bda5bd6f88d581e2a",
+          "1bbe8fe26cd183476d1a"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 0",
+            "text": "🔴 بداية المباراة\n\nالنجم الأحمر بلغراد — ينتير نادي ديسكالديس\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112410"
+          },
+          {
+            "key": "event:37e9b231427ba9d52a13",
+            "text": "🟥 بطاقة حمراء\n\nالنجم الأحمر بلغراد — ينتير نادي ديسكالديس\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 35'\n👤 اليكساندار كاتاي\n🏳️ النجم الأحمر بلغراد\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112410"
+          },
+          {
+            "key": "event:f1706963cb3e8fea0bcd",
+            "text": "🟨 بطاقة صفراء\n\nالنجم الأحمر بلغراد — ينتير نادي ديسكالديس\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 43'\n👤 دومي بيرلانغا\n🏳️ ينتير نادي ديسكالديس\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112410"
+          },
+          {
+            "key": "event:cf7bda5bd6f88d581e2a",
+            "text": "🟨 بطاقة صفراء\n\nالنجم الأحمر بلغراد — ينتير نادي ديسكالديس\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 45 + 3'\n👤 أليكس سانتشيز\n🏳️ ينتير نادي ديسكالديس\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112410"
+          },
+          {
+            "key": "event:1bbe8fe26cd183476d1a",
+            "text": "🟥 بطاقة حمراء\n\nالنجم الأحمر بلغراد — ينتير نادي ديسكالديس\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 51'\n👤 دومي بيرلانغا\n🏳️ ينتير نادي ديسكالديس\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112410"
+          }
+        ]
       },
       "6112416": {
         "date": "2026-11-05",
@@ -4582,10 +5032,26 @@
         "date": "2026-11-05",
         "home": "كوبس",
         "away": "غنت",
-        "status": "scheduled",
+        "status": "live",
         "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "eventKeys": [
+          "902c4136300595f8acb7",
+          "86a172200304c86695a9"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 0",
+            "text": "🔴 بداية المباراة\n\nكوبس — غنت\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112477"
+          },
+          {
+            "key": "event:902c4136300595f8acb7",
+            "text": "🟨 بطاقة صفراء\n\nكوبس — غنت\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 52'\n👤 تانيلي هامالاينين\n🏳️ كوبس\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112477"
+          },
+          {
+            "key": "event:86a172200304c86695a9",
+            "text": "🟨 بطاقة صفراء\n\nكوبس — غنت\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 54'\n👤 مومودو سونكو\n🏳️ غنت\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112477"
+          }
+        ]
       },
       "6112480": {
         "date": "2026-11-05",
@@ -4600,10 +5066,31 @@
         "date": "2026-11-05",
         "home": "لينكولن ريد يمبس إف سي",
         "away": "هاجدوك سبليت",
-        "status": "scheduled",
+        "status": "live",
         "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "eventKeys": [
+          "b3fffc4ef3f5007603fa",
+          "49216636273a28ea3d97",
+          "8588d2baebcc9b40297e"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 0",
+            "text": "🔴 بداية المباراة\n\nلينكولن ريد يمبس إف سي — هاجدوك سبليت\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112485"
+          },
+          {
+            "key": "event:b3fffc4ef3f5007603fa",
+            "text": "🟨 بطاقة صفراء\n\nلينكولن ريد يمبس إف سي — هاجدوك سبليت\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 29'\n👤 كريستيان روتجينس\n🏳️ لينكولن ريد يمبس إف سي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112485"
+          },
+          {
+            "key": "event:49216636273a28ea3d97",
+            "text": "🟨 بطاقة صفراء\n\nلينكولن ريد يمبس إف سي — هاجدوك سبليت\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 49'\n👤 كيك غوميز\n🏳️ لينكولن ريد يمبس إف سي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112485"
+          },
+          {
+            "key": "event:8588d2baebcc9b40297e",
+            "text": "🟨 بطاقة صفراء\n\nلينكولن ريد يمبس إف سي — هاجدوك سبليت\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 58'\n👤 مارين شوتيتشيك\n🏳️ هاجدوك سبليت\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112485"
+          }
+        ]
       },
       "6112490": {
         "date": "2026-11-05",
@@ -4618,10 +5105,31 @@
         "date": "2026-11-05",
         "home": "طرابزون سبور",
         "away": "فرايبورغ",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "live",
+        "score": "0 - 1",
+        "eventKeys": [
+          "7fd044c7c0cf8815e317",
+          "dee8267294a9372e3924",
+          "fdee3709bcef734a69c1"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 1",
+            "text": "🔴 بداية المباراة\n\nطرابزون سبور — فرايبورغ\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112501"
+          },
+          {
+            "key": "event:7fd044c7c0cf8815e317",
+            "text": "⚽ غوووووول!\n\nطرابزون سبور — فرايبورغ\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 14'\n👤 لوكاس كوبلير\n🏳️ فرايبورغ\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112501"
+          },
+          {
+            "key": "event:dee8267294a9372e3924",
+            "text": "🟨 بطاقة صفراء\n\nطرابزون سبور — فرايبورغ\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 28'\n👤 نواه سافيولو\n🏳️ طرابزون سبور\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112501"
+          },
+          {
+            "key": "event:fdee3709bcef734a69c1",
+            "text": "🟨 بطاقة صفراء\n\nطرابزون سبور — فرايبورغ\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 52'\n👤 شيبويكي نواو\n🏳️ طرابزون سبور\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112501"
+          }
+        ]
       },
       "6112506": {
         "date": "2026-11-05",
@@ -4645,28 +5153,81 @@
         "date": "2026-11-05",
         "home": "اغف",
         "away": "سبورتينغ براغا",
-        "status": "scheduled",
+        "status": "live",
         "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "eventKeys": [
+          "36d5f2816bc0531fbfbf"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 0",
+            "text": "🔴 بداية المباراة\n\nاغف — سبورتينغ براغا\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112532"
+          },
+          {
+            "key": "event:36d5f2816bc0531fbfbf",
+            "text": "🟨 بطاقة صفراء\n\nاغف — سبورتينغ براغا\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 29'\n👤 أدريان باريسيس\n🏳️ سبورتينغ براغا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112532"
+          }
+        ]
       },
       "6112539": {
         "date": "2026-11-05",
         "home": "ثون",
         "away": "هيارت وف ميدلوثيان",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "live",
+        "score": "2 - 0",
+        "eventKeys": [
+          "fe66ad24f958a9ad7bd4",
+          "3c5cf675b5c6caf79f74",
+          "110c8f17b563818b141f",
+          "2dc0598916d6522b5259"
+        ],
+        "pending": [
+          {
+            "key": "start:2 - 0",
+            "text": "🔴 بداية المباراة\n\nثون — هيارت وف ميدلوثيان\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112539"
+          },
+          {
+            "key": "event:fe66ad24f958a9ad7bd4",
+            "text": "⚽ هدف عكسي!\n\nثون — هيارت وف ميدلوثيان\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 22'\n👤 جامي مككارت\n🏳️ ثون\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112539"
+          },
+          {
+            "key": "event:3c5cf675b5c6caf79f74",
+            "text": "⚽ غوووووول!\n\nثون — هيارت وف ميدلوثيان\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 34'\n👤 بريغتون لاباو\n🏳️ ثون\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112539"
+          },
+          {
+            "key": "event:110c8f17b563818b141f",
+            "text": "🟨 بطاقة صفراء\n\nثون — هيارت وف ميدلوثيان\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 37'\n👤 نيكو مايير\n🏳️ ثون\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112539"
+          },
+          {
+            "key": "event:2dc0598916d6522b5259",
+            "text": "🟨 بطاقة صفراء\n\nثون — هيارت وف ميدلوثيان\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 45 + 2'\n👤 فوركان دورسون\n🏳️ ثون\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112539"
+          }
+        ]
       },
       "6112548": {
         "date": "2026-11-05",
         "home": "مجاللبي",
         "away": "بوراك بانجا لوكا",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "live",
+        "score": "1 - 0",
+        "eventKeys": [
+          "c6c88743a068f1ebb6b7",
+          "b2695ee83806be36f575"
+        ],
+        "pending": [
+          {
+            "key": "start:1 - 0",
+            "text": "🔴 بداية المباراة\n\nمجاللبي — بوراك بانجا لوكا\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112548"
+          },
+          {
+            "key": "event:c6c88743a068f1ebb6b7",
+            "text": "⚽ غوووووول!\n\nمجاللبي — بوراك بانجا لوكا\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 54'\n👤 جاكوب بيرغستروم\n🏳️ مجاللبي\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112548"
+          },
+          {
+            "key": "event:b2695ee83806be36f575",
+            "text": "🟨 بطاقة صفراء\n\nمجاللبي — بوراك بانجا لوكا\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n⏱️ 15'\n👤 انت روغولجيتش\n🏳️ بوراك بانجا لوكا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6112548"
+          }
+        ]
       },
       "6136072": {
         "date": "2026-11-04",
@@ -4987,10 +5548,31 @@
         "date": "2026-11-05",
         "home": "الدوسيفي",
         "away": "ريفير بلات",
-        "status": "scheduled",
+        "status": "live",
         "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "eventKeys": [
+          "6cbcdc26726843663677",
+          "e77985ce22571bf084a4",
+          "0cb638c77fd0f13ef558"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 0",
+            "text": "🔴 بداية المباراة\n\nالدوسيفي — ريفير بلات\n🏆 🇦🇷 الدوري الأرجنتيني\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019633"
+          },
+          {
+            "key": "event:6cbcdc26726843663677",
+            "text": "🟨 بطاقة صفراء\n\nالدوسيفي — ريفير بلات\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 14'\n👤 اغوستين بالافيسينو\n🏳️ الدوسيفي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019633"
+          },
+          {
+            "key": "event:e77985ce22571bf084a4",
+            "text": "🟨 بطاقة صفراء\n\nالدوسيفي — ريفير بلات\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 16'\n👤 لوكاس ناهول كاسترو\n🏳️ الدوسيفي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019633"
+          },
+          {
+            "key": "event:0cb638c77fd0f13ef558",
+            "text": "🟨 بطاقة صفراء\n\nالدوسيفي — ريفير بلات\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 33'\n👤 سانتياغو مويا\n🏳️ الدوسيفي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019633"
+          }
+        ]
       },
       "1000021076": {
         "date": "2026-11-03",
@@ -5300,6 +5882,21 @@
       "at": "2026-11-03T17:19:12.456Z",
       "status": "sent",
       "postId": "122135619549457191"
+    },
+    "6112242": {
+      "at": "2026-11-05T19:05:40.192Z",
+      "status": "sent",
+      "postId": "122136218355457191"
+    },
+    "6112248": {
+      "at": "2026-11-05T19:05:49.908Z",
+      "status": "sent",
+      "postId": "122136218475457191"
+    },
+    "6112262": {
+      "at": "2026-11-05T19:05:31.512Z",
+      "status": "sent",
+      "postId": "122136218265457191"
     },
     "6275367": {
       "at": "2026-10-27T19:59:24.539Z",
