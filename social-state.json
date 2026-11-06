@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "720225302862406216": {
+          "at": "2026-11-06T06:57:55.853Z",
+          "status": "sent",
+          "messageId": 5052,
+          "postId": null
+        },
+        "6897117828717855218": {
+          "at": "2026-11-06T06:57:55.286Z",
+          "status": "sent",
+          "messageId": 5051,
+          "postId": null
+        },
         "1036303977102197538": {
           "at": "2026-11-06T00:10:09.897Z",
           "status": "sent",
@@ -652,6 +664,18 @@
     "facebook": {
       "initialized": true,
       "sent": {
+        "720225302862406216": {
+          "at": "2026-11-06T06:58:18.379Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122136351777457191"
+        },
+        "6897117828717855218": {
+          "at": "2026-11-06T06:58:05.300Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122136351717457191"
+        },
         "1036303977102197538": {
           "at": "2026-11-06T00:10:20.951Z",
           "status": "sent",
@@ -1380,35 +1404,14 @@
           "174f7699dddef18d4059",
           "fda511511babd78b9cf2"
         ],
-        "pending": [
-          {
-            "key": "event:24dff10adcf9e27fcd05",
-            "text": "🟨 بطاقة صفراء\n\nساو باولو — كورينثيانز\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 67'\n👤 ممفيس ديباي\n🏳️ كورينثيانز\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103696"
-          },
-          {
-            "key": "event:a63be388bd5956d9bd22",
-            "text": "🟨 بطاقة صفراء\n\nساو باولو — كورينثيانز\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 67'\n👤 لوتشيانو\n🏳️ ساو باولو\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103696"
-          },
-          {
-            "key": "event:174f7699dddef18d4059",
-            "text": "🟥 بطاقة حمراء\n\nساو باولو — كورينثيانز\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 82'\n👤 يوري ألبرتو\n🏳️ كورينثيانز\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103696"
-          },
-          {
-            "key": "event:fda511511babd78b9cf2",
-            "text": "🟨 بطاقة صفراء\n\nساو باولو — كورينثيانز\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 89'\n👤 فرارا\n🏳️ ساو باولو\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103696"
-          },
-          {
-            "key": "finish:0 - 0",
-            "text": "🏁 نهاية المباراة\n\nساو باولو — كورينثيانز\n🏆 🇧🇷 الدوري البرازيلي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103696"
-          }
-        ]
+        "pending": []
       },
       "5103697": {
         "date": "2026-11-05",
         "home": "بالميراس",
         "away": "ريمو",
-        "status": "live",
-        "score": "5 - 1",
+        "status": "finished",
+        "score": "6 - 1",
         "eventKeys": [
           "a32ef66d560d0f6946a0",
           "92ef6d9aeeda3b992b49",
@@ -1416,9 +1419,11 @@
           "073685c46eb7e07a5cb8",
           "c14346f82f7a8bb762a5",
           "7c000b8ad2be4880deb2",
+          "6661dcf3a9bee0749407",
           "9c8a9c3304985a4873bb",
           "ff1c678fe7fdb071f5f8",
-          "b88625cd4f797b920659"
+          "b88625cd4f797b920659",
+          "3d0168690f5d3fe20c5c"
         ],
         "pending": [
           {
@@ -1460,6 +1465,18 @@
           {
             "key": "event:b88625cd4f797b920659",
             "text": "🟨 بطاقة صفراء\n\nبالميراس — ريمو\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 66'\n👤 مارسلينهو\n🏳️ ريمو\n📊 5 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103697"
+          },
+          {
+            "key": "event:6661dcf3a9bee0749407",
+            "text": "⚽ غوووووول!\n\nبالميراس — ريمو\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 80'\n👤 فليبي أندرسون\n🎯 تمريرة حاسمة: خوسيه لوپيز\n🏳️ بالميراس\n📊 6 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103697"
+          },
+          {
+            "key": "event:3d0168690f5d3fe20c5c",
+            "text": "🟨 بطاقة صفراء\n\nبالميراس — ريمو\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 85'\n👤 إدسون فرناندو دا سيلفا غوميز\n🏳️ ريمو\n📊 6 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103697"
+          },
+          {
+            "key": "finish:6 - 1",
+            "text": "🏁 نهاية المباراة\n\nبالميراس — ريمو\n🏆 🇧🇷 الدوري البرازيلي\n📊 6 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103697"
           }
         ]
       },
@@ -1476,10 +1493,71 @@
         "date": "2026-11-06",
         "home": "كروزيرو",
         "away": "باهيا",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "3 - 2",
+        "eventKeys": [
+          "08b147000e98b3f5dc2b",
+          "ad7eb68ddfff891e8d23",
+          "9567a8bcdaf33541ebdb",
+          "01cb2e7f84f8ee764964",
+          "c2b868200ee919d53c1e",
+          "0a39d9208f453895f9e4",
+          "105a70097eee93fa56f2",
+          "9900ff2fb94f9a188e0e",
+          "2f648af8d630fff9900e",
+          "bfa393a5856020ec84a5",
+          "46cdbb5638e80add319d"
+        ],
+        "pending": [
+          {
+            "key": "event:08b147000e98b3f5dc2b",
+            "text": "⚽ غوووووول!\n\nكروزيرو — باهيا\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 32'\n👤 كريستيان أوليفرا\n🎯 تمريرة حاسمة: رودريغو نستور\n🏳️ باهيا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103699"
+          },
+          {
+            "key": "event:ad7eb68ddfff891e8d23",
+            "text": "⚽ غوووووول!\n\nكروزيرو — باهيا\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 45 + 2'\n👤 كاو جورجي\n🎯 تمريرة حاسمة: كني أرويو\n🏳️ كروزيرو\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103699"
+          },
+          {
+            "key": "event:9567a8bcdaf33541ebdb",
+            "text": "⚽ غوووووول!\n\nكروزيرو — باهيا\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 69'\n👤 برونو رودريغوس\n🎯 تمريرة حاسمة: كني أرويو\n🏳️ كروزيرو\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103699"
+          },
+          {
+            "key": "event:01cb2e7f84f8ee764964",
+            "text": "⚽ غوووووول!\n\nكروزيرو — باهيا\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 86'\n👤 كاو جورجي\n🎯 تمريرة حاسمة: لوكاس دانيل رومرو\n🏳️ كروزيرو\n📊 3 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103699"
+          },
+          {
+            "key": "event:c2b868200ee919d53c1e",
+            "text": "⚽ غوووووول!\n\nكروزيرو — باهيا\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 90 + 5'\n👤 ألجو فليز\n🎯 تمريرة حاسمة: لوسيانو جوبا\n🏳️ باهيا\n📊 3 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103699"
+          },
+          {
+            "key": "event:0a39d9208f453895f9e4",
+            "text": "🟨 بطاقة صفراء\n\nكروزيرو — باهيا\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 19'\n👤 نيكولاس أسفيدو\n🏳️ باهيا\n📊 3 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103699"
+          },
+          {
+            "key": "event:105a70097eee93fa56f2",
+            "text": "🟨 بطاقة صفراء\n\nكروزيرو — باهيا\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 69'\n👤 كايو ألكسندر\n🏳️ باهيا\n📊 3 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103699"
+          },
+          {
+            "key": "event:9900ff2fb94f9a188e0e",
+            "text": "🟨 بطاقة صفراء\n\nكروزيرو — باهيا\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 70'\n👤 برونو رودريغوس\n🏳️ كروزيرو\n📊 3 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103699"
+          },
+          {
+            "key": "event:2f648af8d630fff9900e",
+            "text": "🟨 بطاقة صفراء\n\nكروزيرو — باهيا\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 76'\n👤 جوناثان جيسوس\n🏳️ كروزيرو\n📊 3 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103699"
+          },
+          {
+            "key": "event:bfa393a5856020ec84a5",
+            "text": "🟨 بطاقة صفراء\n\nكروزيرو — باهيا\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 90 + 8'\n👤 كاوا موراس\n🏳️ كروزيرو\n📊 3 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103699"
+          },
+          {
+            "key": "event:46cdbb5638e80add319d",
+            "text": "🖥️ تدخل الفار\n\nكروزيرو — باهيا\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 63''\n👤 كاو جورجي\n📌 🥅❌ ضربة جزاء ضائعة\n📊 3 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103699"
+          },
+          {
+            "key": "finish:3 - 2",
+            "text": "🏁 نهاية المباراة\n\nكروزيرو — باهيا\n🏆 🇧🇷 الدوري البرازيلي\n📊 3 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103699"
+          }
+        ]
       },
       "5103700": {
         "date": "2026-11-04",
@@ -2677,34 +2755,6 @@
         ],
         "pending": [
           {
-            "key": "start:2 - 1",
-            "text": "🔴 بداية المباراة\n\nماتشيدا زيلفيا — شانغهاي شنهوا\n🏆 دوري الاتحاد الآسيوي الأبطال توو غ\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054838"
-          },
-          {
-            "key": "event:c5c6f7b0969676de0e42",
-            "text": "⚽ غوووووول!\n\nماتشيدا زيلفيا — شانغهاي شنهوا\n🏆 دوري الاتحاد الآسيوي الأبطال توو غ\n⏱️ 29'\n👤 هوكوتو شيمودا\n🏳️ ماتشيدا زيلفيا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054838"
-          },
-          {
-            "key": "event:d95d99d6ee5dbc84a446",
-            "text": "⚽ غوووووول!\n\nماتشيدا زيلفيا — شانغهاي شنهوا\n🏆 دوري الاتحاد الآسيوي الأبطال توو غ\n⏱️ 59'\n👤 رافايل راتاو\n🏳️ شانغهاي شنهوا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054838"
-          },
-          {
-            "key": "event:340c3fa63be1ee05b3ec",
-            "text": "⚽ غوووووول!\n\nماتشيدا زيلفيا — شانغهاي شنهوا\n🏆 دوري الاتحاد الآسيوي الأبطال توو غ\n⏱️ 78'\n👤 كاييا سينتو\n🏳️ ماتشيدا زيلفيا\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054838"
-          },
-          {
-            "key": "event:48c56c8ec1d1b2970a97",
-            "text": "🟨 بطاقة صفراء\n\nماتشيدا زيلفيا — شانغهاي شنهوا\n🏆 دوري الاتحاد الآسيوي الأبطال توو غ\n⏱️ 21'\n👤 ميتشيلل دوك\n🏳️ ماتشيدا زيلفيا\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054838"
-          },
-          {
-            "key": "event:bcd010d11652e54dd2d8",
-            "text": "🟨 بطاقة صفراء\n\nماتشيدا زيلفيا — شانغهاي شنهوا\n🏆 دوري الاتحاد الآسيوي الأبطال توو غ\n⏱️ 48'\n👤 لويس أسوي\n🏳️ شانغهاي شنهوا\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054838"
-          },
-          {
-            "key": "event:b337d482486bdfcbc9a8",
-            "text": "🟨 بطاقة صفراء\n\nماتشيدا زيلفيا — شانغهاي شنهوا\n🏆 دوري الاتحاد الآسيوي الأبطال توو غ\n⏱️ 65'\n👤 تاكاهيرو اكيموتو\n🏳️ ماتشيدا زيلفيا\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054838"
-          },
-          {
             "key": "event:a8607abaeea0b5f34044",
             "text": "⚽ غوووووول!\n\nماتشيدا زيلفيا — شانغهاي شنهوا\n🏆 دوري الاتحاد الآسيوي الأبطال توو غ\n⏱️ 59'\n👤 رافاييل راتون\n🏳️ شانغهاي شنهوا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6054838"
           },
@@ -2733,7 +2783,7 @@
       "6054839": {
         "date": "2026-11-05",
         "home": "سفاي رينغ",
-        "away": "تامبينيس روفيرس إف سي",
+        "away": "نادي تامبينس روفرز",
         "status": "finished",
         "score": "2 - 0",
         "eventKeys": [
@@ -2817,7 +2867,7 @@
       "6054851": {
         "date": "2026-11-05",
         "home": "كوتشينغ سيتي",
-        "away": "غانغوون إف سي",
+        "away": "نادي غانغوون",
         "status": "finished",
         "score": "2 - 0",
         "eventKeys": [
@@ -4044,7 +4094,7 @@
       "6112262": {
         "date": "2026-11-05",
         "home": "إي زد ألكمار",
-        "away": "يوفنتوس",
+        "away": "أوتينوس يوفنتوس",
         "status": "finished",
         "score": "1 - 2",
         "eventKeys": [
@@ -4719,7 +4769,7 @@
       },
       "6112375": {
         "date": "2026-11-05",
-        "home": "ليلليستروم",
+        "home": "ليلستروم",
         "away": "فيكتوريا بلزين",
         "status": "finished",
         "score": "0 - 1",
@@ -5338,7 +5388,7 @@
       },
       "6112480": {
         "date": "2026-11-05",
-        "home": "توينتي",
+        "home": "تفينتي أنشخيدة",
         "away": "بافوس إف سي",
         "status": "finished",
         "score": "3 - 1",
@@ -6026,7 +6076,7 @@
       "1000019621": {
         "date": "2026-11-06",
         "home": "سان لورينزو",
-        "away": "نادي اتليتيكو بلاتينس",
+        "away": "أتليتكو ​​بلاتينسي",
         "status": "scheduled",
         "score": "0 - 0",
         "eventKeys": [],
@@ -6034,7 +6084,7 @@
       },
       "1000019622": {
         "date": "2026-11-06",
-        "home": "ونيون",
+        "home": "يونيون",
         "away": "فيليز سارسفيلد",
         "status": "scheduled",
         "score": "0 - 0",
@@ -6054,18 +6104,19 @@
         "date": "2026-11-05",
         "home": "جيمناسيا لب",
         "away": "بيلغرانو",
-        "status": "live",
+        "status": "finished",
         "score": "2 - 1",
         "eventKeys": [
           "172cb60e0eb2e29071f9",
           "9584d84c008536c2e46b",
-          "0f69eb1237c04aac1f3d",
-          "2a3120b0cc3f911d3f15",
+          "7fbf1aa8c471d4092815",
+          "aacfe93897645bb24012",
           "fb2d02884336ea793043",
           "8315e388a6ad2a36e7ca",
           "dcfd5025a63e343ea9d5",
           "9b216bb0714527c305f3",
-          "0b10a180ad36e14d9adf"
+          "0b10a180ad36e14d9adf",
+          "f1b1b23c984daafe25f6"
         ],
         "pending": [
           {
@@ -6107,6 +6158,22 @@
           {
             "key": "event:0b10a180ad36e14d9adf",
             "text": "🟨 بطاقة صفراء\n\nجيمناسيا لب — بيلغرانو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 84'\n👤 ادريان سبورل\n🏳️ بيلغرانو\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019631"
+          },
+          {
+            "key": "event:7fbf1aa8c471d4092815",
+            "text": "⚽ غوووووول!\n\nجيمناسيا لب — بيلغرانو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 45 + 1'\n👤 ألسايدس بنيتيز\n🏳️ بيلغرانو\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019631"
+          },
+          {
+            "key": "event:aacfe93897645bb24012",
+            "text": "🟨 بطاقة صفراء\n\nجيمناسيا لب — بيلغرانو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 6'\n👤 ألسايدس بنيتيز\n🏳️ بيلغرانو\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019631"
+          },
+          {
+            "key": "event:f1b1b23c984daafe25f6",
+            "text": "🟨 بطاقة صفراء\n\nجيمناسيا لب — بيلغرانو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 90 + 5'\n👤 فاكوندو دي بياسي\n🏳️ جيمناسيا لب\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019631"
+          },
+          {
+            "key": "finish:2 - 1",
+            "text": "🏁 نهاية المباراة\n\nجيمناسيا لب — بيلغرانو\n🏆 🇦🇷 الدوري الأرجنتيني\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019631"
           }
         ]
       },
