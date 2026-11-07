@@ -1,0 +1,51 @@
+name: Korova Site Cleanup (articles)
+
+# تنظيف مقالات الموقع المنشورة: حذف النسخ المكررة وتصحيح النصوص.
+# يعمل داخل GitHub حيث أسرار Google موجودة أصلًا — لا تنسخ أي توكن ولا تكتبه هنا.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'preview = معاينة بلا تغيير · apply = تنفيذ حقيقي (حذف + تصحيح)'
+        required: true
+        default: preview
+        type: choice
+        options:
+          - preview
+          - apply
+
+permissions:
+  contents: read
+
+concurrency:
+  group: korova-site-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: فحص ذاتي للمنطق (بلا شبكة ولا أسرار)
+        run: node .github/workflows/korova-site-cleanup.mjs --self-test
+
+      - name: معاينة الخطة
+        run: node .github/workflows/korova-site-cleanup.mjs --preview
+
+      - name: تنفيذ التنظيف
+        if: ${{ inputs.mode == 'apply' }}
+        run: node .github/workflows/korova-site-cleanup.mjs --apply
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          NEWS_BLOG_ID: ${{ secrets.NEWS_BLOG_ID }}
