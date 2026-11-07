@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "8639858982135965006": {
+          "at": "2026-11-07T06:30:46.591Z",
+          "status": "sent",
+          "messageId": 5108,
+          "postId": null
+        },
+        "8502795501450316113": {
+          "at": "2026-11-07T06:30:46.107Z",
+          "status": "sent",
+          "messageId": 5107,
+          "postId": null
+        },
         "8964068073153822045": {
           "at": "2026-11-07T00:27:00.700Z",
           "status": "sent",
@@ -700,6 +712,18 @@
     "facebook": {
       "initialized": true,
       "sent": {
+        "8639858982135965006": {
+          "at": "2026-11-07T06:31:00.678Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122136621723457191"
+        },
+        "8502795501450316113": {
+          "at": "2026-11-07T06:30:54.474Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122136621681457191"
+        },
         "8964068073153822045": {
           "at": "2026-11-07T00:27:12.975Z",
           "status": "sent",
@@ -1732,17 +1756,31 @@
         "date": "2026-11-07",
         "home": "فيتوريا",
         "away": "فلوميننسي",
-        "status": "live",
-        "score": "0 - 2",
+        "status": "finished",
+        "score": "0 - 3",
         "eventKeys": [
           "0f8dbc278e46c89e4e04",
           "e79177fe27897770cbda",
-          "cb185c374cee698da950"
+          "c14be1573f51a37a9882",
+          "cb185c374cee698da950",
+          "536bc5d6e77fe2dda882"
         ],
         "pending": [
           {
             "key": "start:0 - 2",
             "text": "🔴 بداية المباراة\n\nفيتوريا — فلوميننسي\n🏆 🇧🇷 الدوري البرازيلي\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103702"
+          },
+          {
+            "key": "event:c14be1573f51a37a9882",
+            "text": "⚽ غوووووول!\n\nفيتوريا — فلوميننسي\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 90'\n👤 رودريغو كاستيلو\n🎯 تمريرة حاسمة: نوناتو\n🏳️ فلوميننسي\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103702"
+          },
+          {
+            "key": "event:536bc5d6e77fe2dda882",
+            "text": "🟨 بطاقة صفراء\n\nفيتوريا — فلوميننسي\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 88'\n👤 لوكاس سيلفا\n🏳️ فيتوريا\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103702"
+          },
+          {
+            "key": "finish:0 - 3",
+            "text": "🏁 نهاية المباراة\n\nفيتوريا — فلوميننسي\n🏆 🇧🇷 الدوري البرازيلي\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103702"
           }
         ]
       },
@@ -2603,54 +2641,6 @@
           "856a0c1668ef0cbb02ef"
         ],
         "pending": [
-          {
-            "key": "start:0 - 0",
-            "text": "🔴 بداية المباراة\n\nالعربي — الأهلي\n🏆 🇶🇦 الدوري القطري\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952299"
-          },
-          {
-            "key": "event:1052247e48c01e29bf7e",
-            "text": "🟨 بطاقة صفراء\n\nالعربي — الأهلي\n🏆 🇶🇦 الدوري القطري\n⏱️ 34'\n👤 ايوب امراووي\n🏳️ الأهلي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952299"
-          },
-          {
-            "key": "event:3f7ebe270c76ba173725",
-            "text": "⚽ غوووووول!\n\nالعربي — الأهلي\n🏆 🇶🇦 الدوري القطري\n⏱️ 43'\n👤 إسا لايي\n🎯 تمريرة حاسمة: أسامة تاناني\n🏳️ العربي\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952299"
-          },
-          {
-            "key": "event:1dbb949f5526696f0aeb",
-            "text": "⚽ غوووووول!\n\nالعربي — الأهلي\n🏆 🇶🇦 الدوري القطري\n⏱️ 45 + 2'\n👤 إسحاق الحاجي\n🏳️ العربي\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952299"
-          },
-          {
-            "key": "event:51343968a4e486e718d3",
-            "text": "⚽ غوووووول!\n\nالعربي — الأهلي\n🏆 🇶🇦 الدوري القطري\n⏱️ 59'\n👤 إريك إكسبوسيتو\n🏳️ الأهلي\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952299"
-          },
-          {
-            "key": "event:de53f097f60cd5d80df4",
-            "text": "⚽ غوووووول!\n\nالعربي — الأهلي\n🏆 🇶🇦 الدوري القطري\n⏱️ 61'\n👤 إريك إكسبوسيتو\n🎯 تمريرة حاسمة: يونيس عبدالرحمن\n🏳️ الأهلي\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952299"
-          },
-          {
-            "key": "event:79454b6f9f4c902c3f44",
-            "text": "🟨 بطاقة صفراء\n\nالعربي — الأهلي\n🏆 🇶🇦 الدوري القطري\n⏱️ 34'\n👤 أيوب عمراوي\n🏳️ الأهلي\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952299"
-          },
-          {
-            "key": "event:6824750dce2a9d159a29",
-            "text": "🟨 بطاقة صفراء\n\nالعربي — الأهلي\n🏆 🇶🇦 الدوري القطري\n⏱️ 85'\n👤 أحمد ريياد\n🏳️ الأهلي\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952299"
-          },
-          {
-            "key": "event:7e293e28811c089314a4",
-            "text": "🟨 بطاقة صفراء\n\nالعربي — الأهلي\n🏆 🇶🇦 الدوري القطري\n⏱️ 86'\n👤 ساليه أحمد\n🏳️ الأهلي\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952299"
-          },
-          {
-            "key": "event:e64ee2f929031b039c56",
-            "text": "🟨 بطاقة صفراء\n\nالعربي — الأهلي\n🏆 🇶🇦 الدوري القطري\n⏱️ 86'\n👤 سيمو\n🏳️ العربي\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952299"
-          },
-          {
-            "key": "event:e6fbfcb5979b83e06c1c",
-            "text": "🟨 بطاقة صفراء\n\nالعربي — الأهلي\n🏆 🇶🇦 الدوري القطري\n⏱️ 90 + 8'\n👤 نيبويشا يوفوفيتش\n🏳️ الأهلي\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952299"
-          },
-          {
-            "key": "event:856a0c1668ef0cbb02ef",
-            "text": "🟨 بطاقة صفراء\n\nالعربي — الأهلي\n🏆 🇶🇦 الدوري القطري\n⏱️ 90 + 8'\n👤 كوزمين كونترا\n🏳️ العربي\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952299"
-          },
           {
             "key": "finish:2 - 2",
             "text": "🏁 نهاية المباراة\n\nالعربي — الأهلي\n🏆 🇶🇦 الدوري القطري\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952299"
@@ -6052,7 +6042,7 @@
       "6469290": {
         "date": "2026-11-07",
         "home": "فليتوود تاون",
-        "away": "روتشدال",
+        "away": "روتشديل",
         "status": "scheduled",
         "score": "0 - 0",
         "eventKeys": [],
@@ -6078,7 +6068,7 @@
       },
       "6469294": {
         "date": "2026-11-07",
-        "home": "جيللينغام",
+        "home": "جيلينغهام",
         "away": "بارراو",
         "status": "scheduled",
         "score": "0 - 0",
@@ -6643,8 +6633,8 @@
       },
       "1000019626": {
         "date": "2026-11-07",
-        "home": "بوكا جونيورس",
-        "away": "ديفينسا ي جوستيسيا",
+        "home": "بوكا جونيورز",
+        "away": "ديفنسا خوستيكا",
         "status": "scheduled",
         "score": "0 - 0",
         "eventKeys": [],
@@ -6654,14 +6644,60 @@
         "date": "2026-11-07",
         "home": "بانفيلد",
         "away": "اتليتيكو توكومان",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "2 - 2",
+        "eventKeys": [
+          "76b2802cc9dea85693e6",
+          "c6ad2e87f6b18c0ecc69",
+          "55f9e9e5d4b9d87b23d5",
+          "6e8bc32d94bc52186906",
+          "d070fb9afb2dc12200b0",
+          "9a19c79bd65b794df0bf",
+          "0410691d1e00b9aa4f4c",
+          "5d0338601a2ad3a8cfd0"
+        ],
+        "pending": [
+          {
+            "key": "event:76b2802cc9dea85693e6",
+            "text": "⚽ غوووووول!\n\nبانفيلد — اتليتيكو توكومان\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 15'\n👤 جوان رودريغويز\n🎯 تمريرة حاسمة: لاوتارو غودوي\n🏳️ اتليتيكو توكومان\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019627"
+          },
+          {
+            "key": "event:c6ad2e87f6b18c0ecc69",
+            "text": "⚽ غوووووول!\n\nبانفيلد — اتليتيكو توكومان\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 18'\n👤 جوان رودريغويز\n🎯 تمريرة حاسمة: لاوتارو غودوي\n🏳️ اتليتيكو توكومان\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019627"
+          },
+          {
+            "key": "event:55f9e9e5d4b9d87b23d5",
+            "text": "⚽ غوووووول!\n\nبانفيلد — اتليتيكو توكومان\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 58'\n👤 ألكساندر ماشادو\n🎯 تمريرة حاسمة: توماس أدوريان\n🏳️ بانفيلد\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019627"
+          },
+          {
+            "key": "event:6e8bc32d94bc52186906",
+            "text": "⚽ غوووووول!\n\nبانفيلد — اتليتيكو توكومان\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 78'\n👤 لاوتارو غوميز\n🏳️ بانفيلد\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019627"
+          },
+          {
+            "key": "event:d070fb9afb2dc12200b0",
+            "text": "🟨 بطاقة صفراء\n\nبانفيلد — اتليتيكو توكومان\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 43'\n👤 خوان إينفانت\n🏳️ اتليتيكو توكومان\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019627"
+          },
+          {
+            "key": "event:9a19c79bd65b794df0bf",
+            "text": "🟨 بطاقة صفراء\n\nبانفيلد — اتليتيكو توكومان\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 43'\n👤 توماس أدوريان\n🏳️ بانفيلد\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019627"
+          },
+          {
+            "key": "event:0410691d1e00b9aa4f4c",
+            "text": "🟨 بطاقة صفراء\n\nبانفيلد — اتليتيكو توكومان\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 61'\n👤 سانتياغو دانيلي\n🏳️ بانفيلد\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019627"
+          },
+          {
+            "key": "event:5d0338601a2ad3a8cfd0",
+            "text": "⛔ هدف ملغى بعد الفار\n\nبانفيلد — اتليتيكو توكومان\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 3''\n👤 دافيد زالازار\n📌 ⛔ هدف ملغى بعد الفار\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019627"
+          },
+          {
+            "key": "finish:2 - 2",
+            "text": "🏁 نهاية المباراة\n\nبانفيلد — اتليتيكو توكومان\n🏆 🇦🇷 الدوري الأرجنتيني\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019627"
+          }
+        ]
       },
       "1000019628": {
         "date": "2026-11-07",
-        "home": "ارجينتينوس جونيورس",
+        "home": "أرجنتينوس جونيورز",
         "away": "هوراكان",
         "status": "scheduled",
         "score": "0 - 0",
@@ -6672,10 +6708,56 @@
         "date": "2026-11-07",
         "home": "تيغر",
         "away": "سارمينتو",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "1 - 0",
+        "eventKeys": [
+          "4bd621388046fe47c06b",
+          "3828c4d9982da9d71ab9",
+          "f5ce51c8f9003fe91623",
+          "e78d4222c2074087540c",
+          "1431ab17759ee1bddd91",
+          "9bd4cee7314714481882",
+          "a06f4394709a66550689",
+          "27aa44913e05a940424a"
+        ],
+        "pending": [
+          {
+            "key": "event:4bd621388046fe47c06b",
+            "text": "⚽ غوووووول!\n\nتيغر — سارمينتو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 70'\n👤 سانتياغو لوبيز\n🎯 تمريرة حاسمة: جابس ساراليغوي\n🏳️ تيغر\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019629"
+          },
+          {
+            "key": "event:3828c4d9982da9d71ab9",
+            "text": "🟨 بطاقة صفراء\n\nتيغر — سارمينتو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 45'\n👤 ثياغو سانتاماريا\n🏳️ سارمينتو\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019629"
+          },
+          {
+            "key": "event:f5ce51c8f9003fe91623",
+            "text": "🟥 بطاقة حمراء\n\nتيغر — سارمينتو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 50'\n👤 غاستون غونزاليز\n🏳️ سارمينتو\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019629"
+          },
+          {
+            "key": "event:e78d4222c2074087540c",
+            "text": "🟥 بطاقة حمراء\n\nتيغر — سارمينتو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 55'\n👤 لوكاس سواريز\n🏳️ سارمينتو\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019629"
+          },
+          {
+            "key": "event:1431ab17759ee1bddd91",
+            "text": "🟨 بطاقة صفراء\n\nتيغر — سارمينتو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 67'\n👤 ألان باريونوفو\n🏳️ تيغر\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019629"
+          },
+          {
+            "key": "event:9bd4cee7314714481882",
+            "text": "🟨 بطاقة صفراء\n\nتيغر — سارمينتو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 80'\n👤 ماورو منديز\n🏳️ تيغر\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019629"
+          },
+          {
+            "key": "event:a06f4394709a66550689",
+            "text": "🖥️ تدخل الفار\n\nتيغر — سارمينتو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 35''\n👤 جونيور مارابل\n📌 🥅❌ ضربة جزاء ضائعة\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019629"
+          },
+          {
+            "key": "event:27aa44913e05a940424a",
+            "text": "⛔ هدف ملغى بعد الفار\n\nتيغر — سارمينتو\n🏆 🇦🇷 الدوري الأرجنتيني\n⏱️ 83''\n👤 ماورو منديز\n📌 ⛔ هدف ملغى بعد الفار\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019629"
+          },
+          {
+            "key": "finish:1 - 0",
+            "text": "🏁 نهاية المباراة\n\nتيغر — سارمينتو\n🏆 🇦🇷 الدوري الأرجنتيني\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=1000019629"
+          }
+        ]
       },
       "1000019630": {
         "date": "2026-11-07",
