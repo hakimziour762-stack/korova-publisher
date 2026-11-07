@@ -1,44 +1,37 @@
-name: Korova Site Cleanup
-run-name: Korova cleanup (${{ inputs.mode }})
+name: Site cleanup
 
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "preview (no changes) or apply (delete duplicates + fix text)"
+        description: preview or apply
         required: true
-        default: "preview"
-        type: string
-
-permissions:
-  contents: read
-
-concurrency:
-  group: korova-site-cleanup
-  cancel-in-progress: false
+        default: preview
+        type: choice
+        options:
+          - preview
+          - apply
+          - self-test
 
 jobs:
   cleanup:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-
-      - name: Self test (no network)
-        run: node .github/workflows/korova-site-cleanup.mjs --self-test
-
-      - name: Preview plan
-        run: node .github/workflows/korova-site-cleanup.mjs --preview
-
-      - name: Apply cleanup
-        if: ${{ inputs.mode == 'apply' }}
-        run: node .github/workflows/korova-site-cleanup.mjs --apply
+      - name: Run cleanup
         env:
+          NEWS_BLOG_ID: ${{ vars.NEWS_BLOG_ID }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
-          NEWS_BLOG_ID: ${{ secrets.NEWS_BLOG_ID }}
+        run: |
+          if [ "${{ github.event.inputs.mode }}" = "apply" ]; then
+            node scripts/korova-site-cleanup.mjs --apply
+          elif [ "${{ github.event.inputs.mode }}" = "self-test" ]; then
+            node scripts/korova-site-cleanup.mjs --self-test
+          else
+            node scripts/korova-site-cleanup.mjs --preview
+          fi
