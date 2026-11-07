@@ -26,6 +26,8 @@ jobs:
       - name: Run cleanup
         env:
           NEWS_BLOG_ID: ${{ vars.NEWS_BLOG_ID }}
+          CLEANUP_SOURCE_HOSTS: ${{ vars.CLEANUP_SOURCE_HOSTS }}
+          CLEANUP_SOURCE_FEEDS: ${{ vars.CLEANUP_SOURCE_FEEDS }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
