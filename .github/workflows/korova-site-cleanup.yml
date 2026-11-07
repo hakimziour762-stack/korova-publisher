@@ -1,10 +1,12 @@
 name: Site cleanup
 
 on:
+  schedule:
+    - cron: "20 */6 * * *"
   workflow_dispatch:
     inputs:
       mode:
-        description: preview or apply
+        description: preview, apply, or self-test
         required: true
         default: preview
         type: choice
@@ -28,9 +30,11 @@ jobs:
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
         run: |
-          if [ "${{ github.event.inputs.mode }}" = "apply" ]; then
+          MODE="${{ github.event.inputs.mode }}"
+          if [ -z "$MODE" ]; then MODE=apply; fi
+          if [ "$MODE" = "apply" ]; then
             node scripts/korova-site-cleanup.mjs --apply
-          elif [ "${{ github.event.inputs.mode }}" = "self-test" ]; then
+          elif [ "$MODE" = "self-test" ]; then
             node scripts/korova-site-cleanup.mjs --self-test
           else
             node scripts/korova-site-cleanup.mjs --preview
