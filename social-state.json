@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "8360678762546400967": {
+          "at": "2026-11-09T20:39:02.334Z",
+          "status": "sent",
+          "messageId": 5260,
+          "postId": null
+        },
+        "4023587570455728989": {
+          "at": "2026-11-09T20:39:01.721Z",
+          "status": "sent",
+          "messageId": 5259,
+          "postId": null
+        },
         "5679437849523191582": {
           "at": "2026-11-09T09:55:08.090Z",
           "status": "sent",
@@ -825,6 +837,18 @@
     "facebook": {
       "initialized": true,
       "sent": {
+        "8360678762546400967": {
+          "at": "2026-11-09T20:39:24.678Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122137636773457191"
+        },
+        "4023587570455728989": {
+          "at": "2026-11-09T20:39:17.096Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122137636719457191"
+        },
         "5679437849523191582": {
           "at": "2026-11-09T09:55:26.856Z",
           "status": "sent",
@@ -2163,12 +2187,7 @@
           "636a3f1e4e86a7cdfd33",
           "e3c358b9fb732c1dcb97"
         ],
-        "pending": [
-          {
-            "key": "finish:3 - 1",
-            "text": "🏁 نهاية المباراة\n\nمينيسوتا يونايتد — سان خوسيه إيرثكويكس\n🏆 🇺🇸 الدوري الأمريكي MLS\n📊 3 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071496"
-          }
-        ]
+        "pending": []
       },
       "5071497": {
         "date": "2026-11-08",
@@ -2186,28 +2205,7 @@
           "81774c7bf202551ce648",
           "1c3510c14a5a8c3086e4"
         ],
-        "pending": [
-          {
-            "key": "start:2 - 1",
-            "text": "🔴 بداية المباراة\n\nريال سالت ليك — لوس أنجلوس غالاكسي\n🏆 🇺🇸 الدوري الأمريكي MLS\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071497"
-          },
-          {
-            "key": "event:a91ee8d66077aa236656",
-            "text": "🟨 بطاقة صفراء\n\nريال سالت ليك — لوس أنجلوس غالاكسي\n🏆 🇺🇸 الدوري الأمريكي MLS\n⏱️ 55'\n👤 لوك دي فوجيرولليس\n🏳️ ريال سالت ليك\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071497"
-          },
-          {
-            "key": "event:81774c7bf202551ce648",
-            "text": "🟨 بطاقة صفراء\n\nريال سالت ليك — لوس أنجلوس غالاكسي\n🏆 🇺🇸 الدوري الأمريكي MLS\n⏱️ 77'\n👤 سرجي سولانس\n🏳️ ريال سالت ليك\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071497"
-          },
-          {
-            "key": "event:1c3510c14a5a8c3086e4",
-            "text": "🟨 بطاقة صفراء\n\nريال سالت ليك — لوس أنجلوس غالاكسي\n🏆 🇺🇸 الدوري الأمريكي MLS\n⏱️ 87'\n👤 إميرو غارسس\n🏳️ لوس أنجلوس غالاكسي\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071497"
-          },
-          {
-            "key": "finish:2 - 1",
-            "text": "🏁 نهاية المباراة\n\nريال سالت ليك — لوس أنجلوس غالاكسي\n🏆 🇺🇸 الدوري الأمريكي MLS\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071497"
-          }
-        ]
+        "pending": []
       },
       "5071498": {
         "date": "2026-11-08",
@@ -2224,30 +2222,6 @@
           "fa268cad456cf2a3c77a"
         ],
         "pending": [
-          {
-            "key": "start:0 - 0",
-            "text": "🔴 بداية المباراة\n\nسان دييغو — سبورتينغ كانساس سيتي\n🏆 🇺🇸 الدوري الأمريكي MLS\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071498"
-          },
-          {
-            "key": "event:14a419e1db650432826c",
-            "text": "⚽🥅 غول من ضربة جزاء!\n\nسان دييغو — سبورتينغ كانساس سيتي\n🏆 🇺🇸 الدوري الأمريكي MLS\n⏱️ 76'\n👤 أندري لويز\n🏳️ سبورتينغ كانساس سيتي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071498"
-          },
-          {
-            "key": "event:a69aa63eca75360a227d",
-            "text": "🟨 بطاقة صفراء\n\nسان دييغو — سبورتينغ كانساس سيتي\n🏆 🇺🇸 الدوري الأمريكي MLS\n⏱️ 57'\n👤 ماركوس إنجفارتسن\n🏳️ سان دييغو\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071498"
-          },
-          {
-            "key": "event:51033df5348faa885230",
-            "text": "🟨 بطاقة صفراء\n\nسان دييغو — سبورتينغ كانساس سيتي\n🏆 🇺🇸 الدوري الأمريكي MLS\n⏱️ 61'\n👤 لاسي برغ جونسن\n🏳️ سبورتينغ كانساس سيتي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071498"
-          },
-          {
-            "key": "event:69b1b3cdcf1c3472a8c4",
-            "text": "🟨 بطاقة صفراء\n\nسان دييغو — سبورتينغ كانساس سيتي\n🏆 🇺🇸 الدوري الأمريكي MLS\n⏱️ 67'\n👤 مانو دواه\n🏳️ سان دييغو\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071498"
-          },
-          {
-            "key": "event:1093ac1394c7a566835f",
-            "text": "🟨 بطاقة صفراء\n\nسان دييغو — سبورتينغ كانساس سيتي\n🏆 🇺🇸 الدوري الأمريكي MLS\n⏱️ 70'\n👤 جوستين راينولدس\n🏳️ سبورتينغ كانساس سيتي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071498"
-          },
           {
             "key": "event:fa268cad456cf2a3c77a",
             "text": "🟨 بطاقة صفراء\n\nسان دييغو — سبورتينغ كانساس سيتي\n🏆 🇺🇸 الدوري الأمريكي MLS\n⏱️ 72'\n👤 شريستوفر مافاي\n🏳️ سان دييغو\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5071498"
@@ -4257,7 +4231,7 @@
       "5802990": {
         "date": "2026-11-08",
         "home": "لانس",
-        "away": "مرسيليا",
+        "away": "مارسيليا",
         "status": "finished",
         "score": "1 - 2",
         "eventKeys": [
@@ -4836,7 +4810,7 @@
       "5868122": {
         "date": "2026-11-08",
         "home": "سلتا فيغو",
-        "away": "شرق إسبانيا",
+        "away": "ليفانتي",
         "status": "finished",
         "score": "0 - 0",
         "eventKeys": [
@@ -6203,7 +6177,7 @@
       "5904796": {
         "date": "2026-11-08",
         "home": "ألانيا سبور",
-        "away": "نادي طرابزون سبور",
+        "away": "طرابزون سبور",
         "status": "finished",
         "score": "0 - 2",
         "eventKeys": [
@@ -7983,10 +7957,21 @@
         "date": "2026-11-09",
         "home": "بليموث باركواي",
         "away": "بيرخامستيد",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "live",
+        "score": "0 - 1",
+        "eventKeys": [
+          "13fee608037e8579c504"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 1",
+            "text": "🔴 بداية المباراة\n\nبليموث باركواي — بيرخامستيد\n🏆 🏴 كأس الاتحاد الإنجليزي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6469292"
+          },
+          {
+            "key": "event:13fee608037e8579c504",
+            "text": "⚽ غوووووول!\n\nبليموث باركواي — بيرخامستيد\n🏆 🏴 كأس الاتحاد الإنجليزي\n⏱️ 47'\n👤 لوك اندريوس\n🎯 تمريرة حاسمة: جوناثان لاسيي\n🏳️ بيرخامستيد\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6469292"
+          }
+        ]
       },
       "6469293": {
         "date": "2026-11-07",
