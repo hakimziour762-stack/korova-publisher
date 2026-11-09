@@ -1,0 +1,69 @@
+# بطاقة لاعب — انسخ الملف وسمّيه slug.yml
+schema: korova-player-card-v1
+lang: ar
+publish: false          # true كي يكون جاهز للنشر من GitHub
+kind: player_card       # player_card | transfer_file
+
+player:
+  name_ar: ""
+  name_lat: ""
+  slug: ""
+  nationality: "الجزائر"
+  club: ""
+  club_source: ""
+  age: null
+  contract_until: ""
+  contract_source: ""
+
+# الدور الحقيقي، مش المركز على الورق
+role:
+  position_paper: ""      # مثال: جناح أيسر
+  position_real: ""       # وين يتحرك فعلاً
+  coach_ask: ""           # وش يطلب منه المدرب
+  best_system: ""         # وين يكون أحسن؟ نوع الفريق / الطريقة
+
+stats:
+  season: ""              # 2025/26
+  competition: ""
+  source: ""              # FotMob / The Analyst / النادي…
+  source_url: ""
+  # 4 أو 5 أرقام تفسّر الدور فقط
+  items:
+    - label: ""
+      value: ""
+      why: ""             # جملة تربط الرقم بالدور
+
+pros:
+  - point: ""
+    evidence: ""          # رقم أو لقطة + مصدر
+cons:
+  - point: ""
+    evidence: ""
+
+# اختياري — وقت الميركاتو فقط
+transfer:
+  active: false
+  rumor_grade: 0          # 1 إعلان رسمي · 2 صحفي موثوق · 3 ممنوع
+  chasing:
+    - club: ""
+      why: ""
+      source: ""
+      grade: 2
+  comparable_player: ""
+  deal:
+    fee_note: ""          # «حسب Transfermarkt» إذا تقدير
+    age_note: ""
+    contract_note: ""
+    injuries_note: ""
+    source: ""
+  consequences:
+    formation_change: ""
+    who_loses_place: ""
+  verdict:
+    label: ""             # ناجحة | مخاطرة | غير مناسبة
+    reason: ""            # سبب واحد واضح
+
+caption_hook: ""          # سطر أول للكابشن
+hashtags:
+  - "#كوروفا"
+  - "#كرة_القدم"

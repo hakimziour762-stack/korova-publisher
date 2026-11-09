@@ -1,0 +1,109 @@
+# محترفون جزائريون في أوروبا — نواة البطاقات الدائمة
+# المصدر الأساسي: قوائم منتخب الجزائر لمونديال 2026 (فيفا / beIN / FourFourTwo، يونيو 2026)
+# خارج أوروبا (السعودية/قطر/تونس/الجزائر) ما يدخلوش هاذ اللائحة.
+# حدّث النادي قبل كل نشر.
+
+updated: "2026-11"
+source: "FIFA World Cup 2026 Algeria squad lists (June 2026)"
+source_urls:
+  - "https://www.fourfourtwo.com/team/algeria-world-cup-2026-squad"
+  - "https://www.olympics.com/en/news/fifa-world-cup-2026-algeria-preview-full-squad-list-key-stats-schedule"
+  - "https://www.beinsports.com/en-us/soccer/fifa-world-cup-2026/articles/vladimir-petkovi-s-official-algeria-squad-for-the-2026-fifa-world-cup-2026-05-31"
+
+priority_order:
+  # جمهور كوروفا: أولاً اللي في الدوريات الخمس + هولندا/بلجيكا/سويسرا
+  - slug: ait-nouri
+    name_ar: ريان آيت نوري
+    club: Manchester City
+    league: ENG
+  - slug: amoura
+    name_ar: محمد أمورة
+    club: VfL Wolfsburg
+    league: GER
+  - slug: gouiri
+    name_ar: أمين غويري
+    club: Olympique de Marseille
+    league: FRA
+  - slug: maza
+    name_ar: إبراهيم مازا
+    club: Bayer Leverkusen
+    league: GER
+  - slug: chaibi
+    name_ar: فارس شايبي
+    club: Eintracht Frankfurt
+    league: GER
+  - slug: bensebaini
+    name_ar: رامي بن سبعيني
+    club: Borussia Dortmund
+    league: GER
+  - slug: hadj-moussa
+    name_ar: أنيس حاج موسى
+    club: Feyenoord
+    league: NED
+  - slug: boudaoui
+    name_ar: هشام بوداوي
+    club: OGC Nice
+    league: FRA
+  - slug: bentaleb
+    name_ar: نبيل بن طالب
+    club: LOSC Lille
+    league: FRA
+  - slug: mandi
+    name_ar: عيسى ماندي
+    club: LOSC Lille
+    league: FRA
+  - slug: zerrouki
+    name_ar: رامز زروقي
+    club: FC Twente
+    league: NED
+  - slug: zorgane
+    name_ar: آدم زرقان
+    club: Union Saint-Gilloise
+    league: BEL
+    note: "موجود في بعض القوائم الموازية للمونديال؛ أكّد النادي قبل النشر"
+  - slug: titraoui
+    name_ar: ياسين تيتراوي
+    club: Charleroi
+    league: BEL
+  - slug: hadjam
+    name_ar: جوين حجّام
+    club: Young Boys
+    league: SUI
+  - slug: belghali
+    name_ar: رفيق بلغالي
+    club: Hellas Verona
+    league: ITA
+  - slug: ghedjemis
+    name_ar: فارس غدجميس
+    club: Frosinone
+    league: ITA
+  - slug: benbouali
+    name_ar: نذير بن بوعلي
+    club: Győr
+    league: HUN
+  - slug: zidane
+    name_ar: لوكا زيدان
+    club: Granada
+    league: ESP
+    pos: GK
+  - slug: mastil
+    name_ar: ميلفين ماستيل
+    club: Stade Nyonnais
+    league: SUI
+    pos: GK
+  - slug: chergui
+    name_ar: سمير شرقي
+    club: Paris FC
+    league: FRA
+    note: "بعض المصادر تكتب Red Star؛ أكّد النادي قبل النشر"
+  - slug: dorval
+    name_ar: مهدي دورفال
+    club: Bari
+    league: ITA
+    note: "في بعض قوائم المونديال فقط"
+
+excluded_not_europe:
+  - { name_ar: رياض محرز, club: Al-Ahli, why: "السعودية" }
+  - { name_ar: يوسف عطال, club: Al-Sadd, why: "قطر" }
+  - { name_ar: حسام عوار, club: Al-Ittihad, why: "السعودية" }
+  - { name_ar: بغداد بونجاح, why: "خارج أوروبا في قوائم 2026" }
