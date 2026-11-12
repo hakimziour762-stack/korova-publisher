@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "7324609601283720728": {
+          "at": "2026-11-12T16:53:26.913Z",
+          "status": "sent",
+          "messageId": 5434,
+          "postId": null
+        },
+        "3538521937380831402": {
+          "at": "2026-11-12T16:53:25.205Z",
+          "status": "sent",
+          "messageId": 5433,
+          "postId": null
+        },
         "2967741374123102864": {
           "at": "2026-11-12T08:13:58.730Z",
           "status": "sent",
@@ -945,6 +957,18 @@
     "facebook": {
       "initialized": true,
       "sent": {
+        "7324609601283720728": {
+          "at": "2026-11-12T16:53:43.844Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122138641767457191"
+        },
+        "3538521937380831402": {
+          "at": "2026-11-12T16:53:36.126Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122138641743457191"
+        },
         "2967741374123102864": {
           "at": "2026-11-12T08:14:10.788Z",
           "status": "sent",
@@ -1982,10 +2006,36 @@
         "date": "2026-11-12",
         "home": "غانا للسيدات",
         "away": "صومال",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "live",
+        "score": "2 - 0",
+        "eventKeys": [
+          "d3c27f9fc59f4352563e",
+          "774360a485cb9373225b",
+          "cce1484cf06bdb571853",
+          "58e1525db20188692468"
+        ],
+        "pending": [
+          {
+            "key": "start:2 - 0",
+            "text": "🔴 بداية المباراة\n\nغانا للسيدات — صومال\n🏆 🌍 تصفيات كأس أمم أفريقيا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040239"
+          },
+          {
+            "key": "event:d3c27f9fc59f4352563e",
+            "text": "⚽ غوووووول!\n\nغانا للسيدات — صومال\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 45 + 2'\n👤 جوناس أدجيتاي\n🏳️ غانا للسيدات\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040239"
+          },
+          {
+            "key": "event:774360a485cb9373225b",
+            "text": "⚽ غوووووول!\n\nغانا للسيدات — صومال\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 62'\n👤 فليكس أفنا غيان\n🏳️ غانا للسيدات\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040239"
+          },
+          {
+            "key": "event:cce1484cf06bdb571853",
+            "text": "🟨 بطاقة صفراء\n\nغانا للسيدات — صومال\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 14'\n👤 أبدي شاريف\n🏳️ صومال\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040239"
+          },
+          {
+            "key": "event:58e1525db20188692468",
+            "text": "🖥️ تدخل الفار\n\nغانا للسيدات — صومال\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 14''\n👤 جوردان اييو\n📌 🥅❌ ضربة جزاء ضائعة\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040239"
+          }
+        ]
       },
       "6040240": {
         "date": "2026-11-12",
@@ -2009,19 +2059,51 @@
         "date": "2026-11-12",
         "home": "الكونغو الديمقراطية",
         "away": "سيراليون",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "live",
+        "score": "2 - 0",
+        "eventKeys": [
+          "3c309abfc0409be054b1",
+          "2263e23e8838df958f21",
+          "29c615724263b85b620e"
+        ],
+        "pending": [
+          {
+            "key": "start:2 - 0",
+            "text": "🔴 بداية المباراة\n\nالكونغو الديمقراطية — سيراليون\n🏆 🌍 تصفيات كأس أمم أفريقيا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040263"
+          },
+          {
+            "key": "event:3c309abfc0409be054b1",
+            "text": "⚽ غوووووول!\n\nالكونغو الديمقراطية — سيراليون\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 4'\n👤 يوان فيسا\n🏳️ الكونغو الديمقراطية\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040263"
+          },
+          {
+            "key": "event:2263e23e8838df958f21",
+            "text": "⚽ غوووووول!\n\nالكونغو الديمقراطية — سيراليون\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 35'\n👤 سامول موتوسامي\n🏳️ الكونغو الديمقراطية\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040263"
+          },
+          {
+            "key": "event:29c615724263b85b620e",
+            "text": "🟨 بطاقة صفراء\n\nالكونغو الديمقراطية — سيراليون\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 41'\n👤 سادو باه كامارا\n🏳️ سيراليون\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040263"
+          }
+        ]
       },
       "6040264": {
         "date": "2026-11-12",
         "home": "غينيا الاستوائية",
         "away": "زيمبابوي",
-        "status": "scheduled",
+        "status": "live",
         "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "eventKeys": [
+          "3876d6ea8edb3234bbdb"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 0",
+            "text": "🔴 بداية المباراة\n\nغينيا الاستوائية — زيمبابوي\n🏆 🌍 تصفيات كأس أمم أفريقيا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040264"
+          },
+          {
+            "key": "event:3876d6ea8edb3234bbdb",
+            "text": "🟨 بطاقة صفراء\n\nغينيا الاستوائية — زيمبابوي\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 24'\n👤 كفين مويو\n🏳️ زيمبابوي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040264"
+          }
+        ]
       },
       "6040277": {
         "date": "2026-11-12",
@@ -2045,10 +2127,21 @@
         "date": "2026-11-12",
         "home": "مدغشقر",
         "away": "غينيا بيساو",
-        "status": "scheduled",
+        "status": "live",
         "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "eventKeys": [
+          "752b3738001364e1952c"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 0",
+            "text": "🔴 بداية المباراة\n\nمدغشقر — غينيا بيساو\n🏆 🌍 تصفيات كأس أمم أفريقيا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040388"
+          },
+          {
+            "key": "event:752b3738001364e1952c",
+            "text": "🟨 بطاقة صفراء\n\nمدغشقر — غينيا بيساو\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 18'\n👤 جفرسون إنكادا\n🏳️ غينيا بيساو\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040388"
+          }
+        ]
       },
       "6040401": {
         "date": "2026-11-12",
@@ -2150,7 +2243,7 @@
       },
       "6386067": {
         "date": "2026-11-12",
-        "home": "نابالكارنيرو",
+        "home": "نافالكارنيرو",
         "away": "ريال بيتيس",
         "status": "scheduled",
         "score": "0 - 0",
@@ -2275,10 +2368,56 @@
         "date": "2026-11-12",
         "home": "أوزبكستان",
         "away": "روسيا",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "live",
+        "score": "2 - 3",
+        "eventKeys": [
+          "c09014da2e46e5f8fbbc",
+          "e2ce0258384d1844aea0",
+          "023c32e37fd327a9227c",
+          "2e70651c372d8599dc48",
+          "9f68fdb94b3c5ed66788",
+          "cd791e2543b36914aa37",
+          "3c493c2e2f92d73696e7",
+          "ca81d3edc4373b1bed38"
+        ],
+        "pending": [
+          {
+            "key": "start:2 - 3",
+            "text": "🔴 بداية المباراة\n\nأوزبكستان — روسيا\n🏆 مباريات ودية للمنتخبات\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539340"
+          },
+          {
+            "key": "event:c09014da2e46e5f8fbbc",
+            "text": "⚽ هدف عكسي!\n\nأوزبكستان — روسيا\n🏆 مباريات ودية للمنتخبات\n⏱️ 5'\n👤 فيكتور ميليخين\n🏳️ أوزبكستان\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539340"
+          },
+          {
+            "key": "event:e2ce0258384d1844aea0",
+            "text": "⚽ غوووووول!\n\nأوزبكستان — روسيا\n🏆 مباريات ودية للمنتخبات\n⏱️ 46'\n👤 بهروزجون كاريموف\n🎯 تمريرة حاسمة: دوستونبيك خامداموف\n🏳️ أوزبكستان\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539340"
+          },
+          {
+            "key": "event:023c32e37fd327a9227c",
+            "text": "⚽ غوووووول!\n\nأوزبكستان — روسيا\n🏆 مباريات ودية للمنتخبات\n⏱️ 70'\n👤 نيكولاي كومليتشينكو\n🎯 تمريرة حاسمة: كيريلل دانيلوف\n🏳️ روسيا\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539340"
+          },
+          {
+            "key": "event:2e70651c372d8599dc48",
+            "text": "⚽ غوووووول!\n\nأوزبكستان — روسيا\n🏆 مباريات ودية للمنتخبات\n⏱️ 75'\n👤 نيكولاي كومليتشينكو\n🏳️ روسيا\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539340"
+          },
+          {
+            "key": "event:9f68fdb94b3c5ed66788",
+            "text": "⚽ غوووووول!\n\nأوزبكستان — روسيا\n🏆 مباريات ودية للمنتخبات\n⏱️ 79'\n👤 أليكساي ميرانشوك\n🏳️ روسيا\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539340"
+          },
+          {
+            "key": "event:cd791e2543b36914aa37",
+            "text": "🟨 بطاقة صفراء\n\nأوزبكستان — روسيا\n🏆 مباريات ودية للمنتخبات\n⏱️ 16'\n👤 أكمال موزغوفوي\n🏳️ أوزبكستان\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539340"
+          },
+          {
+            "key": "event:3c493c2e2f92d73696e7",
+            "text": "🟨 بطاقة صفراء\n\nأوزبكستان — روسيا\n🏆 مباريات ودية للمنتخبات\n⏱️ 19'\n👤 يليا فاخانيا\n🏳️ روسيا\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539340"
+          },
+          {
+            "key": "event:ca81d3edc4373b1bed38",
+            "text": "🟨 بطاقة صفراء\n\nأوزبكستان — روسيا\n🏆 مباريات ودية للمنتخبات\n⏱️ 64'\n👤 شرزود إسانوف\n🏳️ أوزبكستان\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539340"
+          }
+        ]
       },
       "6555093": {
         "date": "2026-11-12",
@@ -2293,36 +2432,85 @@
         "date": "2026-11-12",
         "home": "فولفسبورغ",
         "away": "يونيون برلين",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "2 - 0",
+        "eventKeys": [
+          "b0cde0c1a1c3114a6cfb",
+          "92454bfb1ccfb66f48e3"
+        ],
+        "pending": [
+          {
+            "key": "event:b0cde0c1a1c3114a6cfb",
+            "text": "⚽ غوووووول!\n\nفولفسبورغ — يونيون برلين\n🏆 مباريات ودية للأندية\n⏱️ 28'\n👤 اليسسيو بيسيو\n🏳️ فولفسبورغ\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6615924"
+          },
+          {
+            "key": "event:92454bfb1ccfb66f48e3",
+            "text": "⚽ غوووووول!\n\nفولفسبورغ — يونيون برلين\n🏆 مباريات ودية للأندية\n⏱️ 83'\n👤 اارون زيهنتير\n🏳️ فولفسبورغ\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6615924"
+          },
+          {
+            "key": "finish:2 - 0",
+            "text": "🏁 نهاية المباراة\n\nفولفسبورغ — يونيون برلين\n🏆 مباريات ودية للأندية\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6615924"
+          }
+        ]
       },
       "6618311": {
         "date": "2026-11-12",
         "home": "رابيد وين",
         "away": "داك 1904 دوناجسكا ستريدا",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "3 - 0",
+        "eventKeys": [
+          "3b6053c91b9853d573f2",
+          "43f31ea9d7c3399cf7f0",
+          "ee4d5cb1b995c96e13ee"
+        ],
+        "pending": [
+          {
+            "key": "event:3b6053c91b9853d573f2",
+            "text": "⚽ غوووووول!\n\nرابيد وين — داك 1904 دوناجسكا ستريدا\n🏆 مباريات ودية للأندية\n⏱️ 45'\n👤 كلاودي مبويي\n🏳️ رابيد وين\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6618311"
+          },
+          {
+            "key": "event:43f31ea9d7c3399cf7f0",
+            "text": "⚽ غوووووول!\n\nرابيد وين — داك 1904 دوناجسكا ستريدا\n🏆 مباريات ودية للأندية\n⏱️ 54'\n👤 لويس شاوب\n🏳️ رابيد وين\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6618311"
+          },
+          {
+            "key": "event:ee4d5cb1b995c96e13ee",
+            "text": "⚽ غوووووول!\n\nرابيد وين — داك 1904 دوناجسكا ستريدا\n🏆 مباريات ودية للأندية\n⏱️ 72'\n👤 جوناس اوير\n🏳️ رابيد وين\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6618311"
+          },
+          {
+            "key": "finish:3 - 0",
+            "text": "🏁 نهاية المباراة\n\nرابيد وين — داك 1904 دوناجسكا ستريدا\n🏆 مباريات ودية للأندية\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6618311"
+          }
+        ]
       },
       "6628145": {
         "date": "2026-11-12",
         "home": "لايبزيغ",
         "away": "ملادا بوليسلاف",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
+        "status": "finished",
+        "score": "4 - 5",
+        "eventKeys": [
+          "9baf1ecddf13dd1de241",
+          "0f4297259ff18b628fa0",
+          "03c8131818dbd4d7f337",
+          "2e9ae91ebbbbb1796d31",
+          "be6607037b881bd9ee6a",
+          "4fa8c824c5cf77b3d03a",
+          "40bed62536d2b73ca68e",
+          "bb7093af6a6fb4825d4b",
+          "345dbaddc0038e3c350e"
+        ],
         "pending": []
       },
       "6628340": {
         "date": "2026-11-12",
         "home": "بوروسيا مونشنغلادباخ",
         "away": "ستاندار لياج",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
+        "status": "finished",
+        "score": "1 - 0",
+        "eventKeys": [
+          "d1c59c50a0dc4df71ecf"
+        ],
         "pending": []
       },
       "6633102": {
@@ -2338,8 +2526,43 @@
         "date": "2026-11-12",
         "home": "هولشتاين كيل",
         "away": "وب",
-        "status": "scheduled",
-        "score": "0 - 0",
+        "status": "finished",
+        "score": "4 - 0",
+        "eventKeys": [
+          "98e0c2f9753cad23ef63",
+          "5a00b9cd22c43255a9d5",
+          "cb461b2dd2c249197e65",
+          "9772f03eb6080dae187e"
+        ],
+        "pending": [
+          {
+            "key": "event:98e0c2f9753cad23ef63",
+            "text": "⚽ غوووووول!\n\nهولشتاين كيل — وب\n🏆 مباريات ودية للأندية\n⏱️ 3'\n👤 كاسبير دافيدسين\n🏳️ هولشتاين كيل\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633153"
+          },
+          {
+            "key": "event:5a00b9cd22c43255a9d5",
+            "text": "⚽ غوووووول!\n\nهولشتاين كيل — وب\n🏆 مباريات ودية للأندية\n⏱️ 28'\n👤 سيباستيان شونلاو\n🏳️ هولشتاين كيل\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633153"
+          },
+          {
+            "key": "event:cb461b2dd2c249197e65",
+            "text": "⚽ غوووووول!\n\nهولشتاين كيل — وب\n🏆 مباريات ودية للأندية\n⏱️ 64'\n👤 غويلليرمو بالزي\n🏳️ هولشتاين كيل\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633153"
+          },
+          {
+            "key": "event:9772f03eb6080dae187e",
+            "text": "⚽ غوووووول!\n\nهولشتاين كيل — وب\n🏆 مباريات ودية للأندية\n⏱️ 66'\n👤 فيل هارريس\n🏳️ هولشتاين كيل\n📊 4 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633153"
+          },
+          {
+            "key": "finish:4 - 0",
+            "text": "🏁 نهاية المباراة\n\nهولشتاين كيل — وب\n🏆 مباريات ودية للأندية\n📊 4 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633153"
+          }
+        ]
+      },
+      "6633414": {
+        "date": "2026-11-12",
+        "home": "ساربسبورغ 08",
+        "away": "يفك غوتيبورغ",
+        "status": "finished",
+        "score": "4 - 0",
         "eventKeys": [],
         "pending": []
       }
@@ -2410,6 +2633,16 @@
       "at": "2026-11-03T22:24:39.752Z",
       "status": "sent",
       "postId": "122135667099457191"
+    },
+    "5181796": {
+      "at": "2026-11-12T16:54:07.484Z",
+      "status": "sent",
+      "postId": "122138641875457191"
+    },
+    "5181929": {
+      "at": "2026-11-12T16:54:16.357Z",
+      "status": "sent",
+      "postId": "122138641971457191"
     },
     "5749720": {
       "at": "2026-10-28T17:23:20.745Z",
@@ -2695,6 +2928,11 @@
       "at": "2026-11-08T14:30:19.302Z",
       "status": "sent",
       "postId": "122137078281457191"
+    },
+    "6555093": {
+      "at": "2026-11-12T16:54:25.637Z",
+      "status": "sent",
+      "postId": "122138642061457191"
     },
     "1000019607": {
       "at": "2026-11-01T00:25:14.416Z",
