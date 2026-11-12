@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "2967741374123102864": {
+          "at": "2026-11-12T08:13:58.730Z",
+          "status": "sent",
+          "messageId": 5364,
+          "postId": null
+        },
+        "5359214111314352324": {
+          "at": "2026-11-12T08:13:58.189Z",
+          "status": "sent",
+          "messageId": 5363,
+          "postId": null
+        },
         "5757531684617493404": {
           "at": "2026-11-12T01:04:31.708Z",
           "status": "sent",
@@ -933,6 +945,18 @@
     "facebook": {
       "initialized": true,
       "sent": {
+        "2967741374123102864": {
+          "at": "2026-11-12T08:14:10.788Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122138469405457191"
+        },
+        "5359214111314352324": {
+          "at": "2026-11-12T08:14:05.795Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122138469387457191"
+        },
         "5757531684617493404": {
           "at": "2026-11-12T01:04:45.982Z",
           "status": "sent",
@@ -1943,9 +1967,15 @@
         "date": "2026-11-12",
         "home": "نيوزيلندا",
         "away": "الهند",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
+        "status": "finished",
+        "score": "5 - 0",
+        "eventKeys": [
+          "0dbb522cc1e746868d7c",
+          "df45cdd200e7f55abe81",
+          "cc87f25ad390f49f5abe",
+          "9ac5644358ab16dc4a07",
+          "ef4c626c16d6b9e5b85a"
+        ],
         "pending": []
       },
       "6040239": {
@@ -2290,6 +2320,24 @@
         "date": "2026-11-12",
         "home": "بوروسيا مونشنغلادباخ",
         "away": "ستاندار لياج",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "6633102": {
+        "date": "2026-11-12",
+        "home": "هاكين",
+        "away": "فريدريكستاد",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "6633153": {
+        "date": "2026-11-12",
+        "home": "هولشتاين كيل",
+        "away": "وب",
         "status": "scheduled",
         "score": "0 - 0",
         "eventKeys": [],
