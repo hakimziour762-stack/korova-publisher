@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "4436098454074154073": {
+          "at": "2026-11-13T02:58:37.493Z",
+          "status": "sent",
+          "messageId": 5699,
+          "postId": null
+        },
+        "783558479794888001": {
+          "at": "2026-11-13T02:58:37.109Z",
+          "status": "sent",
+          "messageId": 5698,
+          "postId": null
+        },
         "6445714491640702618": {
           "at": "2026-11-12T22:41:09.653Z",
           "status": "sent",
@@ -969,6 +981,18 @@
     "facebook": {
       "initialized": true,
       "sent": {
+        "4436098454074154073": {
+          "at": "2026-11-13T02:58:52.252Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122138737653457191"
+        },
+        "783558479794888001": {
+          "at": "2026-11-13T02:58:44.460Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122138737623457191"
+        },
         "6445714491640702618": {
           "at": "2026-11-12T22:41:32.610Z",
           "status": "sent",
@@ -1939,6 +1963,24 @@
   "matches": {
     "initialized": true,
     "items": {
+      "5181784": {
+        "date": "2026-11-13",
+        "home": "إسكتلندا",
+        "away": "مقدونيا الشمالية",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5181785": {
+        "date": "2026-11-13",
+        "home": "سلوفينيا",
+        "away": "سويسرا",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
       "5181796": {
         "date": "2026-11-12",
         "home": "تركيا",
@@ -2039,6 +2081,24 @@
           }
         ]
       },
+      "5181833": {
+        "date": "2026-11-13",
+        "home": "هولندا",
+        "away": "اليونان",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5181834": {
+        "date": "2026-11-13",
+        "home": "صربيا",
+        "away": "ألمانيا",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
       "5181857": {
         "date": "2026-11-12",
         "home": "التشيك",
@@ -2123,6 +2183,24 @@
             "text": "🏁 نهاية المباراة\n\nإنجلترا — كرواتيا\n🏆 🇪🇺 دوري الأمم الأوروبية — المستوى A\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181858"
           }
         ]
+      },
+      "5181878": {
+        "date": "2026-11-13",
+        "home": "أندورا",
+        "away": "جبل طارق",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5181884": {
+        "date": "2026-11-13",
+        "home": "ليختنشتاين",
+        "away": "أذربيجان",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
       },
       "5181902": {
         "date": "2026-11-12",
@@ -2349,6 +2427,42 @@
           }
         ]
       },
+      "5181941": {
+        "date": "2026-11-13",
+        "home": "مولدوفا",
+        "away": "كازاخستان",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5181942": {
+        "date": "2026-11-13",
+        "home": "سلوفاكيا",
+        "away": "جزر فارو",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5181957": {
+        "date": "2026-11-13",
+        "home": "بلغاريا",
+        "away": "آيسلندا",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "5181958": {
+        "date": "2026-11-13",
+        "home": "لوكسمبورغ",
+        "away": "إستونيا",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
       "5924778": {
         "date": "2026-11-12",
         "home": "نيوزيلندا",
@@ -2364,6 +2478,42 @@
         ],
         "pending": []
       },
+      "5989816": {
+        "date": "2026-11-13",
+        "home": "شبيبة الساورة",
+        "away": "اتحاد مدينة خنشلة",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "6040203": {
+        "date": "2026-11-13",
+        "home": "الغابون",
+        "away": "ليسوتو",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "6040204": {
+        "date": "2026-11-13",
+        "home": "المغرب",
+        "away": "النيجر",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "6040217": {
+        "date": "2026-11-13",
+        "home": "مصر",
+        "away": "ملاوي",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
       "6040239": {
         "date": "2026-11-12",
         "home": "غانا للسيدات",
@@ -2377,14 +2527,6 @@
           "58e1525db20188692468"
         ],
         "pending": [
-          {
-            "key": "start:2 - 0",
-            "text": "🔴 بداية المباراة\n\nغانا للسيدات — صومال\n🏆 🌍 تصفيات كأس أمم أفريقيا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040239"
-          },
-          {
-            "key": "event:d3c27f9fc59f4352563e",
-            "text": "⚽ غوووووول!\n\nغانا للسيدات — صومال\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 45 + 2'\n👤 جوناس أدجيتاي\n🏳️ غانا للسيدات\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040239"
-          },
           {
             "key": "event:774360a485cb9373225b",
             "text": "⚽ غوووووول!\n\nغانا للسيدات — صومال\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 62'\n👤 فليكس أفنا غيان\n🏳️ غانا للسيدات\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040239"
@@ -2482,6 +2624,15 @@
             "text": "🏁 نهاية المباراة\n\nغينيا — إريتريا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040251"
           }
         ]
+      },
+      "6040252": {
+        "date": "2026-11-13",
+        "home": "جنوب افريقيا",
+        "away": "كينيا",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
       },
       "6040263": {
         "date": "2026-11-12",
@@ -2606,6 +2757,15 @@
           }
         ]
       },
+      "6040278": {
+        "date": "2026-11-13",
+        "home": "بوركينا فاسو",
+        "away": "موريتانيا",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
       "6040336": {
         "date": "2026-11-12",
         "home": "الكاميرون للسيدات",
@@ -2640,6 +2800,51 @@
             "text": "🏁 نهاية المباراة\n\nالكاميرون للسيدات — ناميبيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040336"
           }
         ]
+      },
+      "6040337": {
+        "date": "2026-11-13",
+        "home": "جزر القمر",
+        "away": "الكونغو",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "6040348": {
+        "date": "2026-11-13",
+        "home": "تونس",
+        "away": "ليبيا",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "6040361": {
+        "date": "2026-11-13",
+        "home": "زامبيا",
+        "away": "بوروندي",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "6040376": {
+        "date": "2026-11-13",
+        "home": "الرأس الأخضر",
+        "away": "ليبيريا",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "6040377": {
+        "date": "2026-11-13",
+        "home": "مالي",
+        "away": "رواندا",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
       },
       "6040388": {
         "date": "2026-11-12",
@@ -2689,6 +2894,24 @@
             "text": "🏁 نهاية المباراة\n\nمدغشقر — غينيا بيساو\n🏆 🌍 تصفيات كأس أمم أفريقيا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040388"
           }
         ]
+      },
+      "6040389": {
+        "date": "2026-11-13",
+        "home": "نيجيريا",
+        "away": "تنزانيا",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "6040400": {
+        "date": "2026-11-13",
+        "home": "موزمبيق",
+        "away": "ااثيوبيا",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
       },
       "6040401": {
         "date": "2026-11-12",
@@ -2750,6 +2973,15 @@
           }
         ]
       },
+      "6220818": {
+        "date": "2026-11-13",
+        "home": "قطر",
+        "away": "أستراليا",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
       "6375158": {
         "date": "2026-11-12",
         "home": "جزر كايمان",
@@ -2795,6 +3027,15 @@
           }
         ]
       },
+      "6375161": {
+        "date": "2026-11-13",
+        "home": "بورتوريكو",
+        "away": "دومينيكا",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
       "6375162": {
         "date": "2026-11-12",
         "home": "بربادوس",
@@ -2824,6 +3065,15 @@
             "text": "🏁 نهاية المباراة\n\nبربادوس — غواديلوب\n🏆 دوري أمم الكونكاكاف — المستوى ب — المجموعة 2\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6375162"
           }
         ]
+      },
+      "6375163": {
+        "date": "2026-11-13",
+        "home": "بيرمودا",
+        "away": "سانت لوسيا",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
       },
       "6375166": {
         "date": "2026-11-12",
@@ -2879,6 +3129,15 @@
             "text": "🏁 نهاية المباراة\n\nبونير — كوبا\n🏆 دوري أمم الكونكاكاف — المستوى ب — المجموعة 3\n📊 1 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6375166"
           }
         ]
+      },
+      "6375168": {
+        "date": "2026-11-13",
+        "home": "غرينادا",
+        "away": "سانت كيتس ونيفيس",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
       },
       "6386039": {
         "date": "2026-11-10",
@@ -3045,7 +3304,7 @@
       "6386074": {
         "date": "2026-11-12",
         "home": "كس بويرتوللانو",
-        "away": "البسيط",
+        "away": "الباسيت",
         "status": "finished",
         "score": "0 - 3",
         "eventKeys": [
@@ -3087,10 +3346,19 @@
           }
         ]
       },
+      "6386080": {
+        "date": "2026-11-13",
+        "home": "سالامانكا كف ودس",
+        "away": "سلتا فيغو",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
       "6386083": {
         "date": "2026-11-12",
         "home": "كد تارانكون",
-        "away": "شرق إسبانيا",
+        "away": "ليفانتي",
         "status": "finished",
         "score": "1 - 2",
         "eventKeys": [
@@ -3182,34 +3450,40 @@
         ],
         "pending": []
       },
+      "6391959": {
+        "date": "2026-11-13",
+        "home": "كوراساو",
+        "away": "بنما",
+        "status": "finished",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
       "6422180": {
         "date": "2026-11-12",
         "home": "أروبا",
         "away": "مارتينيك",
-        "status": "live",
+        "status": "finished",
         "score": "0 - 0",
         "eventKeys": [],
         "pending": [
           {
             "key": "start:0 - 0",
             "text": "🔴 بداية المباراة\n\nأروبا — مارتينيك\n🏆 دوري كونكاكاف الأمم بلاي-ين\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6422180"
+          },
+          {
+            "key": "finish:0 - 0",
+            "text": "🏁 نهاية المباراة\n\nأروبا — مارتينيك\n🏆 دوري كونكاكاف الأمم بلاي-ين\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6422180"
           }
         ]
       },
-      "6469292": {
-        "date": "2026-11-09",
-        "home": "بليموث باركواي",
-        "away": "بيرخامستيد",
+      "6422181": {
+        "date": "2026-11-13",
+        "home": "أنتيغوا وبربودا",
+        "away": "ترينيداد وتوباغو",
         "status": "finished",
-        "score": "2 - 1",
-        "eventKeys": [
-          "13fee608037e8579c504",
-          "7ba974a91a055b02a12e",
-          "81d992a7d63f6775323b",
-          "7537ee7803a31cff45ef",
-          "43811c0841f7c234d2fa",
-          "290ee4098e9e1496f194"
-        ],
+        "score": "2 - 3",
+        "eventKeys": [],
         "pending": []
       },
       "6539338": {
@@ -3285,48 +3559,61 @@
           "3c493c2e2f92d73696e7",
           "ca81d3edc4373b1bed38"
         ],
-        "pending": [
-          {
-            "key": "start:2 - 3",
-            "text": "🔴 بداية المباراة\n\nأوزبكستان — روسيا\n🏆 مباريات ودية للمنتخبات\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539340"
-          },
-          {
-            "key": "event:c09014da2e46e5f8fbbc",
-            "text": "⚽ هدف عكسي!\n\nأوزبكستان — روسيا\n🏆 مباريات ودية للمنتخبات\n⏱️ 5'\n👤 فيكتور ميليخين\n🏳️ أوزبكستان\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539340"
-          },
-          {
-            "key": "event:e2ce0258384d1844aea0",
-            "text": "⚽ غوووووول!\n\nأوزبكستان — روسيا\n🏆 مباريات ودية للمنتخبات\n⏱️ 46'\n👤 بهروزجون كاريموف\n🎯 تمريرة حاسمة: دوستونبيك خامداموف\n🏳️ أوزبكستان\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539340"
-          },
-          {
-            "key": "event:023c32e37fd327a9227c",
-            "text": "⚽ غوووووول!\n\nأوزبكستان — روسيا\n🏆 مباريات ودية للمنتخبات\n⏱️ 70'\n👤 نيكولاي كومليتشينكو\n🎯 تمريرة حاسمة: كيريلل دانيلوف\n🏳️ روسيا\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539340"
-          },
-          {
-            "key": "event:2e70651c372d8599dc48",
-            "text": "⚽ غوووووول!\n\nأوزبكستان — روسيا\n🏆 مباريات ودية للمنتخبات\n⏱️ 75'\n👤 نيكولاي كومليتشينكو\n🏳️ روسيا\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539340"
-          },
-          {
-            "key": "event:9f68fdb94b3c5ed66788",
-            "text": "⚽ غوووووول!\n\nأوزبكستان — روسيا\n🏆 مباريات ودية للمنتخبات\n⏱️ 79'\n👤 أليكساي ميرانشوك\n🏳️ روسيا\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539340"
-          },
-          {
-            "key": "event:cd791e2543b36914aa37",
-            "text": "🟨 بطاقة صفراء\n\nأوزبكستان — روسيا\n🏆 مباريات ودية للمنتخبات\n⏱️ 16'\n👤 أكمال موزغوفوي\n🏳️ أوزبكستان\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539340"
-          },
-          {
-            "key": "event:3c493c2e2f92d73696e7",
-            "text": "🟨 بطاقة صفراء\n\nأوزبكستان — روسيا\n🏆 مباريات ودية للمنتخبات\n⏱️ 19'\n👤 يليا فاخانيا\n🏳️ روسيا\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539340"
-          },
-          {
-            "key": "event:ca81d3edc4373b1bed38",
-            "text": "🟨 بطاقة صفراء\n\nأوزبكستان — روسيا\n🏆 مباريات ودية للمنتخبات\n⏱️ 64'\n👤 شرزود إسانوف\n🏳️ أوزبكستان\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539340"
-          },
-          {
-            "key": "finish:2 - 3",
-            "text": "🏁 نهاية المباراة\n\nأوزبكستان — روسيا\n🏆 مباريات ودية للمنتخبات\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539340"
-          }
-        ]
+        "pending": []
+      },
+      "6539341": {
+        "date": "2026-11-13",
+        "home": "سينغابور",
+        "away": "باراغواي",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "6539342": {
+        "date": "2026-11-13",
+        "home": "الكويت",
+        "away": "سوريا",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "6539343": {
+        "date": "2026-11-13",
+        "home": "السعودية",
+        "away": "كوريا الجنوبية",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "6539344": {
+        "date": "2026-11-13",
+        "home": "الأردن",
+        "away": "إندونيسيا",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "6539345": {
+        "date": "2026-11-13",
+        "home": "الإمارات",
+        "away": "هندوراس",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "6539351": {
+        "date": "2026-11-13",
+        "home": "تشينيس تايباي",
+        "away": "قيرغيزستان",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
       },
       "6555093": {
         "date": "2026-11-12",
@@ -3375,7 +3662,7 @@
       },
       "6615924": {
         "date": "2026-11-12",
-        "home": "فولفسبورغ",
+        "home": "وولفسبورغ",
         "away": "يونيون برلين",
         "status": "finished",
         "score": "2 - 0",
@@ -3437,6 +3724,15 @@
         "eventKeys": [],
         "pending": []
       },
+      "6633103": {
+        "date": "2026-11-13",
+        "home": "فاستيراس سك",
+        "away": "بروممابوجكارنا",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
       "6633153": {
         "date": "2026-11-12",
         "home": "هولشتاين كيل",
@@ -3457,6 +3753,51 @@
         "away": "يفك غوتيبورغ",
         "status": "finished",
         "score": "4 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "6633450": {
+        "date": "2026-11-13",
+        "home": "العراق",
+        "away": "لبنان",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "6633872": {
+        "date": "2026-11-13",
+        "home": "بوخوم",
+        "away": "سك فيرل",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "6633878": {
+        "date": "2026-11-13",
+        "home": "راكو شيستوشوفا",
+        "away": "ليتشيا غدانسك",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "6633880": {
+        "date": "2026-11-13",
+        "home": "كولو كولو",
+        "away": "راسينغ نادي",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "6633984": {
+        "date": "2026-11-13",
+        "home": "دينامو درسدن",
+        "away": "دوكلا براها",
+        "status": "scheduled",
+        "score": "0 - 0",
         "eventKeys": [],
         "pending": []
       }
