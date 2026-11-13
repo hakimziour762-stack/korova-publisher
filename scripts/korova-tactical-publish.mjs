@@ -304,6 +304,20 @@ function pct(v) {
   return s.indexOf("%") >= 0 ? s : s;
 }
 
+function statRows(raw) {
+  const out = [];
+  if (!Array.isArray(raw)) return out;
+  for (const item of raw) {
+    if (!item) continue;
+    const type = txt(item.type);
+    const h = String(item.home != null ? item.home : "").trim();
+    const a = String(item.away != null ? item.away : "").trim();
+    if (!type || (h === "" && a === "")) continue;
+    out.push({ type, home: h, away: a });
+  }
+  return out;
+}
+
 function parseStats(raw) {
   const res = {};
   if (!Array.isArray(raw)) return res;
@@ -551,7 +565,7 @@ function mdToHtml(markdown) {
   return html.join("\n");
 }
 
-function analysisText(m, details, stats, events, potm) {
+function analysisText(m, details, stats, events, potm, rows) {
   const home = m.home;
   const away = m.away;
   const hs = Number(m.home_score);
@@ -600,18 +614,10 @@ function analysisText(m, details, stats, events, potm) {
   }
   const p2 = "## 2. ⏱️ تسلسل الأحداث\n\n" + (bullets.length ? bullets.join("\n\n") : "• لم تُسجَّل أحداث مفصّلة في المصدر.");
 
-  const bits = [];
-  if (stats.home_possession && stats.away_possession) bits.push("الاستحواذ (" + stats.home_possession + " مقابل " + stats.away_possession + ")");
-  if (stats.home_xg && stats.away_xg) bits.push("الأهداف المتوقعة xG (" + stats.home_xg + " مقابل " + stats.away_xg + ")");
-  if (stats.home_shots_on_target && stats.away_shots_on_target) bits.push("التسديدات على المرمى (" + stats.home_shots_on_target + " مقابل " + stats.away_shots_on_target + ")");
-  if (stats.home_shots_total && stats.away_shots_total) bits.push("مجموع التسديدات (" + stats.home_shots_total + " مقابل " + stats.away_shots_total + ")");
-  if (stats.home_pass_acc && stats.away_pass_acc) bits.push("التمريرات الدقيقة (" + stats.home_pass_acc + " مقابل " + stats.away_pass_acc + ")");
-  if (stats.home_ppda && stats.away_ppda) bits.push("PPDA (" + stats.home_ppda + " مقابل " + stats.away_ppda + ")");
-  if (stats.home_ground_duels_won && stats.away_ground_duels_won) bits.push("الصراعات الأرضية (" + stats.home_ground_duels_won + " مقابل " + stats.away_ground_duels_won + ")");
-  if (stats.home_touches_in_box && stats.away_touches_in_box) bits.push("اللمسات في منطقة الخصم (" + stats.home_touches_in_box + " مقابل " + stats.away_touches_in_box + ")");
+  const bits = (rows || []).map((row) => "• " + row.type + ": " + row.home + " — " + row.away);
   const p3 =
     "## 3. 📊 ماذا تقول الأرقام\n\n" +
-    (bits.length ? bits.join(". ") + ". المصدر: مركز بيانات كوروفا لنفس المواجهة." : "الأرقام التفصيلية غير مكتملة في المصدر لهذه المواجهة.");
+    (bits.length ? bits.join("\n\n") + "\n\nالمصدر: مركز بيانات كوروفا لنفس المواجهة." : "الأرقام التفصيلية غير مكتملة في المصدر لهذه المواجهة.");
 
   const p4p = [];
   if (potm) p4p.push("• **" + potm + ":** رجل اللقاء حسب أرقام المواجهة.");
@@ -643,7 +649,9 @@ function buildHtml(m, details) {
   const as = String(m.away_score ?? "");
   const comp = m.league_name || "";
   const date = m.date || "";
-  const stats = parseStats(details.statistics || []);
+  const rawStats = details.statistics || [];
+  const stats = parseStats(rawStats);
+  const rows = statRows(rawStats);
   const events = eventsOf(details, m);
   const potm = potmName(details);
   const hf = txt(details.home_formation || m.home_formation);
@@ -665,22 +673,17 @@ function buildHtml(m, details) {
   if (venue) meta += " | <span>🏟️ " + esc(venue) + "</span>";
   if (referee) meta += " | <span>⚖️ " + esc(referee) + "</span>";
 
-  const statCells = [];
-  if (stats.home_possession) {
-    statCells.push('<div><span style="color:#94a3b8">📊 الاستحواذ:</span> <b style="color:#e7aa20">' + esc(stats.home_possession) + '</b> - <b style="color:#38bdf8">' + esc(stats.away_possession) + "</b></div>");
-  }
-  if (stats.home_xg) {
-    statCells.push('<div><span style="color:#94a3b8">🎯 الأهداف المتوقعة (xG):</span> <b style="color:#e7aa20">' + esc(stats.home_xg) + '</b> - <b style="color:#38bdf8">' + esc(stats.away_xg) + "</b></div>");
-  }
-  if (stats.home_ppda) {
-    statCells.push('<div><span style="color:#94a3b8">⚡ حدة الضغط (PPDA):</span> <b style="color:#e7aa20">' + esc(stats.home_ppda) + '</b> - <b style="color:#38bdf8">' + esc(stats.away_ppda) + "</b></div>");
-  }
-  if (stats.home_ground_duels_won) {
-    statCells.push('<div><span style="color:#94a3b8">⚔️ الصراعات الأرضية:</span> <b style="color:#e7aa20">' + esc(stats.home_ground_duels_won) + '</b> - <b style="color:#38bdf8">' + esc(stats.away_ground_duels_won) + "</b></div>");
-  }
-  if (stats.home_shots_on_target) {
-    statCells.push('<div><span style="color:#94a3b8">🎯 على المرمى:</span> <b style="color:#e7aa20">' + esc(stats.home_shots_on_target) + '</b> - <b style="color:#38bdf8">' + esc(stats.away_shots_on_target) + "</b></div>");
-  }
+  const statCells = rows.slice(0, 8).map((row) => {
+    return (
+      '<div><span style="color:#94a3b8">' +
+      esc(row.type) +
+      ':</span> <b style="color:#e7aa20">' +
+      esc(row.home) +
+      '</b> - <b style="color:#38bdf8">' +
+      esc(row.away) +
+      "</b></div>"
+    );
+  });
 
   const xiHtml =
     hXI.length || aXI.length
@@ -740,7 +743,7 @@ function buildHtml(m, details) {
       "</div>"
   );
   if (xiHtml) parts.push(xiHtml);
-  parts.push('<div class="ktn-tactical-body" style="margin-top:20px">' + mdToHtml(analysisText(m, details, stats, events, potm)) + "</div>");
+  parts.push('<div class="ktn-tactical-body" style="margin-top:20px">' + mdToHtml(analysisText(m, details, stats, events, potm, rows)) + "</div>");
   parts.push(
     '<div style="background:#0a1017;border:1px solid #1a2736;border-radius:12px;padding:18px;margin:32px 0 20px">' +
       '<div style="font-weight:800;color:#38bdf8;font-size:15px;margin-bottom:12px;border-bottom:1px solid #1e293b;padding-bottom:6px">📌 قد يعجبك أيضاً في كوروفا سبور:</div>' +
@@ -774,10 +777,28 @@ async function main() {
       status: details.status,
     };
     const subs = subsFromDetails(details, m);
+    const rows = statRows(details.statistics || []);
+    const ev = eventsOf(details, m);
     const html = buildHtml(m, details);
     const empty = /لا توجد بيانات.{0,80}تبديل/.test(html);
     const hasSec = /🔄\s*التبديلات/.test(html);
-    console.log("🔬", makeTitle(m), "· تبديلات", subs.length, "· §5", hasSec, "· جملة فاضية", empty, "· html", html.length);
+    const inHtml = rows.filter((row) => html.indexOf(row.type) >= 0).length;
+    console.log(
+      "🔬",
+      makeTitle(m),
+      "· تبديلات",
+      subs.length,
+      "· أحداث",
+      ev.length,
+      "· أرقام",
+      rows.length,
+      "· في المقال",
+      inHtml,
+      "· §5",
+      hasSec,
+      "· جملة فاضية",
+      empty
+    );
     if (empty) fail("حاجز: جملة بيانات التبديلات الفاضية");
     if (subs.length && !hasSec) fail("حاجز: التبديلات كاينة وما بانتش");
     return;
