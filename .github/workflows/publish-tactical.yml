@@ -1,0 +1,52 @@
+name: Publish tactical analysis
+
+on:
+  schedule:
+    - cron: "5,35 * * * *"  # كل 30 دقيقة — بعد الصافرة فقط
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "preview أو apply"
+        required: true
+        default: "apply"
+        type: choice
+        options:
+          - preview
+          - apply
+      max_posts:
+        description: "كم مقال في الدورة (1–4)"
+        required: false
+        default: "1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: korova-tactical-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEWS_BLOG_ID: ${{ vars.NEWS_BLOG_ID }}
+      GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+      GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+      GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+      KOROVA_MATCH_WORKER: ${{ vars.KOROVA_MATCH_WORKER }}
+      MAX_POSTS: ${{ github.event.inputs.max_posts || '1' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Fetch matches and publish tactical
+        env:
+          RUN_APPLY: ${{ github.event_name == 'schedule' || github.event.inputs.mode == 'apply' }}
+        run: |
+          if [ "$RUN_APPLY" = "true" ]; then
+            node scripts/korova-tactical-publish.mjs --apply
+          else
+            node scripts/korova-tactical-publish.mjs --preview
+          fi
