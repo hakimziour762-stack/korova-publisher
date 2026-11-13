@@ -1,0 +1,51 @@
+name: Dedup posts
+
+on:
+  schedule:
+    - cron: "25 * * * *"  # كل ساعة — يمنع رجوع المعاوَدة
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "preview أو apply"
+        required: true
+        default: "apply"
+        type: choice
+        options:
+          - preview
+          - apply
+      max_del:
+        description: "كم مقال يتفاد في الدورة"
+        required: false
+        default: "12"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: korova-dedup
+  cancel-in-progress: false
+
+jobs:
+  dedup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEWS_BLOG_ID: ${{ vars.NEWS_BLOG_ID }}
+      GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+      GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+      GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+      MAX_DEL: ${{ github.event.inputs.max_del || '12' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Remove duplicate posts
+        env:
+          RUN_APPLY: ${{ github.event_name == 'schedule' || github.event.inputs.mode == 'apply' }}
+        run: |
+          if [ "$RUN_APPLY" = "true" ]; then
+            node scripts/korova-dedup.mjs --apply
+          else
+            node scripts/korova-dedup.mjs --preview
+          fi
