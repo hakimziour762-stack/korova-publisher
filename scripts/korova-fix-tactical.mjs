@@ -115,7 +115,7 @@ function varAr(s) {
 
 function needsFix(html) {
   const t = String(html || "");
-  if (/لا توجد بيانات(?: عن)? التبديلات/.test(t)) return true;
+  if (/لا توجد بيانات.{0,80}تبديل/.test(t)) return true;
   if (/ييللاو\s*كارد|Yellow Card Cancelled/i.test(t)) return true;
   if (/##\s*1\.\s*♟️/.test(t) && /ماذا بعد/.test(t)) return true;
   if (!/🔄\s*التبديلات/.test(t) && /KOROVA TACTICS|تحليل تكتيكي/.test(t)) return true;
@@ -215,7 +215,7 @@ function patchHtml(html, subs, pens) {
   if (subs && subs.length) {
     const bullets = subsHtml(subs);
     const emptyRe =
-      /(<h3[^>]*>[\s\S]*?🔄\s*التبديلات[\s\S]*?<\/h3>)\s*<p[^>]*>[\s\S]*?(?:لا توجد بيانات[^<]{0,80}تبديل[\s\S]*?|لا توجد بيانات عن التبديلات[\s\S]*?)<\/p>/;
+      /(<h3[^>]*>[\s\S]*?🔄\s*التبديلات[\s\S]*?<\/h3>)\s*<p[^>]*>[\s\S]*?لا توجد بيانات[\s\S]{0,120}تبديل[\s\S]*?<\/p>/;
     if (emptyRe.test(out)) out = out.replace(emptyRe, "$1\n" + bullets);
     else if (!/🔄\s*التبديلات/.test(out) && /<h3[^>]*>[\s\S]*?6\.\s*🔮/.test(out)) {
       out = out.replace(
