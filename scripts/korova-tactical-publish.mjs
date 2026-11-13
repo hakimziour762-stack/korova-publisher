@@ -1,0 +1,857 @@
+#!/usr/bin/env node
+/**
+ * GitHub يجيب المباريات والتفاصيل من ووركر كوروفا وينشر تحليل-تكتيكي حي.
+ * ما يعتمدش على Google Script. التبديلات من substitutes ثم substitutions.
+ *
+ *   node scripts/korova-tactical-publish.mjs --preview
+ *   node scripts/korova-tactical-publish.mjs --apply
+ *
+ * أسرار GH: GOOGLE_CLIENT_ID · GOOGLE_CLIENT_SECRET · GOOGLE_REFRESH_TOKEN
+ * متغيرات: NEWS_BLOG_ID · KOROVA_MATCH_WORKER (اختياري) · MAX_POSTS
+ */
+const args = process.argv.slice(2);
+const ARG = new Set(args);
+const APPLY = ARG.has("--apply");
+const DATE_ARG = (args.find((a) => a.startsWith("--date=")) || "").slice(7);
+const MATCH_ARG = (args.find((a) => a.startsWith("--match=")) || "").slice(8);
+const BLOG_ID = String(process.env.NEWS_BLOG_ID || "").trim() || "5853455550669758392";
+const WORKER = String(process.env.KOROVA_MATCH_WORKER || "https://korovasa.hakimziour762.workers.dev").replace(/\/+$/, "");
+const SITE = "https://korovasa.blogspot.com/";
+const LABEL = "تحليل-تكتيكي";
+const MAX = Math.min(4, Math.max(1, Number(process.env.MAX_POSTS || 1)));
+const UA = "KorovaTacticalPublish/1.0";
+
+function fail(msg) {
+  console.error(msg);
+  process.exit(1);
+}
+function secret(k) {
+  return String(process.env[k] || "")
+    .replace(/^\uFEFF/, "")
+    .trim()
+    .replace(/^['"]|['"]$/g, "")
+    .replace(/\r/g, "")
+    .trim();
+}
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+function txt(v) {
+  if (v == null) return "";
+  if (typeof v === "object") {
+    if (v.fullName) return String(v.fullName).trim();
+    if (v.firstName || v.lastName) return String((v.firstName || "") + " " + (v.lastName || "")).trim();
+    if (v.name) return txt(v.name);
+    return "";
+  }
+  return String(v).replace(/<[^>]+>/g, "").trim();
+}
+function stripEmoji(s) {
+  return String(s || "")
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+async function token() {
+  const id = secret("GOOGLE_CLIENT_ID");
+  const secretVal = secret("GOOGLE_CLIENT_SECRET");
+  const refresh = secret("GOOGLE_REFRESH_TOKEN");
+  if (!id || !secretVal || !refresh) fail("ناقص أسرار Google");
+  const r = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: id,
+      client_secret: secretVal,
+      refresh_token: refresh,
+      grant_type: "refresh_token",
+    }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) fail("OAuth فشل " + r.status);
+  return j.access_token;
+}
+
+function api(tok, path, init = {}) {
+  return fetch("https://www.googleapis.com/blogger/v3/blogs/" + encodeURIComponent(BLOG_ID) + path, {
+    ...init,
+    headers: {
+      Authorization: "Bearer " + tok,
+      "Content-Type": "application/json",
+      ...(init.headers || {}),
+    },
+  });
+}
+
+function dayAlgiers(off) {
+  const d = new Date(Date.now() + (off || 0) * 86400000);
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Algiers",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(d);
+}
+
+async function fetchJson(url) {
+  const r = await fetch(url, { headers: { "User-Agent": UA } });
+  if (!r.ok) return null;
+  return r.json().catch(() => null);
+}
+
+async function matchesOn(date) {
+  const j = await fetchJson(WORKER + "/?type=matches&date=" + encodeURIComponent(date) + "&t=" + Date.now());
+  return Array.isArray(j && j.matches) ? j.matches : [];
+}
+
+async function detailsOf(id) {
+  if (!id) return null;
+  const j = await fetchJson(WORKER + "/?type=details&matchId=" + encodeURIComponent(id) + "&t=" + Date.now());
+  if (!j) return null;
+  return j.match || (j.id || j.event_key ? j : null);
+}
+
+function finished(m) {
+  const s = String(m.status || "").toLowerCase().trim();
+  if (s === "finished" || s === "ft" || s === "aet" || s === "pen" || s === "ended") return true;
+  const ar = String(m.status_ar || m.status_text || "");
+  return /انتهت|نهاية/.test(ar);
+}
+
+function nameHit(name, list) {
+  const s = String(name || "");
+  return list.some((t) => {
+    if (!t) return false;
+    const i = s.indexOf(t);
+    if (i < 0) return false;
+    if (i > 0 && /[\u0600-\u06FFa-zA-Z]/.test(s.charAt(i - 1))) return false;
+    const end = i + t.length;
+    if (end < s.length && /[\u0600-\u06FFa-zA-Z]/.test(s.charAt(end))) return false;
+    return true;
+  });
+}
+
+function eligible(m) {
+  if (!m) return false;
+  const home = String(m.home || "").trim();
+  const away = String(m.away || "").trim();
+  let comp = String(m.league_name || "").trim();
+  const stage = String((m.stage_name || "") + " " + (m.round || "")).trim();
+  if (/كأس|كاس|cup|super|سوبر|درع|shield/i.test(stage) && !/كأس|كاس|cup|سوبر|درع/i.test(comp)) {
+    comp = stage.split(/\s+/).slice(0, 5).join(" ");
+  }
+  const blob = home + away + comp;
+  if (/إسرائيل|اسرائيل/.test(blob)) return false;
+
+  const domestic = ["الدوري الجزائري", "الرابطة المحترفة", "الرابطة الأولى", "الرابطة الثانية", "Ligue 1 Mobilis", "Ligue 1 Pro", "كأس الجزائر"];
+  if (domestic.some((d) => comp.indexOf(d) >= 0)) return false;
+
+  const obscure = ["غواتيمالا", "سورينام", "بيليز", "باربادوس", "دومينيكا", "غوام", "Guatemala", "Suriname"];
+  if (obscure.some((o) => home.indexOf(o) >= 0 || away.indexOf(o) >= 0)) return false;
+
+  const na = [
+    "الجزائر", "المنتخب الجزائري", "منتخب الجزائر",
+    "مصر", "المنتخب المصري", "منتخب مصر",
+    "المغرب", "المنتخب المغربي", "منتخب المغرب",
+    "تونس", "المنتخب التونسي", "منتخب تونس",
+  ];
+  if (nameHit(home, na) || nameHit(away, na)) return true;
+
+  const major = [
+    "دوري أبطال أوروبا", "الدوري الإنجليزي الممتاز", "الدوري الإنجليزي", "الدوري الإسباني", "الدوري الإيطالي",
+    "الدوري الألماني", "الدوري الفرنسي", "دوري أبطال إفريقيا",
+    "كأس العالم", "تصفيات كأس العالم", "كأس أمم إفريقيا", "تصفيات كأس أمم إفريقيا", "تصفيات كأس أمم أفريقيا",
+    "كأس أمم أوروبا", "تصفيات كأس أمم أوروبا", "دوري الأمم الأوروبية", "دوري الأمم", "كأس العالم للأندية",
+    "كأس السوبر الأوروبي", "كأس السوبر الإفريقي", "كأس الاتحاد الأفريقي",
+  ];
+  const isMajor = major.some((c) => comp.indexOf(c) >= 0);
+
+  const elite = [
+    "ريال مدريد", "برشلونة", "أتلتيكو مدريد",
+    "مانشستر سيتي", "ليفربول", "أرسنال", "تشيلسي", "مانشستر يونايتد", "توتنهام", "نيوكاسل", "أستون فيلا",
+    "بايرن ميونخ", "بوروسيا دورتموند", "باير ليفركوزن", "لايبزيغ",
+    "إنتر ميلان", "إيه سي ميلان", "ميلان", "يوفنتوس", "نابولي", "روما", "أتالانتا",
+    "باريس سان جيرمان", "موناكو", "مارسيليا", "ليون",
+    "النادي الأهلي", "الأهلي", "الزمالك", "الترجي", "الوداد", "الرجاء", "الهلال", "النصر", "الاتحاد",
+    "فرنسا", "إسبانيا", "ألمانيا", "إنجلترا", "البرازيل", "الأرجنتين", "البرتغال", "إيطاليا", "هولندا",
+  ];
+  const isElite = nameHit(home, elite) || nameHit(away, elite);
+  if (isMajor && isElite) return true;
+  if (/دوري أبطال أوروبا/.test(comp)) return true;
+  if (/كأس العالم/.test(comp) && !/تصفيات/.test(comp)) return true;
+  if (/كأس أمم إفريقيا|كأس أمم أفريقيا/.test(comp) && !/تصفيات/.test(comp)) return true;
+  if (/كأس أمم أوروبا/.test(comp) && !/تصفيات/.test(comp)) return true;
+  return false;
+}
+
+function tier(m) {
+  const h = String((m && m.home) || "");
+  const a = String((m && m.away) || "");
+  const comp = String((m && m.league_name) || "");
+  if (nameHit(h, ["الجزائر", "المنتخب الجزائري", "منتخب الجزائر"]) || nameHit(a, ["الجزائر", "المنتخب الجزائري", "منتخب الجزائر"])) return 1;
+  if (nameHit(h, ["مصر", "المغرب", "تونس", "المنتخب المصري", "المنتخب المغربي", "المنتخب التونسي"]) ||
+      nameHit(a, ["مصر", "المغرب", "تونس", "المنتخب المصري", "المنتخب المغربي", "المنتخب التونسي"])) return 2;
+  if (nameHit(h, ["الأهلي", "النادي الأهلي", "الزمالك", "الترجي", "الوداد", "الرجاء", "الهلال", "النصر", "الاتحاد"]) ||
+      nameHit(a, ["الأهلي", "النادي الأهلي", "الزمالك", "الترجي", "الوداد", "الرجاء", "الهلال", "النصر", "الاتحاد"])) return 3;
+  if (nameHit(h, ["ريال مدريد", "برشلونة", "أتلتيكو", "مانشستر سيتي", "ليفربول", "أرسنال", "تشيلسي", "مانشستر يونايتد", "توتنهام", "بايرن", "دورتموند", "إنتر", "ميلان", "يوفنتوس", "نابولي", "باريس سان جيرمان"]) ||
+      nameHit(a, ["ريال مدريد", "برشلونة", "أتلتيكو", "مانشستر سيتي", "ليفربول", "أرسنال", "تشيلسي", "مانشستر يونايتد", "توتنهام", "بايرن", "دورتموند", "إنتر", "ميلان", "يوفنتوس", "نابولي", "باريس سان جيرمان"])) return 4;
+  if (/أبطال أوروبا|كأس العالم|أمم إفريقيا|أمم أفريقيا|أمم أوروبا|الممتاز|الإسباني|الإيطالي|الألماني|الفرنسي|أبطال إفريقيا/.test(comp)) return 5;
+  return 6;
+}
+
+function isNtMatch(m) {
+  const comp = String((m && m.league_name) || "");
+  return /منتخب|دولي|أمم|عالم|تصفيات|دوري الأمم|ودية للمنتخبات/.test(comp);
+}
+
+function recencyBonus(m, today, yesterday) {
+  const d = String((m && (m.date || m.match_date)) || "");
+  if (d.indexOf(today) >= 0) return 90;
+  if (d.indexOf(yesterday) >= 0) return 55;
+  return 10;
+}
+
+function sizeBonus(m) {
+  const comp = String((m && m.league_name) || "");
+  const h = String((m && m.home) || "");
+  const a = String((m && m.away) || "");
+  let size = 8;
+  if (/كأس العالم|أبطال أوروبا/.test(comp)) size = 50;
+  else if (/أمم إفريقيا|أمم أفريقيا|أمم أوروبا/.test(comp)) size = 42;
+  else if (/الممتاز|الإسباني/.test(comp)) size = 32;
+  else if (/الإيطالي|الألماني|الفرنسي|أبطال إفريقيا/.test(comp)) size = 24;
+  else if (/تصفيات/.test(comp)) size = 18;
+  const elite = ["ريال مدريد", "برشلونة", "مانشستر سيتي", "ليفربول", "بايرن", "باريس", "الأهلي", "الترجي"];
+  if (nameHit(h, elite) && nameHit(a, elite)) size += 20;
+  return size;
+}
+
+function rankOf(m, today, yesterday, ntWindow) {
+  if (!eligible(m)) return -1;
+  const t = tier(m);
+  let extra = 0;
+  if (ntWindow && isNtMatch(m) && t <= 2) extra = 5000;
+  if (ntWindow && !isNtMatch(m) && t >= 4) extra -= 2000;
+  return (7 - t) * 100000 + recencyBonus(m, today, yesterday) * 100 + sizeBonus(m) + extra;
+}
+
+function norm(s) {
+  return String(s || "")
+    .replace(/المنتخب(?:\s+ال)?|فريق|نادي/g, "")
+    .replace(/[إأآا]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/[^\u0600-\u06FFa-zA-Z0-9]/g, "")
+    .toLowerCase();
+}
+
+function matchKey(m) {
+  const teams = [norm(m.home), norm(m.away)].filter(Boolean).sort().join("|");
+  return teams + "|" + String(m.home_score) + "-" + String(m.away_score);
+}
+
+function parseExistingKey(title) {
+  const m = String(title || "").match(
+    /(.+?)\s+(?:تفوز على|يفوز على|فازت على|فاز على|تعادل(?:ت)?(?: مع| و))\s+(.+?)\s*\(\s*(\d+)\s*[-–]\s*(\d+)\s*\)/
+  );
+  if (!m) return "";
+  return [norm(m[1]), norm(m[2])].filter(Boolean).sort().join("|") + "|" + m[3] + "-" + m[4];
+}
+
+function alreadyPosted(m, existing) {
+  const k = matchKey(m);
+  if (k && existing.some((p) => p.key === k)) return true;
+  const h = norm(m.home);
+  const a = norm(m.away);
+  const hs = String(m.home_score);
+  const as = String(m.away_score);
+  return existing.some((p) => {
+    const t = norm(p.title);
+    return h && a && t.includes(h) && t.includes(a) && String(p.title).includes(hs) && String(p.title).includes(as);
+  });
+}
+
+async function listTactical() {
+  const out = [];
+  let url = SITE + "feeds/posts/default/-/" + encodeURIComponent(LABEL) + "?alt=json&max-results=50";
+  for (let n = 0; n < 8 && url; n++) {
+    const r = await fetch(url, { headers: { "User-Agent": UA } });
+    if (!r.ok) break;
+    const data = await r.json();
+    const feed = data.feed || {};
+    for (const e of feed.entry || []) {
+      const title = String((e.title && e.title.$t) || "");
+      let link = "";
+      for (const L of e.link || []) if (L.rel === "alternate") link = L.href || "";
+      out.push({ title, url: link, key: parseExistingKey(title) });
+    }
+    url = "";
+    for (const L of feed.link || []) if (L.rel === "next") url = L.href;
+  }
+  return out;
+}
+
+function pct(v) {
+  const s = String(v || "").trim();
+  if (!s) return "";
+  return s.indexOf("%") >= 0 ? s : s;
+}
+
+function parseStats(raw) {
+  const res = {};
+  if (!Array.isArray(raw)) return res;
+  for (const item of raw) {
+    if (!item) continue;
+    const t = String(item.type || "");
+    const te = String(item.type_en || "").toLowerCase();
+    const h = String(item.home != null ? item.home : "").trim();
+    const a = String(item.away != null ? item.away : "").trim();
+    const both = t + " " + te;
+    if (/استحواذ|possession/i.test(both)) {
+      res.home_possession = pct(h);
+      res.away_possession = pct(a);
+    } else if (/مجموع التسديدات|total shots/i.test(both)) {
+      res.home_shots_total = h;
+      res.away_shots_total = a;
+    } else if (/تسديدات على المرمى|shots on target/i.test(both)) {
+      res.home_shots_on_target = h;
+      res.away_shots_on_target = a;
+    } else if (/الأهداف المتوقعة|expected goals|\bxg\b/i.test(both)) {
+      res.home_xg = h;
+      res.away_xg = a;
+    } else if (/فرص محقّقة|فرص محققة|big chances/i.test(both) && !/ضائعة|missed/i.test(both)) {
+      res.home_big_chances = h;
+      res.away_big_chances = a;
+    } else if (/تمريرات دقيقة|accurate passes/i.test(both)) {
+      res.home_pass_acc = h;
+      res.away_pass_acc = a;
+    } else if (/PPDA|حدة الضغط/i.test(both)) {
+      res.home_ppda = h;
+      res.away_ppda = a;
+    } else if (/صراعات أرضية|ground duels/i.test(both)) {
+      res.home_ground_duels_won = h;
+      res.away_ground_duels_won = a;
+    } else if (/لمسات في منطقة|touches in opposition/i.test(both)) {
+      res.home_touches_in_box = h;
+      res.away_touches_in_box = a;
+    }
+  }
+  return res;
+}
+
+function subFromRow(s, match) {
+  if (!s) return null;
+  let pIn = txt(s.player_in || s.in || s.substitution_in);
+  let pOut = txt(s.player_out || s.out || s.substitution_out);
+  let team = txt(s.team);
+  const hs = s.home_scorer;
+  const as = s.away_scorer;
+  if (hs && typeof hs === "object") {
+    pIn = txt(hs.in || hs.player_in || pIn);
+    pOut = txt(hs.out || hs.player_out || pOut);
+    team = team || txt((match && match.home) || "المضيف");
+  } else if (as && typeof as === "object") {
+    pIn = txt(as.in || as.player_in || pIn);
+    pOut = txt(as.out || as.player_out || pOut);
+    team = team || txt((match && match.away) || "الضيف");
+  }
+  const arrow = String(s.home_assist || s.away_assist || "");
+  if ((!pIn || !pOut) && arrow) {
+    const parts = arrow.split(/\s*(?:→|->|⟶)\s*/);
+    if (parts.length >= 2) {
+      pOut = pOut || txt(parts[0]);
+      pIn = pIn || txt(parts[1]);
+    }
+    if (s.home_assist && !team) team = txt((match && match.home) || "");
+    if (s.away_assist && !team) team = txt((match && match.away) || "");
+  }
+  if (!pIn && !pOut) return null;
+  const injury = s.injury === true || /injur|إصاب|عضل/i.test(String(s.info || s.reason || ""));
+  return {
+    type: "sub",
+    time: txt(s.time || s.minute),
+    player_in: pIn,
+    player_out: pOut,
+    team,
+    reason: injury ? "تبديل اضطراري للإصابة" : "تبديل تكتيكي",
+  };
+}
+
+function subsFromDetails(details, match) {
+  const raw =
+    Array.isArray(details && details.substitutes) && details.substitutes.length
+      ? details.substitutes
+      : Array.isArray(details && details.substitutions)
+        ? details.substitutions
+        : [];
+  const out = [];
+  for (const s of raw) {
+    const row = subFromRow(s, match);
+    if (row) out.push(row);
+  }
+  return out;
+}
+
+function parseTime(t) {
+  const m = String(t || "").match(/(\d+)(?:\+(\d+))?/);
+  if (!m) return 0;
+  return parseInt(m[1], 10) + (m[2] ? parseInt(m[2], 10) * 0.01 : 0);
+}
+
+function eventsOf(details, match) {
+  const home = txt(match.home || details.home);
+  const away = txt(match.away || details.away);
+  const out = [];
+  for (const g of details.goalscorers || []) {
+    if (!g) continue;
+    const who = txt(g.home_scorer) ? { name: txt(g.home_scorer), team: home } : txt(g.away_scorer) ? { name: txt(g.away_scorer), team: away } : { name: "", team: "" };
+    if (!who.name) continue;
+    const raw = [g.info, g.goal_description, g.penalty, g.is_penalty, g.type].join(" ").toLowerCase();
+    const penalty = /penalt|ركلة\s*جزاء|ضربة\s*جزاء|جزاء/.test(raw) || g.penalty === true || g.is_penalty === true;
+    const own = !!g.own_goal || /own\s*goal|هدف\s*عكسي/.test(raw);
+    out.push({
+      type: "goal",
+      time: txt(g.time),
+      player: who.name,
+      team: who.team,
+      assist: txt(g.home_assist || g.away_assist || g.assist),
+      reason: own ? "هدف عكسي" : penalty ? "ضربة جزاء" : "",
+    });
+  }
+  for (const c of details.cards || []) {
+    if (!c) continue;
+    const who = txt(c.home_fault || c.away_fault || c.player || c.name);
+    if (!who) continue;
+    const raw = String(c.card || c.type || c.info || "").toLowerCase();
+    const red = /red|حمراء|طرد|second_yellow/.test(raw);
+    out.push({
+      type: "card",
+      card_type: red ? "red" : "yellow",
+      time: txt(c.time || c.minute),
+      player: who,
+      team: c.home_fault ? home : c.away_fault ? away : txt(c.team),
+      reason: red ? "بطاقة حمراء" : "بطاقة صفراء",
+    });
+  }
+  for (const s of subsFromDetails(details, match)) out.push(s);
+  for (const v of details.var_events || []) {
+    if (!v) continue;
+    let reason = txt(v.home_assist || v.away_assist || v.reason || v.info || v.text || "مراجعة حكم الفيديو");
+    reason = reason
+      .replace(/ييللاو\s*كارد\s*كانسيلليد/gi, "إلغاء بطاقة صفراء")
+      .replace(/yellow\s*card\s*cancelled/gi, "إلغاء بطاقة صفراء")
+      .replace(/red\s*card\s*cancelled/gi, "إلغاء بطاقة حمراء")
+      .replace(/goal\s*cancelled/gi, "هدف ملغى");
+    const blob = (reason + " " + String(v.kind || "")).toLowerCase();
+    const missed = v.kind === "missed_pen" || /missed|ضايع|ضائعة/.test(blob);
+    out.push({
+      type: missed ? "missed_penalty" : /cancel|ملغ|إلغاء/.test(blob) ? "goal_cancelled" : "var",
+      time: txt(v.time),
+      player: txt(v.home_scorer || v.away_scorer),
+      team: v.home_scorer ? home : v.away_scorer ? away : "",
+      reason,
+    });
+  }
+  out.sort((a, b) => parseTime(a.time) - parseTime(b.time));
+  return out;
+}
+
+function potmName(details) {
+  const p = details.player_of_the_match || details.potm;
+  if (!p) return "";
+  if (typeof p === "string") return p;
+  let name = "";
+  if (p.name && typeof p.name === "object") name = txt(p.name.fullName || ((p.name.firstName || "") + " " + (p.name.lastName || "")));
+  else name = txt(p.name);
+  const rating = p.rating && (p.rating.num || p.rating);
+  if (name && rating && String(rating) !== "[object Object]") name += " (تقييم " + rating + ")";
+  return name;
+}
+
+function xiOf(details, side) {
+  const lu = ((details.lineups || {})[side] || {}).starting_lineups || [];
+  return lu
+    .map((p) => {
+      const n = txt(p.player || p.player_name);
+      if (!n) return "";
+      const num = txt(p.player_number);
+      const rat = txt(p.rating);
+      return (num ? num + ". " : "") + n + (rat ? " (" + rat + ")" : "");
+    })
+    .filter(Boolean);
+}
+
+function winVerb(team) {
+  const t = String(team || "").trim();
+  if (/^منتخب|^نادي|^فريق/.test(t)) return "يفوز على";
+  if (/^(ريال|برشلونة|مانشستر|بايرن|أرسنال|ليفربول|باريس|تشيلسي|إنتر|ميلان|يوفنتوس|أتلتيكو|الهلال|النصر|الاتحاد|الأهلي|الزمالك|الترجي|الوداد|الرجاء)/i.test(t)) {
+    return "يفوز على";
+  }
+  return "تفوز على";
+}
+
+function makeTitle(m) {
+  const hs = Number(m.home_score);
+  const as = Number(m.away_score);
+  const score = (m.home_score ?? "0") + " - " + (m.away_score ?? "0");
+  const comp = m.league_name || "مباراة رسمية";
+  if (hs === as) return "تعادل " + m.home + " و" + m.away + " (" + score + ") في " + comp;
+  if (hs > as) return m.home + " " + winVerb(m.home) + " " + m.away + " (" + score + ") في " + comp;
+  return m.away + " " + winVerb(m.away) + " " + m.home + " (" + score + ") في " + comp;
+}
+
+function formatInline(s) {
+  return esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+}
+
+function mdToHtml(markdown) {
+  const lines = String(markdown || "").replace(/\r\n/g, "\n").split("\n");
+  const html = [];
+  let para = [];
+  function flush() {
+    if (!para.length) return;
+    const pText = para.join(" ").trim();
+    if (pText) {
+      html.push('<p style="margin:0 0 18px;line-height:2.05;color:#e2e8f0;font-size:16.5px;text-align:justify">' + formatInline(pText) + "</p>");
+    }
+    para = [];
+  }
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) {
+      flush();
+      continue;
+    }
+    if (line.indexOf("## ") === 0 || line.indexOf("### ") === 0) {
+      flush();
+      html.push(
+        '<h3 style="color:#e7aa20;font-size:19.5px;font-weight:800;margin:32px 0 14px;border-bottom:2px solid #233242;padding-bottom:8px;display:flex;align-items:center;gap:8px;line-height:1.5">' +
+          formatInline(line.replace(/^#{2,3}\s*/, "")) +
+          "</h3>"
+      );
+    } else if (/^[•\-*]\s/.test(line)) {
+      flush();
+      html.push(
+        '<div style="background:#0e1722;border-right:3px solid #38bdf8;border-radius:6px;padding:12px 14px;margin:0 0 12px;font-size:15px;line-height:1.8;color:#cbd5e1">' +
+          formatInline(line.replace(/^[•\-*]\s*/, "")) +
+          "</div>"
+      );
+    } else {
+      para.push(line);
+    }
+  }
+  flush();
+  return html.join("\n");
+}
+
+function analysisText(m, details, stats, events, potm) {
+  const home = m.home;
+  const away = m.away;
+  const hs = Number(m.home_score);
+  const as = Number(m.away_score);
+  const result = (m.home_score ?? "0") + " - " + (m.away_score ?? "0");
+  const comp = m.league_name || "مباراة رسمية";
+  const winner = hs > as ? home : as > hs ? away : "";
+  const loser = hs > as ? away : as > hs ? home : "";
+  const goals = events.filter((e) => e.type === "goal");
+  const subs = events.filter((e) => e.type === "sub");
+
+  let p1;
+  if (winner && goals.length) {
+    const gStr = goals.map((g) => g.player + (g.time ? " (د." + g.time + ")" : "") + (g.reason ? " [" + g.reason + "]" : "")).join("، ");
+    p1 =
+      "## 1. ♟️ القصة الرئيسية للمباراة\n\n" +
+      "فاز " + winner + " على " + loser + " بنتيجة (" + result + ") لحساب " + comp + ". الأهداف: " + gStr + ".";
+    if (stats.home_possession && stats.away_possession) {
+      p1 += " الاستحواذ " + stats.home_possession + " مقابل " + stats.away_possession + ".";
+    }
+    if (stats.home_xg && stats.away_xg) p1 += " xG " + stats.home_xg + " — " + stats.away_xg + ".";
+  } else if (winner) {
+    p1 = "## 1. ♟️ القصة الرئيسية للمباراة\n\nفاز " + winner + " على " + loser + " بنتيجة (" + result + ") لحساب " + comp + ".";
+  } else {
+    p1 = "## 1. ♟️ القصة الرئيسية للمباراة\n\nانتهت المباراة بالتعادل (" + result + ") بين " + home + " و" + away + " لحساب " + comp + ".";
+  }
+
+  const bullets = [];
+  for (const e of events) {
+    const t = e.time ? "د." + e.time + ": " : "";
+    if (e.type === "goal") {
+      bullets.push("• " + t + "هدف " + (e.player || "") + (e.assist ? " (صناعة: " + e.assist + ")" : "") + (e.reason ? " [" + e.reason + "]" : "") + " (" + (e.team || "") + ")");
+    } else if (e.type === "card" && e.card_type === "red") {
+      bullets.push("• " + t + "طرد " + (e.player || "") + " (" + (e.team || "") + ")");
+    } else if (e.type === "card") {
+      bullets.push("• " + t + "إنذار " + (e.player || "") + " (" + (e.team || "") + ")");
+    } else if (e.type === "sub") {
+      bullets.push("• " + t + "تبديل: دخول " + e.player_in + " بدلاً من " + e.player_out + " (" + (e.team || "") + ")");
+    } else if (e.type === "missed_penalty") {
+      bullets.push("• " + t + "ضربة جزاء ضائعة" + (e.player ? ": " + e.player : "") + (e.reason ? " [" + e.reason + "]" : ""));
+    } else if (e.type === "goal_cancelled") {
+      bullets.push("• " + t + "هدف ملغى" + (e.player ? ": " + e.player : ""));
+    } else if (e.type === "var") {
+      bullets.push("• " + t + "الفار: " + (e.reason || "مراجعة") + (e.player ? " (" + e.player + ")" : ""));
+    }
+  }
+  const p2 = "## 2. ⏱️ تسلسل الأحداث\n\n" + (bullets.length ? bullets.join("\n\n") : "• لم تُسجَّل أحداث مفصّلة في المصدر.");
+
+  const bits = [];
+  if (stats.home_possession && stats.away_possession) bits.push("الاستحواذ (" + stats.home_possession + " مقابل " + stats.away_possession + ")");
+  if (stats.home_xg && stats.away_xg) bits.push("الأهداف المتوقعة xG (" + stats.home_xg + " مقابل " + stats.away_xg + ")");
+  if (stats.home_shots_on_target && stats.away_shots_on_target) bits.push("التسديدات على المرمى (" + stats.home_shots_on_target + " مقابل " + stats.away_shots_on_target + ")");
+  if (stats.home_shots_total && stats.away_shots_total) bits.push("مجموع التسديدات (" + stats.home_shots_total + " مقابل " + stats.away_shots_total + ")");
+  if (stats.home_pass_acc && stats.away_pass_acc) bits.push("التمريرات الدقيقة (" + stats.home_pass_acc + " مقابل " + stats.away_pass_acc + ")");
+  if (stats.home_ppda && stats.away_ppda) bits.push("PPDA (" + stats.home_ppda + " مقابل " + stats.away_ppda + ")");
+  if (stats.home_ground_duels_won && stats.away_ground_duels_won) bits.push("الصراعات الأرضية (" + stats.home_ground_duels_won + " مقابل " + stats.away_ground_duels_won + ")");
+  if (stats.home_touches_in_box && stats.away_touches_in_box) bits.push("اللمسات في منطقة الخصم (" + stats.home_touches_in_box + " مقابل " + stats.away_touches_in_box + ")");
+  const p3 =
+    "## 3. 📊 ماذا تقول الأرقام\n\n" +
+    (bits.length ? bits.join(". ") + ". المصدر: مركز بيانات كوروفا لنفس المواجهة." : "الأرقام التفصيلية غير مكتملة في المصدر لهذه المواجهة.");
+
+  const p4p = [];
+  if (potm) p4p.push("• **" + potm + ":** رجل اللقاء حسب أرقام المواجهة.");
+  for (const g of goals) {
+    if (potm && potm.indexOf(g.player) >= 0) continue;
+    p4p.push("• **" + g.player + ":** صاحب هدف في د." + g.time + (g.reason ? " (" + g.reason + ")" : "") + " لصالح " + g.team + ".");
+  }
+  const p4 = "## 4. 🌟 تقييم أبرز اللاعبين\n\n" + (p4p.length ? p4p.join("\n\n") : "• أسماء بارزة غير مكتملة في المصدر.");
+
+  const p5 =
+    "## 5. 🔄 التبديلات\n\n" +
+    (subs.length
+      ? subs.map((s) => "• د." + (s.time || "?") + ": دخول " + s.player_in + " بدلاً من " + s.player_out + (s.team ? " (" + s.team + ")" : "")).join("\n\n")
+      : "• لم تُسجَّل تبديلات في أحداث المباراة.");
+
+  const p6 =
+    "## 6. 🔮 ماذا بعد؟\n\n" +
+    (winner
+      ? winner + " يخرج بنتيجة (" + result + ") في " + comp + ". الأرقام أعلاه من مركز بيانات كوروفا لنفس المواجهة."
+      : "التعادل (" + result + ") يترك الحسابات مفتوحة في " + comp + ".");
+
+  return [p1, p2, p3, p4, p5, p6].join("\n\n");
+}
+
+function buildHtml(m, details) {
+  const home = m.home;
+  const away = m.away;
+  const hs = String(m.home_score ?? "");
+  const as = String(m.away_score ?? "");
+  const comp = m.league_name || "";
+  const date = m.date || "";
+  const stats = parseStats(details.statistics || []);
+  const events = eventsOf(details, m);
+  const potm = potmName(details);
+  const hf = txt(details.home_formation || m.home_formation);
+  const af = txt(details.away_formation || m.away_formation);
+  const hXI = xiOf(details, "home_team");
+  const aXI = xiOf(details, "away_team");
+  const goals = events.filter((e) => e.type === "goal");
+  const venue = txt(details.stadium || m.stadium);
+  const referee = txt(details.referee || m.referee);
+  const matchId = m.id || m.event_key || details.id || "";
+
+  const goalsHtml = goals.length
+    ? '<div style="font-size:13.5px;color:#cbd5e1;margin-top:12px;line-height:1.6">' +
+      goals.map((g) => "⚽ " + esc(g.player) + (g.time ? " (" + esc(g.time) + "')" : "")).join(" • ") +
+      "</div>"
+    : "";
+
+  let meta = "<span>📅 " + esc(date) + "</span> | <span>🏆 " + esc(comp) + "</span>";
+  if (venue) meta += " | <span>🏟️ " + esc(venue) + "</span>";
+  if (referee) meta += " | <span>⚖️ " + esc(referee) + "</span>";
+
+  const statCells = [];
+  if (stats.home_possession) {
+    statCells.push('<div><span style="color:#94a3b8">📊 الاستحواذ:</span> <b style="color:#e7aa20">' + esc(stats.home_possession) + '</b> - <b style="color:#38bdf8">' + esc(stats.away_possession) + "</b></div>");
+  }
+  if (stats.home_xg) {
+    statCells.push('<div><span style="color:#94a3b8">🎯 الأهداف المتوقعة (xG):</span> <b style="color:#e7aa20">' + esc(stats.home_xg) + '</b> - <b style="color:#38bdf8">' + esc(stats.away_xg) + "</b></div>");
+  }
+  if (stats.home_ppda) {
+    statCells.push('<div><span style="color:#94a3b8">⚡ حدة الضغط (PPDA):</span> <b style="color:#e7aa20">' + esc(stats.home_ppda) + '</b> - <b style="color:#38bdf8">' + esc(stats.away_ppda) + "</b></div>");
+  }
+  if (stats.home_ground_duels_won) {
+    statCells.push('<div><span style="color:#94a3b8">⚔️ الصراعات الأرضية:</span> <b style="color:#e7aa20">' + esc(stats.home_ground_duels_won) + '</b> - <b style="color:#38bdf8">' + esc(stats.away_ground_duels_won) + "</b></div>");
+  }
+  if (stats.home_shots_on_target) {
+    statCells.push('<div><span style="color:#94a3b8">🎯 على المرمى:</span> <b style="color:#e7aa20">' + esc(stats.home_shots_on_target) + '</b> - <b style="color:#38bdf8">' + esc(stats.away_shots_on_target) + "</b></div>");
+  }
+
+  const xiHtml =
+    hXI.length || aXI.length
+      ? '<div style="margin:24px 0">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">' +
+        '<h4 style="margin:0;font-size:16.5px;color:#e7aa20;font-weight:800">📋 التشكيل والتمركز الأساسي لكلا الفريقين</h4>' +
+        '<span style="font-size:12.5px;color:#94a3b8">' +
+        esc(home) +
+        (hf ? " (" + esc(hf) + ")" : "") +
+        " ⚔️ " +
+        esc(away) +
+        (af ? " (" + esc(af) + ")" : "") +
+        "</span></div>" +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">' +
+        '<div style="background:#0e1722;border-radius:8px;padding:12px;font-size:13.5px;line-height:1.7;color:#cbd5e1"><b style="color:#e7aa20">' +
+        esc(home) +
+        "</b><br>" +
+        hXI.map(esc).join("<br>") +
+        "</div>" +
+        '<div style="background:#0e1722;border-radius:8px;padding:12px;font-size:13.5px;line-height:1.7;color:#cbd5e1"><b style="color:#38bdf8">' +
+        esc(away) +
+        "</b><br>" +
+        aXI.map(esc).join("<br>") +
+        "</div></div></div>"
+      : "";
+
+  const parts = [];
+  parts.push("<!-- korova-match:" + esc(String(matchId)) + " -->");
+  parts.push('<div class="ktn-news ktn-tactical-article" dir="rtl" style="font-size:16.5px;line-height:1.95;color:#e1e4e8;margin-top:14px">');
+  parts.push(
+    '<div style="background:linear-gradient(135deg, #131c26 0%, #1a2736 100%);border:1px solid #2b3d52;border-radius:12px;padding:20px;margin:0 0 24px;box-shadow:0 6px 20px rgba(0,0,0,0.3)">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2b3d52;padding-bottom:12px;margin-bottom:14px;flex-wrap:wrap;gap:8px">' +
+      '<span style="background:#e7aa20;color:#0b1118;font-weight:800;font-size:12px;padding:4px 10px;border-radius:6px;letter-spacing:0.5px">تحليل تكتيكي | KOROVA TACTICS</span>' +
+      '<span style="color:#94a3b8;font-size:13px">' +
+      meta +
+      "</span></div>" +
+      '<div style="text-align:center;margin:12px 0 16px">' +
+      '<div style="display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap">' +
+      '<div style="font-size:22px;font-weight:900;color:#f8fafc;display:flex;align-items:center;gap:10px"><span>' +
+      esc(home) +
+      '</span><span style="background:#e7aa20;color:#0b1118;font-size:22px;font-weight:900;padding:4px 14px;border-radius:8px;min-width:32px;text-align:center">' +
+      esc(hs) +
+      "</span></div>" +
+      '<span style="color:#64748b;font-size:20px;font-weight:900">-</span>' +
+      '<div style="font-size:22px;font-weight:900;color:#f8fafc;display:flex;align-items:center;gap:10px"><span style="background:#38bdf8;color:#0b1118;font-size:22px;font-weight:900;padding:4px 14px;border-radius:8px;min-width:32px;text-align:center">' +
+      esc(as) +
+      "</span><span>" +
+      esc(away) +
+      "</span></div></div>" +
+      goalsHtml +
+      "</div>" +
+      (statCells.length
+        ? '<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:12px;background:#0d1520;border-radius:8px;padding:12px;font-size:13px;border:1px solid #1f2e3f">' +
+          statCells.join("") +
+          "</div>"
+        : "") +
+      "</div>"
+  );
+  if (xiHtml) parts.push(xiHtml);
+  parts.push('<div class="ktn-tactical-body" style="margin-top:20px">' + mdToHtml(analysisText(m, details, stats, events, potm)) + "</div>");
+  parts.push(
+    '<div style="background:#0a1017;border:1px solid #1a2736;border-radius:12px;padding:18px;margin:32px 0 20px">' +
+      '<div style="font-weight:800;color:#38bdf8;font-size:15px;margin-bottom:12px;border-bottom:1px solid #1e293b;padding-bottom:6px">📌 قد يعجبك أيضاً في كوروفا سبور:</div>' +
+      '<div style="display:flex;flex-direction:column;gap:10px;font-size:13.5px">' +
+      '<div><a href="https://korovasa.blogspot.com/search/label/تحليل-تكتيكي" style="color:#f8fafc;text-decoration:none;font-weight:700">🏆 تصفح كافة التحليلات التكتيكية الحصرية للمباريات الكبرى</a></div>' +
+      '<div><a href="https://korovasa.blogspot.com/search/label/مقالات" style="color:#94a3b8;text-decoration:none">📰 قراءات فنية وتقارير استقصائية معمقة حول خطط المدربين</a></div>' +
+      "</div></div>"
+  );
+  parts.push(
+    '<div style="border-top:1px solid #233242;padding-top:14px;margin-top:28px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#94a3b8;flex-wrap:wrap;gap:8px">' +
+      "<span>✍️ حرره: <b>فريق التحليل التكتيكي</b> — موقع كوروفا سبور</span>" +
+      "<span>© 2026 KOROVA SPORT | جميع الحقوق محفوظة</span></div>"
+  );
+  parts.push("</div>");
+  return parts.join("\n");
+}
+
+async function main() {
+  console.log(APPLY ? "🔧 apply — نشر تحليل من الووركر" : "👀 preview — بلا نشر");
+  if (MATCH_ARG) {
+    const details = await detailsOf(MATCH_ARG);
+    if (!details) fail("ما لقيناش تفاصيل " + MATCH_ARG);
+    const m = {
+      id: details.id || MATCH_ARG,
+      home: details.home,
+      away: details.away,
+      home_score: details.home_score,
+      away_score: details.away_score,
+      league_name: details.league_name,
+      date: details.date,
+      status: details.status,
+    };
+    const subs = subsFromDetails(details, m);
+    const html = buildHtml(m, details);
+    const empty = /لا توجد بيانات.{0,80}تبديل/.test(html);
+    const hasSec = /🔄\s*التبديلات/.test(html);
+    console.log("🔬", makeTitle(m), "· تبديلات", subs.length, "· §5", hasSec, "· جملة فاضية", empty, "· html", html.length);
+    if (empty) fail("حاجز: جملة بيانات التبديلات الفاضية");
+    if (subs.length && !hasSec) fail("حاجز: التبديلات كاينة وما بانتش");
+    return;
+  }
+
+  const today = DATE_ARG || dayAlgiers(0);
+  const yesterday = DATE_ARG ? DATE_ARG : dayAlgiers(-1);
+  const dates = DATE_ARG ? [DATE_ARG] : [today, yesterday];
+  let matches = [];
+  for (const d of dates) {
+    const list = await matchesOn(d);
+    console.log("📅", d, list.length, "مباراة");
+    matches = matches.concat(list);
+  }
+
+  const existing = await listTactical();
+  const ntWindow = matches.some((m) => finished(m) && isNtMatch(m) && tier(m) <= 2);
+  const cand = matches
+    .filter(finished)
+    .filter(eligible)
+    .filter((m) => m.id || m.event_key)
+    .filter((m) => m.home_score != null && m.away_score != null)
+    .filter((m) => !alreadyPosted(m, existing))
+    .map((m) => ({ m, rank: rankOf(m, today, yesterday, ntWindow) }))
+    .filter((x) => x.rank > 0)
+    .sort((a, b) => b.rank - a.rank);
+
+  console.log("🎯 مؤهلة جديدة:", cand.length, ntWindow ? "(نافذة منتخبات)" : "(أندية)");
+  if (!cand.length) {
+    console.log("✅ ما كاش مباراة جديدة.");
+    console.log(JSON.stringify({ apply: APPLY, published: 0, candidates: 0 }));
+    return;
+  }
+
+  const tok = APPLY ? await token() : "";
+  let published = 0;
+  for (const item of cand) {
+    if (published >= MAX) break;
+    const m = item.m;
+    const id = m.id || m.event_key;
+    const details = await detailsOf(id);
+    if (!details) {
+      console.log("⏭️ بلا تفاصيل:", m.home, "–", m.away);
+      continue;
+    }
+    const subs = subsFromDetails(details, m);
+    const title = makeTitle(m);
+    console.log((APPLY ? "✍️ " : "📝 ") + title + (subs.length ? " · تبديلات " + subs.length : " · بلا تبديلات في المصدر") + " · rank " + item.rank);
+    if (!APPLY) {
+      published++;
+      continue;
+    }
+    const html = buildHtml(m, details);
+    if (/لا توجد بيانات.{0,80}تبديل/.test(html)) fail("حاجز: جملة بيانات التبديلات الفاضية ما خاصهاش تتنشر");
+    if (subs.length && !/🔄\s*التبديلات/.test(html)) fail("حاجز: التبديلات كاينة في المصدر وما بانتش في المقال");
+    const labels = ["أسرار-التكتيك", "تحليل-تكتيكي", "مقالات", "KOROVA أصلي", m.home, m.away, stripEmoji(m.league_name)].filter(Boolean);
+    const r = await api(tok, "/posts?isDraft=false", {
+      method: "POST",
+      body: JSON.stringify({ kind: "blogger#post", title, content: html, labels }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 429) {
+      console.log("🚫 429 — نوقفو.");
+      break;
+    }
+    if (!r.ok) {
+      console.log("⚠️ نشر فشل", r.status, JSON.stringify(j).slice(0, 160));
+      continue;
+    }
+    published++;
+    console.log("✅", j.url || j.id);
+    await sleep(500);
+  }
+  console.log(JSON.stringify({ apply: APPLY, published, candidates: cand.length }));
+}
+
+main().catch((e) => fail(String(e && e.message ? e.message : e)));
