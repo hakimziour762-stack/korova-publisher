@@ -492,15 +492,19 @@ function potmName(details) {
   return name;
 }
 
-function xiOf(details, side) {
+function xiPlayers(details, side) {
   const lu = ((details.lineups || {})[side] || {}).starting_lineups || [];
-  return lu
+  return lu.slice(0, 11).map((p) => ({
+    player: txt(p.player || p.player_name),
+    player_number: txt(p.player_number),
+    rating: txt(p.rating),
+  }));
+}
+function xiOf(details, side) {
+  return xiPlayers(details, side)
     .map((p) => {
-      const n = txt(p.player || p.player_name);
-      if (!n) return "";
-      const num = txt(p.player_number);
-      const rat = txt(p.rating);
-      return (num ? num + ". " : "") + n + (rat ? " (" + rat + ")" : "");
+      if (!p.player) return "";
+      return (p.player_number ? p.player_number + ". " : "") + p.player + (p.rating ? " (" + p.rating + ")" : "");
     })
     .filter(Boolean);
 }
@@ -527,6 +531,195 @@ function makeTitle(m) {
   return m.away + " " + winVerb(m.away) + " " + m.home + " (" + score + ") في " + comp;
 }
 
+function shortName(raw) {
+  const s = String(raw || "").trim();
+  if (s.length <= 12) return s;
+  const parts = s.split(/\s+/);
+  if (parts.length >= 2) {
+    const last = parts[parts.length - 1];
+    if (last.length <= 12) return parts[0].charAt(0) + ". " + last;
+  }
+  return s.slice(0, 11) + "..";
+}
+
+function formationCoords(formStr, isAway) {
+  let parts = String(formStr || "4-3-3")
+    .replace(/[^0-9\-]/g, "")
+    .split("-")
+    .map((n) => parseInt(n, 10))
+    .filter((n) => !isNaN(n) && n > 0);
+  const total = parts.reduce((a, b) => a + b, 0);
+  if (total !== 10) parts = [4, 3, 3];
+  const L = parts.length;
+  const coords = [];
+  if (!isAway) {
+    coords.push([65, 240]);
+    for (let i = 0; i < L; i++) {
+      const count = parts[i];
+      let xBase = 140;
+      if (L === 3) xBase = [140, 245, 355][i];
+      else if (L === 4) xBase = [140, 215, 295, 360][i];
+      else if (L === 5) xBase = [135, 190, 250, 310, 365][i];
+      else xBase = 140 + Math.round((i * (355 - 140)) / (L - 1));
+      let ys = [];
+      if (count === 1) ys = [240];
+      else if (count === 2) ys = i === L - 1 || i === 1 ? [185, 295] : [170, 310];
+      else if (count === 3) ys = [135, 240, 345];
+      else if (count === 4) ys = [100, 190, 290, 380];
+      else if (count === 5) ys = [90, 165, 240, 315, 390];
+      else for (let j = 0; j < count; j++) ys.push(100 + Math.round((j * 280) / Math.max(1, count - 1)));
+      for (const y of ys) coords.push([xBase, y]);
+    }
+  } else {
+    coords.push([745, 240]);
+    for (let i = 0; i < L; i++) {
+      const count = parts[i];
+      let xBase = 670;
+      if (L === 3) xBase = [670, 565, 455][i];
+      else if (L === 4) xBase = [670, 595, 515, 450][i];
+      else if (L === 5) xBase = [675, 620, 560, 500, 445][i];
+      else xBase = 670 - Math.round((i * (670 - 455)) / (L - 1));
+      let ys = [];
+      if (count === 1) ys = [240];
+      else if (count === 2) ys = i === L - 1 || i === 1 ? [185, 295] : [170, 310];
+      else if (count === 3) ys = [135, 240, 345];
+      else if (count === 4) ys = [100, 190, 290, 380];
+      else if (count === 5) ys = [90, 165, 240, 315, 390];
+      else for (let j = 0; j < count; j++) ys.push(100 + Math.round((j * 280) / Math.max(1, count - 1)));
+      for (const y of ys) coords.push([xBase, y]);
+    }
+  }
+  return coords;
+}
+
+function scorecardSvg(opts) {
+  const uid = "sc" + String(opts.id || "x").replace(/\W/g, "");
+  const home = esc(opts.home);
+  const away = esc(opts.away);
+  const hs = esc(String(opts.hs ?? "0"));
+  const as = esc(String(opts.as ?? "0"));
+  const comp = esc(opts.comp || "");
+  const potm = esc(opts.potm || home + " vs " + away);
+  let meta = "";
+  if (opts.venue) meta += "🏟️ " + esc(opts.venue);
+  if (opts.referee) meta += (meta ? " | " : "") + "⚖️ " + esc(opts.referee);
+  if (!meta) meta = "📅 " + esc(opts.date || "");
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="100%" height="auto" style="border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,0.6);margin-bottom:24px;display:block">' +
+    "<defs>" +
+    '<linearGradient id="' + uid + 'bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0a1017"/><stop offset="50%" stop-color="#111c29"/><stop offset="100%" stop-color="#06090e"/></linearGradient>' +
+    '<linearGradient id="' + uid + 'gold" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#e7aa20"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient>' +
+    "</defs>" +
+    '<rect width="1200" height="630" fill="url(#' + uid + 'bg)" rx="14"/>' +
+    '<rect x="50" y="30" width="1100" height="48" rx="8" fill="#152232" stroke="#22364c"/>' +
+    '<text x="600" y="60" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="900" fill="#f8fafc"><tspan fill="#e7aa20">KOROVA TACTICS</tspan> | 📊 تشريح تكتيكي شامل للمباراة | <tspan fill="#38bdf8">' +
+    comp +
+    "</tspan></text>" +
+    '<g transform="translate(60, 110)"><rect width="1080" height="260" rx="14" fill="#0d1722" stroke="#1c2d3f"/>' +
+    '<text x="860" y="95" text-anchor="middle" font-family="sans-serif" font-size="34" font-weight="900" fill="#f8fafc">' +
+    home +
+    "</text>" +
+    '<text x="860" y="125" text-anchor="middle" font-size="14" font-weight="700" fill="#e7aa20">الفريق المضيف</text>' +
+    '<rect x="670" y="145" width="130" height="75" rx="12" fill="#e7aa20"/><text x="735" y="200" text-anchor="middle" font-size="48" font-weight="900" fill="#0b1118">' +
+    hs +
+    "</text>" +
+    '<text x="540" y="195" text-anchor="middle" font-size="28" font-weight="900" fill="#64748b">FT</text>' +
+    '<rect x="280" y="145" width="130" height="75" rx="12" fill="#38bdf8"/><text x="345" y="200" text-anchor="middle" font-size="48" font-weight="900" fill="#0b1118">' +
+    as +
+    "</text>" +
+    '<text x="220" y="95" text-anchor="middle" font-size="34" font-weight="900" fill="#f8fafc">' +
+    away +
+    '</text><text x="220" y="125" text-anchor="middle" font-size="14" font-weight="700" fill="#38bdf8">الفريق الضيف</text></g>' +
+    '<g transform="translate(60, 395)"><rect width="1080" height="185" rx="12" fill="#0a121a" stroke="#182736"/>' +
+    '<rect x="50" y="25" width="980" height="42" rx="8" fill="#111c28"/><text x="540" y="52" text-anchor="middle" font-size="14" font-weight="800" fill="#f1f5f9">' +
+    meta +
+    "</text>" +
+    '<rect x="50" y="78" width="980" height="42" rx="8" fill="#0e1823"/><text x="540" y="105" text-anchor="middle" font-size="14" font-weight="800" fill="#38bdf8">🌟 رجل المباراة: 🔥 ' +
+    potm +
+    "</text>" +
+    '<rect x="140" y="130" width="800" height="38" rx="8" fill="#162332" stroke="#e7aa20"/><text x="540" y="155" text-anchor="middle" font-size="13" font-weight="900" fill="#e7aa20">📖 التقرير والتحليل التكتيكي المفصل لمجريات وأطوار اللقاء ⬇️</text></g>' +
+    '<rect x="0" y="622" width="1200" height="8" fill="url(#' +
+    uid +
+    'gold)"/></svg>'
+  );
+}
+
+function boardSvg(opts) {
+  const uid = "bd" + String(opts.id || "x").replace(/\W/g, "");
+  const home = opts.home || "";
+  const away = opts.away || "";
+  const hf = opts.hf || "4-3-3";
+  const af = opts.af || "4-2-3-1";
+  const hP = Array.isArray(opts.homePlayers) ? opts.homePlayers : [];
+  const aP = Array.isArray(opts.awayPlayers) ? opts.awayPlayers : [];
+  const hCoords = formationCoords(hf, false);
+  const aCoords = formationCoords(af, true);
+  function badge(x, y, p, awayTeam, index) {
+    p = p || {};
+    const name = shortName(p.player || (awayTeam ? "AWAY" : "HOME"));
+    const num = p.player_number || String(index + 1);
+    const rating = p.rating || "";
+    const fill = awayTeam ? "#0284c7" : "#d97706";
+    const border = awayTeam ? "#38bdf8" : "#fbbf24";
+    const rat = rating
+      ? '<g transform="translate(12,-12)"><rect x="-10" y="-8" width="22" height="14" rx="3" fill="#22c55e"/><text x="1" y="2" text-anchor="middle" font-size="8.5" font-weight="900" fill="#fff">' +
+        esc(rating) +
+        "</text></g>"
+      : "";
+    return (
+      '<g transform="translate(' +
+      x +
+      "," +
+      y +
+      ')"><circle cx="0" cy="0" r="16" fill="' +
+      fill +
+      '" stroke="' +
+      border +
+      '" stroke-width="2.5"/><text x="0" y="5" text-anchor="middle" font-size="11.5" font-weight="900" fill="#fff">' +
+      esc(num) +
+      "</text>" +
+      rat +
+      '<rect x="-46" y="19" width="92" height="18" rx="4" fill="#0b1118" fill-opacity="0.92"/><text x="0" y="32" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff">' +
+      esc(name) +
+      "</text></g>"
+    );
+  }
+  let players = "";
+  for (let i = 0; i < Math.min(11, hCoords.length); i++) players += badge(hCoords[i][0], hCoords[i][1], hP[i], false, i);
+  for (let i = 0; i < Math.min(11, aCoords.length); i++) players += badge(aCoords[i][0], aCoords[i][1], aP[i], true, i);
+  const pitch =
+    '<rect x="60" y="45" width="690" height="390" fill="none" stroke="#fff" stroke-width="2" stroke-opacity="0.45"/>' +
+    '<line x1="405" y1="45" x2="405" y2="435" stroke="#fff" stroke-width="2" stroke-opacity="0.45"/>' +
+    '<circle cx="405" cy="240" r="55" fill="none" stroke="#fff" stroke-width="2" stroke-opacity="0.45"/>';
+  const header =
+    '<rect x="0" y="0" width="810" height="42" fill="#070c12"/>' +
+    '<text x="25" y="26" font-size="13" font-weight="900" fill="#e7aa20">KOROVA TACTICS</text>' +
+    '<text x="360" y="27" text-anchor="end" font-size="14.5" font-weight="900" fill="#fbbf24">' +
+    esc(home) +
+    " (" +
+    esc(hf) +
+    ")</text>" +
+    '<text x="405" y="27" text-anchor="middle" font-size="14.5" fill="#94a3b8">⚔️</text>' +
+    '<text x="450" y="27" text-anchor="start" font-size="14.5" font-weight="900" fill="#38bdf8">(' +
+    esc(af) +
+    ") " +
+    esc(away) +
+    "</text>";
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 810 475" width="100%" height="auto" style="border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.5);margin:20px 0 24px;display:block">' +
+    "<defs><linearGradient id=\"" +
+    uid +
+    'bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0b1e15"/><stop offset="100%" stop-color="#081810"/></linearGradient></defs>' +
+    '<rect x="0" y="0" width="810" height="475" rx="12" fill="url(#' +
+    uid +
+    'bg)"/>' +
+    pitch +
+    header +
+    players +
+    "</svg>"
+  );
+}
+
 function formatInline(s) {
   return esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 }
@@ -539,7 +732,7 @@ function mdToHtml(markdown) {
     if (!para.length) return;
     const pText = para.join(" ").trim();
     if (pText) {
-      html.push('<p style="margin:0 0 18px;line-height:2.05;color:#e2e8f0;font-size:16.5px;text-align:justify">' + formatInline(pText) + "</p>");
+      html.push('<p style="margin:0 0 18px;line-height:2.05;color:#e2e8f0 !important;font-size:16.5px;text-align:justify">' + formatInline(pText) + "</p>");
     }
     para = [];
   }
@@ -552,14 +745,14 @@ function mdToHtml(markdown) {
     if (line.indexOf("## ") === 0 || line.indexOf("### ") === 0) {
       flush();
       html.push(
-        '<h3 style="color:#e7aa20;font-size:19.5px;font-weight:800;margin:32px 0 14px;border-bottom:2px solid #233242;padding-bottom:8px;display:flex;align-items:center;gap:8px;line-height:1.5">' +
+        '<h3 style="color:#e7aa20 !important;font-size:19.5px;font-weight:800;margin:32px 0 14px;border-bottom:2px solid #233242;padding-bottom:8px;display:flex;align-items:center;gap:8px;line-height:1.5">' +
           formatInline(line.replace(/^#{2,3}\s*/, "")) +
           "</h3>"
       );
     } else if (/^[•\-*]\s/.test(line)) {
       flush();
       html.push(
-        '<div style="background:#0e1722;border-right:3px solid #38bdf8;border-radius:6px;padding:12px 14px;margin:0 0 12px;font-size:15px;line-height:1.8;color:#cbd5e1">' +
+        '<div style="background:#0e1722;border-right:3px solid #38bdf8;border-radius:6px;padding:12px 14px;margin:0 0 12px;font-size:15px;line-height:1.8;color:#cbd5e1 !important">' +
           formatInline(line.replace(/^[•\-*]\s*/, "")) +
           "</div>"
       );
@@ -670,6 +863,8 @@ function buildHtml(m, details) {
   const potm = potmName(details);
   const hf = txt(details.home_formation || m.home_formation);
   const af = txt(details.away_formation || m.away_formation);
+  const hPlayers = xiPlayers(details, "home_team");
+  const aPlayers = xiPlayers(details, "away_team");
   const hXI = xiOf(details, "home_team");
   const aXI = xiOf(details, "away_team");
   const goals = events.filter((e) => e.type === "goal");
@@ -699,34 +894,41 @@ function buildHtml(m, details) {
     );
   });
 
-  const xiHtml =
-    hXI.length || aXI.length
+  const pitchHtml =
+    hPlayers.length || aPlayers.length
       ? '<div style="margin:24px 0">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">' +
-        '<h4 style="margin:0;font-size:16.5px;color:#e7aa20;font-weight:800">📋 التشكيل والتمركز الأساسي لكلا الفريقين</h4>' +
-        '<span style="font-size:12.5px;color:#94a3b8">' +
-        esc(home) +
-        (hf ? " (" + esc(hf) + ")" : "") +
-        " ⚔️ " +
-        esc(away) +
-        (af ? " (" + esc(af) + ")" : "") +
-        "</span></div>" +
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">' +
-        '<div style="background:#0e1722;border-radius:8px;padding:12px;font-size:13.5px;line-height:1.7;color:#cbd5e1"><b style="color:#e7aa20">' +
-        esc(home) +
-        "</b><br>" +
-        hXI.map(esc).join("<br>") +
-        "</div>" +
-        '<div style="background:#0e1722;border-radius:8px;padding:12px;font-size:13.5px;line-height:1.7;color:#cbd5e1"><b style="color:#38bdf8">' +
-        esc(away) +
-        "</b><br>" +
-        aXI.map(esc).join("<br>") +
-        "</div></div></div>"
+        '<h4 style="margin:0 0 10px;font-size:16.5px;color:#e7aa20 !important;font-weight:800">📋 التشكيل والتمركز الأساسي لكلا الفريقين</h4>' +
+        boardSvg({
+          id: matchId,
+          home,
+          away,
+          hf: hf || "4-3-3",
+          af: af || "4-2-3-1",
+          homePlayers: hPlayers,
+          awayPlayers: aPlayers,
+        }) +
+        "</div>"
       : "";
 
   const parts = [];
   parts.push("<!-- korova-match:" + esc(String(matchId)) + " -->");
-  parts.push('<div class="ktn-news ktn-tactical-article" dir="rtl" style="font-size:16.5px;line-height:1.95;color:#e1e4e8;margin-top:14px">');
+  parts.push('<div class="ktn-news ktn-tactical-article" dir="rtl" style="font-size:16.5px;line-height:1.95;color:#e1e4e8 !important;margin-top:14px">');
+  parts.push(
+    '<div style="margin:0 0 20px;max-width:100%;overflow-x:auto">' +
+      scorecardSvg({
+        id: matchId,
+        home,
+        away,
+        hs,
+        as,
+        comp,
+        date,
+        venue,
+        referee,
+        potm,
+      }) +
+      "</div>"
+  );
   parts.push(
     '<div style="background:linear-gradient(135deg, #131c26 0%, #1a2736 100%);border:1px solid #2b3d52;border-radius:12px;padding:20px;margin:0 0 24px;box-shadow:0 6px 20px rgba(0,0,0,0.3)">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2b3d52;padding-bottom:12px;margin-bottom:14px;flex-wrap:wrap;gap:8px">' +
@@ -756,8 +958,8 @@ function buildHtml(m, details) {
         : "") +
       "</div>"
   );
-  if (xiHtml) parts.push(xiHtml);
-  parts.push('<div class="ktn-tactical-body" style="margin-top:20px">' + mdToHtml(analysisText(m, details, stats, events, potm, rows)) + "</div>");
+  if (pitchHtml) parts.push(pitchHtml);
+  parts.push('<div class="ktn-tactical-body" style="margin-top:20px;color:#e2e8f0 !important">' + mdToHtml(analysisText(m, details, stats, events, potm, rows)) + "</div>");
   parts.push(
     '<div style="background:#0a1017;border:1px solid #1a2736;border-radius:12px;padding:18px;margin:32px 0 20px">' +
       '<div style="font-weight:800;color:#38bdf8;font-size:15px;margin-bottom:12px;border-bottom:1px solid #1e293b;padding-bottom:6px">📌 قد يعجبك أيضاً في كوروفا سبور:</div>' +
@@ -808,6 +1010,10 @@ async function main() {
       rows.length,
       "· في المقال",
       inHtml,
+      "· svg",
+      (html.match(/<svg/g) || []).length,
+      "· قصة",
+      /القصة الرئيسية/.test(html),
       "· §5",
       hasSec,
       "· جملة فاضية",
