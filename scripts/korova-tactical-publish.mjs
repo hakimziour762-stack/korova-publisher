@@ -337,7 +337,10 @@ function parseStats(raw) {
     } else if (/تسديدات على المرمى|shots on target/i.test(both)) {
       res.home_shots_on_target = h;
       res.away_shots_on_target = a;
-    } else if (/الأهداف المتوقعة|expected goals|\bxg\b/i.test(both)) {
+    } else if (
+      /الأهداف المتوقّعة|الأهداف المتوقعة|expected goals/i.test(both) &&
+      !/لعب مفتوح|كرات ثابتة|بلا ركلات|على المرمى|open play|set.?piece|npxg|on target/i.test(both)
+    ) {
       res.home_xg = h;
       res.away_xg = a;
     } else if (/فرص محقّقة|فرص محققة|big chances/i.test(both) && !/ضائعة|missed/i.test(both)) {
@@ -510,6 +513,9 @@ function winVerb(team) {
   }
   return "تفوز على";
 }
+function winPast(team) {
+  return winVerb(team) === "تفوز على" ? "فازت" : "فاز";
+}
 
 function makeTitle(m) {
   const hs = Number(m.home_score);
@@ -582,13 +588,13 @@ function analysisText(m, details, stats, events, potm, rows) {
     const gStr = goals.map((g) => g.player + (g.time ? " (د." + g.time + ")" : "") + (g.reason ? " [" + g.reason + "]" : "")).join("، ");
     p1 =
       "## 1. ♟️ القصة الرئيسية للمباراة\n\n" +
-      "فاز " + winner + " على " + loser + " بنتيجة (" + result + ") لحساب " + comp + ". الأهداف: " + gStr + ".";
+      winPast(winner) + " " + winner + " على " + loser + " بنتيجة (" + result + ") لحساب " + comp + ". الأهداف: " + gStr + ".";
     if (stats.home_possession && stats.away_possession) {
       p1 += " الاستحواذ " + stats.home_possession + " مقابل " + stats.away_possession + ".";
     }
     if (stats.home_xg && stats.away_xg) p1 += " xG " + stats.home_xg + " — " + stats.away_xg + ".";
   } else if (winner) {
-    p1 = "## 1. ♟️ القصة الرئيسية للمباراة\n\nفاز " + winner + " على " + loser + " بنتيجة (" + result + ") لحساب " + comp + ".";
+    p1 = "## 1. ♟️ القصة الرئيسية للمباراة\n\n" + winPast(winner) + " " + winner + " على " + loser + " بنتيجة (" + result + ") لحساب " + comp + ".";
   } else {
     p1 = "## 1. ♟️ القصة الرئيسية للمباراة\n\nانتهت المباراة بالتعادل (" + result + ") بين " + home + " و" + away + " لحساب " + comp + ".";
   }
@@ -597,7 +603,11 @@ function analysisText(m, details, stats, events, potm, rows) {
   for (const e of events) {
     const t = e.time ? "د." + e.time + ": " : "";
     if (e.type === "goal") {
-      bullets.push("• " + t + "هدف " + (e.player || "") + (e.assist ? " (صناعة: " + e.assist + ")" : "") + (e.reason ? " [" + e.reason + "]" : "") + " (" + (e.team || "") + ")");
+      if (e.reason === "هدف عكسي") {
+        bullets.push("• " + t + "هدف عكسي من " + (e.player || "") + (e.team ? " (لصالح " + e.team + ")" : ""));
+      } else {
+        bullets.push("• " + t + "هدف " + (e.player || "") + (e.assist ? " (صناعة: " + e.assist + ")" : "") + (e.reason ? " [" + e.reason + "]" : "") + " (" + (e.team || "") + ")");
+      }
     } else if (e.type === "card" && e.card_type === "red") {
       bullets.push("• " + t + "طرد " + (e.player || "") + " (" + (e.team || "") + ")");
     } else if (e.type === "card") {
@@ -623,6 +633,10 @@ function analysisText(m, details, stats, events, potm, rows) {
   if (potm) p4p.push("• **" + potm + ":** رجل اللقاء حسب أرقام المواجهة.");
   for (const g of goals) {
     if (potm && potm.indexOf(g.player) >= 0) continue;
+    if (g.reason === "هدف عكسي") {
+      p4p.push("• **" + g.player + ":** هدف عكسي في د." + g.time + ".");
+      continue;
+    }
     p4p.push("• **" + g.player + ":** صاحب هدف في د." + g.time + (g.reason ? " (" + g.reason + ")" : "") + " لصالح " + g.team + ".");
   }
   const p4 = "## 4. 🌟 تقييم أبرز اللاعبين\n\n" + (p4p.length ? p4p.join("\n\n") : "• أسماء بارزة غير مكتملة في المصدر.");
