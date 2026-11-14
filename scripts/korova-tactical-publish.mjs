@@ -531,6 +531,30 @@ function makeTitle(m) {
   return m.away + " " + winVerb(m.away) + " " + m.home + " (" + score + ") في " + comp;
 }
 
+const SLUG_NAMES = [
+  ["ألمانيا", "germany"], ["صربيا", "serbia"], ["هولندا", "netherlands"], ["اليونان", "greece"],
+  ["المغرب", "morocco"], ["مصر", "egypt"], ["تونس", "tunisia"], ["ليبيا", "libya"],
+  ["الجزائر", "algeria"], ["إسبانيا", "spain"], ["إيطاليا", "italy"], ["فرنسا", "france"],
+  ["بلجيكا", "belgium"], ["تركيا", "turkey"], ["التشيك", "czech"], ["إنجلترا", "england"],
+  ["كرواتيا", "croatia"], ["دوري الأمم", "nations-league"], ["تصفيات", "qualifiers"],
+  ["أمم أفريقيا", "afcon"], ["أمم إفريقيا", "afcon"], ["أبطال أوروبا", "ucl"],
+];
+function slugFromTitle(title) {
+  let t = String(title || "").replace(/^كوروفا[:\s]*/i, "").trim();
+  const hits = [];
+  const used = new Set();
+  for (const [ar, en] of SLUG_NAMES) {
+    if (t.includes(ar) && !used.has(en)) {
+      hits.push(en);
+      used.add(en);
+      t = t.split(ar).join(" ");
+    }
+  }
+  let slug = hits.slice(0, 5).join("-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 70);
+  if (!slug || slug.length < 4) slug = "tactics-match";
+  return slug;
+}
+
 function shortName(raw) {
   const s = String(raw || "").trim();
   if (s.length <= 12) return s;
@@ -1075,9 +1099,10 @@ async function main() {
     if (/لا توجد بيانات.{0,80}تبديل/.test(html)) fail("حاجز: جملة بيانات التبديلات الفاضية ما خاصهاش تتنشر");
     if (subs.length && !/🔄\s*التبديلات/.test(html)) fail("حاجز: التبديلات كاينة في المصدر وما بانتش في المقال");
     const labels = ["أسرار-التكتيك", "تحليل-تكتيكي", "مقالات", "KOROVA أصلي", m.home, m.away, stripEmoji(m.league_name)].filter(Boolean);
+    const slug = slugFromTitle(title);
     const r = await api(tok, "/posts?isDraft=false", {
       method: "POST",
-      body: JSON.stringify({ kind: "blogger#post", title, content: html, labels }),
+      body: JSON.stringify({ kind: "blogger#post", title: slug, content: html, labels }),
     });
     const j = await r.json().catch(() => ({}));
     if (r.status === 429) {
@@ -1088,8 +1113,19 @@ async function main() {
       console.log("⚠️ نشر فشل", r.status, JSON.stringify(j).slice(0, 160));
       continue;
     }
+    if (j.id) {
+      const patched = await api(tok, "/posts/" + encodeURIComponent(j.id), {
+        method: "PATCH",
+        body: JSON.stringify({ title }),
+      });
+      if (patched.status === 429) {
+        console.log("🚫 429 بعد النشر — نوقفو. الرابط:", j.url || slug);
+        published++;
+        break;
+      }
+    }
     published++;
-    console.log("✅", j.url || j.id);
+    console.log("✅", slug, j.url || j.id);
     await sleep(500);
   }
   console.log(JSON.stringify({ apply: APPLY, published, candidates: cand.length }));
