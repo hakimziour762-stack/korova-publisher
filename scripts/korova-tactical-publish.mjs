@@ -358,6 +358,20 @@ function parseStats(raw) {
     } else if (/لمسات في منطقة|touches in opposition/i.test(both)) {
       res.home_touches_in_box = h;
       res.away_touches_in_box = a;
+    } else if (/فرص ضائعة|big chances missed/i.test(both)) {
+      res.home_big_missed = h;
+      res.away_big_missed = a;
+    } else if (/تصدّيات الحارس|تصديات الحارس|keeper saves/i.test(both)) {
+      res.home_saves = h;
+      res.away_saves = a;
+    } else if (/^الركنيات$|corners/i.test(both) && !/corner flag/.test(te)) {
+      if (!res.home_corners) {
+        res.home_corners = h;
+        res.away_corners = a;
+      }
+    } else if (/عارضة|قائم|woodwork/i.test(both)) {
+      res.home_woodwork = h;
+      res.away_woodwork = a;
     }
   }
   return res;
@@ -467,9 +481,11 @@ function eventsOf(details, match) {
       .replace(/red\s*card\s*cancelled/gi, "إلغاء بطاقة حمراء")
       .replace(/goal\s*cancelled/gi, "هدف ملغى");
     const blob = (reason + " " + String(v.kind || "")).toLowerCase();
-    const missed = v.kind === "missed_pen" || /missed|ضايع|ضائعة/.test(blob);
+    const missed = v.kind === "missed_pen" || /missed.?pen|ضايع|ضائعة/.test(blob);
+    const cardCancel = /بطاقة|كارد|card/.test(blob) && /cancel|ملغ|إلغاء|كانسيل/.test(blob);
+    const goalCancel = !cardCancel && (/هدف\s*ملغ|goal\s*cancel/i.test(blob) || (/cancel|ملغ|إلغاء/.test(blob) && /هدف|goal/.test(blob)));
     out.push({
-      type: missed ? "missed_penalty" : /cancel|ملغ|إلغاء/.test(blob) ? "goal_cancelled" : "var",
+      type: missed ? "missed_penalty" : goalCancel ? "goal_cancelled" : "var",
       time: txt(v.time),
       player: txt(v.home_scorer || v.away_scorer),
       team: v.home_scorer ? home : v.away_scorer ? away : "",
@@ -507,6 +523,36 @@ function xiOf(details, side) {
       return (p.player_number ? p.player_number + ". " : "") + p.player + (p.rating ? " (" + p.rating + ")" : "");
     })
     .filter(Boolean);
+}
+function squadPlayers(details, side) {
+  const lu = (details.lineups || {})[side] || {};
+  const start = lu.starting_lineups || [];
+  const bench = lu.substitutes || [];
+  const map = (arr, benchFlag) =>
+    arr
+      .map((p) => ({
+        player: txt(p.player || p.player_name),
+        rating: txt(p.rating),
+        bench: benchFlag,
+      }))
+      .filter((p) => p.player);
+  return map(start, false).concat(map(bench, true));
+}
+function tv(team, masc, femv) {
+  return winVerb(team) === "تفوز على" ? femv : masc;
+}
+function teamHas(ev, team) {
+  return !!(ev && team && ev.team && String(ev.team).indexOf(team) >= 0);
+}
+function samePlayer(a, b) {
+  const x = String(a || "")
+    .replace(/\s*\(تقييم.*$/, "")
+    .trim();
+  const y = String(b || "")
+    .replace(/\s*\(تقييم.*$/, "")
+    .trim();
+  if (!x || !y) return false;
+  return x === y || x.indexOf(y) >= 0 || y.indexOf(x) >= 0;
 }
 
 function winVerb(team) {
@@ -796,9 +842,14 @@ function countGoals(goals, who) {
   return goals.filter((g) => g.reason !== "هدف عكسي" && g.team && who && g.team.indexOf(who) >= 0).length;
 }
 function hatLabel(n) {
+  if (n >= 4) return "سوبر هاتريك";
   if (n >= 3) return "هاتريك";
   if (n === 2) return "ثنائية";
   return "";
+}
+function listedHas(listed, name) {
+  for (const x of listed) if (samePlayer(x, name)) return true;
+  return false;
 }
 
 function analysisText(m, details, stats, events, potm, rows) {
@@ -811,17 +862,24 @@ function analysisText(m, details, stats, events, potm, rows) {
   const winner = hs > as ? home : as > hs ? away : "";
   const loser = hs > as ? away : as > hs ? home : "";
   const margin = Math.abs(hs - as);
+  const totalGoals = (Number.isFinite(hs) ? hs : 0) + (Number.isFinite(as) ? as : 0);
+  const awayWin = !!(winner && winner === away);
   const goals = events.filter((e) => e.type === "goal");
   const subs = events.filter((e) => e.type === "sub");
   const reds = events.filter((e) => e.type === "card" && e.card_type === "red");
   const yellows = events.filter((e) => e.type === "card" && e.card_type !== "red");
   const ownGoals = goals.filter((g) => g.reason === "هدف عكسي");
   const pens = goals.filter((g) => g.reason === "ضربة جزاء");
+  const missedPens = events.filter((e) => e.type === "missed_penalty");
+  const cancelled = events.filter((e) => e.type === "goal_cancelled");
+  const vars = events.filter((e) => e.type === "var");
+  const injSubs = subs.filter((s) => s.reason && /إصاب/.test(s.reason));
   const hf = txt(details.home_formation);
   const af = txt(details.away_formation);
   const first = goals[0];
   const last = goals[goals.length - 1];
-  const firstByLoser = !!(winner && first && first.reason !== "هدف عكسي" && first.team && first.team.indexOf(loser) >= 0);
+  const lastMin = last ? parseTime(last.time) : 0;
+  const firstByLoser = !!(winner && first && first.reason !== "هدف عكسي" && teamHas(first, loser));
   const firstOwnForWinner = !!(winner && first && first.reason === "هدف عكسي");
   const hPoss = numStat(stats.home_possession);
   const aPoss = numStat(stats.away_possession);
@@ -833,59 +891,477 @@ function analysisText(m, details, stats, events, potm, rows) {
   const loseXg = winner === home ? aXg : winner === away ? hXg : null;
   const hSot = stats.home_shots_on_target;
   const aSot = stats.away_shots_on_target;
+  const hSav = numStat(stats.home_saves);
+  const aSav = numStat(stats.away_saves);
+  const hMiss = numStat(stats.home_big_missed);
+  const aMiss = numStat(stats.away_big_missed);
+  const hWood = numStat(stats.home_woodwork);
+  const aWood = numStat(stats.away_woodwork);
+  const aet = details.aet === true || details.aet === "true";
+  const penShoot = txt(details.penalty_score || details.penalty_result);
+  const cleanSheet = !!(winner && ((winner === home && as === 0) || (winner === away && hs === 0)));
+  const bothScored = hs > 0 && as > 0;
+  const possSteal = winPoss != null && losePoss != null && winPoss + 8 < losePoss;
+  const xgSteal = winXg != null && loseXg != null && winXg + 0.5 < loseXg;
+  const possDom = winPoss != null && losePoss != null && winPoss >= losePoss + 15;
+  const late = !!(winner && last && lastMin >= 80 && lastMin < 90 && margin <= 1);
+  const stoppage = !!(winner && last && lastMin >= 90 && margin <= 1);
+  const redWinner = reds.some((r) => teamHas(r, winner));
+  const redLoser = reds.some((r) => teamHas(r, loser));
+  const fhGoals = goals.filter((g) => parseTime(g.time) > 0 && parseTime(g.time) <= 45);
+  const shGoals = goals.filter((g) => parseTime(g.time) > 45);
+  const isFriendly = /ودية/.test(comp);
+  const isAFCON = /أمم أفريقيا|أمم إفريقيا/.test(comp);
+  const isNL = /دوري الأمم/.test(comp);
+  const isUCL = /أبطال أوروبا|دوري أبطال/.test(comp);
+  const isQual = /تصفيات/.test(comp);
+  const isCup = /كأس/.test(comp) && !isAFCON;
 
+  const scored = {};
+  for (const g of goals) {
+    if (!g.player || g.reason === "هدف عكسي") continue;
+    if (!scored[g.player]) scored[g.player] = { n: 0, times: [], team: g.team, pens: 0 };
+    scored[g.player].n++;
+    if (g.time) scored[g.player].times.push(g.time);
+    if (g.reason === "ضربة جزاء") scored[g.player].pens++;
+  }
+  const assistBag = {};
+  for (const g of goals) {
+    if (!g.assist) continue;
+    if (!assistBag[g.assist]) assistBag[g.assist] = { n: 0, times: [] };
+    assistBag[g.assist].n++;
+    if (g.time) assistBag[g.assist].times.push(g.time);
+  }
+  let hatName = "";
+  let hatN = 0;
+  for (const [name, bag] of Object.entries(scored)) {
+    if (bag.n >= 3 && bag.n > hatN) {
+      hatName = name;
+      hatN = bag.n;
+    }
+  }
+  const subIn = new Set(subs.map((s) => s.player_in).filter(Boolean));
+  const yellowSet = new Set(yellows.map((y) => y.player).filter(Boolean));
   const gStr = goals
     .map((g) => g.player + (g.time ? " (د." + g.time + ")" : "") + (g.reason ? " [" + g.reason + "]" : ""))
     .join("، ");
 
+  const said = { goals: false, poss: false, xg: false, red: false, pen: false, late: false, own: false, hat: false, away: false };
+  let lead = "";
   let story = "";
-  if (!winner) {
-    story = "انتهت المباراة بالتعادل (" + result + ") بين " + home + " و" + away + " لحساب " + comp + ".";
-    if (goals.length) story += " الأهداف: " + gStr + ".";
-    else story += " المباراة انتهت دون أهداف.";
-    if (hPoss != null && aPoss != null && Math.abs(hPoss - aPoss) >= 15) {
-      story += " الاستحواذ كان لصالح " + (hPoss > aPoss ? home : away) + " (" + stats.home_possession + " مقابل " + stats.away_possession + ") دون أن يحسم اللقاء.";
+
+  if (penShoot) {
+    lead = "penshoot";
+    story =
+      "حُسمت المواجهة بركلات الترجيح (" +
+      penShoot +
+      ") بين " +
+      home +
+      " و" +
+      away +
+      " لحساب " +
+      comp +
+      " بعد " +
+      (aet ? "الوقت الأصلي والشوط الإضافي" : "الوقت الأصلي") +
+      " (" +
+      result +
+      ").";
+  } else if (aet && winner) {
+    lead = "aet";
+    story = winPast(winner) + " " + winner + " على " + loser + " بعد الشوط الإضافي بنتيجة (" + result + ") لحساب " + comp + ".";
+    if (gStr) {
+      story += " الأهداف: " + gStr + ".";
+      said.goals = true;
     }
-  } else if (margin >= 4) {
-    story =
-      winPast(winner) + " " + winner + " على " + loser + " بفارق واضح (" + result + ") لحساب " + comp +
-      (first && first.time ? "، وبدأ الحسم مبكراً من د." + first.time : "") + ".";
-    if (gStr) story += " سجل: " + gStr + ".";
+  } else if (!winner && totalGoals === 0) {
+    lead = "draw0";
+    story = "انتهت المباراة بدون أهداف بين " + home + " و" + away + " لحساب " + comp + ".";
+    said.goals = true;
+    if (hXg != null && aXg != null && hXg + aXg >= 1.5) {
+      story += " الفرص كانت موجودة (xG " + stats.home_xg + " — " + stats.away_xg + ") لكن الشباك بقيت نظيفة.";
+      said.xg = true;
+    } else {
+      story += " الدفاعان أغلقا المنطقة ولم يُسجَّل أي هدف.";
+    }
+  } else if (!winner && totalGoals >= 4) {
+    lead = "drawHigh";
+    story = "تعادل إيجابي غزير بين " + home + " و" + away + " بنتيجة (" + result + ") لحساب " + comp + ".";
+    if (gStr) {
+      story += " الأهداف: " + gStr + ".";
+      said.goals = true;
+    }
+  } else if (!winner && totalGoals === 2) {
+    lead = "draw11";
+    story = "تعادل " + home + " و" + away + " (" + result + ") لحساب " + comp + " في مواجهة متكافئة.";
+    if (gStr) {
+      story += " الأهداف: " + gStr + ".";
+      said.goals = true;
+    }
+  } else if (!winner) {
+    lead = "draw";
+    story = "انتهت المباراة بالتعادل (" + result + ") بين " + home + " و" + away + " لحساب " + comp + ".";
+    if (gStr) {
+      story += " الأهداف: " + gStr + ".";
+      said.goals = true;
+    }
   } else if (firstByLoser) {
+    lead = "comeback";
     story =
-      winPast(winner) + " " + winner + " على " + loser + " بنتيجة (" + result + ") لحساب " + comp +
-      " بعد أن تقدّم " + loser + " أولاً بهدف " + first.player + (first.time ? " في د." + first.time : "") +
-      "، ثم قلب " + winner + " النتيجة.";
-    if (gStr) story += " الأهداف: " + gStr + ".";
+      winPast(winner) +
+      " " +
+      winner +
+      " على " +
+      loser +
+      " بنتيجة (" +
+      result +
+      ") لحساب " +
+      comp +
+      " بعد أن تقدّم " +
+      loser +
+      " أولاً بهدف " +
+      first.player +
+      (first.time ? " في د." + first.time : "") +
+      "، ثم قلب " +
+      winner +
+      " النتيجة.";
+    if (gStr) {
+      story += " الأهداف: " + gStr + ".";
+      said.goals = true;
+    }
   } else if (firstOwnForWinner) {
+    lead = "own";
     story =
-      winPast(winner) + " " + winner + " على " + loser + " بنتيجة (" + result + ") لحساب " + comp +
-      ". المباراة انفتحت بهدف عكسي من " + first.player + (first.time ? " في د." + first.time : "") + ".";
-    if (goals.length > 1) story += " بقية الأهداف: " + goals.slice(1).map((g) => g.player + (g.time ? " (د." + g.time + ")" : "")).join("، ") + ".";
+      winPast(winner) +
+      " " +
+      winner +
+      " على " +
+      loser +
+      " بنتيجة (" +
+      result +
+      ") لحساب " +
+      comp +
+      ". المباراة انفتحت بهدف عكسي من " +
+      first.player +
+      (first.time ? " في د." + first.time : "") +
+      ".";
+    said.own = true;
+    if (goals.length > 1) {
+      story +=
+        " بقية الأهداف: " +
+        goals
+          .slice(1)
+          .map((g) => g.player + (g.time ? " (د." + g.time + ")" : ""))
+          .join("، ") +
+        ".";
+      said.goals = true;
+    }
+  } else if (stoppage) {
+    lead = "stoppage";
+    story =
+      "خطف " +
+      winner +
+      " الثلاث نقاط في الوقت بدل الضائع: هدف " +
+      last.player +
+      " في د." +
+      last.time +
+      " حسم المواجهة (" +
+      result +
+      ") أمام " +
+      loser +
+      " لحساب " +
+      comp +
+      ".";
+    said.late = true;
+  } else if (late) {
+    lead = "late";
+    story =
+      "حُسمت المواجهة متأخراً: " +
+      winPast(winner) +
+      " " +
+      winner +
+      " على " +
+      loser +
+      " (" +
+      result +
+      ") بهدف " +
+      last.player +
+      " في د." +
+      last.time +
+      " لحساب " +
+      comp +
+      ".";
+    said.late = true;
+  } else if (hatName) {
+    lead = "hat";
+    story =
+      (hatLabel(hatN) || "هاتريك") +
+      " " +
+      hatName +
+      " قاد " +
+      winner +
+      " للفوز على " +
+      loser +
+      " بنتيجة (" +
+      result +
+      ") لحساب " +
+      comp +
+      ".";
+    said.hat = true;
+  } else if (totalGoals >= 6) {
+    lead = "high";
+    story = "لقاء غزير بالأهداف: " + winPast(winner) + " " + winner + " على " + loser + " بنتيجة (" + result + ") لحساب " + comp + ".";
+  } else if (margin >= 5) {
+    lead = "blow";
+    story =
+      "اكتسح " +
+      winner +
+      " " +
+      loser +
+      " بنتيجة (" +
+      result +
+      ") لحساب " +
+      comp +
+      (first && first.time ? "، وبدأ التسجيل من د." + first.time : "") +
+      ".";
+  } else if (margin >= 4) {
+    lead = "blow";
+    story =
+      winPast(winner) +
+      " " +
+      winner +
+      " على " +
+      loser +
+      " بفارق واضح (" +
+      result +
+      ") لحساب " +
+      comp +
+      (first && first.time ? "، وبدأ الحسم مبكراً من د." + first.time : "") +
+      ".";
+  } else if (redWinner) {
+    lead = "redW";
+    const rr = reds.find((r) => teamHas(r, winner));
+    story =
+      "رغم النقص العددي بعد طرد " +
+      (rr && rr.player ? rr.player : "أحد لاعبيه") +
+      (rr && rr.time ? " في د." + rr.time : "") +
+      "، " +
+      winPast(winner) +
+      " " +
+      winner +
+      " على " +
+      loser +
+      " بنتيجة (" +
+      result +
+      ") لحساب " +
+      comp +
+      ".";
+    said.red = true;
+  } else if (xgSteal) {
+    lead = "xg";
+    story =
+      winPast(winner) +
+      " " +
+      winner +
+      " على " +
+      loser +
+      " بنتيجة (" +
+      result +
+      ") لحساب " +
+      comp +
+      " رغم أن أرقام xG كانت لصالح " +
+      loser +
+      " (" +
+      stats.home_xg +
+      " — " +
+      stats.away_xg +
+      ").";
+    said.xg = true;
+  } else if (possSteal) {
+    lead = "poss";
+    story =
+      winPast(winner) +
+      " " +
+      winner +
+      " على " +
+      loser +
+      " بنتيجة (" +
+      result +
+      ") لحساب " +
+      comp +
+      " رغم استحواذ أقل (" +
+      (winner === home ? stats.home_possession : stats.away_possession) +
+      " مقابل " +
+      (winner === home ? stats.away_possession : stats.home_possession) +
+      ").";
+    said.poss = true;
+  } else if (pens.length && totalGoals === 1) {
+    lead = "pen";
+    story =
+      "ضربة جزاء " +
+      pens[0].player +
+      (pens[0].time ? " في د." + pens[0].time : "") +
+      " كانت كافية: " +
+      winPast(winner) +
+      " " +
+      winner +
+      " على " +
+      loser +
+      " بنتيجة (" +
+      result +
+      ") لحساب " +
+      comp +
+      ".";
+    said.pen = true;
+    said.goals = true;
+  } else if (awayWin && cleanSheet) {
+    lead = "awayClean";
+    story =
+      winPast(winner) +
+      " " +
+      winner +
+      " خارج أرضه على " +
+      loser +
+      " بنتيجة (" +
+      result +
+      ") لحساب " +
+      comp +
+      " وحافظ على نظافة شباكه.";
+    said.away = true;
+  } else if (awayWin) {
+    lead = "away";
+    story = winPast(winner) + " " + winner + " خارج أرضه على " + loser + " بنتيجة (" + result + ") لحساب " + comp + ".";
+    said.away = true;
+  } else if (cleanSheet && margin === 1) {
+    lead = "nilo";
+    story =
+      "هدف يتيم كان كافياً: " +
+      winPast(winner) +
+      " " +
+      winner +
+      " على " +
+      loser +
+      " بنتيجة (" +
+      result +
+      ") لحساب " +
+      comp +
+      " وأبقى شباكه نظيفة.";
+  } else if (cleanSheet) {
+    lead = "clean";
+    story = winPast(winner) + " " + winner + " على " + loser + " بنتيجة (" + result + ") لحساب " + comp + " وأبقى شباكه نظيفة.";
+  } else if (bothScored && margin === 1) {
+    lead = "open";
+    story =
+      "مباراة مفتوحة حُسمت بهدف: " +
+      winPast(winner) +
+      " " +
+      winner +
+      " على " +
+      loser +
+      " بنتيجة (" +
+      result +
+      ") لحساب " +
+      comp +
+      ".";
+  } else if (margin === 3) {
+    lead = "triple";
+    story = winPast(winner) + " " + winner + " على " + loser + " بثلاثية (" + result + ") لحساب " + comp + ".";
   } else {
+    lead = "win";
     story = winPast(winner) + " " + winner + " على " + loser + " بنتيجة (" + result + ") لحساب " + comp + ".";
-    if (gStr) story += " الأهداف: " + gStr + ".";
+  }
+
+  if (!said.goals && gStr && (winner || totalGoals > 0)) story += " الأهداف: " + gStr + ".";
+
+  if (fhGoals.length === 0 && shGoals.length >= 2) {
+    story += " الشوط الأول انتهى بدون أهداف ثم انفتح اللقاء بعد الاستراحة.";
+  } else if (shGoals.length === 0 && fhGoals.length >= 2 && winner) {
+    story += " الحسم اكتمل في الشوط الأول ولم يُسجَّل بعد الاستراحة.";
   }
 
   if (hf && af) story += " بدأت المواجهة بتشكيل " + home + " (" + hf + ") مقابل " + away + " (" + af + ").";
-  if (winPoss != null && losePoss != null) {
-    if (winPoss + 8 < losePoss) {
-      story += " " + winPast(winner) + " " + winner + " رغم استحواذ أقل (" + (winner === home ? stats.home_possession : stats.away_possession) + " مقابل " + (winner === home ? stats.away_possession : stats.home_possession) + ").";
+
+  if (!said.poss && hPoss != null && aPoss != null) {
+    if (winner && possSteal) {
+      story +=
+        " " +
+        winPast(winner) +
+        " " +
+        winner +
+        " رغم استحواذ أقل (" +
+        (winner === home ? stats.home_possession : stats.away_possession) +
+        " مقابل " +
+        (winner === home ? stats.away_possession : stats.home_possession) +
+        ").";
+    } else if (!winner && Math.abs(hPoss - aPoss) >= 15) {
+      story +=
+        " الاستحواذ كان لصالح " +
+        (hPoss > aPoss ? home : away) +
+        " (" +
+        stats.home_possession +
+        " مقابل " +
+        stats.away_possession +
+        ") دون أن يحسم اللقاء.";
+    } else if (winner && possDom) {
+      story +=
+        " السيطرة على الكرة كانت واضحة لـ " +
+        winner +
+        " (" +
+        (winner === home ? stats.home_possession : stats.away_possession) +
+        " مقابل " +
+        (winner === home ? stats.away_possession : stats.home_possession) +
+        ").";
     } else {
       story += " الاستحواذ " + stats.home_possession + " لـ " + home + " مقابل " + stats.away_possession + " لـ " + away + ".";
     }
   }
-  if (winXg != null && loseXg != null) {
+
+  if (!said.xg && hXg != null && aXg != null) {
     story += " xG " + stats.home_xg + " — " + stats.away_xg + ".";
+    if (winner && winXg != null) {
+      const wGoals = winner === home ? hs : as;
+      if (wGoals >= winXg + 1.3) story += " إنهاء أكثر حدة من المتوقع.";
+      else if (winXg >= wGoals + 1.3) story += " الفرص كانت أكبر من عدد الأهداف.";
+    }
   }
+
   if (hSot && aSot) story += " التسديدات على المرمى " + hSot + " — " + aSot + ".";
-  if (reds.length) {
-    story += " شهدت المواجهة " + reds.length + " طرداً: " + reds.map((r) => r.player + (r.time ? " (د." + r.time + ")" : "") + (r.team ? " / " + r.team : "")).join("، ") + ".";
+
+  if (hMiss != null && aMiss != null && hMiss + aMiss >= 3) {
+    story += " الفرص الضائعة " + stats.home_big_missed + " — " + stats.away_big_missed + ".";
   }
-  if (pens.length) story += " منها " + pens.length + " من ضربة جزاء.";
-  if (last && parseInt(last.time, 10) >= 80 && margin <= 1 && winner) {
+  if (winner && ((winner === home && aSav >= 5) || (winner === away && hSav >= 5))) {
+    story += " حارس " + loser + " تصدّى " + (winner === home ? stats.away_saves : stats.home_saves) + " مرات.";
+  }
+  if ((margin <= 1 || totalGoals === 0) && (hWood || 0) + (aWood || 0) >= 1) {
+    story += " العارضة/القائم " + (stats.home_woodwork || "0") + " — " + (stats.away_woodwork || "0") + ".";
+  }
+
+  if (!said.red && reds.length) {
+    story +=
+      " شهدت المواجهة " +
+      reds.length +
+      " طرداً: " +
+      reds.map((r) => r.player + (r.time ? " (د." + r.time + ")" : "") + (r.team ? " / " + r.team : "")).join("، ") +
+      ".";
+  }
+  if (!said.pen && pens.length) story += " منها " + pens.length + " من ضربة جزاء.";
+  if (missedPens.length) {
+    story +=
+      " ضربة جزاء ضائعة" +
+      (missedPens[0].player ? " لـ " + missedPens[0].player : "") +
+      (missedPens[0].time ? " في د." + missedPens[0].time : "") +
+      ".";
+  }
+  if (cancelled.length) {
+    story += " أُلغي هدف عبر الفار" + (cancelled[0].player ? " (" + cancelled[0].player + ")" : "") + ".";
+  } else if (vars.length && /فار|var|حكم الفيديو/i.test(vars.map((v) => v.reason).join(" "))) {
+    story += " شهدت المواجهة تدخلاً للفار.";
+  }
+  if (!said.late && last && parseTime(last.time) >= 80 && margin <= 1 && winner) {
     story += " الحسم تأخّر حتى د." + last.time + " عبر " + last.player + ".";
   }
+  if (injSubs.length) story += " سُجّل " + injSubs.length + " تبديل اضطراري للإصابة.";
+  if (yellows.length >= 6) story += " البطاقة الصفراء كثرت (" + yellows.length + " إنذارات).";
 
   const p1 = "## 1. ♟️ القصة الرئيسية للمباراة\n\n" + story;
 
@@ -896,7 +1372,17 @@ function analysisText(m, details, stats, events, potm, rows) {
       if (e.reason === "هدف عكسي") {
         bullets.push("• " + t + "هدف عكسي من " + (e.player || "") + (e.team ? " (لصالح " + e.team + ")" : ""));
       } else {
-        bullets.push("• " + t + "هدف " + (e.player || "") + (e.assist ? " (صناعة: " + e.assist + ")" : "") + (e.reason ? " [" + e.reason + "]" : "") + " (" + (e.team || "") + ")");
+        bullets.push(
+          "• " +
+            t +
+            "هدف " +
+            (e.player || "") +
+            (e.assist ? " (صناعة: " + e.assist + ")" : "") +
+            (e.reason ? " [" + e.reason + "]" : "") +
+            " (" +
+            (e.team || "") +
+            ")"
+        );
       }
     } else if (e.type === "card" && e.card_type === "red") {
       bullets.push("• " + t + "طرد " + (e.player || "") + " (" + (e.team || "") + ")");
@@ -920,83 +1406,321 @@ function analysisText(m, details, stats, events, potm, rows) {
     (bits.length ? bits.join("\n\n") + "\n\nالمصدر: مركز بيانات كوروفا لنفس المواجهة." : "الأرقام التفصيلية غير مكتملة في المصدر لهذه المواجهة.");
 
   const p4p = [];
-  const scored = {};
-  for (const g of goals) {
-    if (!g.player || g.reason === "هدف عكسي") continue;
-    if (!scored[g.player]) scored[g.player] = { n: 0, times: [], team: g.team, pens: 0, assists: [] };
-    scored[g.player].n++;
-    if (g.time) scored[g.player].times.push(g.time);
-    if (g.reason === "ضربة جزاء") scored[g.player].pens++;
-    if (g.assist) scored[g.player].assists.push(g.assist);
+  const listed = [];
+  function mark(n) {
+    if (n) listed.push(n);
   }
+  const gkHome = (xiPlayers(details, "home_team")[0] || {}).player;
+  const gkAway = (xiPlayers(details, "away_team")[0] || {}).player;
+
   if (potm) {
-    const pname = String(potm).replace(/\s*\(تقييم.*$/, "").trim();
-    const bag = scored[pname] || Object.keys(scored).map((k) => scored[k].n && potm.indexOf(k) >= 0 ? scored[k] : null).find(Boolean);
+    const pname = String(potm)
+      .replace(/\s*\(تقييم.*$/, "")
+      .trim();
+    let bag = scored[pname];
+    if (!bag) {
+      for (const k of Object.keys(scored)) if (samePlayer(potm, k)) bag = scored[k];
+    }
+    let ast = assistBag[pname];
+    if (!ast) {
+      for (const k of Object.keys(assistBag)) if (samePlayer(potm, k)) ast = assistBag[k];
+    }
     let line = "• **" + potm + ":** رجل اللقاء حسب تقييم المواجهة.";
-    if (bag && bag.n) {
-      const lab = hatLabel(bag.n);
-      line += " سجّل " + (lab ? lab : bag.n === 1 ? "هدفاً" : bag.n + " أهداف") + (bag.times.length ? " في د." + bag.times.join(" و د.") : "") + ".";
+    if (bag && bag.n >= 3) line += " سجّل " + hatLabel(bag.n) + (bag.times.length ? " في د." + bag.times.join(" و د.") : "") + ".";
+    else if (bag && bag.n === 2) line += " سجّل ثنائية" + (bag.times.length ? " (د." + bag.times.join(" و د.") + ")" : "") + ".";
+    else if (bag && bag.n === 1 && bag.pens) line += " سجّل من ضربة جزاء" + (bag.times[0] ? " في د." + bag.times[0] : "") + ".";
+    else if (bag && bag.n === 1) line += " سجّل هدفاً" + (bag.times[0] ? " في د." + bag.times[0] : "") + ".";
+    if (ast && ast.n === 1) line += " وصنع هدفاً.";
+    else if (ast && ast.n > 1) line += " وصنع " + ast.n + " أهداف.";
+    if (!bag || !bag.n) {
+      if (samePlayer(potm, gkHome) || samePlayer(potm, gkAway)) line += " حضور حارس المرمى كان حاسماً في الشكل الدفاعي.";
+      else if (!ast || !ast.n) line += " أثره كان في بناء اللعب وليس في لائحة الهدافين.";
     }
     p4p.push(line);
+    mark(pname);
   }
+
   for (const [name, bag] of Object.entries(scored)) {
-    if (potm && potm.indexOf(name) >= 0) continue;
+    if (listedHas(listed, name)) continue;
     const lab = hatLabel(bag.n);
+    const fromBench = subIn.has(name);
     let line = "• **" + name + ":** ";
     if (lab) line += lab + " (" + bag.times.map((t) => "د." + t).join("، ") + ")";
+    else if (bag.pens && bag.n === 1) line += "هدف من ضربة جزاء" + (bag.times[0] ? " في د." + bag.times[0] : "");
+    else if (fromBench) line += "دخل من الدكة وسجّل" + (bag.times[0] ? " في د." + bag.times[0] : "");
     else line += "هدف" + (bag.times[0] ? " في د." + bag.times[0] : "");
-    if (bag.pens) line += " منها ضربة جزاء";
+    if (bag.pens && bag.n > 1) line += " منها ضربة جزاء";
+    if (assistBag[name] && assistBag[name].n) line += " وصناعة " + assistBag[name].n;
     if (bag.team) line += " لصالح " + bag.team;
     line += ".";
     p4p.push(line);
+    mark(name);
   }
+
+  const multiAst = [];
+  const singleAst = [];
+  for (const [name, bag] of Object.entries(assistBag)) {
+    if (listedHas(listed, name) || bag.n < 1) continue;
+    if (bag.n >= 2) multiAst.push([name, bag]);
+    else singleAst.push([name, bag]);
+  }
+  for (const [name, bag] of multiAst) {
+    p4p.push("• **" + name + ":** صنّاع حاسم: " + bag.n + " تمريرات حاسمة.");
+    mark(name);
+  }
+  const astRoom = p4p.length >= 7 ? 0 : Math.min(2, 7 - p4p.length);
+  for (const [name, bag] of singleAst.slice(0, astRoom)) {
+    p4p.push("• **" + name + ":** صناعة هدف" + (bag.times[0] ? " في د." + bag.times[0] : "") + ".");
+    mark(name);
+  }
+
   for (const g of ownGoals) {
-    p4p.push("• **" + g.player + ":** هدف عكسي في د." + g.time + " غيّر مسار النتيجة، وليس نقطة إيجابية في تقييمه.");
+    const also = scored[g.player];
+    p4p.push(
+      "• **" +
+        g.player +
+        ":** هدف عكسي في د." +
+        g.time +
+        (also ? "، إلى جانب هدف لصالح فريقه" : " غيّر مسار النتيجة") +
+        "، وليس نقطة إيجابية في تقييمه."
+    );
+    mark(g.player);
   }
+
+  for (const e of missedPens) {
+    if (!e.player || listedHas(listed, e.player)) continue;
+    p4p.push("• **" + e.player + ":** أهدر ضربة جزاء" + (e.time ? " في د." + e.time : "") + ".");
+    mark(e.player);
+  }
+
   for (const r of reds) {
-    p4p.push("• **" + r.player + ":** طُرد في د." + (r.time || "?") + (r.team ? " (" + r.team + ")" : "") + " وأثّر على عدد لاعبي فريقه.");
+    if (!r.player) continue;
+    const second = yellowSet.has(r.player);
+    p4p.push(
+      "• **" +
+        r.player +
+        ":** " +
+        (second ? "طُرد بإنذار ثانٍ" : "طُرد") +
+        " في د." +
+        (r.time || "?") +
+        (r.team ? " (" + r.team + ")" : "") +
+        " وأثّر على عدد لاعبي فريقه."
+    );
+    mark(r.player);
   }
+
   const rated = [];
   for (const side of ["home_team", "away_team"]) {
-    for (const p of xiPlayers(details, side)) {
+    const team = side === "home_team" ? home : away;
+    for (const p of squadPlayers(details, side)) {
       const rat = numStat(p.rating);
-      if (!p.player || rat == null || rat < 8) continue;
-      if (potm && potm.indexOf(p.player) >= 0) continue;
-      if (scored[p.player]) continue;
-      rated.push({ name: p.player, rating: p.rating, team: side === "home_team" ? home : away });
+      if (!p.player || rat == null) continue;
+      if (listedHas(listed, p.player)) continue;
+      rated.push({ name: p.player, rating: p.rating, rat, team, bench: p.bench });
     }
   }
-  rated.sort((a, b) => numStat(b.rating) - numStat(a.rating));
-  for (const p of rated.slice(0, 3)) {
-    p4p.push("• **" + p.name + ":** تقييم " + p.rating + " مع " + p.team + " من أرقام المواجهة.");
+  rated.sort((a, b) => b.rat - a.rat);
+  for (const p of rated.filter((x) => x.rat >= 8).slice(0, 3)) {
+    p4p.push(
+      "• **" + p.name + ":** تقييم " + p.rating + " مع " + p.team + (p.bench ? " بعد دخوله من الدكة" : " من أرقام المواجهة") + "."
+    );
+    mark(p.name);
   }
+  if (p4p.length < 3) {
+    for (const p of rated.filter((x) => x.rat >= 7.5 && x.rat < 8).slice(0, 3 - p4p.length)) {
+      p4p.push("• **" + p.name + ":** من أبرز الحاضرين بتقييم " + p.rating + " مع " + p.team + ".");
+      mark(p.name);
+    }
+  }
+  if (rated.length) {
+    const lowest = rated.reduce((a, b) => (a.rat <= b.rat ? a : b));
+    if (lowest.rat <= 5.2 && !listedHas(listed, lowest.name)) {
+      p4p.push("• **" + lowest.name + ":** أضعف تقييم في المواجهة (" + lowest.rating + ") مع " + lowest.team + ".");
+      mark(lowest.name);
+    }
+  }
+  if (cleanSheet && winner) {
+    const gk = winner === home ? gkHome : gkAway;
+    if (gk && !listedHas(listed, gk)) {
+      p4p.push("• **" + gk + ":** حافظ على نظافة الشباك مع " + winner + ".");
+      mark(gk);
+    }
+  }
+
   const p4 = "## 4. 🌟 تقييم أبرز اللاعبين\n\n" + (p4p.length ? p4p.join("\n\n") : "• أسماء بارزة غير مكتملة في المصدر.");
 
   const p5 =
     "## 5. 🔄 التبديلات\n\n" +
     (subs.length
-      ? subs.map((s) => "• د." + (s.time || "?") + ": دخول " + s.player_in + " بدلاً من " + s.player_out + (s.team ? " (" + s.team + ")" : "")).join("\n\n")
+      ? subs
+          .map((s) => "• د." + (s.time || "?") + ": دخول " + s.player_in + " بدلاً من " + s.player_out + (s.team ? " (" + s.team + ")" : ""))
+          .join("\n\n")
       : "• لم تُسجَّل تبديلات في أحداث المباراة.");
 
   let next = "";
-  const isQual = /تصفيات|أمم أفريقيا|أمم إفريقيا|دوري الأمم|أبطال/.test(comp);
-  if (!winner) {
+  if (penShoot) {
+    next = "الركلات الترجيحية (" + penShoot + ") حسمت المواجهة بين " + home + " و" + away + " في " + comp + ".";
+  } else if (aet && winner) {
+    next = winner + " " + tv(winner, "يحسم", "تحسم") + " اللقاء بعد وقت إضافي (" + result + ") في " + comp + ".";
+  } else if (!winner && totalGoals === 0) {
+    next = "نقطة لكل طرف من مباراة بدون أهداف بين " + home + " و" + away;
+    next += isFriendly ? " في لقاء إعدادي." : " في " + comp + ".";
+    if (hXg != null && aXg != null && Math.abs(hXg - aXg) >= 0.8) {
+      next += " أرقام xG (" + stats.home_xg + " — " + stats.away_xg + ") كانت أقرب لحسم لم يأتِ.";
+    }
+  } else if (!winner) {
     next = "التعادل (" + result + ") بين " + home + " و" + away + " يترك الحسابات مفتوحة في " + comp + ".";
     if (hXg != null && aXg != null && Math.abs(hXg - aXg) >= 0.8) {
       next += " أرقام xG (" + stats.home_xg + " — " + stats.away_xg + ") لا تطابق التعادل تماماً.";
+    } else if (totalGoals >= 4) {
+      next += " لقاء مفتوح بهذا الحجم يُبقي الهجوم مطمئناً والدفاع تحت السؤال.";
     }
-  } else if (margin >= 4) {
-    next = winner + " يخرج بفارق " + margin + " أهداف (" + result + ") في " + comp + "، وهي نتيجة ثقيلة على " + loser + ".";
-  } else if (reds.some((r) => r.team && r.team.indexOf(loser) >= 0)) {
-    next = winner + " يحصد الثلاث نقاط (" + result + ") في " + comp + " بعد طرد في صفوف " + loser + ".";
-  } else if (winPoss != null && losePoss != null && winPoss + 8 < losePoss) {
-    next = winner + " يغادر بنتيجة (" + result + ") رغم أن الاستحواذ كان لصالح " + loser + ". الأرقام من مركز بيانات كوروفا لنفس المواجهة.";
-  } else if (isQual) {
-    next = winner + " يضيف نتيجة (" + result + ") إلى رصيده في " + comp + "، بينما يبحث " + loser + " عن تصحيح في الجولات المقبلة ضمن نفس المسابقة.";
+  } else if (margin >= 4 && lead !== "blow") {
+    next =
+      winner +
+      " " +
+      tv(winner, "يخرج", "تخرج") +
+      " بفارق " +
+      margin +
+      " أهداف (" +
+      result +
+      ") في " +
+      comp +
+      "، وهي نتيجة ثقيلة على " +
+      loser +
+      ".";
+  } else if (stoppage && lead !== "stoppage") {
+    next =
+      "هدف د." +
+      last.time +
+      " يمنح " +
+      winner +
+      " ثلاث نقاط ثمينة (" +
+      result +
+      ") في " +
+      comp +
+      " ويترك " +
+      loser +
+      " بندم اللحظات الأخيرة.";
+  } else if (late && lead !== "late") {
+    next = winner + " " + tv(winner, "يخطف", "تخطف") + " النتيجة (" + result + ") في الربع ساعة الأخير من " + comp + ".";
+  } else if (firstByLoser && lead !== "comeback") {
+    next =
+      "الرجوع عن التأخر يعطي " +
+      winner +
+      " نتيجة (" +
+      result +
+      ") في " +
+      comp +
+      "، بينما يدفع " +
+      loser +
+      " ثمن عدم إدارة التقدم.";
+  } else if (redWinner && lead !== "redW") {
+    next = winner + " " + tv(winner, "يحصد", "تحصد") + " النتيجة (" + result + ") في " + comp + " رغم الطرد في صفوفه.";
+  } else if (redLoser) {
+    next =
+      winner +
+      " " +
+      tv(winner, "يحصد", "تحصد") +
+      " الثلاث نقاط (" +
+      result +
+      ") في " +
+      comp +
+      " بعد طرد في صفوف " +
+      loser +
+      ".";
+  } else if (xgSteal && lead !== "xg") {
+    next =
+      winner +
+      " " +
+      tv(winner, "يغادر", "تغادر") +
+      " بنتيجة (" +
+      result +
+      ") رغم أن xG كان لصالح " +
+      loser +
+      ". الأرقام من مركز بيانات كوروفا لنفس المواجهة.";
+  } else if (possSteal && lead !== "poss") {
+    next =
+      winner +
+      " " +
+      tv(winner, "يغادر", "تغادر") +
+      " بنتيجة (" +
+      result +
+      ") رغم أن الاستحواذ كان لصالح " +
+      loser +
+      ". الأرقام من مركز بيانات كوروفا لنفس المواجهة.";
+  } else if (isFriendly) {
+    next =
+      "لقاء إعدادي: " +
+      winner +
+      " " +
+      tv(winner, "يخرج", "تخرج") +
+      " بنتيجة (" +
+      result +
+      ") أمام " +
+      loser +
+      " دون أثر ترتيبي.";
+  } else if (awayWin && lead !== "away" && lead !== "awayClean") {
+    next =
+      "فوز خارج الأرض: " +
+      winner +
+      " " +
+      tv(winner, "يأخذ", "تأخذ") +
+      " (" +
+      result +
+      ") من ملعب " +
+      loser +
+      " في " +
+      comp +
+      ".";
+  } else if (cleanSheet && margin === 1 && lead !== "nilo") {
+    next = "هدف واحد نظيف يكفي: " + winner + " " + tv(winner, "يضيف", "تضيف") + " نتيجة (" + result + ") في " + comp + ".";
+  } else if (cleanSheet && lead !== "clean" && lead !== "awayClean") {
+    next =
+      winner +
+      " " +
+      tv(winner, "يحافظ", "تحافظ") +
+      " على شباك نظيفة و" +
+      tv(winner, "يخرج", "تخرج") +
+      " بـ (" +
+      result +
+      ") من " +
+      comp +
+      ".";
+  } else if (hatName && lead !== "hat") {
+    next = hatLabel(hatN) + " " + hatName + " يحدّد ليلة " + winner + " (" + result + ") في " + comp + ".";
+  } else if (pens.length && margin <= 1 && lead !== "pen") {
+    next = "ضربة الجزاء كانت فارقة في نتيجة (" + result + ") لـ " + winner + " ضمن " + comp + ".";
+  } else if (isQual || isAFCON || isNL) {
+    next =
+      winner +
+      " " +
+      tv(winner, "يضيف", "تضيف") +
+      " نتيجة (" +
+      result +
+      ") إلى رصيده في " +
+      comp +
+      "، بينما يبحث " +
+      loser +
+      " عن تصحيح في الجولات المقبلة ضمن نفس المسابقة.";
+  } else if (isUCL || isCup) {
+    next =
+      winner +
+      " " +
+      tv(winner, "يعبر", "تعبر") +
+      " بنتيجة (" +
+      result +
+      ") في " +
+      comp +
+      " وتبقى حسابات " +
+      loser +
+      " أصعب.";
   } else {
-    next = winner + " يخرج بنتيجة (" + result + ") من مواجهة " + home + " و" + away + " في " + comp + ".";
+    next = winner + " " + tv(winner, "يخرج", "تخرج") + " بنتيجة (" + result + ") من مواجهة " + home + " و" + away + " في " + comp + ".";
   }
-  if (ownGoals.length && winner) next += " الهدف العكسي كان جزءاً من مسار هذه النتيجة.";
+  if (ownGoals.length && winner && firstOwnForWinner) next += " الهدف العكسي فتح الباب مبكراً.";
+  else if (ownGoals.length && winner) next += " الهدف العكسي كان جزءاً من مسار هذه النتيجة.";
+  if (hatName && margin >= 4) next += " " + hatLabel(hatN) + " " + hatName + " طبع المواجهة.";
   next += " المصدر: أرقام هذه المواجهة فقط.";
   const p6 = "## 6. 🔮 ماذا بعد؟\n\n" + next;
 
@@ -1153,6 +1877,18 @@ async function main() {
     const empty = /لا توجد بيانات.{0,80}تبديل/.test(html);
     const hasSec = /🔄\s*التبديلات/.test(html);
     const inHtml = rows.filter((row) => html.indexOf(row.type) >= 0).length;
+    if (ARG.has("--dump")) {
+      const plain = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+      const cut = (a, b) => {
+        const i = plain.indexOf(a);
+        const j = b ? plain.indexOf(b) : -1;
+        if (i < 0) return "";
+        return plain.slice(i, j > i ? j : i + 520).trim();
+      };
+      console.log("P1", cut("القصة الرئيسية", "تسلسل الأحداث"));
+      console.log("P4", cut("تقييم أبرز اللاعبين", "التبديلات"));
+      console.log("P6", cut("ماذا بعد", "قد يعجبك"));
+    }
     console.log(
       "🔬",
       makeTitle(m),
