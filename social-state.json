@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "4921838923824201845": {
+          "at": "2026-11-14T03:37:58.398Z",
+          "status": "sent",
+          "messageId": 6082,
+          "postId": null
+        },
+        "7542051642983993206": {
+          "at": "2026-11-14T03:37:57.937Z",
+          "status": "sent",
+          "messageId": 6081,
+          "postId": null
+        },
         "7896747671087683565": {
           "at": "2026-11-13T23:40:04.538Z",
           "status": "sent",
@@ -1017,6 +1029,18 @@
     "facebook": {
       "initialized": true,
       "sent": {
+        "4921838923824201845": {
+          "at": "2026-11-14T03:38:14.557Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122139046539457191"
+        },
+        "7542051642983993206": {
+          "at": "2026-11-14T03:38:08.840Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122139046521457191"
+        },
         "7896747671087683565": {
           "at": "2026-11-13T23:40:23.748Z",
           "status": "sent",
@@ -3521,32 +3545,7 @@
           "6ef09b6b59019d5d8eb9",
           "c722dfe15e743bcd5a98"
         ],
-        "pending": [
-          {
-            "key": "event:6940ec3b7781d8888db0",
-            "text": "🟨 بطاقة صفراء\n\nجزر القمر — الكونغو\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 31'\n👤 جانارد مبمبا\n🏳️ الكونغو\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040337"
-          },
-          {
-            "key": "event:8653f701023b2a9f080f",
-            "text": "🟨 بطاقة صفراء\n\nجزر القمر — الكونغو\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 49'\n👤 زايدو يوسف\n🏳️ جزر القمر\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040337"
-          },
-          {
-            "key": "event:303d796173c4b3c2e17e",
-            "text": "🟨 بطاقة صفراء\n\nجزر القمر — الكونغو\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 77'\n👤 بن شاييل هامادا\n🏳️ جزر القمر\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040337"
-          },
-          {
-            "key": "event:6ef09b6b59019d5d8eb9",
-            "text": "🟨 بطاقة صفراء\n\nجزر القمر — الكونغو\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 82'\n👤 شريست ماكوسو\n🏳️ الكونغو\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040337"
-          },
-          {
-            "key": "event:c722dfe15e743bcd5a98",
-            "text": "🟨 بطاقة صفراء\n\nجزر القمر — الكونغو\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 83'\n👤 جوردي مبولا\n🏳️ الكونغو\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040337"
-          },
-          {
-            "key": "finish:0 - 0",
-            "text": "🏁 نهاية المباراة\n\nجزر القمر — الكونغو\n🏆 🌍 تصفيات كأس أمم أفريقيا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040337"
-          }
-        ]
+        "pending": []
       },
       "6040348": {
         "date": "2026-11-13",
@@ -4323,7 +4322,7 @@
       },
       "6386080": {
         "date": "2026-11-13",
-        "home": "سالامانكا سي إف يو دي إس",
+        "home": "سالامانكا كف ودس",
         "away": "سلتا فيغو",
         "status": "finished",
         "score": "0 - 5",
@@ -4454,10 +4453,46 @@
         "date": "2026-11-14",
         "home": "غواتيمالا",
         "away": "كندا",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "live",
+        "score": "1 - 3",
+        "eventKeys": [
+          "1202ac913c5045aa2fbb",
+          "5a3232fe2b280bb099dc",
+          "cb29b30af8fb19945c05",
+          "351d324732f1539a6ae4",
+          "fb159b734a2b37231fe5",
+          "eca9a4efb2abcc3587e8"
+        ],
+        "pending": [
+          {
+            "key": "start:1 - 3",
+            "text": "🔴 بداية المباراة\n\nغواتيمالا — كندا\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391961"
+          },
+          {
+            "key": "event:1202ac913c5045aa2fbb",
+            "text": "⚽ غوووووول!\n\nغواتيمالا — كندا\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 18'\n👤 تاني أولواسايي\n🎯 تمريرة حاسمة: جوناثان ديفيد\n🏳️ كندا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391961"
+          },
+          {
+            "key": "event:5a3232fe2b280bb099dc",
+            "text": "⚽ غوووووول!\n\nغواتيمالا — كندا\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 28'\n👤 ليام ميلار\n🏳️ كندا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391961"
+          },
+          {
+            "key": "event:cb29b30af8fb19945c05",
+            "text": "⚽ غوووووول!\n\nغواتيمالا — كندا\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 45 + 2'\n👤 جوناثان ديفيد\n🎯 تمريرة حاسمة: تاجون بوشانان\n🏳️ كندا\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391961"
+          },
+          {
+            "key": "event:351d324732f1539a6ae4",
+            "text": "⚽ غوووووول!\n\nغواتيمالا — كندا\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 54'\n👤 أوسكار سانتيس\n🎯 تمريرة حاسمة: ماتهو إفانس\n🏳️ غواتيمالا\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391961"
+          },
+          {
+            "key": "event:fb159b734a2b37231fe5",
+            "text": "🟨 بطاقة صفراء\n\nغواتيمالا — كندا\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 39'\n👤 نيكو سيغور\n🏳️ كندا\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391961"
+          },
+          {
+            "key": "event:eca9a4efb2abcc3587e8",
+            "text": "🟨 بطاقة صفراء\n\nغواتيمالا — كندا\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 44'\n👤 ريشي لاريا\n🏳️ كندا\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391961"
+          }
+        ]
       },
       "6391963": {
         "date": "2026-11-14",
@@ -4499,28 +4534,126 @@
         "date": "2026-11-14",
         "home": "سانت مارتين",
         "away": "السلفادور",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "0 - 2",
+        "eventKeys": [
+          "51edac2f084fb4226435",
+          "289f2ad520c112659640",
+          "ab5a0e37ecf242ba0d88"
+        ],
+        "pending": [
+          {
+            "key": "event:51edac2f084fb4226435",
+            "text": "⚽ غوووووول!\n\nسانت مارتين — السلفادور\n🏆 دوري كونكاكاف الأمم بلاي-ين\n⏱️ 34'\n👤 برايان جيل\n🏳️ السلفادور\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6422182"
+          },
+          {
+            "key": "event:289f2ad520c112659640",
+            "text": "⚽ غوووووول!\n\nسانت مارتين — السلفادور\n🏆 دوري كونكاكاف الأمم بلاي-ين\n⏱️ 83'\n👤 ماوريسيو سريتوس\n🏳️ السلفادور\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6422182"
+          },
+          {
+            "key": "event:ab5a0e37ecf242ba0d88",
+            "text": "🟥 بطاقة حمراء\n\nسانت مارتين — السلفادور\n🏆 دوري كونكاكاف الأمم بلاي-ين\n⏱️ 47'\n👤 ماتاو ماخابي\n🏳️ سانت مارتين\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6422182"
+          },
+          {
+            "key": "finish:0 - 2",
+            "text": "🏁 نهاية المباراة\n\nسانت مارتين — السلفادور\n🏆 دوري كونكاكاف الأمم بلاي-ين\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6422182"
+          }
+        ]
       },
       "6422183": {
         "date": "2026-11-14",
         "home": "مونتسرات",
         "away": "نيكاراغوا",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "1 - 2",
+        "eventKeys": [
+          "74bd35b7562620eaaae1",
+          "e22d69b3a4f51d66fdb9",
+          "ddde194df425ffd46e9c",
+          "11bb85b56507040d08f4"
+        ],
+        "pending": [
+          {
+            "key": "event:74bd35b7562620eaaae1",
+            "text": "⚽ غوووووول!\n\nمونتسرات — نيكاراغوا\n🏆 دوري كونكاكاف الأمم بلاي-ين\n⏱️ 35'\n👤 أشلاي بواتسوان\n🏳️ مونتسرات\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6422183"
+          },
+          {
+            "key": "event:e22d69b3a4f51d66fdb9",
+            "text": "⚽ هدف عكسي!\n\nمونتسرات — نيكاراغوا\n🏆 دوري كونكاكاف الأمم بلاي-ين\n⏱️ 59'\n👤 سامويل فينتون\n🏳️ نيكاراغوا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6422183"
+          },
+          {
+            "key": "event:ddde194df425ffd46e9c",
+            "text": "⚽ غوووووول!\n\nمونتسرات — نيكاراغوا\n🏆 دوري كونكاكاف الأمم بلاي-ين\n⏱️ 72'\n👤 إفران مجيا\n🏳️ نيكاراغوا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6422183"
+          },
+          {
+            "key": "event:11bb85b56507040d08f4",
+            "text": "🟥 بطاقة حمراء\n\nمونتسرات — نيكاراغوا\n🏆 دوري كونكاكاف الأمم بلاي-ين\n⏱️ 17'\n👤 لني سيرينو\n🏳️ مونتسرات\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6422183"
+          },
+          {
+            "key": "finish:1 - 2",
+            "text": "🏁 نهاية المباراة\n\nمونتسرات — نيكاراغوا\n🏆 دوري كونكاكاف الأمم بلاي-ين\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6422183"
+          }
+        ]
       },
       "6462728": {
         "date": "2026-11-14",
         "home": "الأرجنتين",
         "away": "أوروغواي",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "1 - 2",
+        "eventKeys": [
+          "51f63a235cfd8a1a8d36",
+          "027a1f849eb35f108e66",
+          "2728d3d1498153d31ef3",
+          "711f02c51ef8bc27595d",
+          "ae2e65e1a40ed8a29eb5",
+          "b66104f358dd93b6551b",
+          "24a7a07b54d5f5c86a5d",
+          "777496a2868b203bf8d3",
+          "111358adeadf424ed150"
+        ],
+        "pending": [
+          {
+            "key": "event:51f63a235cfd8a1a8d36",
+            "text": "⚽ هدف عكسي!\n\nالأرجنتين — أوروغواي\n🏆 مباريات ودية للمنتخبات\n⏱️ 48'\n👤 ليوناردو باليردي\n🏳️ أوروغواي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6462728"
+          },
+          {
+            "key": "event:027a1f849eb35f108e66",
+            "text": "⚽ غوووووول!\n\nالأرجنتين — أوروغواي\n🏆 مباريات ودية للمنتخبات\n⏱️ 53'\n👤 ماكسي أراوجو\n🎯 تمريرة حاسمة: جيورجيان دي أراسكاتا\n🏳️ أوروغواي\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6462728"
+          },
+          {
+            "key": "event:2728d3d1498153d31ef3",
+            "text": "⚽ غوووووول!\n\nالأرجنتين — أوروغواي\n🏆 مباريات ودية للمنتخبات\n⏱️ 73'\n👤 جوليان ألفاريز\n🎯 تمريرة حاسمة: جيانلوكا برستياني\n🏳️ الأرجنتين\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6462728"
+          },
+          {
+            "key": "event:711f02c51ef8bc27595d",
+            "text": "🟨 بطاقة صفراء\n\nالأرجنتين — أوروغواي\n🏆 مباريات ودية للمنتخبات\n⏱️ 47'\n👤 ليوناردو باليردي\n🏳️ الأرجنتين\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6462728"
+          },
+          {
+            "key": "event:ae2e65e1a40ed8a29eb5",
+            "text": "🟨 بطاقة صفراء\n\nالأرجنتين — أوروغواي\n🏆 مباريات ودية للمنتخبات\n⏱️ 60'\n👤 فيدريكو فالفردي\n🏳️ أوروغواي\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6462728"
+          },
+          {
+            "key": "event:b66104f358dd93b6551b",
+            "text": "🟨 بطاقة صفراء\n\nالأرجنتين — أوروغواي\n🏆 مباريات ودية للمنتخبات\n⏱️ 65'\n👤 غويلرمو فارلا\n🏳️ أوروغواي\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6462728"
+          },
+          {
+            "key": "event:24a7a07b54d5f5c86a5d",
+            "text": "🟨 بطاقة صفراء\n\nالأرجنتين — أوروغواي\n🏆 مباريات ودية للمنتخبات\n⏱️ 75'\n👤 إنزو فيرنانديز\n🏳️ الأرجنتين\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6462728"
+          },
+          {
+            "key": "event:777496a2868b203bf8d3",
+            "text": "🟨 بطاقة صفراء\n\nالأرجنتين — أوروغواي\n🏆 مباريات ودية للمنتخبات\n⏱️ 77'\n👤 رودريغو بنتانكور\n🏳️ أوروغواي\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6462728"
+          },
+          {
+            "key": "event:111358adeadf424ed150",
+            "text": "🟨 بطاقة صفراء\n\nالأرجنتين — أوروغواي\n🏆 مباريات ودية للمنتخبات\n⏱️ 90 + 1'\n👤 اغوستين جياي\n🏳️ الأرجنتين\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6462728"
+          },
+          {
+            "key": "finish:1 - 2",
+            "text": "🏁 نهاية المباراة\n\nالأرجنتين — أوروغواي\n🏆 مباريات ودية للمنتخبات\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6462728"
+          }
+        ]
       },
       "6497224": {
         "date": "2026-11-14",
@@ -4619,20 +4752,7 @@
           "5c620137094cb45b6836",
           "63f38f590eaea39932db"
         ],
-        "pending": [
-          {
-            "key": "event:5c620137094cb45b6836",
-            "text": "⚽ غوووووول!\n\nسنغافورة — باراغواي\n🏆 مباريات ودية للمنتخبات\n⏱️ 53'\n👤 غوستافو كاباييرو\n🏳️ باراغواي\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539341"
-          },
-          {
-            "key": "event:63f38f590eaea39932db",
-            "text": "⚽ غوووووول!\n\nسنغافورة — باراغواي\n🏆 مباريات ودية للمنتخبات\n⏱️ 81'\n👤 خوليو إينسيسو\n🏳️ باراغواي\n📊 1 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539341"
-          },
-          {
-            "key": "finish:1 - 4",
-            "text": "🏁 نهاية المباراة\n\nسنغافورة — باراغواي\n🏆 مباريات ودية للمنتخبات\n📊 1 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539341"
-          }
-        ]
+        "pending": []
       },
       "6539342": {
         "date": "2026-11-13",
@@ -4760,28 +4880,76 @@
         "date": "2026-11-14",
         "home": "كولومبيا",
         "away": "تشيلي",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "1 - 0",
+        "eventKeys": [
+          "f5b08eb7819b8a06d167"
+        ],
+        "pending": [
+          {
+            "key": "event:f5b08eb7819b8a06d167",
+            "text": "⚽ هدف عكسي!\n\nكولومبيا — تشيلي\n🏆 مباريات ودية للمنتخبات\n⏱️ 35'\n👤 غييرمو ماريبان\n🏳️ كولومبيا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539346"
+          },
+          {
+            "key": "finish:1 - 0",
+            "text": "🏁 نهاية المباراة\n\nكولومبيا — تشيلي\n🏆 مباريات ودية للمنتخبات\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539346"
+          }
+        ]
       },
       "6539347": {
         "date": "2026-11-14",
         "home": "الإكوادور",
         "away": "كوستاريكا",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "2 - 0",
+        "eventKeys": [
+          "ff73b67b4c1a73fad089",
+          "a00bce5f2dfa88f80485",
+          "b1b135f875b23c11cfc2"
+        ],
+        "pending": [
+          {
+            "key": "event:ff73b67b4c1a73fad089",
+            "text": "⚽ غوووووول!\n\nالإكوادور — كوستاريكا\n🏆 مباريات ودية للمنتخبات\n⏱️ 22'\n👤 جوردي كاسيدو\n🏳️ الإكوادور\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539347"
+          },
+          {
+            "key": "event:a00bce5f2dfa88f80485",
+            "text": "⚽🥅 غول من ضربة جزاء!\n\nالإكوادور — كوستاريكا\n🏆 مباريات ودية للمنتخبات\n⏱️ 83'\n👤 مويسيس كايسيدو\n🏳️ الإكوادور\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539347"
+          },
+          {
+            "key": "event:b1b135f875b23c11cfc2",
+            "text": "🟥 بطاقة حمراء\n\nالإكوادور — كوستاريكا\n🏆 مباريات ودية للمنتخبات\n⏱️ 68'\n👤 دييغو ميسين\n🏳️ كوستاريكا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539347"
+          },
+          {
+            "key": "finish:2 - 0",
+            "text": "🏁 نهاية المباراة\n\nالإكوادور — كوستاريكا\n🏆 مباريات ودية للمنتخبات\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539347"
+          }
+        ]
       },
       "6539348": {
         "date": "2026-11-14",
         "home": "بيرو",
         "away": "بوليفيا",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "2 - 0",
+        "eventKeys": [
+          "29657c887a60c693c850",
+          "4135254fd80446d6b3df"
+        ],
+        "pending": [
+          {
+            "key": "event:29657c887a60c693c850",
+            "text": "⚽🥅 غول من ضربة جزاء!\n\nبيرو — بوليفيا\n🏆 مباريات ودية للمنتخبات\n⏱️ 13'\n👤 جيانلوكا لابادولا\n🏳️ بيرو\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539348"
+          },
+          {
+            "key": "event:4135254fd80446d6b3df",
+            "text": "⚽ غوووووول!\n\nبيرو — بوليفيا\n🏆 مباريات ودية للمنتخبات\n⏱️ 87'\n👤 ماكسلوريم كاسترو\n🏳️ بيرو\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539348"
+          },
+          {
+            "key": "finish:2 - 0",
+            "text": "🏁 نهاية المباراة\n\nبيرو — بوليفيا\n🏆 مباريات ودية للمنتخبات\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539348"
+          }
+        ]
       },
       "6539349": {
         "date": "2026-11-14",
@@ -4965,7 +5133,7 @@
       },
       "6633170": {
         "date": "2026-11-14",
-        "home": "بلاد البشكنش",
+        "home": "باسك كونتري",
         "away": "فينزويلا",
         "status": "scheduled",
         "score": "0 - 0",
@@ -5055,12 +5223,14 @@
         "date": "2026-11-13",
         "home": "كولو كولو",
         "away": "نادي راسينغ",
-        "status": "live",
-        "score": "2 - 0",
+        "status": "finished",
+        "score": "2 - 1",
         "eventKeys": [
           "d369c726902ccefe8679",
           "276449c03bd1ad83213f",
-          "3c24da0e5b3df320f84e"
+          "7db10530fd907271ca19",
+          "3c24da0e5b3df320f84e",
+          "5444b1336d92f3e00444"
         ],
         "pending": [
           {
@@ -5078,6 +5248,18 @@
           {
             "key": "event:3c24da0e5b3df320f84e",
             "text": "🟥 بطاقة حمراء\n\nكولو كولو — نادي راسينغ\n🏆 مباريات ودية للأندية\n⏱️ 59'\n👤 ليونل بريز\n🏳️ نادي راسينغ\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633880"
+          },
+          {
+            "key": "event:7db10530fd907271ca19",
+            "text": "⚽ غوووووول!\n\nكولو كولو — نادي راسينغ\n🏆 مباريات ودية للأندية\n⏱️ 83'\n👤 ماتياس بيريز\n🏳️ نادي راسينغ\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633880"
+          },
+          {
+            "key": "event:5444b1336d92f3e00444",
+            "text": "🟥 بطاقة حمراء\n\nكولو كولو — نادي راسينغ\n🏆 مباريات ودية للأندية\n⏱️ 90'\n👤 جافير مينديز\n🏳️ كولو كولو\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633880"
+          },
+          {
+            "key": "finish:2 - 1",
+            "text": "🏁 نهاية المباراة\n\nكولو كولو — نادي راسينغ\n🏆 مباريات ودية للأندية\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633880"
           }
         ]
       },
@@ -5136,20 +5318,7 @@
           "7f426bb3f5ec30743da9",
           "a2695d30243ebecdd81c"
         ],
-        "pending": [
-          {
-            "key": "event:7f426bb3f5ec30743da9",
-            "text": "⚽ غوووووول!\n\nدينامو درسدن — دوكلا براها\n🏆 مباريات ودية للأندية\n⏱️ 58'\n👤 جاكوب ليممير\n🏳️ دينامو درسدن\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633984"
-          },
-          {
-            "key": "event:a2695d30243ebecdd81c",
-            "text": "⚽ غوووووول!\n\nدينامو درسدن — دوكلا براها\n🏆 مباريات ودية للأندية\n⏱️ 63'\n👤 تشريستوف دافيرنير\n🏳️ دينامو درسدن\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633984"
-          },
-          {
-            "key": "finish:2 - 0",
-            "text": "🏁 نهاية المباراة\n\nدينامو درسدن — دوكلا براها\n🏆 مباريات ودية للأندية\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633984"
-          }
-        ]
+        "pending": []
       },
       "1000021077": {
         "date": "2026-11-14",
