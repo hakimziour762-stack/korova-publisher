@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "5747421344487084908": {
+          "at": "2026-11-15T20:37:20.716Z",
+          "status": "sent",
+          "messageId": 6607,
+          "postId": null
+        },
+        "2011221546613208543": {
+          "at": "2026-11-15T20:37:20.212Z",
+          "status": "sent",
+          "messageId": 6606,
+          "postId": null
+        },
         "1504914404018834803": {
           "at": "2026-11-15T15:36:11.387Z",
           "status": "sent",
@@ -1101,6 +1113,18 @@
     "facebook": {
       "initialized": true,
       "sent": {
+        "5747421344487084908": {
+          "at": "2026-11-15T20:37:40.435Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122139563859457191"
+        },
+        "2011221546613208543": {
+          "at": "2026-11-15T20:37:30.793Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122139563835457191"
+        },
         "1504914404018834803": {
           "at": "2026-11-15T15:36:26.462Z",
           "status": "sent",
@@ -2485,19 +2509,61 @@
         "date": "2026-11-15",
         "home": "بلجيكا",
         "away": "إيطاليا",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "live",
+        "score": "3 - 1",
+        "eventKeys": [
+          "d6958ed5c0c882862b3d",
+          "d5d3195c5b56891eea86",
+          "45f5bd63acff8bd22c6a",
+          "6492817b167df9cedc60",
+          "f1e3c12a8ac760a0b119"
+        ],
+        "pending": [
+          {
+            "key": "start:3 - 1",
+            "text": "🔴 بداية المباراة\n\nبلجيكا — إيطاليا\n🏆 ا\n📊 3 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181798"
+          },
+          {
+            "key": "event:d6958ed5c0c882862b3d",
+            "text": "⚽ غوووووول!\n\nبلجيكا — إيطاليا\n🏆 ا\n⏱️ 11'\n👤 فرانسسكو بيو إسبوسيتو\n🎯 تمريرة حاسمة: مايكل كايودي\n🏳️ إيطاليا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181798"
+          },
+          {
+            "key": "event:d5d3195c5b56891eea86",
+            "text": "⚽ غوووووول!\n\nبلجيكا — إيطاليا\n🏆 ا\n⏱️ 15'\n👤 ماكسيم دي كويبر\n🎯 تمريرة حاسمة: شارلس دي كيتلاري\n🏳️ بلجيكا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181798"
+          },
+          {
+            "key": "event:45f5bd63acff8bd22c6a",
+            "text": "⚽ غوووووول!\n\nبلجيكا — إيطاليا\n🏆 ا\n⏱️ 22'\n👤 ناثان نجوي\n🎯 تمريرة حاسمة: براندون ميشلي\n🏳️ بلجيكا\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181798"
+          },
+          {
+            "key": "event:6492817b167df9cedc60",
+            "text": "⚽ غوووووول!\n\nبلجيكا — إيطاليا\n🏆 ا\n⏱️ 26'\n👤 جرمي دوكو\n🎯 تمريرة حاسمة: شارلس دي كيتلاري\n🏳️ بلجيكا\n📊 3 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181798"
+          },
+          {
+            "key": "event:f1e3c12a8ac760a0b119",
+            "text": "🟨 بطاقة صفراء\n\nبلجيكا — إيطاليا\n🏆 ا\n⏱️ 45 + 1'\n👤 ساندرو تونالي\n🏳️ إيطاليا\n📊 3 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181798"
+          }
+        ]
       },
       "5181799": {
         "date": "2026-11-15",
         "home": "فرنسا",
         "away": "تركيا",
-        "status": "scheduled",
+        "status": "live",
         "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "eventKeys": [
+          "d1c0baa1cf4bd6f178f0"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 0",
+            "text": "🔴 بداية المباراة\n\nفرنسا — تركيا\n🏆 ا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181799"
+          },
+          {
+            "key": "event:d1c0baa1cf4bd6f178f0",
+            "text": "⛔ هدف ملغى بعد الفار\n\nفرنسا — تركيا\n🏆 ا\n⏱️ 39''\n👤 كيليان مبابي\n📌 ⛔ هدف ملغى بعد الفار — 🚩 تسلل\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181799"
+          }
+        ]
       },
       "5181808": {
         "date": "2026-11-14",
@@ -3194,19 +3260,51 @@
         "date": "2026-11-15",
         "home": "كرواتيا",
         "away": "التشيك",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "live",
+        "score": "1 - 0",
+        "eventKeys": [
+          "bdb2ad37c4db60bca2cf"
+        ],
+        "pending": [
+          {
+            "key": "start:1 - 0",
+            "text": "🔴 بداية المباراة\n\nكرواتيا — التشيك\n🏆 ا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181859"
+          },
+          {
+            "key": "event:bdb2ad37c4db60bca2cf",
+            "text": "⚽ غوووووول!\n\nكرواتيا — التشيك\n🏆 ا\n⏱️ 2'\n👤 إفان بريسيس\n🎯 تمريرة حاسمة: ديون درينا بيلجو\n🏳️ كرواتيا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181859"
+          }
+        ]
       },
       "5181860": {
         "date": "2026-11-15",
         "home": "إسبانيا",
         "away": "إنجلترا",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "live",
+        "score": "0 - 1",
+        "eventKeys": [
+          "62b8f94bc2b7e0d6902f",
+          "096c2e70b920dd07c737",
+          "13b89c8612629dcbbaea"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 1",
+            "text": "🔴 بداية المباراة\n\nإسبانيا — إنجلترا\n🏆 ا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181860"
+          },
+          {
+            "key": "event:62b8f94bc2b7e0d6902f",
+            "text": "⚽🥅 غول من ضربة جزاء!\n\nإسبانيا — إنجلترا\n🏆 ا\n⏱️ 45'\n👤 هاري كين\n🏳️ إنجلترا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181860"
+          },
+          {
+            "key": "event:096c2e70b920dd07c737",
+            "text": "🟨 بطاقة صفراء\n\nإسبانيا — إنجلترا\n🏆 ا\n⏱️ 15'\n👤 ديكلان رايس\n🏳️ إنجلترا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181860"
+          },
+          {
+            "key": "event:13b89c8612629dcbbaea",
+            "text": "🔁 تبديل\n\nإسبانيا — إنجلترا\n🏆 ا\n⏱️ 21'\n🔁 بيدرو بورو يدخل / مارك بوبيل يخرج\n🏳️ إسبانيا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181860"
+          }
+        ]
       },
       "5181869": {
         "date": "2026-11-14",
@@ -3606,19 +3704,217 @@
         "date": "2026-11-15",
         "home": "بيلاروسيا",
         "away": "ألبانيا",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "0 - 2",
+        "eventKeys": [
+          "d7c5d045a467cf8e8299",
+          "c601ee5ce5738ed39a86",
+          "de9d69ec29630c93e8e8",
+          "2b1473bcf7b7efd11f07",
+          "ad6f42da26abe4374a36",
+          "3f235187c5a3d0472b4c",
+          "689337867a7d57acc8c8",
+          "c43f0cedfb3ffac02d04",
+          "9df31f56a50fe42b28ad",
+          "92413dde8cf5604897bc",
+          "643bb79b7ca7c710f7fb",
+          "4d6fda10f790a4366c3b",
+          "80c75d1aee5ae0502f96",
+          "acb60a834e8c982ff356",
+          "35261a30801fd6abccfc",
+          "946901c5fa65fdbedf1c",
+          "77f41ee6d621f06fe081"
+        ],
+        "pending": [
+          {
+            "key": "event:d7c5d045a467cf8e8299",
+            "text": "⚽ غوووووول!\n\nبيلاروسيا — ألبانيا\n🏆 ك\n⏱️ 28'\n👤 راي ماناج\n🏳️ ألبانيا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181904"
+          },
+          {
+            "key": "event:c601ee5ce5738ed39a86",
+            "text": "⚽ غوووووول!\n\nبيلاروسيا — ألبانيا\n🏆 ك\n⏱️ 57'\n👤 السيد هيساج\n🎯 تمريرة حاسمة: راي ماناج\n🏳️ ألبانيا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181904"
+          },
+          {
+            "key": "event:de9d69ec29630c93e8e8",
+            "text": "🟨 بطاقة صفراء\n\nبيلاروسيا — ألبانيا\n🏆 ك\n⏱️ 31'\n👤 رومان بيغونوف\n🏳️ بيلاروسيا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181904"
+          },
+          {
+            "key": "event:2b1473bcf7b7efd11f07",
+            "text": "🟨 بطاقة صفراء\n\nبيلاروسيا — ألبانيا\n🏆 ك\n⏱️ 37'\n👤 الألماني باركوفسكي\n🏳️ بيلاروسيا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181904"
+          },
+          {
+            "key": "event:ad6f42da26abe4374a36",
+            "text": "🟨 بطاقة صفراء\n\nبيلاروسيا — ألبانيا\n🏆 ك\n⏱️ 71'\n👤 زاخار فولكوف\n🏳️ بيلاروسيا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181904"
+          },
+          {
+            "key": "event:3f235187c5a3d0472b4c",
+            "text": "🟨 بطاقة صفراء\n\nبيلاروسيا — ألبانيا\n🏆 ك\n⏱️ 85'\n👤 تروفيم ميلنيشينكو\n🏳️ بيلاروسيا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181904"
+          },
+          {
+            "key": "event:689337867a7d57acc8c8",
+            "text": "🟨 بطاقة صفراء\n\nبيلاروسيا — ألبانيا\n🏆 ك\n⏱️ 87'\n👤 ماريو ميتاج\n🏳️ ألبانيا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181904"
+          },
+          {
+            "key": "event:c43f0cedfb3ffac02d04",
+            "text": "🟨 بطاقة صفراء\n\nبيلاروسيا — ألبانيا\n🏆 ك\n⏱️ 90 + 3'\n👤 ميرليند داكو\n🏳️ ألبانيا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181904"
+          },
+          {
+            "key": "event:9df31f56a50fe42b28ad",
+            "text": "🔁 تبديل\n\nبيلاروسيا — ألبانيا\n🏆 ك\n⏱️ 62'\n🔁 فاليري جروميكو يدخل / رومان بيغونوف يخرج\n🏳️ بيلاروسيا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181904"
+          },
+          {
+            "key": "event:92413dde8cf5604897bc",
+            "text": "🔁 تبديل\n\nبيلاروسيا — ألبانيا\n🏆 ك\n⏱️ 62'\n🔁 انتون كوفاليف يدخل / ارتيم شومانسكيي يخرج\n🏳️ بيلاروسيا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181904"
+          },
+          {
+            "key": "event:643bb79b7ca7c710f7fb",
+            "text": "🔁 تبديل\n\nبيلاروسيا — ألبانيا\n🏆 ك\n⏱️ 62'\n🔁 تروفيم ميلنيشينكو يدخل / الألماني باركوفسكي يخرج\n🏳️ بيلاروسيا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181904"
+          },
+          {
+            "key": "event:4d6fda10f790a4366c3b",
+            "text": "🔁 تبديل\n\nبيلاروسيا — ألبانيا\n🏆 ك\n⏱️ 73'\n🔁 فلاديسلاف موروزوف يدخل / ارتيم كونتسيفوي يخرج\n🏳️ بيلاروسيا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181904"
+          },
+          {
+            "key": "event:80c75d1aee5ae0502f96",
+            "text": "🔁 تبديل\n\nبيلاروسيا — ألبانيا\n🏆 ك\n⏱️ 74'\n🔁 لويس هاسا يدخل / كازيم لاسي يخرج\n🏳️ ألبانيا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181904"
+          },
+          {
+            "key": "event:acb60a834e8c982ff356",
+            "text": "🔁 تبديل\n\nبيلاروسيا — ألبانيا\n🏆 ك\n⏱️ 74'\n🔁 ميرتو أوزوني يدخل / أربير هوكسا يخرج\n🏳️ ألبانيا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181904"
+          },
+          {
+            "key": "event:35261a30801fd6abccfc",
+            "text": "🔁 تبديل\n\nبيلاروسيا — ألبانيا\n🏆 ك\n⏱️ 80'\n🔁 ميرليند داكو يدخل / راي ماناج يخرج\n🏳️ ألبانيا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181904"
+          },
+          {
+            "key": "event:946901c5fa65fdbedf1c",
+            "text": "🔁 تبديل\n\nبيلاروسيا — ألبانيا\n🏆 ك\n⏱️ 85'\n🔁 فاليري بوشيروف يدخل / اليكساندر سيليافا يخرج\n🏳️ بيلاروسيا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181904"
+          },
+          {
+            "key": "event:77f41ee6d621f06fe081",
+            "text": "🔁 تبديل\n\nبيلاروسيا — ألبانيا\n🏆 ك\n⏱️ 90'\n🔁 فيتا فيتاي يدخل / كريستيان أسلاني يخرج\n🏳️ ألبانيا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181904"
+          },
+          {
+            "key": "finish:0 - 2",
+            "text": "🏁 نهاية المباراة\n\nبيلاروسيا — ألبانيا\n🏆 ك\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181904"
+          }
+        ]
       },
       "5181905": {
         "date": "2026-11-15",
         "home": "فنلندا",
         "away": "سان مارينو",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "7 - 2",
+        "eventKeys": [
+          "598ac68525882e83c004",
+          "b6ce2a96ee81111eadef",
+          "7fd059a29e33df138b0e",
+          "9914603257522d8cd51c",
+          "96b1a6e5543236d4d031",
+          "0f862004511f741a2b40",
+          "bf60025fe73f47d7be5a",
+          "f857c335cfcac57dcfb9",
+          "3b643b2311975526c901",
+          "b64533f4abd46cc3554d",
+          "f293f6853e7534e520ec",
+          "f135a473f41bde76a2f8",
+          "05a74fd7e2ee8de27c83",
+          "dd13b5342cbbff2f2332",
+          "b8b207406b64fb092f9a",
+          "26dea298becfc92005b0",
+          "223bdc91cc16290a68ba",
+          "f30a5b24ebf3efe7093e",
+          "72bb6ccb008c1efcc32e",
+          "8ff89feeeebc59312ad5",
+          "00c882aabb408b64adfd",
+          "7e519636353099eaebd2",
+          "882113c8f8cba55829f1",
+          "f60564179710ebce5ad7",
+          "5936020eababf134c162"
+        ],
+        "pending": [
+          {
+            "key": "event:598ac68525882e83c004",
+            "text": "⚽ غوووووول!\n\nفنلندا — سان مارينو\n🏆 ك\n⏱️ 8'\n👤 ادريان سفانباك\n🎯 تمريرة حاسمة: أوني فالاكاري\n🏳️ فنلندا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181905"
+          },
+          {
+            "key": "event:b6ce2a96ee81111eadef",
+            "text": "⚽ غوووووول!\n\nفنلندا — سان مارينو\n🏆 ك\n⏱️ 17'\n👤 ليو والتا\n🏳️ فنلندا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181905"
+          },
+          {
+            "key": "event:7fd059a29e33df138b0e",
+            "text": "⚽ غوووووول!\n\nفنلندا — سان مارينو\n🏆 ك\n⏱️ 20'\n👤 ادريان سفانباك\n🎯 تمريرة حاسمة: جويل بوهيانبالو\n🏳️ فنلندا\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181905"
+          },
+          {
+            "key": "event:9914603257522d8cd51c",
+            "text": "⚽🥅 غول من ضربة جزاء!\n\nفنلندا — سان مارينو\n🏆 ك\n⏱️ 26'\n👤 نيكولا نانني\n🏳️ سان مارينو\n📊 3 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181905"
+          },
+          {
+            "key": "event:96b1a6e5543236d4d031",
+            "text": "⚽ غوووووول!\n\nفنلندا — سان مارينو\n🏆 ك\n⏱️ 36'\n👤 جويل بوهيانبالو\n🏳️ فنلندا\n📊 4 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181905"
+          },
+          {
+            "key": "event:0f862004511f741a2b40",
+            "text": "⚽ غوووووول!\n\nفنلندا — سان مارينو\n🏆 ك\n⏱️ 42'\n👤 جويل بوهيانبالو\n🎯 تمريرة حاسمة: ليو والتا\n🏳️ فنلندا\n📊 5 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181905"
+          },
+          {
+            "key": "event:bf60025fe73f47d7be5a",
+            "text": "⚽ غوووووول!\n\nفنلندا — سان مارينو\n🏆 ك\n⏱️ 70'\n👤 دانيال هاكانس\n🏳️ فنلندا\n📊 6 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181905"
+          },
+          {
+            "key": "event:f857c335cfcac57dcfb9",
+            "text": "⚽ غوووووول!\n\nفنلندا — سان مارينو\n🏆 ك\n⏱️ 76'\n👤 نيكولا نانني\n🎯 تمريرة حاسمة: نيكولاس جياكوبيتي\n🏳️ سان مارينو\n📊 6 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181905"
+          },
+          {
+            "key": "event:3b643b2311975526c901",
+            "text": "⚽ غوووووول!\n\nفنلندا — سان مارينو\n🏆 ك\n⏱️ 79'\n👤 ادريان سفانباك\n🎯 تمريرة حاسمة: رومان إيريمينكو\n🏳️ فنلندا\n📊 7 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181905"
+          },
+          {
+            "key": "event:b64533f4abd46cc3554d",
+            "text": "🟨 بطاقة صفراء\n\nفنلندا — سان مارينو\n🏆 ك\n⏱️ 12'\n👤 لورينزو لاززاري\n🏳️ سان مارينو\n📊 7 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181905"
+          },
+          {
+            "key": "event:f293f6853e7534e520ec",
+            "text": "🟨 بطاقة صفراء\n\nفنلندا — سان مارينو\n🏆 ك\n⏱️ 32'\n👤 ماركو باسوليني\n🏳️ سان مارينو\n📊 7 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181905"
+          },
+          {
+            "key": "event:f135a473f41bde76a2f8",
+            "text": "🟨 بطاقة صفراء\n\nفنلندا — سان مارينو\n🏆 ك\n⏱️ 35'\n👤 كريستيان ميلوني\n🏳️ سان مارينو\n📊 7 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181905"
+          },
+          {
+            "key": "event:05a74fd7e2ee8de27c83",
+            "text": "🟨 بطاقة صفراء\n\nفنلندا — سان مارينو\n🏆 ك\n⏱️ 47'\n👤 روبرت إيفانوف\n🏳️ فنلندا\n📊 7 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181905"
+          },
+          {
+            "key": "event:dd13b5342cbbff2f2332",
+            "text": "🟨 بطاقة صفراء\n\nفنلندا — سان مارينو\n🏆 ك\n⏱️ 54'\n👤 اليسساندرو توسي\n🏳️ سان مارينو\n📊 7 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181905"
+          },
+          {
+            "key": "event:b8b207406b64fb092f9a",
+            "text": "🟨 بطاقة صفراء\n\nفنلندا — سان مارينو\n🏆 ك\n⏱️ 60'\n👤 ريان ماهوتا\n🏳️ فنلندا\n📊 7 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181905"
+          },
+          {
+            "key": "event:26dea298becfc92005b0",
+            "text": "🔁 تبديل\n\nفنلندا — سان مارينو\n🏆 ك\n⏱️ 46'\n🔁 فريدريك جنسن يدخل / فيلي كوسكي يخرج\n🏳️ فنلندا\n📊 7 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181905"
+          },
+          {
+            "key": "event:223bdc91cc16290a68ba",
+            "text": "🔁 تبديل\n\nفنلندا — سان مارينو\n🏆 ك\n⏱️ 46'\n🔁 ريان ماهوتا يدخل / توبي كيسكينين يخرج\n🏳️ فنلندا\n📊 7 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181905"
+          },
+          {
+            "key": "event:f30a5b24ebf3efe7093e",
+            "text": "🔁 تبديل\n\nفنلندا — سان مارينو\n🏆 ك\n⏱️ 46'\n🔁 رومان إيريمينكو يدخل / ليو والتا يخرج\n🏳️ فنلندا\n📊 7 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181905"
+          },
+          {
+            "key": "event:72bb6ccb008c1efcc32e",
+            "text": "🔁 تبديل\n\nفنلندا — سان مارينو\n🏆 ك\n⏱️ 46'\n🔁 ينيا ديللا بالدا يدخل / كريستيان ميلوني يخرج\n🏳️ سان مارينو\n📊 7 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181905"
+          },
+          {
+            "key": "event:8ff89feeeebc59312ad5",
+            "text": "🔁 تبديل\n\nفنلندا — سان مارينو\n🏆 ك\n⏱️ 56'\n🔁 دانيال هاكانس يدخل / نااتان سكيتتا يخرج\n🏳️ فنلندا\n📊 7 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181905"
+          }
+        ]
       },
       "5181929": {
         "date": "2026-11-12",
@@ -3754,8 +4050,8 @@
         "date": "2026-11-15",
         "home": "قبرص",
         "away": "الجبل الأسود",
-        "status": "live",
-        "score": "1 - 3",
+        "status": "finished",
+        "score": "1 - 4",
         "eventKeys": [
           "ed7ab99a5ed5414eb3fa",
           "dba29f8c88932cf656e9",
@@ -3837,6 +4133,14 @@
           {
             "key": "event:bb0e7ffd51683d32be06",
             "text": "🔁 تبديل\n\nقبرص — الجبل الأسود\n🏆 ك\n⏱️ 68'\n🔁 ياسوناس بيكيس يدخل / يوانيس بيتاس يخرج\n🏳️ قبرص\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181931"
+          },
+          {
+            "key": "score:1 - 4",
+            "text": "⚽ تغيّرت النتيجة\n\nقبرص — الجبل الأسود\n🏆 ك\n📊 1 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181931"
+          },
+          {
+            "key": "finish:1 - 4",
+            "text": "🏁 نهاية المباراة\n\nقبرص — الجبل الأسود\n🏆 ك\n📊 1 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181931"
           }
         ]
       },
@@ -3844,10 +4148,18 @@
         "date": "2026-11-15",
         "home": "لاتفيا",
         "away": "أرمينيا",
-        "status": "live",
+        "status": "finished",
         "score": "0 - 0",
         "eventKeys": [
-          "4a369f7192705bbb5e00"
+          "4a369f7192705bbb5e00",
+          "f1d0c69c9b1181aed642",
+          "8cf57a8ffbb725a9d8df",
+          "adcecc071589de837e7a",
+          "444c22c10d52fa8d50cf",
+          "12abcc1d1d1e265daa93",
+          "9df9ef41747c9a1d4e11",
+          "55f35aca8d15ce1dcbc6",
+          "9f5f6ce9d33412513fc8"
         ],
         "pending": [
           {
@@ -3857,6 +4169,42 @@
           {
             "key": "event:4a369f7192705bbb5e00",
             "text": "🟨 بطاقة صفراء\n\nلاتفيا — أرمينيا\n🏆 ك\n⏱️ 5'\n👤 أوسكارس فينتيس\n🏳️ لاتفيا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181932"
+          },
+          {
+            "key": "event:f1d0c69c9b1181aed642",
+            "text": "🟨 بطاقة صفراء\n\nلاتفيا — أرمينيا\n🏆 ك\n⏱️ 90'\n👤 إدواردس داسكفيكس\n🏳️ لاتفيا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181932"
+          },
+          {
+            "key": "event:8cf57a8ffbb725a9d8df",
+            "text": "🔁 تبديل\n\nلاتفيا — أرمينيا\n🏆 ك\n⏱️ 78'\n🔁 غرانت ليون رانوس يدخل / ناريك غريغوريان يخرج\n🏳️ أرمينيا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181932"
+          },
+          {
+            "key": "event:adcecc071589de837e7a",
+            "text": "🔁 تبديل\n\nلاتفيا — أرمينيا\n🏆 ك\n⏱️ 78'\n🔁 ناريك هوفهانيسيان يدخل / زيراير شاغويان يخرج\n🏳️ أرمينيا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181932"
+          },
+          {
+            "key": "event:444c22c10d52fa8d50cf",
+            "text": "🔁 تبديل\n\nلاتفيا — أرمينيا\n🏆 ك\n⏱️ 78'\n🔁 أرتور ميرانيان يدخل / أرتور غاريبيان يخرج\n🏳️ أرمينيا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181932"
+          },
+          {
+            "key": "event:12abcc1d1d1e265daa93",
+            "text": "🔁 تبديل\n\nلاتفيا — أرمينيا\n🏆 ك\n⏱️ 82'\n🔁 روبرتس أولدريكيس يدخل / فلاديسلافس غوتكوفسكيس يخرج\n🏳️ لاتفيا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181932"
+          },
+          {
+            "key": "event:9df9ef41747c9a1d4e11",
+            "text": "🔁 تبديل\n\nلاتفيا — أرمينيا\n🏆 ك\n⏱️ 82'\n🔁 إريك بيلويان يدخل / ستيوبا مكرتشيان يخرج\n🏳️ أرمينيا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181932"
+          },
+          {
+            "key": "event:55f35aca8d15ce1dcbc6",
+            "text": "🔁 تبديل\n\nلاتفيا — أرمينيا\n🏆 ك\n⏱️ 90 + 1'\n🔁 كريستابس غرابوفسكيس يدخل / إدواردس داسكفيكس يخرج\n🏳️ لاتفيا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181932"
+          },
+          {
+            "key": "event:9f5f6ce9d33412513fc8",
+            "text": "🔁 تبديل\n\nلاتفيا — أرمينيا\n🏆 ك\n⏱️ 90 + 1'\n🔁 ماكسيمس تونيسفس يدخل / روبرتس سافالنييكس يخرج\n🏳️ لاتفيا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181932"
+          },
+          {
+            "key": "finish:0 - 0",
+            "text": "🏁 نهاية المباراة\n\nلاتفيا — أرمينيا\n🏆 ك\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5181932"
           }
         ]
       },
@@ -5732,20 +6080,7 @@
           "fe8e1d6e8c92cf77794f",
           "c5f33178c81fe1097dee"
         ],
-        "pending": [
-          {
-            "key": "event:fe8e1d6e8c92cf77794f",
-            "text": "🟨 بطاقة صفراء\n\nغواتيمالا — كندا\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 81'\n👤 خوسيه بولانوس\n🏳️ غواتيمالا\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391961"
-          },
-          {
-            "key": "event:c5f33178c81fe1097dee",
-            "text": "🟨 بطاقة صفراء\n\nغواتيمالا — كندا\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 90 + 5'\n👤 ماتهو إفانس\n🏳️ غواتيمالا\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391961"
-          },
-          {
-            "key": "finish:2 - 3",
-            "text": "🏁 نهاية المباراة\n\nغواتيمالا — كندا\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391961"
-          }
-        ]
+        "pending": []
       },
       "6391963": {
         "date": "2026-11-14",
@@ -6293,22 +6628,6 @@
         ],
         "pending": [
           {
-            "key": "event:83b836e6e1778a12790e",
-            "text": "⚽ غوووووول!\n\nالبحرين — اليمن\n🏆 مباريات ودية للمنتخبات\n⏱️ 22'\n👤 عبد ساباراه\n🏳️ اليمن\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539349"
-          },
-          {
-            "key": "event:03a91fccabc059ed9567",
-            "text": "⚽🥅 غول من ضربة جزاء!\n\nالبحرين — اليمن\n🏆 مباريات ودية للمنتخبات\n⏱️ 36'\n👤 يوسف\n🏳️ البحرين\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539349"
-          },
-          {
-            "key": "event:0a2659fa5e42569b1402",
-            "text": "⚽ غوووووول!\n\nالبحرين — اليمن\n🏆 مباريات ودية للمنتخبات\n⏱️ 45'\n👤 شخص غير محدد من المصدر\n🏳️ البحرين\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539349"
-          },
-          {
-            "key": "event:5f8d14e9211d947cd852",
-            "text": "⚽ غوووووول!\n\nالبحرين — اليمن\n🏆 مباريات ودية للمنتخبات\n⏱️ 72'\n👤 شخص غير محدد من المصدر\n🏳️ البحرين\n📊 3 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539349"
-          },
-          {
             "key": "finish:3 - 1",
             "text": "🏁 نهاية المباراة\n\nالبحرين — اليمن\n🏆 مباريات ودية للمنتخبات\n📊 3 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539349"
           }
@@ -6403,19 +6722,32 @@
         "date": "2026-11-15",
         "home": "زينيت سانت بطرسبرغ",
         "away": "طرابزون سبور",
-        "status": "live",
-        "score": "2 - 0",
+        "status": "finished",
+        "score": "3 - 0",
         "eventKeys": [
           "86c1f0a572637e3893e7",
           "9a7113b3e67580930636",
-          "58b708d04c6bc70c0ee1",
-          "98be73be6d6e2c37dbc0",
-          "732f6ded894d94e35ba9",
-          "82c345ddf21a2e469ec4",
-          "4b07707b00bf91e5dc01",
-          "27d63085dd32ae579d55",
+          "74ecaade3fc80c9dc4a7",
+          "93b401572ae6e0c46d4c",
+          "5daa76bfc4701f269a3c",
+          "5c9ba65610575010bbd4",
           "3d4a031d117b4f380a25",
-          "5c9ba65610575010bbd4"
+          "27d63085dd32ae579d55",
+          "4b07707b00bf91e5dc01",
+          "82c345ddf21a2e469ec4",
+          "732f6ded894d94e35ba9",
+          "98be73be6d6e2c37dbc0",
+          "58b708d04c6bc70c0ee1",
+          "732ee6ebac840cc6afdc",
+          "e4d2ddc330bb22a1019a",
+          "a15cc84d9a0279d4587b",
+          "4a48c5e272e655e13d31",
+          "cf34b574c5522ad482b6",
+          "081e90def4c0ab4bcaf9",
+          "f6942b9ece29ccc40912",
+          "78134813d9c1d817ba48",
+          "84cbea48c8f3aa29a539",
+          "26bb6de59ad78294869c"
         ],
         "pending": [
           {
@@ -6461,6 +6793,42 @@
           {
             "key": "event:5c9ba65610575010bbd4",
             "text": "🔁 تبديل\n\nزينيت سانت بطرسبرغ — طرابزون سبور\n🏆 مباريات ودية للأندية\n⏱️ 46'\n🔁 بوغدان موسكفيشف يدخل / دنيس أداموف يخرج\n🏳️ زينيت سانت بطرسبرغ\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6546945"
+          },
+          {
+            "key": "event:74ecaade3fc80c9dc4a7",
+            "text": "⚽ غوووووول!\n\nزينيت سانت بطرسبرغ — طرابزون سبور\n🏆 مباريات ودية للأندية\n⏱️ 75'\n👤 أليكساندر سوبولف\n🎯 تمريرة حاسمة: ماكسيم غلوشنكوف\n🏳️ زينيت سانت بطرسبرغ\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6546945"
+          },
+          {
+            "key": "event:93b401572ae6e0c46d4c",
+            "text": "🟨 بطاقة صفراء\n\nزينيت سانت بطرسبرغ — طرابزون سبور\n🏆 مباريات ودية للأندية\n⏱️ 60'\n👤 تيموفيي خوتوليف\n🏳️ زينيت سانت بطرسبرغ\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6546945"
+          },
+          {
+            "key": "event:5daa76bfc4701f269a3c",
+            "text": "🟨 بطاقة صفراء\n\nزينيت سانت بطرسبرغ — طرابزون سبور\n🏆 مباريات ودية للأندية\n⏱️ 65'\n👤 أمير موساف\n🏳️ زينيت سانت بطرسبرغ\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6546945"
+          },
+          {
+            "key": "event:732ee6ebac840cc6afdc",
+            "text": "🔁 تبديل\n\nزينيت سانت بطرسبرغ — طرابزون سبور\n🏆 مباريات ودية للأندية\n⏱️ 61'\n🔁 دميتريي شوميخين يدخل / نينو يخرج\n🏳️ زينيت سانت بطرسبرغ\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6546945"
+          },
+          {
+            "key": "event:e4d2ddc330bb22a1019a",
+            "text": "🔁 تبديل\n\nزينيت سانت بطرسبرغ — طرابزون سبور\n🏆 مباريات ودية للأندية\n⏱️ 61'\n🔁 فيلمار باريوس يدخل / وينديل يخرج\n🏳️ زينيت سانت بطرسبرغ\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6546945"
+          },
+          {
+            "key": "event:a15cc84d9a0279d4587b",
+            "text": "🔁 تبديل\n\nزينيت سانت بطرسبرغ — طرابزون سبور\n🏆 مباريات ودية للأندية\n⏱️ 71'\n🔁 هاكان يلماز يدخل / أوموت نايير يخرج\n🏳️ طرابزون سبور\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6546945"
+          },
+          {
+            "key": "event:4a48c5e272e655e13d31",
+            "text": "🔁 تبديل\n\nزينيت سانت بطرسبرغ — طرابزون سبور\n🏆 مباريات ودية للأندية\n⏱️ 71'\n🔁 باريس نازلي يدخل / مورات ميرت لاكوت يخرج\n🏳️ طرابزون سبور\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6546945"
+          },
+          {
+            "key": "event:cf34b574c5522ad482b6",
+            "text": "🔁 تبديل\n\nزينيت سانت بطرسبرغ — طرابزون سبور\n🏆 مباريات ودية للأندية\n⏱️ 71'\n🔁 يساد توران وزون يدخل / اهميت غورين يخرج\n🏳️ طرابزون سبور\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6546945"
+          },
+          {
+            "key": "event:081e90def4c0ab4bcaf9",
+            "text": "🔁 تبديل\n\nزينيت سانت بطرسبرغ — طرابزون سبور\n🏆 مباريات ودية للأندية\n⏱️ 75'\n🔁 بوغدان ليفاندوفسكيي يدخل / أمير موساف يخرج\n🏳️ زينيت سانت بطرسبرغ\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6546945"
           }
         ]
       },
@@ -6513,10 +6881,11 @@
         "date": "2026-11-15",
         "home": "هامبورغ",
         "away": "هاجدوك سبليت",
-        "status": "live",
-        "score": "0 - 1",
+        "status": "finished",
+        "score": "1 - 1",
         "eventKeys": [
-          "d875ca35ef3e9dda3c72"
+          "d875ca35ef3e9dda3c72",
+          "f90ee7eeb7420a61ab2d"
         ],
         "pending": [
           {
@@ -6526,6 +6895,14 @@
           {
             "key": "event:d875ca35ef3e9dda3c72",
             "text": "⚽ غوووووول!\n\nهامبورغ — هاجدوك سبليت\n🏆 مباريات ودية للأندية\n⏱️ 44'\n👤 كارلوس مارتن\n🏳️ هاجدوك سبليت\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6615923"
+          },
+          {
+            "key": "event:f90ee7eeb7420a61ab2d",
+            "text": "⚽ غوووووول!\n\nهامبورغ — هاجدوك سبليت\n🏆 مباريات ودية للأندية\n⏱️ 81'\n👤 باكيري جاتتا\n🏳️ هامبورغ\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6615923"
+          },
+          {
+            "key": "finish:1 - 1",
+            "text": "🏁 نهاية المباراة\n\nهامبورغ — هاجدوك سبليت\n🏆 مباريات ودية للأندية\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6615923"
           }
         ]
       },
@@ -6768,28 +7145,7 @@
           "37bdf2e78fc7d5072309",
           "36ef2226a24f3f9a9bc3"
         ],
-        "pending": [
-          {
-            "key": "event:eb6d4c8a9c9a1acd1bd4",
-            "text": "⚽ غوووووول!\n\nتاهيتي — جزر كوك\n🏆 مباريات ودية للمنتخبات\n⏱️ 25'\n👤 ماتيو ديغروميلل\n🏳️ تاهيتي\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633209"
-          },
-          {
-            "key": "event:eb826a5469ac34a2b1f7",
-            "text": "⚽ هدف عكسي!\n\nتاهيتي — جزر كوك\n🏆 مباريات ودية للمنتخبات\n⏱️ 31'\n👤 ثان بيال\n🏳️ تاهيتي\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633209"
-          },
-          {
-            "key": "event:37bdf2e78fc7d5072309",
-            "text": "⚽ غوووووول!\n\nتاهيتي — جزر كوك\n🏆 مباريات ودية للمنتخبات\n⏱️ 36'\n👤 تاماتوا تيتاويرا\n🏳️ تاهيتي\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633209"
-          },
-          {
-            "key": "event:36ef2226a24f3f9a9bc3",
-            "text": "⚽ غوووووول!\n\nتاهيتي — جزر كوك\n🏆 مباريات ودية للمنتخبات\n⏱️ 53'\n👤 ماتيو ديغروميلل\n🏳️ تاهيتي\n📊 4 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633209"
-          },
-          {
-            "key": "finish:4 - 0",
-            "text": "🏁 نهاية المباراة\n\nتاهيتي — جزر كوك\n🏆 مباريات ودية للمنتخبات\n📊 4 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633209"
-          }
-        ]
+        "pending": []
       },
       "6633216": {
         "date": "2026-11-14",
@@ -6864,10 +7220,36 @@
         "date": "2026-11-15",
         "home": "سورينام",
         "away": "إسواتيني",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "4 - 0",
+        "eventKeys": [
+          "2ed96e9d77cec1bee862",
+          "7c5303d655ef24db4847",
+          "962384cb8aaff128c657",
+          "12c2fc61e2fab4098d14"
+        ],
+        "pending": [
+          {
+            "key": "event:2ed96e9d77cec1bee862",
+            "text": "⚽ غوووووول!\n\nسورينام — إسواتيني\n🏆 مباريات ودية للمنتخبات\n⏱️ 6'\n👤 غيرانو كرك\n🏳️ سورينام\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633323"
+          },
+          {
+            "key": "event:7c5303d655ef24db4847",
+            "text": "⚽ غوووووول!\n\nسورينام — إسواتيني\n🏆 مباريات ودية للمنتخبات\n⏱️ 59'\n👤 ريشونل مارغاريت\n🏳️ سورينام\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633323"
+          },
+          {
+            "key": "event:962384cb8aaff128c657",
+            "text": "⚽ غوووووول!\n\nسورينام — إسواتيني\n🏆 مباريات ودية للمنتخبات\n⏱️ 68'\n👤 جويل بيرو\n🏳️ سورينام\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633323"
+          },
+          {
+            "key": "event:12c2fc61e2fab4098d14",
+            "text": "⚽ غوووووول!\n\nسورينام — إسواتيني\n🏆 مباريات ودية للمنتخبات\n⏱️ 80'\n👤 جويل بيرو\n🏳️ سورينام\n📊 4 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633323"
+          },
+          {
+            "key": "finish:4 - 0",
+            "text": "🏁 نهاية المباراة\n\nسورينام — إسواتيني\n🏆 مباريات ودية للمنتخبات\n📊 4 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633323"
+          }
+        ]
       },
       "6633414": {
         "date": "2026-11-12",
