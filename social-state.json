@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "4081124801495124627": {
+          "at": "2026-11-15T07:56:23.486Z",
+          "status": "sent",
+          "messageId": 6475,
+          "postId": null
+        },
+        "6894138985325697577": {
+          "at": "2026-11-15T07:56:22.600Z",
+          "status": "sent",
+          "messageId": 6474,
+          "postId": null
+        },
         "9215798106301146179": {
           "at": "2026-11-15T01:16:11.615Z",
           "status": "sent",
@@ -1077,6 +1089,18 @@
     "facebook": {
       "initialized": true,
       "sent": {
+        "4081124801495124627": {
+          "at": "2026-11-15T07:56:41.650Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122139334071457191"
+        },
+        "6894138985325697577": {
+          "at": "2026-11-15T07:56:34.122Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122139334047457191"
+        },
         "9215798106301146179": {
           "at": "2026-11-15T01:16:28.146Z",
           "status": "sent",
@@ -2159,14 +2183,14 @@
         "date": "2026-11-15",
         "home": "شابيكوينسي",
         "away": "فاسكو دي غاما",
-        "status": "live",
+        "status": "finished",
         "score": "0 - 2",
         "eventKeys": [
           "6c6db61dd8d2a97da6d9",
           "70a5d9268d3a60aeeb50",
           "65d5d89539bfc229cc88",
           "f2fc1b20da9bda337253",
-          "e75d45fae8f2ac7f0341",
+          "c58d653c22b834eb8038",
           "105bed408e9605b2a453",
           "dcf8b8c442db920f8963",
           "0c8154dcc780f514c2a4",
@@ -2180,6 +2204,14 @@
           {
             "key": "start:0 - 2",
             "text": "🔴 بداية المباراة\n\nشابيكوينسي — فاسكو دي غاما\n🏆 🇧🇷 الدوري البرازيلي\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103573"
+          },
+          {
+            "key": "event:c58d653c22b834eb8038",
+            "text": "🟨 بطاقة صفراء\n\nشابيكوينسي — فاسكو دي غاما\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 80'\n👤 كاميلو (مغني)\n🏳️ شابيكوينسي\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103573"
+          },
+          {
+            "key": "finish:0 - 2",
+            "text": "🏁 نهاية المباراة\n\nشابيكوينسي — فاسكو دي غاما\n🏆 🇧🇷 الدوري البرازيلي\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103573"
           }
         ]
       },
@@ -3940,10 +3972,31 @@
         "date": "2026-11-15",
         "home": "نيوزيلندا",
         "away": "الهند",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "3 - 0",
+        "eventKeys": [
+          "1d3d48cfe1ce54bfcfcb",
+          "5846a0c748eb022ca149",
+          "769ebe730b50c7fe73f1"
+        ],
+        "pending": [
+          {
+            "key": "event:1d3d48cfe1ce54bfcfcb",
+            "text": "⚽ غوووووول!\n\nنيوزيلندا — الهند\n🏆 مباريات ودية للمنتخبات\n⏱️ 22'\n👤 فين سورمان\n🏳️ نيوزيلندا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5924779"
+          },
+          {
+            "key": "event:5846a0c748eb022ca149",
+            "text": "⚽ غوووووول!\n\nنيوزيلندا — الهند\n🏆 مباريات ودية للمنتخبات\n⏱️ 40'\n👤 جيمس ماك جاري\n🏳️ نيوزيلندا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5924779"
+          },
+          {
+            "key": "event:769ebe730b50c7fe73f1",
+            "text": "⚽ غوووووول!\n\nنيوزيلندا — الهند\n🏆 مباريات ودية للمنتخبات\n⏱️ 42'\n👤 كريس وود\n🏳️ نيوزيلندا\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5924779"
+          },
+          {
+            "key": "finish:3 - 0",
+            "text": "🏁 نهاية المباراة\n\nنيوزيلندا — الهند\n🏆 مباريات ودية للمنتخبات\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5924779"
+          }
+        ]
       },
       "5989816": {
         "date": "2026-11-13",
@@ -5219,7 +5272,7 @@
         "date": "2026-11-15",
         "home": "سانت فينسنت والغرينادين",
         "away": "بليز",
-        "status": "live",
+        "status": "finished",
         "score": "1 - 0",
         "eventKeys": [
           "017fa1f11523ae9f51d3",
@@ -5229,6 +5282,10 @@
           {
             "key": "start:1 - 0",
             "text": "🔴 بداية المباراة\n\nسانت فينسنت والغرينادين — بليز\n🏆 دوري أمم الكونكاكاف — المستوى ب — المجموعة 4\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6375173"
+          },
+          {
+            "key": "finish:1 - 0",
+            "text": "🏁 نهاية المباراة\n\nسانت فينسنت والغرينادين — بليز\n🏆 دوري أمم الكونكاكاف — المستوى ب — المجموعة 4\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6375173"
           }
         ]
       },
@@ -5724,13 +5781,43 @@
         "date": "2026-11-15",
         "home": "جامايكا",
         "away": "المكسيك",
-        "status": "live",
-        "score": "0 - 0",
-        "eventKeys": [],
+        "status": "finished",
+        "score": "3 - 2",
+        "eventKeys": [
+          "3e3fdd0670f6e3d1e032",
+          "3df662000ae784c56a6f",
+          "b09096ce0b79ac84e498",
+          "8e42098c69a47896a640",
+          "4b21cd59ae05a301239d"
+        ],
         "pending": [
           {
             "key": "start:0 - 0",
             "text": "🔴 بداية المباراة\n\nجامايكا — المكسيك\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391965"
+          },
+          {
+            "key": "event:3e3fdd0670f6e3d1e032",
+            "text": "⚽ هدف عكسي!\n\nجامايكا — المكسيك\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 27'\n👤 خيسوس غاياردو\n🏳️ جامايكا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391965"
+          },
+          {
+            "key": "event:3df662000ae784c56a6f",
+            "text": "⚽ غوووووول!\n\nجامايكا — المكسيك\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 46'\n👤 رنالدو سيفاس\n🏳️ جامايكا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391965"
+          },
+          {
+            "key": "event:b09096ce0b79ac84e498",
+            "text": "⚽🥅 غول من ضربة جزاء!\n\nجامايكا — المكسيك\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 63'\n👤 ريشارد كينغ\n🏳️ جامايكا\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391965"
+          },
+          {
+            "key": "event:8e42098c69a47896a640",
+            "text": "⚽ غوووووول!\n\nجامايكا — المكسيك\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 70'\n👤 غيلبرتو مورا\n🏳️ المكسيك\n📊 3 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391965"
+          },
+          {
+            "key": "event:4b21cd59ae05a301239d",
+            "text": "⚽🥅 غول من ضربة جزاء!\n\nجامايكا — المكسيك\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 81'\n👤 خوليان كوينونيس\n🏳️ المكسيك\n📊 3 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391965"
+          },
+          {
+            "key": "finish:3 - 2",
+            "text": "🏁 نهاية المباراة\n\nجامايكا — المكسيك\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n📊 3 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391965"
           }
         ]
       },
@@ -5772,16 +5859,7 @@
           "289f2ad520c112659640",
           "ab5a0e37ecf242ba0d88"
         ],
-        "pending": [
-          {
-            "key": "event:ab5a0e37ecf242ba0d88",
-            "text": "🟥 بطاقة حمراء\n\nسانت مارتين — السلفادور\n🏆 دوري كونكاكاف الأمم بلاي-ين\n⏱️ 47'\n👤 ماتاو ماخابي\n🏳️ سانت مارتين\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6422182"
-          },
-          {
-            "key": "finish:0 - 2",
-            "text": "🏁 نهاية المباراة\n\nسانت مارتين — السلفادور\n🏆 دوري كونكاكاف الأمم بلاي-ين\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6422182"
-          }
-        ]
+        "pending": []
       },
       "6422183": {
         "date": "2026-11-14",
@@ -5795,28 +5873,7 @@
           "ddde194df425ffd46e9c",
           "11bb85b56507040d08f4"
         ],
-        "pending": [
-          {
-            "key": "event:74bd35b7562620eaaae1",
-            "text": "⚽ غوووووول!\n\nمونتسرات — نيكاراغوا\n🏆 دوري كونكاكاف الأمم بلاي-ين\n⏱️ 35'\n👤 أشلاي بواتسوان\n🏳️ مونتسرات\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6422183"
-          },
-          {
-            "key": "event:e22d69b3a4f51d66fdb9",
-            "text": "⚽ هدف عكسي!\n\nمونتسرات — نيكاراغوا\n🏆 دوري كونكاكاف الأمم بلاي-ين\n⏱️ 59'\n👤 سامويل فينتون\n🏳️ نيكاراغوا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6422183"
-          },
-          {
-            "key": "event:ddde194df425ffd46e9c",
-            "text": "⚽ غوووووول!\n\nمونتسرات — نيكاراغوا\n🏆 دوري كونكاكاف الأمم بلاي-ين\n⏱️ 72'\n👤 إفران مجيا\n🏳️ نيكاراغوا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6422183"
-          },
-          {
-            "key": "event:11bb85b56507040d08f4",
-            "text": "🟥 بطاقة حمراء\n\nمونتسرات — نيكاراغوا\n🏆 دوري كونكاكاف الأمم بلاي-ين\n⏱️ 17'\n👤 لني سيرينو\n🏳️ مونتسرات\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6422183"
-          },
-          {
-            "key": "finish:1 - 2",
-            "text": "🏁 نهاية المباراة\n\nمونتسرات — نيكاراغوا\n🏆 دوري كونكاكاف الأمم بلاي-ين\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6422183"
-          }
-        ]
+        "pending": []
       },
       "6462728": {
         "date": "2026-11-14",
@@ -6115,16 +6172,7 @@
         "eventKeys": [
           "f5b08eb7819b8a06d167"
         ],
-        "pending": [
-          {
-            "key": "event:f5b08eb7819b8a06d167",
-            "text": "⚽ هدف عكسي!\n\nكولومبيا — تشيلي\n🏆 مباريات ودية للمنتخبات\n⏱️ 35'\n👤 غييرمو ماريبان\n🏳️ كولومبيا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539346"
-          },
-          {
-            "key": "finish:1 - 0",
-            "text": "🏁 نهاية المباراة\n\nكولومبيا — تشيلي\n🏆 مباريات ودية للمنتخبات\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539346"
-          }
-        ]
+        "pending": []
       },
       "6539347": {
         "date": "2026-11-14",
@@ -6137,24 +6185,7 @@
           "a00bce5f2dfa88f80485",
           "b1b135f875b23c11cfc2"
         ],
-        "pending": [
-          {
-            "key": "event:ff73b67b4c1a73fad089",
-            "text": "⚽ غوووووول!\n\nالإكوادور — كوستاريكا\n🏆 مباريات ودية للمنتخبات\n⏱️ 22'\n👤 جوردي كاسيدو\n🏳️ الإكوادور\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539347"
-          },
-          {
-            "key": "event:a00bce5f2dfa88f80485",
-            "text": "⚽🥅 غول من ضربة جزاء!\n\nالإكوادور — كوستاريكا\n🏆 مباريات ودية للمنتخبات\n⏱️ 83'\n👤 مويسيس كايسيدو\n🏳️ الإكوادور\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539347"
-          },
-          {
-            "key": "event:b1b135f875b23c11cfc2",
-            "text": "🟥 بطاقة حمراء\n\nالإكوادور — كوستاريكا\n🏆 مباريات ودية للمنتخبات\n⏱️ 68'\n👤 دييغو ميسين\n🏳️ كوستاريكا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539347"
-          },
-          {
-            "key": "finish:2 - 0",
-            "text": "🏁 نهاية المباراة\n\nالإكوادور — كوستاريكا\n🏆 مباريات ودية للمنتخبات\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539347"
-          }
-        ]
+        "pending": []
       },
       "6539348": {
         "date": "2026-11-14",
@@ -6931,13 +6962,43 @@
         "date": "2026-11-15",
         "home": "نيويورك ريد بول",
         "away": "نادي أمريكا",
-        "status": "live",
-        "score": "0 - 0",
-        "eventKeys": [],
+        "status": "finished",
+        "score": "1 - 0",
+        "eventKeys": [
+          "5c5ec495ef33099b49e8",
+          "8d2ff362c40d1350dbd5",
+          "b5571a10bbcf26bc018c",
+          "47bed6a8b72e403d4053",
+          "c4a609ee694d0f06289d"
+        ],
         "pending": [
           {
             "key": "start:0 - 0",
             "text": "🔴 بداية المباراة\n\nنيويورك ريد بول — نادي أمريكا\n🏆 مباريات ودية للأندية\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633973"
+          },
+          {
+            "key": "event:5c5ec495ef33099b49e8",
+            "text": "⚽ غوووووول!\n\nنيويورك ريد بول — نادي أمريكا\n🏆 مباريات ودية للأندية\n⏱️ 58'\n👤 نيهوين بينيديتتي\n🏳️ نيويورك ريد بول\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633973"
+          },
+          {
+            "key": "event:8d2ff362c40d1350dbd5",
+            "text": "🟨 بطاقة صفراء\n\nنيويورك ريد بول — نادي أمريكا\n🏆 مباريات ودية للأندية\n⏱️ 90'\n👤 نيهوين بينيديتتي\n🏳️ نيويورك ريد بول\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633973"
+          },
+          {
+            "key": "event:b5571a10bbcf26bc018c",
+            "text": "🟨 بطاقة صفراء\n\nنيويورك ريد بول — نادي أمريكا\n🏆 مباريات ودية للأندية\n⏱️ 90'\n👤 داغوبيرتو يسبينوزا\n🏳️ نادي أمريكا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633973"
+          },
+          {
+            "key": "event:47bed6a8b72e403d4053",
+            "text": "🟨 بطاقة صفراء\n\nنيويورك ريد بول — نادي أمريكا\n🏆 مباريات ودية للأندية\n⏱️ 90'\n👤 رامون جواريز\n🏳️ نادي أمريكا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633973"
+          },
+          {
+            "key": "event:c4a609ee694d0f06289d",
+            "text": "🟨 بطاقة صفراء\n\nنيويورك ريد بول — نادي أمريكا\n🏆 مباريات ودية للأندية\n⏱️ 90'\n👤 يميليو لارا\n🏳️ نادي أمريكا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633973"
+          },
+          {
+            "key": "finish:1 - 0",
+            "text": "🏁 نهاية المباراة\n\nنيويورك ريد بول — نادي أمريكا\n🏆 مباريات ودية للأندية\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633973"
           }
         ]
       },
