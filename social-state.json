@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "6982564014358876135": {
+          "at": "2026-11-16T07:11:48.340Z",
+          "status": "sent",
+          "messageId": 6702,
+          "postId": null
+        },
+        "1567085017667652537": {
+          "at": "2026-11-16T07:11:47.874Z",
+          "status": "sent",
+          "messageId": 6701,
+          "postId": null
+        },
         "8005762999362593051": {
           "at": "2026-11-16T00:26:11.229Z",
           "status": "sent",
@@ -1125,6 +1137,18 @@
     "facebook": {
       "initialized": true,
       "sent": {
+        "6982564014358876135": {
+          "at": "2026-11-16T07:12:00.864Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122139669885457191"
+        },
+        "1567085017667652537": {
+          "at": "2026-11-16T07:11:55.273Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122139669867457191"
+        },
         "8005762999362593051": {
           "at": "2026-11-16T00:26:27.794Z",
           "status": "sent",
@@ -4437,24 +4461,7 @@
           "5846a0c748eb022ca149",
           "769ebe730b50c7fe73f1"
         ],
-        "pending": [
-          {
-            "key": "event:1d3d48cfe1ce54bfcfcb",
-            "text": "⚽ غوووووول!\n\nنيوزيلندا — الهند\n🏆 مباريات ودية للمنتخبات\n⏱️ 22'\n👤 فين سورمان\n🏳️ نيوزيلندا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5924779"
-          },
-          {
-            "key": "event:5846a0c748eb022ca149",
-            "text": "⚽ غوووووول!\n\nنيوزيلندا — الهند\n🏆 مباريات ودية للمنتخبات\n⏱️ 40'\n👤 جيمس ماك جاري\n🏳️ نيوزيلندا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5924779"
-          },
-          {
-            "key": "event:769ebe730b50c7fe73f1",
-            "text": "⚽ غوووووول!\n\nنيوزيلندا — الهند\n🏆 مباريات ودية للمنتخبات\n⏱️ 42'\n👤 كريس وود\n🏳️ نيوزيلندا\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5924779"
-          },
-          {
-            "key": "finish:3 - 0",
-            "text": "🏁 نهاية المباراة\n\nنيوزيلندا — الهند\n🏆 مباريات ودية للمنتخبات\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5924779"
-          }
-        ]
+        "pending": []
       },
       "5989816": {
         "date": "2026-11-13",
@@ -5543,23 +5550,52 @@
         "date": "2026-11-16",
         "home": "بنما",
         "away": "كوراساو",
-        "status": "live",
+        "status": "finished",
         "score": "2 - 0",
         "eventKeys": [
           "ecb87ac5f672fdd0b382",
           "fbcac3c95e90c7734fbc",
           "c479145e60a558c16e3a",
           "ecbee5fcfaa6818c4066",
+          "c20a8a81f38643b4ab91",
+          "06c5fa5f5852be7354dd",
+          "21f0c3de46e6a4860b4b",
           "a7d454d810a4221b0c31",
           "7248f84b0ec05e2419d8",
-          "a9e3e651ae32e3db62f1",
           "7aefcfc7e7c73bddfe9c",
-          "639738de0447ce6eab8d"
+          "a9e3e651ae32e3db62f1",
+          "639738de0447ce6eab8d",
+          "e7e70db928e2320885ee",
+          "744b193389c5854b1c39"
         ],
         "pending": [
           {
             "key": "start:2 - 0",
             "text": "🔴 بداية المباراة\n\nبنما — كوراساو\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391960"
+          },
+          {
+            "key": "event:c20a8a81f38643b4ab91",
+            "text": "🟨 بطاقة صفراء\n\nبنما — كوراساو\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 77'\n👤 تاهيت تشونغ\n🏳️ كوراساو\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391960"
+          },
+          {
+            "key": "event:06c5fa5f5852be7354dd",
+            "text": "🟨 بطاقة صفراء\n\nبنما — كوراساو\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 77'\n👤 نايجل توماس\n🏳️ كوراساو\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391960"
+          },
+          {
+            "key": "event:21f0c3de46e6a4860b4b",
+            "text": "🟨 بطاقة صفراء\n\nبنما — كوراساو\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 82'\n👤 نايجل توماس\n🏳️ كوراساو\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391960"
+          },
+          {
+            "key": "event:e7e70db928e2320885ee",
+            "text": "🔁 تبديل\n\nبنما — كوراساو\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 78'\n🔁 فيكتور غريفيث يدخل / كارلوس هارفي يخرج\n🏳️ بنما\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391960"
+          },
+          {
+            "key": "event:744b193389c5854b1c39",
+            "text": "🔁 تبديل\n\nبنما — كوراساو\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 78'\n🔁 أومار فالنسيا يدخل / كريستيان مارتينيز يخرج\n🏳️ بنما\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391960"
+          },
+          {
+            "key": "finish:2 - 0",
+            "text": "🏁 نهاية المباراة\n\nبنما — كوراساو\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391960"
           }
         ]
       },
@@ -5706,36 +5742,7 @@
           "8e42098c69a47896a640",
           "4b21cd59ae05a301239d"
         ],
-        "pending": [
-          {
-            "key": "start:0 - 0",
-            "text": "🔴 بداية المباراة\n\nجامايكا — المكسيك\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391965"
-          },
-          {
-            "key": "event:3e3fdd0670f6e3d1e032",
-            "text": "⚽ هدف عكسي!\n\nجامايكا — المكسيك\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 27'\n👤 خيسوس غاياردو\n🏳️ جامايكا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391965"
-          },
-          {
-            "key": "event:3df662000ae784c56a6f",
-            "text": "⚽ غوووووول!\n\nجامايكا — المكسيك\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 46'\n👤 رنالدو سيفاس\n🏳️ جامايكا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391965"
-          },
-          {
-            "key": "event:b09096ce0b79ac84e498",
-            "text": "⚽🥅 غول من ضربة جزاء!\n\nجامايكا — المكسيك\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 63'\n👤 ريشارد كينغ\n🏳️ جامايكا\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391965"
-          },
-          {
-            "key": "event:8e42098c69a47896a640",
-            "text": "⚽ غوووووول!\n\nجامايكا — المكسيك\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 70'\n👤 غيلبرتو مورا\n🏳️ المكسيك\n📊 3 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391965"
-          },
-          {
-            "key": "event:4b21cd59ae05a301239d",
-            "text": "⚽🥅 غول من ضربة جزاء!\n\nجامايكا — المكسيك\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 81'\n👤 خوليان كوينونيس\n🏳️ المكسيك\n📊 3 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391965"
-          },
-          {
-            "key": "finish:3 - 2",
-            "text": "🏁 نهاية المباراة\n\nجامايكا — المكسيك\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n📊 3 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391965"
-          }
-        ]
+        "pending": []
       },
       "6422181": {
         "date": "2026-11-13",
@@ -6784,12 +6791,7 @@
         "status": "finished",
         "score": "0 - 0",
         "eventKeys": [],
-        "pending": [
-          {
-            "key": "finish:0 - 0",
-            "text": "🏁 نهاية المباراة\n\nبوليسسيا جيتومير — كولوس كوفاليفكا\n🏆 مباريات ودية للأندية\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633982"
-          }
-        ]
+        "pending": []
       },
       "6633984": {
         "date": "2026-11-13",
