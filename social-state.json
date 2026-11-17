@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "2731922353532981104": {
+          "at": "2026-11-17T18:29:19.075Z",
+          "status": "sent",
+          "messageId": 7291,
+          "postId": null
+        },
+        "3697982182479641815": {
+          "at": "2026-11-17T18:29:18.652Z",
+          "status": "sent",
+          "messageId": 7290,
+          "postId": null
+        },
         "7977309518037808016": {
           "at": "2026-11-17T09:02:35.619Z",
           "status": "sent",
@@ -1161,6 +1173,18 @@
     "facebook": {
       "initialized": true,
       "sent": {
+        "2731922353532981104": {
+          "at": "2026-11-17T18:29:31.341Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122140171149457191"
+        },
+        "3697982182479641815": {
+          "at": "2026-11-17T18:29:25.774Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122140170783457191"
+        },
         "7977309518037808016": {
           "at": "2026-11-17T09:02:53.403Z",
           "status": "sent",
@@ -4937,10 +4961,81 @@
         "date": "2026-11-17",
         "home": "ليسوتو",
         "away": "الغابون",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "2 - 1",
+        "eventKeys": [
+          "63a0a27f3270ba57ae7d",
+          "341020067c05ac052fee",
+          "22472c79ef5717405b7a",
+          "8afb9b56dace3cef6009",
+          "eded57452a824c0d62f7",
+          "74a1707f4d8da405a2b4",
+          "62ee4fc4733377b7e454",
+          "5aacb1db9c0b86370a5a",
+          "f50661b81df6e3c49213",
+          "0e6eb4a8f1a8c22a4455",
+          "6237bfd1f06fdd592d95",
+          "a8f7d74564e76509c6b2",
+          "cc0bb33ffc8a42a17bf6"
+        ],
+        "pending": [
+          {
+            "key": "event:63a0a27f3270ba57ae7d",
+            "text": "⚽ غوووووول!\n\nليسوتو — الغابون\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 45 + 1'\n👤 موتلوملو مكوانازي\n🏳️ ليسوتو\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040205"
+          },
+          {
+            "key": "event:341020067c05ac052fee",
+            "text": "⚽ غوووووول!\n\nليسوتو — الغابون\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 49'\n👤 سرا موتيبانغ\n🏳️ ليسوتو\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040205"
+          },
+          {
+            "key": "event:22472c79ef5717405b7a",
+            "text": "⚽ غوووووول!\n\nليسوتو — الغابون\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 89'\n👤 ألان دو ماركولينو\n🏳️ الغابون\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040205"
+          },
+          {
+            "key": "event:8afb9b56dace3cef6009",
+            "text": "🟨 بطاقة صفراء\n\nليسوتو — الغابون\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 45 + 3'\n👤 تلوتليسو فاتسيسي\n🏳️ ليسوتو\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040205"
+          },
+          {
+            "key": "event:eded57452a824c0d62f7",
+            "text": "🟨 بطاقة صفراء\n\nليسوتو — الغابون\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 45 + 3'\n👤 جيم ألفينا\n🏳️ الغابون\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040205"
+          },
+          {
+            "key": "event:74a1707f4d8da405a2b4",
+            "text": "🟨 بطاقة صفراء\n\nليسوتو — الغابون\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 57'\n👤 سرا موتيبانغ\n🏳️ ليسوتو\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040205"
+          },
+          {
+            "key": "event:62ee4fc4733377b7e454",
+            "text": "🔁 تبديل\n\nليسوتو — الغابون\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 46'\n🔁 شافي بابيكا يدخل / رودي جونيور إفافغيه يخرج\n🏳️ الغابون\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040205"
+          },
+          {
+            "key": "event:5aacb1db9c0b86370a5a",
+            "text": "🔁 تبديل\n\nليسوتو — الغابون\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 53'\n🔁 إبراهيم ديدير ندونغ يدخل / تيددي افيرلانت يخرج\n🏳️ الغابون\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040205"
+          },
+          {
+            "key": "event:f50661b81df6e3c49213",
+            "text": "🔁 تبديل\n\nليسوتو — الغابون\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 53'\n🔁 تلوتليسو مابولا يدخل / كاتلهو كواني يخرج\n🏳️ ليسوتو\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040205"
+          },
+          {
+            "key": "event:0e6eb4a8f1a8c22a4455",
+            "text": "🔁 تبديل\n\nليسوتو — الغابون\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 63'\n🔁 ألان دو ماركولينو يدخل / جيم ألفينا يخرج\n🏳️ الغابون\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040205"
+          },
+          {
+            "key": "event:6237bfd1f06fdd592d95",
+            "text": "🔁 تبديل\n\nليسوتو — الغابون\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 64'\n🔁 ثابو لساوانا يدخل / تلوتليسو فاتسيسي يخرج\n🏳️ ليسوتو\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040205"
+          },
+          {
+            "key": "event:a8f7d74564e76509c6b2",
+            "text": "🔁 تبديل\n\nليسوتو — الغابون\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 64'\n🔁 تسيبو تولواني يدخل / ليبوهانغ ليساكو يخرج\n🏳️ ليسوتو\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040205"
+          },
+          {
+            "key": "event:cc0bb33ffc8a42a17bf6",
+            "text": "🔁 تبديل\n\nليسوتو — الغابون\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 77'\n🔁 ميشاك بابانزيلا يدخل / ماريو ليمينا يخرج\n🏳️ الغابون\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040205"
+          },
+          {
+            "key": "finish:2 - 1",
+            "text": "🏁 نهاية المباراة\n\nليسوتو — الغابون\n🏆 🌍 تصفيات كأس أمم أفريقيا\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040205"
+          }
+        ]
       },
       "6040206": {
         "date": "2026-11-17",
@@ -5040,28 +5135,256 @@
         "date": "2026-11-17",
         "home": "ملاوي",
         "away": "مصر",
-        "status": "scheduled",
+        "status": "finished",
         "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "eventKeys": [
+          "d4ceb6b3d07f323d57ab",
+          "55e8d338e0595f444064",
+          "18e472f019f836960a62",
+          "4ee02f4678322db2ecfb",
+          "9abb3064956ea22404d4",
+          "aaf240f343108d3126ae",
+          "755e348b64bc1f0d1114",
+          "6730b4837691d110524b",
+          "e5c7bdeb0297ab6791a0",
+          "79f7403870621000237a"
+        ],
+        "pending": [
+          {
+            "key": "event:d4ceb6b3d07f323d57ab",
+            "text": "🟨 بطاقة صفراء\n\nملاوي — مصر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 60'\n👤 تريزيجيه\n🏳️ مصر\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040218"
+          },
+          {
+            "key": "event:55e8d338e0595f444064",
+            "text": "🔁 تبديل\n\nملاوي — مصر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 46'\n🔁 مكدونالد لاميك يدخل / غوميزغاني شيروا يخرج\n🏳️ ملاوي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040218"
+          },
+          {
+            "key": "event:18e472f019f836960a62",
+            "text": "🔁 تبديل\n\nملاوي — مصر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 65'\n🔁 ماهمود سابر يدخل / ماروان أتيا يخرج\n🏳️ مصر\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040218"
+          },
+          {
+            "key": "event:4ee02f4678322db2ecfb",
+            "text": "🔁 تبديل\n\nملاوي — مصر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 65'\n🔁 إبراهيم أدل يدخل / نصر المهدي يخرج\n🏳️ مصر\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040218"
+          },
+          {
+            "key": "event:9abb3064956ea22404d4",
+            "text": "🔁 تبديل\n\nملاوي — مصر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 69'\n🔁 باباتوندي أديبوجو يدخل / ريشارد مبولو يخرج\n🏳️ ملاوي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040218"
+          },
+          {
+            "key": "event:aaf240f343108d3126ae",
+            "text": "🔁 تبديل\n\nملاوي — مصر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 70'\n🔁 مويشو مهانغو يدخل / باتريك مواونجولو يخرج\n🏳️ ملاوي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040218"
+          },
+          {
+            "key": "event:755e348b64bc1f0d1114",
+            "text": "🔁 تبديل\n\nملاوي — مصر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 75'\n🔁 هاسم حسن يدخل / تريزيجيه يخرج\n🏳️ مصر\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040218"
+          },
+          {
+            "key": "event:6730b4837691d110524b",
+            "text": "🔁 تبديل\n\nملاوي — مصر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 75'\n🔁 حمزة عبد الكريم يدخل / أومار مارموش يخرج\n🏳️ مصر\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040218"
+          },
+          {
+            "key": "event:e5c7bdeb0297ab6791a0",
+            "text": "🔁 تبديل\n\nملاوي — مصر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 77'\n🔁 يانخو سينجو يدخل / لويد نجاليوا يخرج\n🏳️ ملاوي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040218"
+          },
+          {
+            "key": "event:79f7403870621000237a",
+            "text": "🔁 تبديل\n\nملاوي — مصر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 77'\n🔁 لانجيسي نخوما يدخل / غادي شيروا يخرج\n🏳️ ملاوي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040218"
+          },
+          {
+            "key": "finish:0 - 0",
+            "text": "🏁 نهاية المباراة\n\nملاوي — مصر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040218"
+          }
+        ]
       },
       "6040219": {
         "date": "2026-11-17",
         "home": "جنوب السودان",
         "away": "أنغولا",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "0 - 1",
+        "eventKeys": [
+          "a3649e43e730fa4953e9",
+          "9fb04f18bc883417ae4f",
+          "d0db689dffeee31baeca",
+          "41539508d339daa30b8e",
+          "a410a2e9025378708b04",
+          "b08a06596a9d8efcd682",
+          "31b52780451525247667",
+          "4474d54741e199c43665",
+          "31cf21c735ae2c94df83",
+          "4ab788aedf57a3a36b1d",
+          "b60b51987744c932aed0",
+          "6b3acf1600f596bd50a5",
+          "747795820da06766da9a",
+          "96539a53d79ef904103b",
+          "1da44d980c9144db7134"
+        ],
+        "pending": [
+          {
+            "key": "event:a3649e43e730fa4953e9",
+            "text": "⚽ غوووووول!\n\nجنوب السودان — أنغولا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 45 + 1'\n👤 ميرو\n🏳️ أنغولا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040219"
+          },
+          {
+            "key": "event:9fb04f18bc883417ae4f",
+            "text": "🟨 بطاقة صفراء\n\nجنوب السودان — أنغولا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 45'\n👤 إيدي أفونسو\n🏳️ أنغولا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040219"
+          },
+          {
+            "key": "event:d0db689dffeee31baeca",
+            "text": "🟨 بطاقة صفراء\n\nجنوب السودان — أنغولا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 65'\n👤 غودفريي ديبيل\n🏳️ جنوب السودان\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040219"
+          },
+          {
+            "key": "event:41539508d339daa30b8e",
+            "text": "🟨 بطاقة صفراء\n\nجنوب السودان — أنغولا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 82'\n👤 رهان أنجير\n🏳️ جنوب السودان\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040219"
+          },
+          {
+            "key": "event:a410a2e9025378708b04",
+            "text": "🟨 بطاقة صفراء\n\nجنوب السودان — أنغولا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 90 + 3'\n👤 ماريو بالبورديا\n🏳️ أنغولا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040219"
+          },
+          {
+            "key": "event:b08a06596a9d8efcd682",
+            "text": "🔁 تبديل\n\nجنوب السودان — أنغولا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 46'\n🔁 ديفيد ديرريك يدخل / ماكير ماكير يخرج\n🏳️ جنوب السودان\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040219"
+          },
+          {
+            "key": "event:31b52780451525247667",
+            "text": "🔁 تبديل\n\nجنوب السودان — أنغولا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 58'\n🔁 ليبيب ليبيب يدخل / ييان غاتبيل يخرج\n🏳️ جنوب السودان\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040219"
+          },
+          {
+            "key": "event:4474d54741e199c43665",
+            "text": "🔁 تبديل\n\nجنوب السودان — أنغولا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 66'\n🔁 ميلسون يدخل / فرناندينهو يخرج\n🏳️ أنغولا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040219"
+          },
+          {
+            "key": "event:31cf21c735ae2c94df83",
+            "text": "🔁 تبديل\n\nجنوب السودان — أنغولا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 66'\n🔁 مابولولو يدخل / ميرو يخرج\n🏳️ أنغولا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040219"
+          },
+          {
+            "key": "event:4ab788aedf57a3a36b1d",
+            "text": "🔁 تبديل\n\nجنوب السودان — أنغولا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 73'\n🔁 باول جاوا يدخل / جاكسون دوانغ يخرج\n🏳️ جنوب السودان\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040219"
+          },
+          {
+            "key": "event:b60b51987744c932aed0",
+            "text": "🔁 تبديل\n\nجنوب السودان — أنغولا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 73'\n🔁 كير مانجار ماجاك يدخل / فليكس وباما يخرج\n🏳️ جنوب السودان\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040219"
+          },
+          {
+            "key": "event:6b3acf1600f596bd50a5",
+            "text": "🔁 تبديل\n\nجنوب السودان — أنغولا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 76'\n🔁 مايسترو يدخل / دومينغوس أندرادي يخرج\n🏳️ أنغولا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040219"
+          },
+          {
+            "key": "event:747795820da06766da9a",
+            "text": "🔁 تبديل\n\nجنوب السودان — أنغولا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 77'\n🔁 مارسوني سامبو يدخل / شيكو بانزا يخرج\n🏳️ أنغولا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040219"
+          },
+          {
+            "key": "event:96539a53d79ef904103b",
+            "text": "🔁 تبديل\n\nجنوب السودان — أنغولا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 89'\n🔁 جوناثان جيم ماجانغ يدخل / كور كور يخرج\n🏳️ جنوب السودان\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040219"
+          },
+          {
+            "key": "event:1da44d980c9144db7134",
+            "text": "🔁 تبديل\n\nجنوب السودان — أنغولا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 90 + 2'\n🔁 ساندرو كروز يدخل / مانول كليانو يخرج\n🏳️ أنغولا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040219"
+          },
+          {
+            "key": "finish:0 - 1",
+            "text": "🏁 نهاية المباراة\n\nجنوب السودان — أنغولا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040219"
+          }
+        ]
       },
       "6040241": {
         "date": "2026-11-17",
         "home": "غامبيا",
         "away": "كوت ديفوار",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "2 - 2",
+        "eventKeys": [
+          "2a2b111c8faaf0b097b3",
+          "e2c72191b048e01a66e3",
+          "af43e7fc2f21d739f689",
+          "948caecdece91d27c699",
+          "e66e2b3ba8d117751c92",
+          "9b3890b528d78dc452aa",
+          "d322899db7a57b512292",
+          "80a5604c3e7fff806648",
+          "94ad4666ed8ac09826e2",
+          "fb28437699f48e7d413d",
+          "200f5c926e88818a6a25",
+          "a4533290e818342641af",
+          "f9d1b01debc8529643e3",
+          "d2663ddacc2aa92f78a4",
+          "8c2e187d6577c479fa83",
+          "24103d47674e5d1cccf2",
+          "9722af3cc6f1adf684fe"
+        ],
+        "pending": [
+          {
+            "key": "event:2a2b111c8faaf0b097b3",
+            "text": "⚽ غوووووول!\n\nغامبيا — كوت ديفوار\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 13'\n👤 لوك زوغبي\n🏳️ كوت ديفوار\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040241"
+          },
+          {
+            "key": "event:e2c72191b048e01a66e3",
+            "text": "⚽ غوووووول!\n\nغامبيا — كوت ديفوار\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 69'\n👤 يانكوبا مينته\n🏳️ غامبيا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040241"
+          },
+          {
+            "key": "event:af43e7fc2f21d739f689",
+            "text": "⚽🥅 غول من ضربة جزاء!\n\nغامبيا — كوت ديفوار\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 80'\n👤 موسى بارو\n🏳️ غامبيا\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040241"
+          },
+          {
+            "key": "event:948caecdece91d27c699",
+            "text": "⚽ غوووووول!\n\nغامبيا — كوت ديفوار\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 90 + 8'\n👤 شريست إناو أولاي\n🏳️ كوت ديفوار\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040241"
+          },
+          {
+            "key": "event:e66e2b3ba8d117751c92",
+            "text": "🟨 بطاقة صفراء\n\nغامبيا — كوت ديفوار\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 87'\n👤 موسى بارو\n🏳️ غامبيا\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040241"
+          },
+          {
+            "key": "event:9b3890b528d78dc452aa",
+            "text": "🟨 بطاقة صفراء\n\nغامبيا — كوت ديفوار\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 90'\n👤 محمد باداموسي\n🏳️ غامبيا\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040241"
+          },
+          {
+            "key": "event:d322899db7a57b512292",
+            "text": "🟨 بطاقة صفراء\n\nغامبيا — كوت ديفوار\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 90 + 3'\n👤 إبريما كولاي\n🏳️ غامبيا\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040241"
+          },
+          {
+            "key": "event:80a5604c3e7fff806648",
+            "text": "🔁 تبديل\n\nغامبيا — كوت ديفوار\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 46'\n🔁 موسى بارو يدخل / عبدول إي سانيانغ يخرج\n🏳️ غامبيا\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040241"
+          },
+          {
+            "key": "event:94ad4666ed8ac09826e2",
+            "text": "🔁 تبديل\n\nغامبيا — كوت ديفوار\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 46'\n🔁 كارامبا غاساما يدخل / جوسيف سيساي يخرج\n🏳️ غامبيا\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040241"
+          },
+          {
+            "key": "event:fb28437699f48e7d413d",
+            "text": "🔁 تبديل\n\nغامبيا — كوت ديفوار\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 46'\n🔁 ماهمودو باجو يدخل / أبوباكر باري يخرج\n🏳️ غامبيا\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040241"
+          },
+          {
+            "key": "event:200f5c926e88818a6a25",
+            "text": "🔁 تبديل\n\nغامبيا — كوت ديفوار\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 62'\n🔁 محمد باداموسي يدخل / عبدول إي سيساي يخرج\n🏳️ غامبيا\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040241"
+          },
+          {
+            "key": "event:a4533290e818342641af",
+            "text": "🔁 تبديل\n\nغامبيا — كوت ديفوار\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 65'\n🔁 إلي فاهي يدخل / عمر دياكيتي يخرج\n🏳️ كوت ديفوار\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040241"
+          },
+          {
+            "key": "event:f9d1b01debc8529643e3",
+            "text": "🔁 تبديل\n\nغامبيا — كوت ديفوار\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 65'\n🔁 إبراهيم سانجاري يدخل / آماد ديالو يخرج\n🏳️ كوت ديفوار\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040241"
+          },
+          {
+            "key": "event:d2663ddacc2aa92f78a4",
+            "text": "🔁 تبديل\n\nغامبيا — كوت ديفوار\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 65'\n🔁 مارتيال غودو يدخل / نيكولاس بيبي يخرج\n🏳️ كوت ديفوار\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040241"
+          },
+          {
+            "key": "event:8c2e187d6577c479fa83",
+            "text": "🔁 تبديل\n\nغامبيا — كوت ديفوار\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 74'\n🔁 أوسمان ديوماندي يدخل / فرانك كيسي يخرج\n🏳️ كوت ديفوار\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040241"
+          },
+          {
+            "key": "event:24103d47674e5d1cccf2",
+            "text": "🔁 تبديل\n\nغامبيا — كوت ديفوار\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 84'\n🔁 شريست إناو أولاي يدخل / لوك زوغبي يخرج\n🏳️ كوت ديفوار\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040241"
+          },
+          {
+            "key": "event:9722af3cc6f1adf684fe",
+            "text": "🔁 تبديل\n\nغامبيا — كوت ديفوار\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 84'\n🔁 إبريما كولاي يدخل / يانكوبا مينته يخرج\n🏳️ غامبيا\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040241"
+          },
+          {
+            "key": "finish:2 - 2",
+            "text": "🏁 نهاية المباراة\n\nغامبيا — كوت ديفوار\n🏆 🌍 تصفيات كأس أمم أفريقيا\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040241"
+          }
+        ]
       },
       "6040242": {
         "date": "2026-11-16",
@@ -5227,19 +5550,191 @@
         "date": "2026-11-17",
         "home": "كينيا",
         "away": "جنوب إفريقيا",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "1 - 2",
+        "eventKeys": [
+          "a85e248ab7d972af3911",
+          "afa78a867775701098cc",
+          "248a9b9bcffd7c758e7e",
+          "417763b382833937255b",
+          "b2f48dceac664946663a",
+          "1f2a6696c4f7a4032647",
+          "afdb861b75e98acf9f0d",
+          "384c9b2244744bd088ef",
+          "72a4f80e5cc1a22fdde1",
+          "02bc080bc9aabe2c04ba",
+          "57da75e21d81b126ce33",
+          "b3a3673f40eac6d8b644",
+          "ef6f19b103cd5dcc3cb2",
+          "dc2fd9b667562627d936"
+        ],
+        "pending": [
+          {
+            "key": "event:a85e248ab7d972af3911",
+            "text": "⚽ غوووووول!\n\nكينيا — جنوب إفريقيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 68'\n👤 رليبوهيلي موفوكنغ\n🏳️ جنوب إفريقيا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040254"
+          },
+          {
+            "key": "event:afa78a867775701098cc",
+            "text": "⚽ غوووووول!\n\nكينيا — جنوب إفريقيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 86'\n👤 رليبوهيلي موفوكنغ\n🏳️ جنوب إفريقيا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040254"
+          },
+          {
+            "key": "event:248a9b9bcffd7c758e7e",
+            "text": "⚽ غوووووول!\n\nكينيا — جنوب إفريقيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 89'\n👤 محمد باجابر\n🏳️ كينيا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040254"
+          },
+          {
+            "key": "event:417763b382833937255b",
+            "text": "🟨 بطاقة صفراء\n\nكينيا — جنوب إفريقيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 28'\n👤 روني أونيانغو\n🏳️ كينيا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040254"
+          },
+          {
+            "key": "event:b2f48dceac664946663a",
+            "text": "🟨 بطاقة صفراء\n\nكينيا — جنوب إفريقيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 64'\n👤 الفا ونيانغو\n🏳️ كينيا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040254"
+          },
+          {
+            "key": "event:1f2a6696c4f7a4032647",
+            "text": "🟨 بطاقة صفراء\n\nكينيا — جنوب إفريقيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 88'\n👤 ساموكلي كابيني\n🏳️ جنوب إفريقيا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040254"
+          },
+          {
+            "key": "event:afdb861b75e98acf9f0d",
+            "text": "🔁 تبديل\n\nكينيا — جنوب إفريقيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 63'\n🔁 لايلي فوستر يدخل / إكرام راينرس يخرج\n🏳️ جنوب إفريقيا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040254"
+          },
+          {
+            "key": "event:384c9b2244744bd088ef",
+            "text": "🔁 تبديل\n\nكينيا — جنوب إفريقيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 63'\n🔁 سيياندا ندلوفو يدخل / تيبوهو موكونا يخرج\n🏳️ جنوب إفريقيا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040254"
+          },
+          {
+            "key": "event:72a4f80e5cc1a22fdde1",
+            "text": "🔁 تبديل\n\nكينيا — جنوب إفريقيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 70'\n🔁 جوب أوتشينغ يدخل / ويليام ويلسون يخرج\n🏳️ كينيا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040254"
+          },
+          {
+            "key": "event:02bc080bc9aabe2c04ba",
+            "text": "🔁 تبديل\n\nكينيا — جنوب إفريقيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 70'\n🔁 فينسنت هاربر يدخل / إريك أوتينو يخرج\n🏳️ كينيا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040254"
+          },
+          {
+            "key": "event:57da75e21d81b126ce33",
+            "text": "🔁 تبديل\n\nكينيا — جنوب إفريقيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 71'\n🔁 مبكيزيلي مبوكازي يدخل / أوسوين أبوليس يخرج\n🏳️ جنوب إفريقيا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040254"
+          },
+          {
+            "key": "event:b3a3673f40eac6d8b644",
+            "text": "🔁 تبديل\n\nكينيا — جنوب إفريقيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 86'\n🔁 محمد باجابر يدخل / مايكل أولونغا يخرج\n🏳️ كينيا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040254"
+          },
+          {
+            "key": "event:ef6f19b103cd5dcc3cb2",
+            "text": "🔁 تبديل\n\nكينيا — جنوب إفريقيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 86'\n🔁 ادام ويلسون يدخل / أموس وانجالا يخرج\n🏳️ كينيا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040254"
+          },
+          {
+            "key": "event:dc2fd9b667562627d936",
+            "text": "🔁 تبديل\n\nكينيا — جنوب إفريقيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 88'\n🔁 بوسو ديثجاني يدخل / رليبوهيلي موفوكنغ يخرج\n🏳️ جنوب إفريقيا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040254"
+          },
+          {
+            "key": "finish:1 - 2",
+            "text": "🏁 نهاية المباراة\n\nكينيا — جنوب إفريقيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040254"
+          }
+        ]
       },
       "6040265": {
         "date": "2026-11-17",
         "home": "سيراليون",
         "away": "الكونغو الديمقراطية",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "1 - 1",
+        "eventKeys": [
+          "5306140cd7e238edf67b",
+          "6152b0e3892d657f8922",
+          "243e4d5cb8b9f9735160",
+          "993c6ecf7c5cf3441628",
+          "6cdd5e1d1539c2a97a8d",
+          "2334a3f8aa9fcea3bf1c",
+          "222f74cfaedf3ae0854e",
+          "1bd4a45bca514eba3b3c",
+          "dd6a5a3fee4cbafc5240",
+          "dc9af1dd2fae1a53e3fd",
+          "504156d62ff76bebe40b",
+          "5abafb4f9b182305dacf",
+          "b733be4163d3027757e6",
+          "081fee29ca4b217428bb",
+          "809b722460b32756c1fc",
+          "8803f82bb31bd023ff40",
+          "fe3345a741d6b7bb2336",
+          "c0803d09866fa76f64b6"
+        ],
+        "pending": [
+          {
+            "key": "event:5306140cd7e238edf67b",
+            "text": "⚽ غوووووول!\n\nسيراليون — الكونغو الديمقراطية\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 27'\n👤 جونيور كاديلي\n🏳️ الكونغو الديمقراطية\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040265"
+          },
+          {
+            "key": "event:6152b0e3892d657f8922",
+            "text": "⚽ غوووووول!\n\nسيراليون — الكونغو الديمقراطية\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 90 + 4'\n👤 ألي كونته\n🏳️ سيراليون\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040265"
+          },
+          {
+            "key": "event:243e4d5cb8b9f9735160",
+            "text": "🟨 بطاقة صفراء\n\nسيراليون — الكونغو الديمقراطية\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 4'\n👤 نجال أيل موكاو\n🏳️ الكونغو الديمقراطية\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040265"
+          },
+          {
+            "key": "event:993c6ecf7c5cf3441628",
+            "text": "🟨 بطاقة صفراء\n\nسيراليون — الكونغو الديمقراطية\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 6'\n👤 أغسطس كارغبو\n🏳️ سيراليون\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040265"
+          },
+          {
+            "key": "event:6cdd5e1d1539c2a97a8d",
+            "text": "🟨 بطاقة صفراء\n\nسيراليون — الكونغو الديمقراطية\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 10'\n👤 سانتيجي سساي\n🏳️ سيراليون\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040265"
+          },
+          {
+            "key": "event:2334a3f8aa9fcea3bf1c",
+            "text": "🟨 بطاقة صفراء\n\nسيراليون — الكونغو الديمقراطية\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 20'\n👤 تيرسي فورناه\n🏳️ سيراليون\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040265"
+          },
+          {
+            "key": "event:222f74cfaedf3ae0854e",
+            "text": "🟨 بطاقة صفراء\n\nسيراليون — الكونغو الديمقراطية\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 67'\n👤 جوما باه\n🏳️ سيراليون\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040265"
+          },
+          {
+            "key": "event:1bd4a45bca514eba3b3c",
+            "text": "🟨 بطاقة صفراء\n\nسيراليون — الكونغو الديمقراطية\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 85'\n👤 مج كامارا\n🏳️ سيراليون\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040265"
+          },
+          {
+            "key": "event:dd6a5a3fee4cbafc5240",
+            "text": "🟨 بطاقة صفراء\n\nسيراليون — الكونغو الديمقراطية\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 90 + 2'\n👤 ألهاسان كوروما\n🏳️ سيراليون\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040265"
+          },
+          {
+            "key": "event:dc9af1dd2fae1a53e3fd",
+            "text": "🔁 تبديل\n\nسيراليون — الكونغو الديمقراطية\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 46'\n🔁 إدو كايمبي يدخل / نجال أيل موكاو يخرج\n🏳️ الكونغو الديمقراطية\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040265"
+          },
+          {
+            "key": "event:504156d62ff76bebe40b",
+            "text": "🔁 تبديل\n\nسيراليون — الكونغو الديمقراطية\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 58'\n🔁 بريان سيبنجا يدخل / جونيور كاديلي يخرج\n🏳️ الكونغو الديمقراطية\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040265"
+          },
+          {
+            "key": "event:5abafb4f9b182305dacf",
+            "text": "🔁 تبديل\n\nسيراليون — الكونغو الديمقراطية\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 60'\n🔁 إدريس كانو يدخل / سانتيجي سساي يخرج\n🏳️ سيراليون\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040265"
+          },
+          {
+            "key": "event:b733be4163d3027757e6",
+            "text": "🔁 تبديل\n\nسيراليون — الكونغو الديمقراطية\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 72'\n🔁 سيدريس باكامبو يدخل / يوان فيسا يخرج\n🏳️ الكونغو الديمقراطية\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040265"
+          },
+          {
+            "key": "event:081fee29ca4b217428bb",
+            "text": "🔁 تبديل\n\nسيراليون — الكونغو الديمقراطية\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 73'\n🔁 ألهاسان كوروما يدخل / أغسطس كارغبو يخرج\n🏳️ سيراليون\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040265"
+          },
+          {
+            "key": "event:809b722460b32756c1fc",
+            "text": "🔁 تبديل\n\nسيراليون — الكونغو الديمقراطية\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 73'\n🔁 محمد فوفاناه يدخل / موموه كامارا يخرج\n🏳️ سيراليون\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040265"
+          },
+          {
+            "key": "event:8803f82bb31bd023ff40",
+            "text": "🔁 تبديل\n\nسيراليون — الكونغو الديمقراطية\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 83'\n🔁 دانيل كانو يدخل / تيرسي فورناه يخرج\n🏳️ سيراليون\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040265"
+          },
+          {
+            "key": "event:fe3345a741d6b7bb2336",
+            "text": "🔁 تبديل\n\nسيراليون — الكونغو الديمقراطية\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 83'\n🔁 إزيشيل بانزوزي يدخل / ناثانال مبوكو يخرج\n🏳️ الكونغو الديمقراطية\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040265"
+          },
+          {
+            "key": "event:c0803d09866fa76f64b6",
+            "text": "🔁 تبديل\n\nسيراليون — الكونغو الديمقراطية\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 83'\n🔁 ميشاك يليا يدخل / نواه ساديكي يخرج\n🏳️ الكونغو الديمقراطية\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040265"
+          },
+          {
+            "key": "finish:1 - 1",
+            "text": "🏁 نهاية المباراة\n\nسيراليون — الكونغو الديمقراطية\n🏆 🌍 تصفيات كأس أمم أفريقيا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040265"
+          }
+        ]
       },
       "6040266": {
         "date": "2026-11-16",
@@ -5590,10 +6085,91 @@
         "date": "2026-11-17",
         "home": "ليبيا",
         "away": "تونس",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "1 - 1",
+        "eventKeys": [
+          "d7af6cb8fd0242469fa5",
+          "2db4c243ec2ce46e493b",
+          "1a458aa3d29b2ebdcb5d",
+          "68eecb10b99a16936f5e",
+          "be45f964fe17dfdaf90a",
+          "a5690883621f5574afa1",
+          "fcf675d1ff4549e8fc6a",
+          "71f006745f25475b839a",
+          "a233499a2d2e2f559524",
+          "20d33787be8abf8a936d",
+          "8caa7e4033b32c5e9b94",
+          "15e225a1f37b6ef8957d",
+          "93ac7c1bd6e711d5983a",
+          "d7cc5bcd7dd1f1afc85c",
+          "2988a8cedf9c8bb9ff57"
+        ],
+        "pending": [
+          {
+            "key": "event:d7af6cb8fd0242469fa5",
+            "text": "⚽ غوووووول!\n\nليبيا — تونس\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 3'\n👤 أنيس بن سليماني\n🏳️ تونس\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040351"
+          },
+          {
+            "key": "event:2db4c243ec2ce46e493b",
+            "text": "⚽🥅 غول من ضربة جزاء!\n\nليبيا — تونس\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 45 + 5'\n👤 يزو ال ماريمي\n🏳️ ليبيا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040351"
+          },
+          {
+            "key": "event:1a458aa3d29b2ebdcb5d",
+            "text": "🟨 بطاقة صفراء\n\nليبيا — تونس\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 37'\n👤 محمد هاممودا\n🏳️ تونس\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040351"
+          },
+          {
+            "key": "event:68eecb10b99a16936f5e",
+            "text": "🟨 بطاقة صفراء\n\nليبيا — تونس\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 44'\n👤 غايث زاالوني\n🏳️ تونس\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040351"
+          },
+          {
+            "key": "event:be45f964fe17dfdaf90a",
+            "text": "🟨 بطاقة صفراء\n\nليبيا — تونس\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 71'\n👤 علاء غرام\n🏳️ تونس\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040351"
+          },
+          {
+            "key": "event:a5690883621f5574afa1",
+            "text": "🟨 بطاقة صفراء\n\nليبيا — تونس\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 77'\n👤 أمين بن هاميدا\n🏳️ تونس\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040351"
+          },
+          {
+            "key": "event:fcf675d1ff4549e8fc6a",
+            "text": "🔁 تبديل\n\nليبيا — تونس\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 24'\n🔁 محمد توبال يدخل / إسماعيل التاجوري يخرج\n🏳️ ليبيا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040351"
+          },
+          {
+            "key": "event:71f006745f25475b839a",
+            "text": "🔁 تبديل\n\nليبيا — تونس\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 46'\n🔁 إلياس ساد يدخل / فرجاني ساسي يخرج\n🏳️ تونس\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040351"
+          },
+          {
+            "key": "event:a233499a2d2e2f559524",
+            "text": "🔁 تبديل\n\nليبيا — تونس\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 46'\n🔁 فراس شواط يدخل / محمد هاممودا يخرج\n🏳️ تونس\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040351"
+          },
+          {
+            "key": "event:20d33787be8abf8a936d",
+            "text": "🔁 تبديل\n\nليبيا — تونس\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 65'\n🔁 هوساين تاكتاك يدخل / محمد توبال يخرج\n🏳️ ليبيا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040351"
+          },
+          {
+            "key": "event:8caa7e4033b32c5e9b94",
+            "text": "🔁 تبديل\n\nليبيا — تونس\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 68'\n🔁 خالد أياري يدخل / أنيس بن سليماني يخرج\n🏳️ تونس\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040351"
+          },
+          {
+            "key": "event:15e225a1f37b6ef8957d",
+            "text": "🔁 تبديل\n\nليبيا — تونس\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 68'\n🔁 هادج ماهمود يدخل / محمد علي بن رومذاني يخرج\n🏳️ تونس\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040351"
+          },
+          {
+            "key": "event:93ac7c1bd6e711d5983a",
+            "text": "🔁 تبديل\n\nليبيا — تونس\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 75'\n🔁 أحمد البيزي يدخل / مواد ايسسا يخرج\n🏳️ ليبيا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040351"
+          },
+          {
+            "key": "event:d7cc5bcd7dd1f1afc85c",
+            "text": "🔁 تبديل\n\nليبيا — تونس\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 76'\n🔁 عبد الله ال ورفيي يدخل / يزو ال ماريمي يخرج\n🏳️ ليبيا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040351"
+          },
+          {
+            "key": "event:2988a8cedf9c8bb9ff57",
+            "text": "🔁 تبديل\n\nليبيا — تونس\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 90'\n🔁 معتز زمزمي يدخل / عيسى العيدوني يخرج\n🏳️ تونس\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040351"
+          },
+          {
+            "key": "finish:1 - 1",
+            "text": "🏁 نهاية المباراة\n\nليبيا — تونس\n🏆 🌍 تصفيات كأس أمم أفريقيا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040351"
+          }
+        ]
       },
       "6040360": {
         "date": "2026-11-14",
@@ -5669,19 +6245,161 @@
         "date": "2026-11-17",
         "home": "بوروندي",
         "away": "زامبيا",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "1 - 1",
+        "eventKeys": [
+          "1dfa2ac02e7ee7523460",
+          "11e463dc804b340de421",
+          "e5851a348d415cf68368",
+          "21be21714b574a7ca22d",
+          "69a649ac3793d8277911",
+          "88afe0d90104ad0e5250",
+          "5abc8b64f11e120201e5",
+          "17d19388f31afd81e9d2",
+          "7184b075cd45766b9b19",
+          "2fb5c977eb5c5e4be772",
+          "f4c678ac103397ea25c6",
+          "4c3aa57d202d8a48f0a1",
+          "54497918cff8ac6c1ff8",
+          "1f7b7234185cfd6c7f5c"
+        ],
+        "pending": [
+          {
+            "key": "event:1dfa2ac02e7ee7523460",
+            "text": "⚽ غوووووول!\n\nبوروندي — زامبيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 78'\n👤 بونفيلس كاليب بيمنييمانا\n🏳️ بوروندي\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040362"
+          },
+          {
+            "key": "event:11e463dc804b340de421",
+            "text": "⚽ هدف عكسي!\n\nبوروندي — زامبيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 85'\n👤 أكبار مودري\n🏳️ زامبيا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040362"
+          },
+          {
+            "key": "event:e5851a348d415cf68368",
+            "text": "🟨 بطاقة صفراء\n\nبوروندي — زامبيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 1'\n👤 ماثوس باندا\n🏳️ زامبيا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040362"
+          },
+          {
+            "key": "event:21be21714b574a7ca22d",
+            "text": "🟨 بطاقة صفراء\n\nبوروندي — زامبيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 81'\n👤 بونفيلس كاليب بيمنييمانا\n🏳️ بوروندي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040362"
+          },
+          {
+            "key": "event:69a649ac3793d8277911",
+            "text": "🟨 بطاقة صفراء\n\nبوروندي — زامبيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 90 + 6'\n👤 ميغول شاوا\n🏳️ زامبيا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040362"
+          },
+          {
+            "key": "event:88afe0d90104ad0e5250",
+            "text": "🔁 تبديل\n\nبوروندي — زامبيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 54'\n🔁 غايل بيغيريمانا يدخل / بينفنوي كاناكيمانا يخرج\n🏳️ بوروندي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040362"
+          },
+          {
+            "key": "event:5abc8b64f11e120201e5",
+            "text": "🔁 تبديل\n\nبوروندي — زامبيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 54'\n🔁 موسي ندوموي يدخل / يلي موكونو يخرج\n🏳️ بوروندي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040362"
+          },
+          {
+            "key": "event:17d19388f31afd81e9d2",
+            "text": "🔁 تبديل\n\nبوروندي — زامبيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 67'\n🔁 جوشوا موتال يدخل / إدوارد شيلوفيا يخرج\n🏳️ زامبيا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040362"
+          },
+          {
+            "key": "event:7184b075cd45766b9b19",
+            "text": "🔁 تبديل\n\nبوروندي — زامبيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 67'\n🔁 شانكا زيمبا يدخل / فاشيون ساكالا يخرج\n🏳️ زامبيا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040362"
+          },
+          {
+            "key": "event:2fb5c977eb5c5e4be772",
+            "text": "🔁 تبديل\n\nبوروندي — زامبيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 74'\n🔁 زيفانياه فيري يدخل / ماثوس باندا يخرج\n🏳️ زامبيا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040362"
+          },
+          {
+            "key": "event:f4c678ac103397ea25c6",
+            "text": "🔁 تبديل\n\nبوروندي — زامبيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 76'\n🔁 بونفيلس كاليب بيمنييمانا يدخل / يمانويل سويدي يخرج\n🏳️ بوروندي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040362"
+          },
+          {
+            "key": "event:4c3aa57d202d8a48f0a1",
+            "text": "🔁 تبديل\n\nبوروندي — زامبيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 77'\n🔁 جوردي ليونغولا يدخل / أسمان نديكومانا يخرج\n🏳️ بوروندي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040362"
+          },
+          {
+            "key": "event:54497918cff8ac6c1ff8",
+            "text": "🔁 تبديل\n\nبوروندي — زامبيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 87'\n🔁 جيفت مفاند يدخل / برينس مومبا يخرج\n🏳️ زامبيا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040362"
+          },
+          {
+            "key": "event:1f7b7234185cfd6c7f5c",
+            "text": "🔁 تبديل\n\nبوروندي — زامبيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 90'\n🔁 محمد أميسي يدخل / أكبار مودري يخرج\n🏳️ بوروندي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040362"
+          },
+          {
+            "key": "finish:1 - 1",
+            "text": "🏁 نهاية المباراة\n\nبوروندي — زامبيا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040362"
+          }
+        ]
       },
       "6040363": {
         "date": "2026-11-17",
         "home": "توغو",
         "away": "الجزائر",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "3 - 0",
+        "eventKeys": [
+          "9498839d9ee7dff98786",
+          "233354877a61875d76ca",
+          "685ab4942f31ca792b71",
+          "139539b04a92bc9f7e65",
+          "d1ba3b1193d733a91997",
+          "698241b27961d158501e",
+          "7c1dbc8c984f11c50a43",
+          "ee67491f75e0b9460c56",
+          "f21796171307ede4721f",
+          "26a12e5767a14e1f2cd4",
+          "19068667fa935decc0ea",
+          "dd5fdea2bcec026a6918"
+        ],
+        "pending": [
+          {
+            "key": "event:9498839d9ee7dff98786",
+            "text": "⚽ غوووووول!\n\nتوغو — الجزائر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 18'\n👤 ثيباولت كليج\n🏳️ توغو\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040363"
+          },
+          {
+            "key": "event:233354877a61875d76ca",
+            "text": "⚽ غوووووول!\n\nتوغو — الجزائر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 32'\n👤 ثيباولت كليج\n🏳️ توغو\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040363"
+          },
+          {
+            "key": "event:685ab4942f31ca792b71",
+            "text": "⚽ غوووووول!\n\nتوغو — الجزائر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 38'\n👤 كينيدي بواتينغ\n🏳️ توغو\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040363"
+          },
+          {
+            "key": "event:139539b04a92bc9f7e65",
+            "text": "🟨 بطاقة صفراء\n\nتوغو — الجزائر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 45 + 2'\n👤 سادي الراوداني\n🏳️ الجزائر\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040363"
+          },
+          {
+            "key": "event:d1ba3b1193d733a91997",
+            "text": "🔁 تبديل\n\nتوغو — الجزائر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 46'\n🔁 صهيب ناير يدخل / سادي الراوداني يخرج\n🏳️ الجزائر\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040363"
+          },
+          {
+            "key": "event:698241b27961d158501e",
+            "text": "🔁 تبديل\n\nتوغو — الجزائر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 46'\n🔁 أمين غويري يدخل / مونسف باكرار يخرج\n🏳️ الجزائر\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040363"
+          },
+          {
+            "key": "event:7c1dbc8c984f11c50a43",
+            "text": "🔁 تبديل\n\nتوغو — الجزائر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 46'\n🔁 عادل بولبينا يدخل / عبد الرحمن رباش يخرج\n🏳️ الجزائر\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040363"
+          },
+          {
+            "key": "event:ee67491f75e0b9460c56",
+            "text": "🔁 تبديل\n\nتوغو — الجزائر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 60'\n🔁 محمد أمورا يدخل / فارس غيدجميس يخرج\n🏳️ الجزائر\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040363"
+          },
+          {
+            "key": "event:f21796171307ede4721f",
+            "text": "🔁 تبديل\n\nتوغو — الجزائر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 72'\n🔁 أدم زورغاني يدخل / نابيل بنتاليب يخرج\n🏳️ الجزائر\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040363"
+          },
+          {
+            "key": "event:26a12e5767a14e1f2cd4",
+            "text": "🔁 تبديل\n\nتوغو — الجزائر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 75'\n🔁 كودجو لابا يدخل / كفين دنكاي يخرج\n🏳️ توغو\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040363"
+          },
+          {
+            "key": "event:19068667fa935decc0ea",
+            "text": "🔁 تبديل\n\nتوغو — الجزائر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 84'\n🔁 عبدول بودي يدخل / بيري نادجومبي يخرج\n🏳️ توغو\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040363"
+          },
+          {
+            "key": "event:dd5fdea2bcec026a6918",
+            "text": "🔁 تبديل\n\nتوغو — الجزائر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 88'\n🔁 سامسوندين أورو يدخل / دجني يخرج\n🏳️ توغو\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040363"
+          },
+          {
+            "key": "finish:3 - 0",
+            "text": "🏁 نهاية المباراة\n\nتوغو — الجزائر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040363"
+          }
+        ]
       },
       "6040378": {
         "date": "2026-11-17",
@@ -5705,28 +6423,221 @@
         "date": "2026-11-17",
         "home": "غينيا بيساو",
         "away": "مدغشقر",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "2 - 0",
+        "eventKeys": [
+          "bcc2046f7568ba926cdd",
+          "c97dbe7885e10d504e0b",
+          "1ffcb64863757e9c4ffe",
+          "e23567addc4607744712",
+          "033566bcc487e87c2cce",
+          "9c3c853626617e712d5a",
+          "c92c2350f5a89f8912fb",
+          "ea29b781354c465e7e1f",
+          "8943584ba287c9dc8777",
+          "f96585a1d06c9496b30d",
+          "e751497d2aa9ad4a5594",
+          "53d2087017994898d9a0",
+          "95d60b4efdef42f75664",
+          "272a27addc4374fd7c14"
+        ],
+        "pending": [
+          {
+            "key": "event:bcc2046f7568ba926cdd",
+            "text": "⚽ غوووووول!\n\nغينيا بيساو — مدغشقر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 32'\n👤 ماما بالدي\n🏳️ غينيا بيساو\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040390"
+          },
+          {
+            "key": "event:c97dbe7885e10d504e0b",
+            "text": "⚽ غوووووول!\n\nغينيا بيساو — مدغشقر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 70'\n👤 ماورو رودريغوس\n🏳️ غينيا بيساو\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040390"
+          },
+          {
+            "key": "event:1ffcb64863757e9c4ffe",
+            "text": "🟨 بطاقة صفراء\n\nغينيا بيساو — مدغشقر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 13'\n👤 أوبا سانجانتي\n🏳️ غينيا بيساو\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040390"
+          },
+          {
+            "key": "event:e23567addc4607744712",
+            "text": "🟨 بطاقة صفراء\n\nغينيا بيساو — مدغشقر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 19'\n👤 جان بيري مورغان\n🏳️ مدغشقر\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040390"
+          },
+          {
+            "key": "event:033566bcc487e87c2cce",
+            "text": "🔁 تبديل\n\nغينيا بيساو — مدغشقر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 60'\n🔁 بورا يدخل / رونالدو فيارا يخرج\n🏳️ غينيا بيساو\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040390"
+          },
+          {
+            "key": "event:9c3c853626617e712d5a",
+            "text": "🔁 تبديل\n\nغينيا بيساو — مدغشقر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 60'\n🔁 فلينتو كوستا يدخل / ماما بالدي يخرج\n🏳️ غينيا بيساو\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040390"
+          },
+          {
+            "key": "event:c92c2350f5a89f8912fb",
+            "text": "🔁 تبديل\n\nغينيا بيساو — مدغشقر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 61'\n🔁 أرناود راندريانانتنانا يدخل / جان بيري مورغان يخرج\n🏳️ مدغشقر\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040390"
+          },
+          {
+            "key": "event:ea29b781354c465e7e1f",
+            "text": "🔁 تبديل\n\nغينيا بيساو — مدغشقر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 61'\n🔁 جوهان نزي يدخل / الهاداري راهرينياينا يخرج\n🏳️ مدغشقر\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040390"
+          },
+          {
+            "key": "event:8943584ba287c9dc8777",
+            "text": "🔁 تبديل\n\nغينيا بيساو — مدغشقر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 73'\n🔁 مامادي كامارا يدخل / دالسيو يخرج\n🏳️ غينيا بيساو\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040390"
+          },
+          {
+            "key": "event:f96585a1d06c9496b30d",
+            "text": "🔁 تبديل\n\nغينيا بيساو — مدغشقر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 73'\n🔁 تامبلي مونتارو يدخل / بيتو يخرج\n🏳️ غينيا بيساو\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040390"
+          },
+          {
+            "key": "event:e751497d2aa9ad4a5594",
+            "text": "🔁 تبديل\n\nغينيا بيساو — مدغشقر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 73'\n🔁 ألفارو دجالو يدخل / ماورو رودريغوس يخرج\n🏳️ غينيا بيساو\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040390"
+          },
+          {
+            "key": "event:53d2087017994898d9a0",
+            "text": "🔁 تبديل\n\nغينيا بيساو — مدغشقر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 74'\n🔁 فينوهاسينا رازافيمارو يدخل / حكيم عبدالله يخرج\n🏳️ مدغشقر\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040390"
+          },
+          {
+            "key": "event:95d60b4efdef42f75664",
+            "text": "🔁 تبديل\n\nغينيا بيساو — مدغشقر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 74'\n🔁 نيكولاس فونتاني يدخل / رايان رافلوسون يخرج\n🏳️ مدغشقر\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040390"
+          },
+          {
+            "key": "event:272a27addc4374fd7c14",
+            "text": "🔁 تبديل\n\nغينيا بيساو — مدغشقر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 79'\n🔁 ثوماس فونتاني يدخل / ساندرو ترموليت يخرج\n🏳️ مدغشقر\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040390"
+          },
+          {
+            "key": "finish:2 - 0",
+            "text": "🏁 نهاية المباراة\n\nغينيا بيساو — مدغشقر\n🏆 🌍 تصفيات كأس أمم أفريقيا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040390"
+          }
+        ]
       },
       "6040391": {
         "date": "2026-11-17",
         "home": "تنزانيا",
         "away": "نيجيريا",
-        "status": "scheduled",
+        "status": "finished",
         "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "eventKeys": [
+          "c924916414dcd85a2a55",
+          "46631b001ab55cc9f573",
+          "9db8744a58f5decf2be3",
+          "bc00680ac0eacbdd4061",
+          "11e42060f6b43c2ba9a5",
+          "a75f606c69d75b77c560",
+          "8fdf596bb4dfa0fd2d73",
+          "666e8f6c15db23eb0c12",
+          "7c75b5a4d046cf915fb1",
+          "4729877e1339ef3ca010",
+          "dc4387586e986a48d862",
+          "2231fe47011113c3f7fe"
+        ],
+        "pending": [
+          {
+            "key": "event:c924916414dcd85a2a55",
+            "text": "🟨 بطاقة صفراء\n\nتنزانيا — نيجيريا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 40'\n👤 ألفونسي مسانجا\n🏳️ تنزانيا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040391"
+          },
+          {
+            "key": "event:46631b001ab55cc9f573",
+            "text": "🟨 بطاقة صفراء\n\nتنزانيا — نيجيريا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 90 + 2'\n👤 أولا أنا\n🏳️ نيجيريا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040391"
+          },
+          {
+            "key": "event:9db8744a58f5decf2be3",
+            "text": "🔁 تبديل\n\nتنزانيا — نيجيريا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 29'\n🔁 عبد سولامان يدخل / ناثانيل شيلامبو يخرج\n🏳️ تنزانيا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040391"
+          },
+          {
+            "key": "event:bc00680ac0eacbdd4061",
+            "text": "🔁 تبديل\n\nتنزانيا — نيجيريا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 33'\n🔁 سيمون مسوفا يدخل / شارلس مومبوا يخرج\n🏳️ تنزانيا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040391"
+          },
+          {
+            "key": "event:11e42060f6b43c2ba9a5",
+            "text": "🔁 تبديل\n\nتنزانيا — نيجيريا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 46'\n🔁 دنيس كيبو يدخل / كيبريان كاشولي يخرج\n🏳️ تنزانيا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040391"
+          },
+          {
+            "key": "event:a75f606c69d75b77c560",
+            "text": "🔁 تبديل\n\nتنزانيا — نيجيريا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 61'\n🔁 أكور أدامس يدخل / تاو أونييي يخرج\n🏳️ نيجيريا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040391"
+          },
+          {
+            "key": "event:8fdf596bb4dfa0fd2d73",
+            "text": "🔁 تبديل\n\nتنزانيا — نيجيريا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 61'\n🔁 ألكس إوبي يدخل / فيسايو ديل-باشيرو يخرج\n🏳️ نيجيريا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040391"
+          },
+          {
+            "key": "event:666e8f6c15db23eb0c12",
+            "text": "🔁 تبديل\n\nتنزانيا — نيجيريا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 72'\n🔁 بن ستاركي يدخل / ألفونسي مسانجا يخرج\n🏳️ تنزانيا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040391"
+          },
+          {
+            "key": "event:7c75b5a4d046cf915fb1",
+            "text": "🔁 تبديل\n\nتنزانيا — نيجيريا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 72'\n🔁 سلماني مواليمو يدخل / يددي نادو يخرج\n🏳️ تنزانيا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040391"
+          },
+          {
+            "key": "event:4729877e1339ef3ca010",
+            "text": "🔁 تبديل\n\nتنزانيا — نيجيريا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 73'\n🔁 توشوكوو ننادي يدخل / موسس أوسور يخرج\n🏳️ نيجيريا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040391"
+          },
+          {
+            "key": "event:dc4387586e986a48d862",
+            "text": "🔁 تبديل\n\nتنزانيا — نيجيريا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 74'\n🔁 ألهاسان يوسوف يدخل / فيلفريد نديدي يخرج\n🏳️ نيجيريا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040391"
+          },
+          {
+            "key": "event:2231fe47011113c3f7fe",
+            "text": "🔁 تبديل\n\nتنزانيا — نيجيريا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 82'\n🔁 أولا أنا يدخل / برونو أونيماشي يخرج\n🏳️ نيجيريا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040391"
+          },
+          {
+            "key": "finish:0 - 0",
+            "text": "🏁 نهاية المباراة\n\nتنزانيا — نيجيريا\n🏆 🌍 تصفيات كأس أمم أفريقيا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040391"
+          }
+        ]
       },
       "6040402": {
         "date": "2026-11-17",
         "home": "إثيوبيا",
         "away": "موزمبيق",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "0 - 1",
+        "eventKeys": [
+          "c4355cb6438a639a64a0",
+          "a8114764f5958595ce71",
+          "f04f3c2adc3db1373c73",
+          "78e4f90e00967422f31e",
+          "11eb56c8ed1213a9bc40",
+          "fe016e86b620ac9875c2",
+          "a90330d4d974832723b1",
+          "79ddd71b2c1b79237164",
+          "785c9cd371eb2f7c9c90"
+        ],
+        "pending": [
+          {
+            "key": "event:c4355cb6438a639a64a0",
+            "text": "⚽ غوووووول!\n\nإثيوبيا — موزمبيق\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 38'\n👤 ستانليي راتيفو\n🏳️ موزمبيق\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040402"
+          },
+          {
+            "key": "event:a8114764f5958595ce71",
+            "text": "🟨 بطاقة صفراء\n\nإثيوبيا — موزمبيق\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 44'\n👤 برونو لانجا\n🏳️ موزمبيق\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040402"
+          },
+          {
+            "key": "event:f04f3c2adc3db1373c73",
+            "text": "🔁 تبديل\n\nإثيوبيا — موزمبيق\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 60'\n🔁 نني يدخل / كاندينهو يخرج\n🏳️ موزمبيق\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040402"
+          },
+          {
+            "key": "event:78e4f90e00967422f31e",
+            "text": "🔁 تبديل\n\nإثيوبيا — موزمبيق\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 70'\n🔁 ووجين جيزاهيغن يدخل / اليليغن مولونيه يخرج\n🏳️ إثيوبيا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040402"
+          },
+          {
+            "key": "event:11eb56c8ed1213a9bc40",
+            "text": "🔁 تبديل\n\nإثيوبيا — موزمبيق\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 70'\n🔁 انتينيه تيفيرا يدخل / بينيام فيكري يخرج\n🏳️ إثيوبيا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040402"
+          },
+          {
+            "key": "event:fe016e86b620ac9875c2",
+            "text": "🔁 تبديل\n\nإثيوبيا — موزمبيق\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 72'\n🔁 بهو يدخل / ديوغو كاليلا يخرج\n🏳️ موزمبيق\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040402"
+          },
+          {
+            "key": "event:a90330d4d974832723b1",
+            "text": "🔁 تبديل\n\nإثيوبيا — موزمبيق\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 72'\n🔁 دايو أنتونيو يدخل / فيتي يخرج\n🏳️ موزمبيق\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040402"
+          },
+          {
+            "key": "event:79ddd71b2c1b79237164",
+            "text": "🔁 تبديل\n\nإثيوبيا — موزمبيق\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 83'\n🔁 بريكيت فولدي يدخل / كارلوس دامتو يخرج\n🏳️ إثيوبيا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040402"
+          },
+          {
+            "key": "event:785c9cd371eb2f7c9c90",
+            "text": "🔁 تبديل\n\nإثيوبيا — موزمبيق\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 84'\n🔁 شاميتو يدخل / ستانليي راتيفو يخرج\n🏳️ موزمبيق\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040402"
+          },
+          {
+            "key": "finish:0 - 1",
+            "text": "🏁 نهاية المباراة\n\nإثيوبيا — موزمبيق\n🏆 🌍 تصفيات كأس أمم أفريقيا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040402"
+          }
+        ]
       },
       "6040403": {
         "date": "2026-11-16",
@@ -5757,54 +6668,6 @@
           "031de4c225707f61662a"
         ],
         "pending": [
-          {
-            "key": "event:db0d61e30a6a882ed4c6",
-            "text": "⚽ غوووووول!\n\nجنوب السودان — السنغال\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 22'\n👤 ماليك ديوف\n🏳️ السنغال\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040403"
-          },
-          {
-            "key": "event:af2dcaf93c37ebad8a30",
-            "text": "⚽ غوووووول!\n\nجنوب السودان — السنغال\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 52'\n👤 الجزولي نوح\n🏳️ جنوب السودان\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040403"
-          },
-          {
-            "key": "event:fa156576a25495683056",
-            "text": "⚽ غوووووول!\n\nجنوب السودان — السنغال\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 75'\n👤 سالاه عادل\n🏳️ جنوب السودان\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040403"
-          },
-          {
-            "key": "event:650dea66300f7edd1e7e",
-            "text": "⚽ غوووووول!\n\nجنوب السودان — السنغال\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 87'\n👤 باثي مبوب\n🏳️ السنغال\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040403"
-          },
-          {
-            "key": "event:ea6716de5e4a0fb25c55",
-            "text": "⚽ غوووووول!\n\nجنوب السودان — السنغال\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 90 + 1'\n👤 باول مندي\n🏳️ السنغال\n📊 2 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040403"
-          },
-          {
-            "key": "event:753db711a4e88bed958b",
-            "text": "🟨 بطاقة صفراء\n\nجنوب السودان — السنغال\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 47'\n👤 ياسير اواد\n🏳️ جنوب السودان\n📊 2 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040403"
-          },
-          {
-            "key": "event:116d017d3a4d7e157623",
-            "text": "🟨 بطاقة صفراء\n\nجنوب السودان — السنغال\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 53'\n👤 موسا كانتي\n🏳️ جنوب السودان\n📊 2 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040403"
-          },
-          {
-            "key": "event:005c2b3a3a241017dbe3",
-            "text": "🟨 بطاقة صفراء\n\nجنوب السودان — السنغال\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 56'\n👤 بابي سار\n🏳️ السنغال\n📊 2 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040403"
-          },
-          {
-            "key": "event:9e6d05d1c3299a667de0",
-            "text": "🟨 بطاقة صفراء\n\nجنوب السودان — السنغال\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 65'\n👤 باي غي\n🏳️ السنغال\n📊 2 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040403"
-          },
-          {
-            "key": "event:17894febc7c6f70bcbf4",
-            "text": "🟨 بطاقة صفراء\n\nجنوب السودان — السنغال\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 90'\n👤 باول مندي\n🏳️ السنغال\n📊 2 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040403"
-          },
-          {
-            "key": "event:f3f1eeff6c1cf3efae31",
-            "text": "🔁 تبديل\n\nجنوب السودان — السنغال\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 46'\n🔁 الجزولي نوح يدخل / محمد إيسا يخرج\n🏳️ جنوب السودان\n📊 2 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040403"
-          },
-          {
-            "key": "event:344b862547a53d99527b",
-            "text": "🔁 تبديل\n\nجنوب السودان — السنغال\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 46'\n🔁 ياسير موزاميل يدخل / آمير عبدالله يخرج\n🏳️ جنوب السودان\n📊 2 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040403"
-          },
           {
             "key": "event:04943a5c251d8e9fa10f",
             "text": "🔁 تبديل\n\nجنوب السودان — السنغال\n🏆 🌍 تصفيات كأس أمم أفريقيا\n⏱️ 75'\n🔁 أبو بكر عيسى يدخل / موسا كانتي يخرج\n🏳️ جنوب السودان\n📊 2 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6040403"
@@ -5955,10 +6818,31 @@
         "date": "2026-11-17",
         "home": "الأردن",
         "away": "أستراليا",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "2 - 0",
+        "eventKeys": [
+          "a781fe2c5cd1ec8e68c2",
+          "f2f0f8d3e5cfa52c198e",
+          "fef69b245f6df82b493c"
+        ],
+        "pending": [
+          {
+            "key": "event:a781fe2c5cd1ec8e68c2",
+            "text": "⚽ غوووووول!\n\nالأردن — أستراليا\n🏆 مباريات ودية للمنتخبات\n⏱️ 34'\n👤 موسا تاماري\n🎯 تمريرة حاسمة: عامر راسم عادل جاموس\n🏳️ الأردن\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6220970"
+          },
+          {
+            "key": "event:f2f0f8d3e5cfa52c198e",
+            "text": "⚽ غوووووول!\n\nالأردن — أستراليا\n🏆 مباريات ودية للمنتخبات\n⏱️ 90 + 3'\n👤 علي يياد ولوان\n🎯 تمريرة حاسمة: غايث ال-مادادها\n🏳️ الأردن\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6220970"
+          },
+          {
+            "key": "event:fef69b245f6df82b493c",
+            "text": "🟨 بطاقة صفراء\n\nالأردن — أستراليا\n🏆 مباريات ودية للمنتخبات\n⏱️ 80'\n👤 دانييل أرزاني\n🏳️ أستراليا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6220970"
+          },
+          {
+            "key": "finish:2 - 0",
+            "text": "🏁 نهاية المباراة\n\nالأردن — أستراليا\n🏆 مباريات ودية للمنتخبات\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6220970"
+          }
+        ]
       },
       "6375159": {
         "date": "2026-11-17",
@@ -6583,10 +7467,119 @@
         "date": "2026-11-17",
         "home": "سنغافورة",
         "away": "البرازيل",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "0 - 7",
+        "eventKeys": [
+          "358e1969254b3b49cb86",
+          "499b3e59da1075e93bcd",
+          "e3c7c2bfbf1cb6edd45c",
+          "122f764ab07b800ba638",
+          "944cceb99c2281a67460",
+          "6f8869cfada81df7f096",
+          "55dc59690baf7404563b",
+          "6983f4f463d0a8455570",
+          "53020d7ad3e80c5921fa",
+          "b24ebbfc082b4bae94e1",
+          "0129e8ad80ea81c16541",
+          "b6e75c2fcc66f1905c20",
+          "0a63c3a4342fc38a5cb2",
+          "722298ff342a482424ab",
+          "59017465120af9a200f1",
+          "e21ca38242a19d3e7a6c",
+          "b7cf337937c4b00fec57",
+          "6c0fa68fc5f070665530",
+          "49363c01ab3809b0fa09",
+          "66a7ab5e3aae2de6ecfa",
+          "c612934a2eecc42cc441",
+          "e901f4063c15ae81c60e",
+          "07f5f23e8152d3f5c5df",
+          "0cfef3a0c4b14c0a0ee0",
+          "ba440543cec123fe8a64",
+          "d90a80574e0f5cf0050b",
+          "c87f739f663da669bf17"
+        ],
+        "pending": [
+          {
+            "key": "event:358e1969254b3b49cb86",
+            "text": "⚽ غوووووول!\n\nسنغافورة — البرازيل\n🏆 مباريات ودية للمنتخبات\n⏱️ 9'\n👤 فينيسيوس جونيور\n🎯 تمريرة حاسمة: برونو غويماراس\n🏳️ البرازيل\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487085"
+          },
+          {
+            "key": "event:499b3e59da1075e93bcd",
+            "text": "⚽ غوووووول!\n\nسنغافورة — البرازيل\n🏆 مباريات ودية للمنتخبات\n⏱️ 15'\n👤 فينيسيوس جونيور\n🎯 تمريرة حاسمة: إندريك\n🏳️ البرازيل\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487085"
+          },
+          {
+            "key": "event:e3c7c2bfbf1cb6edd45c",
+            "text": "⚽ غوووووول!\n\nسنغافورة — البرازيل\n🏆 مباريات ودية للمنتخبات\n⏱️ 21'\n👤 فينيسيوس جونيور\n🎯 تمريرة حاسمة: إستفاو\n🏳️ البرازيل\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487085"
+          },
+          {
+            "key": "event:122f764ab07b800ba638",
+            "text": "⚽ غوووووول!\n\nسنغافورة — البرازيل\n🏆 مباريات ودية للمنتخبات\n⏱️ 31'\n👤 إندريك\n🎯 تمريرة حاسمة: إستفاو\n🏳️ البرازيل\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487085"
+          },
+          {
+            "key": "event:944cceb99c2281a67460",
+            "text": "⚽ غوووووول!\n\nسنغافورة — البرازيل\n🏆 مباريات ودية للمنتخبات\n⏱️ 51'\n👤 إستفاو\n🎯 تمريرة حاسمة: غابريل\n🏳️ البرازيل\n📊 0 - 5\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487085"
+          },
+          {
+            "key": "event:6f8869cfada81df7f096",
+            "text": "⚽ غوووووول!\n\nسنغافورة — البرازيل\n🏆 مباريات ودية للمنتخبات\n⏱️ 65'\n👤 رايان\n🎯 تمريرة حاسمة: ألان\n🏳️ البرازيل\n📊 0 - 6\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487085"
+          },
+          {
+            "key": "event:55dc59690baf7404563b",
+            "text": "⚽ هدف عكسي!\n\nسنغافورة — البرازيل\n🏆 مباريات ودية للمنتخبات\n⏱️ 74'\n👤 راوول سوهايمي\n🏳️ البرازيل\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487085"
+          },
+          {
+            "key": "event:6983f4f463d0a8455570",
+            "text": "🟨 بطاقة صفراء\n\nسنغافورة — البرازيل\n🏆 مباريات ودية للمنتخبات\n⏱️ 45'\n👤 سافووان باهارودين\n🏳️ سنغافورة\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487085"
+          },
+          {
+            "key": "event:53020d7ad3e80c5921fa",
+            "text": "🟨 بطاقة صفراء\n\nسنغافورة — البرازيل\n🏆 مباريات ودية للمنتخبات\n⏱️ 50'\n👤 جاكوب مالر\n🏳️ سنغافورة\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487085"
+          },
+          {
+            "key": "event:b24ebbfc082b4bae94e1",
+            "text": "🔁 تبديل\n\nسنغافورة — البرازيل\n🏆 مباريات ودية للمنتخبات\n⏱️ 58'\n🔁 راوول سوهايمي يدخل / حارس هارون يخرج\n🏳️ سنغافورة\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487085"
+          },
+          {
+            "key": "event:0129e8ad80ea81c16541",
+            "text": "🔁 تبديل\n\nسنغافورة — البرازيل\n🏆 مباريات ودية للمنتخبات\n⏱️ 58'\n🔁 سيازوان بوهاري يدخل / إزوان محبود يخرج\n🏳️ سنغافورة\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487085"
+          },
+          {
+            "key": "event:b6e75c2fcc66f1905c20",
+            "text": "🔁 تبديل\n\nسنغافورة — البرازيل\n🏆 مباريات ودية للمنتخبات\n⏱️ 58'\n🔁 غلينن كويه يدخل / فارهان زولكيفلي يخرج\n🏳️ سنغافورة\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487085"
+          },
+          {
+            "key": "event:0a63c3a4342fc38a5cb2",
+            "text": "🔁 تبديل\n\nسنغافورة — البرازيل\n🏆 مباريات ودية للمنتخبات\n⏱️ 60'\n🔁 غابريل بونتمبو يدخل / جواو غوميز يخرج\n🏳️ البرازيل\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487085"
+          },
+          {
+            "key": "event:722298ff342a482424ab",
+            "text": "🔁 تبديل\n\nسنغافورة — البرازيل\n🏆 مباريات ودية للمنتخبات\n⏱️ 60'\n🔁 مارلون غوميس يدخل / برونو غويماراس يخرج\n🏳️ البرازيل\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487085"
+          },
+          {
+            "key": "event:59017465120af9a200f1",
+            "text": "🔁 تبديل\n\nسنغافورة — البرازيل\n🏆 مباريات ودية للمنتخبات\n⏱️ 61'\n🔁 فيتور راس يدخل / غابريل يخرج\n🏳️ البرازيل\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487085"
+          },
+          {
+            "key": "event:e21ca38242a19d3e7a6c",
+            "text": "🔁 تبديل\n\nسنغافورة — البرازيل\n🏆 مباريات ودية للمنتخبات\n⏱️ 61'\n🔁 ألان يدخل / فينيسيوس جونيور يخرج\n🏳️ البرازيل\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487085"
+          },
+          {
+            "key": "event:b7cf337937c4b00fec57",
+            "text": "🔁 تبديل\n\nسنغافورة — البرازيل\n🏆 مباريات ودية للمنتخبات\n⏱️ 70'\n🔁 اليسسون سانتانا يدخل / إستفاو يخرج\n🏳️ البرازيل\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487085"
+          },
+          {
+            "key": "event:6c0fa68fc5f070665530",
+            "text": "🔁 تبديل\n\nسنغافورة — البرازيل\n🏆 مباريات ودية للمنتخبات\n⏱️ 70'\n🔁 أرثور دياس يدخل / جوناثان جيسوس يخرج\n🏳️ البرازيل\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487085"
+          },
+          {
+            "key": "event:49363c01ab3809b0fa09",
+            "text": "🔁 تبديل\n\nسنغافورة — البرازيل\n🏆 مباريات ودية للمنتخبات\n⏱️ 70'\n🔁 ليونيل تان يدخل / جاكوب مالر يخرج\n🏳️ سنغافورة\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487085"
+          },
+          {
+            "key": "event:66a7ab5e3aae2de6ecfa",
+            "text": "🔁 تبديل\n\nسنغافورة — البرازيل\n🏆 مباريات ودية للمنتخبات\n⏱️ 70'\n🔁 هامي سياهين يدخل / وي-يونغ سونغ يخرج\n🏳️ سنغافورة\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6487085"
+          }
+        ]
       },
       "6497224": {
         "date": "2026-11-14",
@@ -6877,73 +7870,321 @@
         "date": "2026-11-17",
         "home": "الصين",
         "away": "البحرين",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "2 - 2",
+        "eventKeys": [
+          "9dc498bf0cd0ef60db9e",
+          "ae5ce4b513901a6d9892",
+          "d68320b661d053b3e2a2",
+          "8b91bf52170e06a33cc4"
+        ],
+        "pending": [
+          {
+            "key": "event:9dc498bf0cd0ef60db9e",
+            "text": "⚽ غوووووول!\n\nالصين — البحرين\n🏆 مباريات ودية للمنتخبات\n⏱️ 2'\n👤 محمد عبد كايوم\n🏳️ البحرين\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539354"
+          },
+          {
+            "key": "event:ae5ce4b513901a6d9892",
+            "text": "⚽ غوووووول!\n\nالصين — البحرين\n🏆 مباريات ودية للمنتخبات\n⏱️ 20'\n👤 أحمد بوغمار\n🏳️ البحرين\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539354"
+          },
+          {
+            "key": "event:d68320b661d053b3e2a2",
+            "text": "⚽ غوووووول!\n\nالصين — البحرين\n🏆 مباريات ودية للمنتخبات\n⏱️ 37'\n👤 ابدوويلي بيهرام\n🏳️ الصين\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539354"
+          },
+          {
+            "key": "event:8b91bf52170e06a33cc4",
+            "text": "⚽🥅 غول من ضربة جزاء!\n\nالصين — البحرين\n🏆 مباريات ودية للمنتخبات\n⏱️ 80'\n👤 يونينغ جانغ\n🏳️ الصين\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539354"
+          },
+          {
+            "key": "finish:2 - 2",
+            "text": "🏁 نهاية المباراة\n\nالصين — البحرين\n🏆 مباريات ودية للمنتخبات\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539354"
+          }
+        ]
       },
       "6539355": {
         "date": "2026-11-17",
         "home": "قرغيزستان",
         "away": "فيتنام",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "2 - 1",
+        "eventKeys": [
+          "b4730e11c1cecadb2b85",
+          "24bbca6e19886b249a24",
+          "0b33f02561ae70264336"
+        ],
+        "pending": [
+          {
+            "key": "event:b4730e11c1cecadb2b85",
+            "text": "⚽ غوووووول!\n\nقرغيزستان — فيتنام\n🏆 مباريات ودية للمنتخبات\n⏱️ 19'\n👤 نغويين دينه باك\n🏳️ فيتنام\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539355"
+          },
+          {
+            "key": "event:24bbca6e19886b249a24",
+            "text": "⚽ غوووووول!\n\nقرغيزستان — فيتنام\n🏆 مباريات ودية للمنتخبات\n⏱️ 86'\n👤 فاليري كيشين\n🏳️ قرغيزستان\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539355"
+          },
+          {
+            "key": "event:0b33f02561ae70264336",
+            "text": "⚽ غوووووول!\n\nقرغيزستان — فيتنام\n🏆 مباريات ودية للمنتخبات\n⏱️ 88'\n👤 شخص غير محدد من المصدر\n🏳️ قرغيزستان\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539355"
+          },
+          {
+            "key": "finish:2 - 1",
+            "text": "🏁 نهاية المباراة\n\nقرغيزستان — فيتنام\n🏆 مباريات ودية للمنتخبات\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539355"
+          }
+        ]
       },
       "6539356": {
         "date": "2026-11-17",
         "home": "اليابان",
         "away": "باراغواي",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "1 - 2",
+        "eventKeys": [
+          "4459d9d35432a1c340da",
+          "92416df581723d92e084",
+          "7cd0b51e792b01b0e54f"
+        ],
+        "pending": [
+          {
+            "key": "event:4459d9d35432a1c340da",
+            "text": "⚽ غوووووول!\n\nاليابان — باراغواي\n🏆 مباريات ودية للمنتخبات\n⏱️ 2'\n👤 حزقيال كاسيريس\n🎯 تمريرة حاسمة: دييغو غوميز\n🏳️ باراغواي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539356"
+          },
+          {
+            "key": "event:92416df581723d92e084",
+            "text": "⚽ غوووووول!\n\nاليابان — باراغواي\n🏆 مباريات ودية للمنتخبات\n⏱️ 39'\n👤 غوستافو غوميز\n🎯 تمريرة حاسمة: دييغو غوميز\n🏳️ باراغواي\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539356"
+          },
+          {
+            "key": "event:7cd0b51e792b01b0e54f",
+            "text": "⚽ غوووووول!\n\nاليابان — باراغواي\n🏆 مباريات ودية للمنتخبات\n⏱️ 85'\n👤 شيو فوكودا\n🏳️ اليابان\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539356"
+          },
+          {
+            "key": "finish:1 - 2",
+            "text": "🏁 نهاية المباراة\n\nاليابان — باراغواي\n🏆 مباريات ودية للمنتخبات\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539356"
+          }
+        ]
       },
       "6539357": {
         "date": "2026-11-17",
         "home": "قطر",
         "away": "كوريا الجنوبية",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "0 - 1",
+        "eventKeys": [
+          "a84539c0f978efa36e4b"
+        ],
+        "pending": [
+          {
+            "key": "event:a84539c0f978efa36e4b",
+            "text": "⚽ غوووووول!\n\nقطر — كوريا الجنوبية\n🏆 مباريات ودية للمنتخبات\n⏱️ 43'\n👤 سي هون أوه\n🎯 تمريرة حاسمة: مين كيو سونغ\n🏳️ كوريا الجنوبية\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539357"
+          },
+          {
+            "key": "finish:0 - 1",
+            "text": "🏁 نهاية المباراة\n\nقطر — كوريا الجنوبية\n🏆 مباريات ودية للمنتخبات\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539357"
+          }
+        ]
       },
       "6539358": {
         "date": "2026-11-17",
         "home": "السعودية",
         "away": "أوزبكستان",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "1 - 2",
+        "eventKeys": [
+          "3b0a32c7cfb224069a20",
+          "7b30b9b7a667935cc030",
+          "8c9cf578f1494c1a037f",
+          "3412bc347f803b91c711"
+        ],
+        "pending": [
+          {
+            "key": "event:3b0a32c7cfb224069a20",
+            "text": "⚽ غوووووول!\n\nالسعودية — أوزبكستان\n🏆 مباريات ودية للمنتخبات\n⏱️ 19'\n👤 شرزود إسانوف\n🏳️ أوزبكستان\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539358"
+          },
+          {
+            "key": "event:7b30b9b7a667935cc030",
+            "text": "⚽ غوووووول!\n\nالسعودية — أوزبكستان\n🏆 مباريات ودية للمنتخبات\n⏱️ 23'\n👤 فراس البريكان\n🎯 تمريرة حاسمة: خاليد ال غامدي\n🏳️ السعودية\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539358"
+          },
+          {
+            "key": "event:8c9cf578f1494c1a037f",
+            "text": "⚽ غوووووول!\n\nالسعودية — أوزبكستان\n🏆 مباريات ودية للمنتخبات\n⏱️ 35'\n👤 شرزود إسانوف\n🏳️ أوزبكستان\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539358"
+          },
+          {
+            "key": "event:3412bc347f803b91c711",
+            "text": "🟨 بطاقة صفراء\n\nالسعودية — أوزبكستان\n🏆 مباريات ودية للمنتخبات\n⏱️ 51'\n👤 علي لاجامي\n🏳️ السعودية\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539358"
+          },
+          {
+            "key": "finish:1 - 2",
+            "text": "🏁 نهاية المباراة\n\nالسعودية — أوزبكستان\n🏆 مباريات ودية للمنتخبات\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539358"
+          }
+        ]
       },
       "6539359": {
         "date": "2026-11-17",
         "home": "روسيا",
         "away": "فينزويلا",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "2 - 0",
+        "eventKeys": [
+          "086736f4578801504bfb",
+          "6b1d11a16cc5ed39a597",
+          "5a9d2e341169c0b0daca",
+          "cf0b064c63bf385fee2e",
+          "8da1c20a26255c939385",
+          "2ae6f69b6e63896f8c9c",
+          "0be613a13ed7065e2b2e",
+          "ce40e01bca363c517351",
+          "fc9e51e62c178c940c08",
+          "d1a478416b486da45e68",
+          "d1f995a064e6ce4cb68e",
+          "af1f8b92ad5e3eb85737",
+          "a88645fca8ea007e2c4c",
+          "39a651a522722a293750",
+          "f6d5fcddec098ab93828",
+          "6f3dd6fc22b6ffb24ebd",
+          "974198726bbb4577c835"
+        ],
+        "pending": [
+          {
+            "key": "event:086736f4578801504bfb",
+            "text": "⚽ غوووووول!\n\nروسيا — فينزويلا\n🏆 مباريات ودية للمنتخبات\n⏱️ 59'\n👤 أليكساي ميرانشوك\n🎯 تمريرة حاسمة: يليا فاخانيا\n🏳️ روسيا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539359"
+          },
+          {
+            "key": "event:6b1d11a16cc5ed39a597",
+            "text": "⚽ غوووووول!\n\nروسيا — فينزويلا\n🏆 مباريات ودية للمنتخبات\n⏱️ 75'\n👤 أليكساي ميرانشوك\n🎯 تمريرة حاسمة: ماتفيي كيسلياك\n🏳️ روسيا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539359"
+          },
+          {
+            "key": "event:5a9d2e341169c0b0daca",
+            "text": "🟨 بطاقة صفراء\n\nروسيا — فينزويلا\n🏆 مباريات ودية للمنتخبات\n⏱️ 50'\n👤 كريستيان كاسرس\n🏳️ فينزويلا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539359"
+          },
+          {
+            "key": "event:cf0b064c63bf385fee2e",
+            "text": "🟨 بطاقة صفراء\n\nروسيا — فينزويلا\n🏆 مباريات ودية للمنتخبات\n⏱️ 50'\n👤 نيكولاي كوميلشنكو\n🏳️ روسيا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539359"
+          },
+          {
+            "key": "event:8da1c20a26255c939385",
+            "text": "🟨 بطاقة صفراء\n\nروسيا — فينزويلا\n🏆 مباريات ودية للمنتخبات\n⏱️ 52'\n👤 تلاسكو سيغوفيا\n🏳️ فينزويلا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539359"
+          },
+          {
+            "key": "event:2ae6f69b6e63896f8c9c",
+            "text": "🔁 تبديل\n\nروسيا — فينزويلا\n🏆 مباريات ودية للمنتخبات\n⏱️ 46'\n🔁 دانيل كروغوفوي يدخل / اندريي لانغوفيش يخرج\n🏳️ روسيا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539359"
+          },
+          {
+            "key": "event:0be613a13ed7065e2b2e",
+            "text": "🔁 تبديل\n\nروسيا — فينزويلا\n🏆 مباريات ودية للمنتخبات\n⏱️ 54'\n🔁 دانيل برارا يدخل / يانغل هيريرا يخرج\n🏳️ فينزويلا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539359"
+          },
+          {
+            "key": "event:ce40e01bca363c517351",
+            "text": "🔁 تبديل\n\nروسيا — فينزويلا\n🏆 مباريات ودية للمنتخبات\n⏱️ 65'\n🔁 روبينسون فلوريس يدخل / إدوارد بيلو يخرج\n🏳️ فينزويلا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539359"
+          },
+          {
+            "key": "event:fc9e51e62c178c940c08",
+            "text": "🔁 تبديل\n\nروسيا — فينزويلا\n🏆 مباريات ودية للمنتخبات\n⏱️ 65'\n🔁 خيسوس راميريز يدخل / كفين كلسي يخرج\n🏳️ فينزويلا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539359"
+          },
+          {
+            "key": "event:d1a478416b486da45e68",
+            "text": "🔁 تبديل\n\nروسيا — فينزويلا\n🏆 مباريات ودية للمنتخبات\n⏱️ 65'\n🔁 جيففيرسون كاراباللو يدخل / تلاسكو سيغوفيا يخرج\n🏳️ فينزويلا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539359"
+          },
+          {
+            "key": "event:d1f995a064e6ce4cb68e",
+            "text": "🔁 تبديل\n\nروسيا — فينزويلا\n🏆 مباريات ودية للمنتخبات\n⏱️ 69'\n🔁 ليشيي سادولايف يدخل / كيريلل غليبوف يخرج\n🏳️ روسيا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539359"
+          },
+          {
+            "key": "event:af1f8b92ad5e3eb85737",
+            "text": "🔁 تبديل\n\nروسيا — فينزويلا\n🏆 مباريات ودية للمنتخبات\n⏱️ 69'\n🔁 كونستانتين تيوكافين يدخل / نيكولاي كوميلشنكو يخرج\n🏳️ روسيا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539359"
+          },
+          {
+            "key": "event:a88645fca8ea007e2c4c",
+            "text": "🔁 تبديل\n\nروسيا — فينزويلا\n🏆 مباريات ودية للمنتخبات\n⏱️ 70'\n🔁 ماتفيي كيسلياك يدخل / أليكساي باتراكوف يخرج\n🏳️ روسيا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539359"
+          },
+          {
+            "key": "event:39a651a522722a293750",
+            "text": "🔁 تبديل\n\nروسيا — فينزويلا\n🏆 مباريات ودية للمنتخبات\n⏱️ 70'\n🔁 إيفان أوبلياكوف يدخل / دانيل جليبوف يخرج\n🏳️ روسيا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539359"
+          },
+          {
+            "key": "event:f6d5fcddec098ab93828",
+            "text": "🔁 تبديل\n\nروسيا — فينزويلا\n🏆 مباريات ودية للمنتخبات\n⏱️ 82'\n🔁 دانيل بروتسيف يدخل / اليكسيي ميرونوف يخرج\n🏳️ روسيا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539359"
+          },
+          {
+            "key": "event:6f3dd6fc22b6ffb24ebd",
+            "text": "🔁 تبديل\n\nروسيا — فينزويلا\n🏆 مباريات ودية للمنتخبات\n⏱️ 82'\n🔁 مينجييان بيفيف يدخل / يليا فاخانيا يخرج\n🏳️ روسيا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539359"
+          },
+          {
+            "key": "event:974198726bbb4577c835",
+            "text": "🔁 تبديل\n\nروسيا — فينزويلا\n🏆 مباريات ودية للمنتخبات\n⏱️ 89'\n🔁 ياروسلاف غلاديشيف يدخل / أليكساي ميرانشوك يخرج\n🏳️ روسيا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539359"
+          },
+          {
+            "key": "finish:2 - 0",
+            "text": "🏁 نهاية المباراة\n\nروسيا — فينزويلا\n🏆 مباريات ودية للمنتخبات\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6539359"
+          }
+        ]
       },
       "6540019": {
         "date": "2026-11-17",
         "home": "الكويت",
         "away": "هندوراس",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "0 - 2",
+        "eventKeys": [
+          "c7f602faa18a99cd69a9",
+          "cb01beb8b6e2c3111b32"
+        ],
+        "pending": [
+          {
+            "key": "event:c7f602faa18a99cd69a9",
+            "text": "⚽ غوووووول!\n\nالكويت — هندوراس\n🏆 مباريات ودية للمنتخبات\n⏱️ 21'\n👤 جوسيف روسالس\n🎯 تمريرة حاسمة: إدوين رودريغيز\n🏳️ هندوراس\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6540019"
+          },
+          {
+            "key": "event:cb01beb8b6e2c3111b32",
+            "text": "⚽ غوووووول!\n\nالكويت — هندوراس\n🏆 مباريات ودية للمنتخبات\n⏱️ 37'\n👤 دريك مونكادا\n🎯 تمريرة حاسمة: روبيرتو وسورتو\n🏳️ هندوراس\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6540019"
+          },
+          {
+            "key": "finish:0 - 2",
+            "text": "🏁 نهاية المباراة\n\nالكويت — هندوراس\n🏆 مباريات ودية للمنتخبات\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6540019"
+          }
+        ]
       },
       "6546845": {
         "date": "2026-11-17",
         "home": "الإمارات",
         "away": "سوريا",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "4 - 2",
+        "eventKeys": [
+          "7ee9b49d2b594f330e9f",
+          "ef0b37cfe049ec4ece1d",
+          "3ad1dbcb503adb31c532",
+          "66723705db85c2dfb6d7",
+          "abe56f85b9d9a90d259f",
+          "991c0d412749d5dfe3ab"
+        ],
+        "pending": [
+          {
+            "key": "event:7ee9b49d2b594f330e9f",
+            "text": "⚽ غوووووول!\n\nالإمارات — سوريا\n🏆 مباريات ودية للمنتخبات\n⏱️ 36'\n👤 ساشا إيفكوفيتش\n🎯 تمريرة حاسمة: فابيو فيرجينيو دي ليما\n🏳️ الإمارات\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6546845"
+          },
+          {
+            "key": "event:ef0b37cfe049ec4ece1d",
+            "text": "⚽ غوووووول!\n\nالإمارات — سوريا\n🏆 مباريات ودية للمنتخبات\n⏱️ 44'\n👤 كان ياهيا موستفا\n🎯 تمريرة حاسمة: محمد عثمان\n🏳️ سوريا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6546845"
+          },
+          {
+            "key": "event:3ad1dbcb503adb31c532",
+            "text": "⚽ غوووووول!\n\nالإمارات — سوريا\n🏆 مباريات ودية للمنتخبات\n⏱️ 49'\n👤 هاريب ابداللا سوهايل\n🎯 تمريرة حاسمة: يحيى الغساني\n🏳️ الإمارات\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6546845"
+          },
+          {
+            "key": "event:66723705db85c2dfb6d7",
+            "text": "⚽ غوووووول!\n\nالإمارات — سوريا\n🏆 مباريات ودية للمنتخبات\n⏱️ 67'\n👤 نيكولاس خيمينيز\n🏳️ الإمارات\n📊 3 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6546845"
+          },
+          {
+            "key": "event:abe56f85b9d9a90d259f",
+            "text": "⚽ غوووووول!\n\nالإمارات — سوريا\n🏆 مباريات ودية للمنتخبات\n⏱️ 69'\n👤 أوسمان كامارا\n🎯 تمريرة حاسمة: نيكولاس خيمينيز\n🏳️ الإمارات\n📊 4 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6546845"
+          },
+          {
+            "key": "event:991c0d412749d5dfe3ab",
+            "text": "⚽ غوووووول!\n\nالإمارات — سوريا\n🏆 مباريات ودية للمنتخبات\n⏱️ 90 + 2'\n👤 محمد ال-مصطفى\n🎯 تمريرة حاسمة: محمود داوود\n🏳️ سوريا\n📊 4 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6546845"
+          },
+          {
+            "key": "finish:4 - 2",
+            "text": "🏁 نهاية المباراة\n\nالإمارات — سوريا\n🏆 مباريات ودية للمنتخبات\n📊 4 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6546845"
+          }
+        ]
       },
       "6546945": {
         "date": "2026-11-15",
@@ -7356,19 +8597,40 @@
         "date": "2026-11-17",
         "home": "لبنان",
         "away": "فلسطين",
-        "status": "scheduled",
+        "status": "finished",
         "score": "0 - 0",
         "eventKeys": [],
-        "pending": []
+        "pending": [
+          {
+            "key": "finish:0 - 0",
+            "text": "🏁 نهاية المباراة\n\nلبنان — فلسطين\n🏆 مباريات ودية للمنتخبات\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633837"
+          }
+        ]
       },
       "6633846": {
         "date": "2026-11-17",
         "home": "العراق",
         "away": "إيران",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "1 - 1",
+        "eventKeys": [
+          "8288f6fb82d82985d94b",
+          "1a89ab68fb6dfa4cc735"
+        ],
+        "pending": [
+          {
+            "key": "event:8288f6fb82d82985d94b",
+            "text": "⚽ غوووووول!\n\nالعراق — إيران\n🏆 مباريات ودية للمنتخبات\n⏱️ 1'\n👤 حسين علي\n🏳️ العراق\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633846"
+          },
+          {
+            "key": "event:1a89ab68fb6dfa4cc735",
+            "text": "⚽ غوووووول!\n\nالعراق — إيران\n🏆 مباريات ودية للمنتخبات\n⏱️ 83'\n👤 موهاممادامين هازبافي\n🏳️ إيران\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633846"
+          },
+          {
+            "key": "finish:1 - 1",
+            "text": "🏁 نهاية المباراة\n\nالعراق — إيران\n🏆 مباريات ودية للمنتخبات\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6633846"
+          }
+        ]
       },
       "6633912": {
         "date": "2026-11-14",
@@ -7833,6 +9095,21 @@
       "at": "2026-10-30T17:17:58.825Z",
       "status": "sent",
       "postId": "122134555563457191"
+    },
+    "6040280": {
+      "at": "2026-11-17T18:30:11.797Z",
+      "status": "sent",
+      "postId": "122140175511457191"
+    },
+    "6040338": {
+      "at": "2026-11-17T18:30:18.141Z",
+      "status": "sent",
+      "postId": "122140176405457191"
+    },
+    "6040350": {
+      "at": "2026-11-17T18:30:06.289Z",
+      "status": "sent",
+      "postId": "122140174851457191"
     },
     "6050001": {
       "at": "2026-11-03T09:27:35.537Z",
