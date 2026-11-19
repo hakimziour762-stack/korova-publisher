@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "9055706653498571382": {
+          "at": "2026-11-19T22:06:16.366Z",
+          "status": "sent",
+          "messageId": 7579,
+          "postId": null
+        },
+        "923077225882105899": {
+          "at": "2026-11-19T22:06:15.842Z",
+          "status": "sent",
+          "messageId": 7578,
+          "postId": null
+        },
         "2366535081557663221": {
           "at": "2026-11-19T13:58:33.395Z",
           "status": "sent",
@@ -1245,6 +1257,18 @@
     "facebook": {
       "initialized": true,
       "sent": {
+        "9055706653498571382": {
+          "at": "2026-11-19T22:06:40.543Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122141030193457191"
+        },
+        "923077225882105899": {
+          "at": "2026-11-19T22:06:30.744Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122141030163457191"
+        },
         "2366535081557663221": {
           "at": "2026-11-19T13:58:49.764Z",
           "status": "sent",
@@ -4772,19 +4796,161 @@
         "date": "2026-11-19",
         "home": "الأهلي",
         "away": "الشمال",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "1 - 1",
+        "eventKeys": [
+          "b493addd96bd3ab70228",
+          "10249fdcf662ae79a875",
+          "d11eaf3e756b64f8f7a5",
+          "363c075b631156c7b864",
+          "8915acc607f404a8ffb3",
+          "5a277756d65a67b4ac38",
+          "333cbade8800570d9d06",
+          "d441608b9ca7b40223d3",
+          "aa64e4e1767b68722cc2",
+          "d1f2bf1769a12454fc7b",
+          "dffc5f1a48a6ee8c71ff",
+          "bd8912b46e752d76b606",
+          "3f637b7a173e929ebaa2",
+          "7c3e96959600d4336876",
+          "9594da314f0dda2dc9a1",
+          "f7bd87d5f411f47d3f4a",
+          "04187a73f97ba66b8917",
+          "127a2b7e29a68b2a7023"
+        ],
+        "pending": [
+          {
+            "key": "event:b493addd96bd3ab70228",
+            "text": "⚽🥅 غول من ضربة جزاء!\n\nالأهلي — الشمال\n🏆 🇶🇦 الدوري القطري\n⏱️ 74'\n👤 إريك إكسبوسيتو\n🏳️ الأهلي\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952302"
+          },
+          {
+            "key": "event:10249fdcf662ae79a875",
+            "text": "⚽🥅 غول من ضربة جزاء!\n\nالأهلي — الشمال\n🏆 🇶🇦 الدوري القطري\n⏱️ 90 + 10'\n👤 رياض محرز\n🏳️ الشمال\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952302"
+          },
+          {
+            "key": "event:d11eaf3e756b64f8f7a5",
+            "text": "🟨 بطاقة صفراء\n\nالأهلي — الشمال\n🏆 🇶🇦 الدوري القطري\n⏱️ 20'\n👤 جوليان دراكسلر\n🏳️ الأهلي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952302"
+          },
+          {
+            "key": "event:363c075b631156c7b864",
+            "text": "🟨 بطاقة صفراء\n\nالأهلي — الشمال\n🏆 🇶🇦 الدوري القطري\n⏱️ 67'\n👤 أحمد سوهايل\n🏳️ الشمال\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952302"
+          },
+          {
+            "key": "event:8915acc607f404a8ffb3",
+            "text": "🟨 بطاقة صفراء\n\nالأهلي — الشمال\n🏆 🇶🇦 الدوري القطري\n⏱️ 82'\n👤 لويز سيارا\n🏳️ الأهلي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952302"
+          },
+          {
+            "key": "event:5a277756d65a67b4ac38",
+            "text": "🟨 بطاقة صفراء\n\nالأهلي — الشمال\n🏆 🇶🇦 الدوري القطري\n⏱️ 84'\n👤 باباكار سيك\n🏳️ الشمال\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952302"
+          },
+          {
+            "key": "event:333cbade8800570d9d06",
+            "text": "🟨 بطاقة صفراء\n\nالأهلي — الشمال\n🏆 🇶🇦 الدوري القطري\n⏱️ 84'\n👤 دريسس فيتتوهي\n🏳️ الأهلي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952302"
+          },
+          {
+            "key": "event:d441608b9ca7b40223d3",
+            "text": "🟨 بطاقة صفراء\n\nالأهلي — الشمال\n🏆 🇶🇦 الدوري القطري\n⏱️ 90 + 1'\n👤 ناسسيم بينايسسا\n🏳️ الشمال\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952302"
+          },
+          {
+            "key": "event:aa64e4e1767b68722cc2",
+            "text": "🟨 بطاقة صفراء\n\nالأهلي — الشمال\n🏆 🇶🇦 الدوري القطري\n⏱️ 90 + 4'\n👤 هاماد مانسور\n🏳️ الأهلي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952302"
+          },
+          {
+            "key": "event:d1f2bf1769a12454fc7b",
+            "text": "🟨 بطاقة صفراء\n\nالأهلي — الشمال\n🏆 🇶🇦 الدوري القطري\n⏱️ 90 + 9'\n👤 ايوب امراووي\n🏳️ الأهلي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952302"
+          },
+          {
+            "key": "event:dffc5f1a48a6ee8c71ff",
+            "text": "🔁 تبديل\n\nالأهلي — الشمال\n🏆 🇶🇦 الدوري القطري\n⏱️ 33'\n🔁 إسمال موهاماد يدخل / جوليان دراكسلر يخرج\n🏳️ الأهلي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952302"
+          },
+          {
+            "key": "event:bd8912b46e752d76b606",
+            "text": "🔁 تبديل\n\nالأهلي — الشمال\n🏆 🇶🇦 الدوري القطري\n⏱️ 46'\n🔁 موسااب خيدير يدخل / عبد الكريم حسن يخرج\n🏳️ الشمال\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952302"
+          },
+          {
+            "key": "event:3f637b7a173e929ebaa2",
+            "text": "🔁 تبديل\n\nالأهلي — الشمال\n🏆 🇶🇦 الدوري القطري\n⏱️ 56'\n🔁 بغداد بونجاح يدخل / ويسليي سعيد يخرج\n🏳️ الشمال\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952302"
+          },
+          {
+            "key": "event:7c3e96959600d4336876",
+            "text": "🔁 تبديل\n\nالأهلي — الشمال\n🏆 🇶🇦 الدوري القطري\n⏱️ 62'\n🔁 فاهاد فاد يدخل / عمر علي يخرج\n🏳️ الشمال\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952302"
+          },
+          {
+            "key": "event:9594da314f0dda2dc9a1",
+            "text": "🔁 تبديل\n\nالأهلي — الشمال\n🏆 🇶🇦 الدوري القطري\n⏱️ 62'\n🔁 اهماد ال سايد يدخل / موفق عوض يخرج\n🏳️ الشمال\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952302"
+          },
+          {
+            "key": "event:f7bd87d5f411f47d3f4a",
+            "text": "🔁 تبديل\n\nالأهلي — الشمال\n🏆 🇶🇦 الدوري القطري\n⏱️ 77'\n🔁 عبدالله الأهراك يدخل / أحمد سوهايل يخرج\n🏳️ الشمال\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952302"
+          },
+          {
+            "key": "event:04187a73f97ba66b8917",
+            "text": "🔁 تبديل\n\nالأهلي — الشمال\n🏆 🇶🇦 الدوري القطري\n⏱️ 80'\n🔁 هاماد مانسور يدخل / يونيس عبدالرحمن يخرج\n🏳️ الأهلي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952302"
+          },
+          {
+            "key": "event:127a2b7e29a68b2a7023",
+            "text": "🔁 تبديل\n\nالأهلي — الشمال\n🏆 🇶🇦 الدوري القطري\n⏱️ 81'\n🔁 زينيدين ساسسي يدخل / سوهايب غاننان يخرج\n🏳️ الأهلي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952302"
+          },
+          {
+            "key": "finish:1 - 1",
+            "text": "🏁 نهاية المباراة\n\nالأهلي — الشمال\n🏆 🇶🇦 الدوري القطري\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5952302"
+          }
+        ]
       },
       "5989878": {
         "date": "2026-11-19",
         "home": "الرويسات",
         "away": "شباب بلوزداد",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "1 - 0",
+        "eventKeys": [
+          "78d53cc7fc62d1800daf",
+          "8add0a5abb0fdd47c065",
+          "b55cb179c9baf8617727",
+          "0b7dd8bcc99f98192fc1",
+          "596e8161ff745600336a",
+          "18aad7afc633b3fa862c",
+          "56ae1513a1fd100dd5cf",
+          "e215f5a52e24b04b9711"
+        ],
+        "pending": [
+          {
+            "key": "event:78d53cc7fc62d1800daf",
+            "text": "⚽ غوووووول!\n\nالرويسات — شباب بلوزداد\n🏆 🇩🇿 الدوري الجزائري\n⏱️ 60'\n👤 حمزة ساليم\n🏳️ الرويسات\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989878"
+          },
+          {
+            "key": "event:8add0a5abb0fdd47c065",
+            "text": "🔁 تبديل\n\nالرويسات — شباب بلوزداد\n🏆 🇩🇿 الدوري الجزائري\n⏱️ 81'\n🔁 ن بن خايرا يدخل / ا ديردير يخرج\n🏳️ مستقبل بلدية الرويسات\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989878"
+          },
+          {
+            "key": "event:b55cb179c9baf8617727",
+            "text": "🔁 تبديل\n\nالرويسات — شباب بلوزداد\n🏆 🇩🇿 الدوري الجزائري\n⏱️ 69'\n🔁 ر هامرون يدخل / م ميدون يخرج\n🏳️ مستقبل بلدية الرويسات\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989878"
+          },
+          {
+            "key": "event:0b7dd8bcc99f98192fc1",
+            "text": "🔁 تبديل\n\nالرويسات — شباب بلوزداد\n🏆 🇩🇿 الدوري الجزائري\n⏱️ 69'\n🔁 م جاهدو يدخل / ا اموكران يخرج\n🏳️ مستقبل بلدية الرويسات\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989878"
+          },
+          {
+            "key": "event:596e8161ff745600336a",
+            "text": "🔁 تبديل\n\nالرويسات — شباب بلوزداد\n🏆 🇩🇿 الدوري الجزائري\n⏱️ 89'\n🔁 ل بوسسوار يدخل / ا كاهيا يخرج\n🏳️ شباب بلوزداد\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989878"
+          },
+          {
+            "key": "event:18aad7afc633b3fa862c",
+            "text": "🔁 تبديل\n\nالرويسات — شباب بلوزداد\n🏆 🇩🇿 الدوري الجزائري\n⏱️ 76'\n🔁 د كااسسيس يدخل / س بوخانشوش يخرج\n🏳️ شباب بلوزداد\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989878"
+          },
+          {
+            "key": "event:56ae1513a1fd100dd5cf",
+            "text": "🔁 تبديل\n\nالرويسات — شباب بلوزداد\n🏆 🇩🇿 الدوري الجزائري\n⏱️ 46'\n🔁 ب بوكيرشاووي يدخل / ي شيلفاووي م يخرج\n🏳️ شباب بلوزداد\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989878"
+          },
+          {
+            "key": "event:e215f5a52e24b04b9711",
+            "text": "🔁 تبديل\n\nالرويسات — شباب بلوزداد\n🏆 🇩🇿 الدوري الجزائري\n⏱️ 76'\n🔁 ي لاووافي يدخل / Эль-Мелали Фарид يخرج\n🏳️ شباب بلوزداد\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989878"
+          },
+          {
+            "key": "finish:1 - 0",
+            "text": "🏁 نهاية المباراة\n\nالرويسات — شباب بلوزداد\n🏆 🇩🇿 الدوري الجزائري\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989878"
+          }
+        ]
       },
       "5989879": {
         "date": "2026-11-18",
@@ -4814,19 +4980,111 @@
         "date": "2026-11-19",
         "home": "شبيبة القبائل",
         "away": "اتحاد الجزائر",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "2 - 0",
+        "eventKeys": [
+          "6346b39fa1791d9f383e",
+          "64aaf6ffdcb80db50564",
+          "f1039249e7139a90f842",
+          "6de6ac85cf74e082f30c",
+          "6612e85541aada2600dc",
+          "93abeebadeefc32e01ca",
+          "d9cd0b33c56232476736",
+          "a0d5d67b7575bf3a31cb",
+          "9070987242ac63a758d2",
+          "9de56a466a34b9b9ed3d",
+          "c9e3a7978a5f7a9301af",
+          "f7997a52fbabaf0029f4",
+          "930d02ad72bf95adaab7",
+          "c66daa810e09c4b6ddcd"
+        ],
+        "pending": [
+          {
+            "key": "event:6346b39fa1791d9f383e",
+            "text": "⚽ غوووووول!\n\nشبيبة القبائل — اتحاد الجزائر\n🏆 🇩🇿 الدوري الجزائري\n⏱️ 31'\n👤 عبد النور بلحسيني\n🏳️ شبيبة القبائل\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989881"
+          },
+          {
+            "key": "event:64aaf6ffdcb80db50564",
+            "text": "⚽ غوووووول!\n\nشبيبة القبائل — اتحاد الجزائر\n🏆 🇩🇿 الدوري الجزائري\n⏱️ 32'\n👤 ا بيلهوسيني\n🏳️ شبيبة القبائل\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989881"
+          },
+          {
+            "key": "event:f1039249e7139a90f842",
+            "text": "⚽ غوووووول!\n\nشبيبة القبائل — اتحاد الجزائر\n🏆 🇩🇿 الدوري الجزائري\n⏱️ 51'\n👤 عبد النور بلحسيني\n🏳️ شبيبة القبائل\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989881"
+          },
+          {
+            "key": "event:6de6ac85cf74e082f30c",
+            "text": "🟨 بطاقة صفراء\n\nشبيبة القبائل — اتحاد الجزائر\n🏆 🇩🇿 الدوري الجزائري\n⏱️ 12'\n👤 ز دراووي\n🏳️ اتحاد الجزائر\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989881"
+          },
+          {
+            "key": "event:6612e85541aada2600dc",
+            "text": "🟨 بطاقة صفراء\n\nشبيبة القبائل — اتحاد الجزائر\n🏆 🇩🇿 الدوري الجزائري\n⏱️ 14'\n👤 غ ليكونزا\n🏳️ اتحاد الجزائر\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989881"
+          },
+          {
+            "key": "event:93abeebadeefc32e01ca",
+            "text": "🟨 بطاقة صفراء\n\nشبيبة القبائل — اتحاد الجزائر\n🏆 🇩🇿 الدوري الجزائري\n⏱️ 59'\n👤 Уссама Бенбут\n🏳️ اتحاد الجزائر\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989881"
+          },
+          {
+            "key": "event:d9cd0b33c56232476736",
+            "text": "🔁 تبديل\n\nشبيبة القبائل — اتحاد الجزائر\n🏆 🇩🇿 الدوري الجزائري\n⏱️ 75'\n🔁 ب بواماما يدخل / ا مسانغا يخرج\n🏳️ شبيبة القبائل\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989881"
+          },
+          {
+            "key": "event:a0d5d67b7575bf3a31cb",
+            "text": "🔁 تبديل\n\nشبيبة القبائل — اتحاد الجزائر\n🏆 🇩🇿 الدوري الجزائري\n⏱️ 86'\n🔁 م هاميدي يدخل / ا ماهيووس يخرج\n🏳️ شبيبة القبائل\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989881"
+          },
+          {
+            "key": "event:9070987242ac63a758d2",
+            "text": "🔁 تبديل\n\nشبيبة القبائل — اتحاد الجزائر\n🏆 🇩🇿 الدوري الجزائري\n⏱️ 75'\n🔁 ا بيلهوسيني يدخل / ل اخريب يخرج\n🏳️ شبيبة القبائل\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989881"
+          },
+          {
+            "key": "event:9de56a466a34b9b9ed3d",
+            "text": "🔁 تبديل\n\nشبيبة القبائل — اتحاد الجزائر\n🏆 🇩🇿 الدوري الجزائري\n⏱️ 76'\n🔁 Имадеддин Аззи يدخل / ي بايود يخرج\n🏳️ اتحاد الجزائر\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989881"
+          },
+          {
+            "key": "event:c9e3a7978a5f7a9301af",
+            "text": "🔁 تبديل\n\nشبيبة القبائل — اتحاد الجزائر\n🏆 🇩🇿 الدوري الجزائري\n⏱️ 65'\n🔁 Фарид Булая يدخل / ا تيندينغ يخرج\n🏳️ اتحاد الجزائر\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989881"
+          },
+          {
+            "key": "event:f7997a52fbabaf0029f4",
+            "text": "🔁 تبديل\n\nشبيبة القبائل — اتحاد الجزائر\n🏆 🇩🇿 الدوري الجزائري\n⏱️ 65'\n🔁 ا بينغويت يدخل / غ غويناووي يخرج\n🏳️ اتحاد الجزائر\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989881"
+          },
+          {
+            "key": "event:930d02ad72bf95adaab7",
+            "text": "🔁 تبديل\n\nشبيبة القبائل — اتحاد الجزائر\n🏆 🇩🇿 الدوري الجزائري\n⏱️ 64'\n🔁 غ ليكونزا يدخل / د بينسااداللاه يخرج\n🏳️ اتحاد الجزائر\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989881"
+          },
+          {
+            "key": "event:c66daa810e09c4b6ddcd",
+            "text": "🔁 تبديل\n\nشبيبة القبائل — اتحاد الجزائر\n🏆 🇩🇿 الدوري الجزائري\n⏱️ 84'\n🔁 م رامداووي يدخل / د كاماغات يخرج\n🏳️ اتحاد الجزائر\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989881"
+          },
+          {
+            "key": "finish:2 - 0",
+            "text": "🏁 نهاية المباراة\n\nشبيبة القبائل — اتحاد الجزائر\n🏆 🇩🇿 الدوري الجزائري\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989881"
+          }
+        ]
       },
       "5989882": {
         "date": "2026-11-19",
         "home": "مولودية الجزائر",
         "away": "أولمبيك أقبو",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "0 - 1",
+        "eventKeys": [
+          "ba573910f5f2578acf0f",
+          "96ad8761be04a84c8cb6"
+        ],
+        "pending": [
+          {
+            "key": "event:ba573910f5f2578acf0f",
+            "text": "⚽ غوووووول!\n\nمولودية الجزائر — أولمبيك أقبو\n🏆 🇩🇿 الدوري الجزائري\n⏱️ 22'\n👤 مهيند سيديري\n🏳️ أولمبيك أقبو\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989882"
+          },
+          {
+            "key": "event:96ad8761be04a84c8cb6",
+            "text": "🟨 بطاقة صفراء\n\nمولودية الجزائر — أولمبيك أقبو\n🏆 🇩🇿 الدوري الجزائري\n⏱️ 90 + 2'\n👤 ايوب غيزالا\n🏳️ مولودية الجزائر\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989882"
+          },
+          {
+            "key": "finish:0 - 1",
+            "text": "🏁 نهاية المباراة\n\nمولودية الجزائر — أولمبيك أقبو\n🏆 🇩🇿 الدوري الجزائري\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5989882"
+          }
+        ]
       },
       "5989883": {
         "date": "2026-11-18",
@@ -7931,44 +8189,7 @@
           "af7f85d807978b56f405",
           "372cc827af8a6de1da35"
         ],
-        "pending": [
-          {
-            "key": "event:622a376c2e9226c4ae15",
-            "text": "🔁 تبديل\n\nالمكسيك — جامايكا\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 62'\n🔁 ريكي-جاد جونز يدخل / جافون إاست يخرج\n🏳️ جامايكا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391966"
-          },
-          {
-            "key": "event:7211a75f95525fa634b4",
-            "text": "🔁 تبديل\n\nالمكسيك — جامايكا\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 62'\n🔁 دويغت ميرريك يدخل / كورتناي كلاركي يخرج\n🏳️ جامايكا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391966"
-          },
-          {
-            "key": "event:8d2e9a2f2b450da6b584",
-            "text": "🔁 تبديل\n\nالمكسيك — جامايكا\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 71'\n🔁 اندريس مونتانيو يدخل / خوسيه دي خيسوس كورونا يخرج\n🏳️ المكسيك\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391966"
-          },
-          {
-            "key": "event:ed456c9f47e5dc12d1ac",
-            "text": "🔁 تبديل\n\nالمكسيك — جامايكا\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 72'\n🔁 كيفين ألفاريز يدخل / رودريغو هويسكاس يخرج\n🏳️ المكسيك\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391966"
-          },
-          {
-            "key": "event:a34ba413f11dc954b522",
-            "text": "🔁 تبديل\n\nالمكسيك — جامايكا\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 82'\n🔁 وارنير براون يدخل / جول لاتيباوديري يخرج\n🏳️ جامايكا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391966"
-          },
-          {
-            "key": "event:33c4ddc93fafee0c9849",
-            "text": "🔁 تبديل\n\nالمكسيك — جامايكا\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 82'\n🔁 تاجاي غرانت يدخل / كاروي أندرسون يخرج\n🏳️ جامايكا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391966"
-          },
-          {
-            "key": "event:af7f85d807978b56f405",
-            "text": "🔁 تبديل\n\nالمكسيك — جامايكا\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 83'\n🔁 لويس أرماندو غونزاليس يدخل / خوليان كوينونيس يخرج\n🏳️ المكسيك\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391966"
-          },
-          {
-            "key": "event:372cc827af8a6de1da35",
-            "text": "🔁 تبديل\n\nالمكسيك — جامايكا\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n⏱️ 83'\n🔁 ألكسيس فيغا يدخل / غيلبرتو مورا يخرج\n🏳️ المكسيك\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391966"
-          },
-          {
-            "key": "finish:1 - 0",
-            "text": "🏁 نهاية المباراة\n\nالمكسيك — جامايكا\n🏆 دوري أمم الكونكاكاف — المستوى أ — تصفيات النهائي\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6391966"
-          }
-        ]
+        "pending": []
       },
       "6422184": {
         "date": "2026-11-17",
@@ -8018,20 +8239,7 @@
           "c483f843881fd619b4fc",
           "bba72e1dc27d20520ebd"
         ],
-        "pending": [
-          {
-            "key": "event:c483f843881fd619b4fc",
-            "text": "⚽ غوووووول!\n\nنيكاراغوا — مونتسرات\n🏆 دوري كونكاكاف الأمم بلاي-ين\n⏱️ 51'\n👤 فيدمان تالافرا\n🏳️ نيكاراغوا\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6422187"
-          },
-          {
-            "key": "event:bba72e1dc27d20520ebd",
-            "text": "⚽ غوووووول!\n\nنيكاراغوا — مونتسرات\n🏆 دوري كونكاكاف الأمم بلاي-ين\n⏱️ 80'\n👤 أوسمين ساليناس\n🏳️ نيكاراغوا\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6422187"
-          },
-          {
-            "key": "finish:2 - 0",
-            "text": "🏁 نهاية المباراة\n\nنيكاراغوا — مونتسرات\n🏆 دوري كونكاكاف الأمم بلاي-ين\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6422187"
-          }
-        ]
+        "pending": []
       },
       "6462729": {
         "date": "2026-11-18",
@@ -8730,6 +8938,11 @@
       "status": "sent",
       "postId": "122135667099457191"
     },
+    "5103705": {
+      "at": "2026-11-19T22:07:41.103Z",
+      "status": "sent",
+      "postId": "122141030283457191"
+    },
     "5103707": {
       "at": "2026-11-18T23:38:57.731Z",
       "status": "sent",
@@ -8744,6 +8957,11 @@
       "at": "2026-11-18T23:39:05.829Z",
       "status": "sent",
       "postId": "122140722291457191"
+    },
+    "5103712": {
+      "at": "2026-11-19T22:07:53.663Z",
+      "status": "sent",
+      "postId": "122141030391457191"
     },
     "5181796": {
       "at": "2026-11-12T16:54:07.484Z",
