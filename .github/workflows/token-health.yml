@@ -1,0 +1,22 @@
+name: Google token health
+on:
+  schedule: [{ cron: '17 5 * * *' }]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refresh token alive?
+        env:
+          CID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          CSEC: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          RT: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+        run: |
+          CODE=$(curl -s -o /tmp/t.json -w '%{http_code}' \
+            -d "client_id=$CID&client_secret=$CSEC&refresh_token=$RT&grant_type=refresh_token" \
+            https://oauth2.googleapis.com/token)
+          if [ "$CODE" != "200" ]; then
+            echo "::error::GOOGLE_REFRESH_TOKEN ميّت: $(cat /tmp/t.json)"; exit 1
+          fi
+          echo "✅ التوكن حيّ — ما تحتاجش تجدد"
