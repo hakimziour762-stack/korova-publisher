@@ -106,37 +106,67 @@ export function buildMatchQueries(match){
   const raw=[home,away,league,date,score,eventHint].filter(Boolean).join(' ');
   const hEn=aliasesFor(match,'home').find(x=>/[a-z]/i.test(x))||'',aEn=aliasesFor(match,'away').find(x=>/[a-z]/i.test(x))||'';
   const english=[hEn,aEn,league,date,score].filter(Boolean).join(' ');
-  const queries=[raw];
-  if(hEn&&aEn){queries.push(`${english} official match report lineup substitutions`);queries.push(`${hEn} vs ${aEn} ${date} match report tactical analysis`);}
-  return [...new Set(queries.filter(Boolean))];
+  const matchTerms=english||raw;
+  const queries=[
+    `${matchTerms} ${date} ${score} Coaches Voice tactical analysis`,
+    `${matchTerms} ${date} ${score} The Athletic tactical analysis match breakdown`,
+    `${matchTerms} ${date} ${score} open tactical analysis match report`
+  ];
+  if(red)queries[0]=`${queries[0]} بطاقة حمراء طرد`;
+  return [...new Set(queries.map(q=>q.replace(/\s+/g,' ').trim()).filter(Boolean))];
 }
 function domainsForQuery(index){
-  if(index===0)return SOURCES.flatMap(s=>s.hosts);
-  const selected=index===1?SOURCES.filter(s=>s.type==='official'):SOURCES.filter(s=>['analysis','data','media'].includes(s.type));
-  return selected.flatMap(s=>s.hosts);
+  if(index===0)return ['coachesvoice.com'];
+  if(index===1)return ['theathletic.com','nytimes.com'];
+  return SOURCES.filter(s=>!['Coaches’ Voice','The Athletic'].includes(s.name)&&['analysis','official','data','media'].includes(s.type)).flatMap(s=>s.hosts);
+}
+function sourcePriority(result){
+  if(result.publisher==='Coaches’ Voice')return 0;
+  if(result.publisher==='The Athletic')return 1;
+  if(result.type==='analysis')return 2;
+  if(result.type==='official')return 3;
+  if(result.type==='data')return 4;
+  return 5;
+}
+function collectResults(items,match,diagnostics,seen,allowedPublisher=null){
+  const homeAliases=aliasesFor(match,'home'),awayAliases=aliasesFor(match,'away'),results=[];
+  for(const item of items){
+    diagnostics.returned++;
+    const info=domainInfo(item.url);if(!info||(allowedPublisher&&!allowedPublisher(info.source.name)))continue;diagnostics.trusted++;
+    const title=escSnippet(item.title),description=escSnippet(item.description||item.content||'');
+    const full=plainText(item.raw_content||item.content||item.description||'');
+    const identityText=`${title} ${item.url||''}`;
+    if(!mentions(identityText,homeAliases)||!mentions(identityText,awayAliases))continue;diagnostics.teamsMatched++;
+    const basis=exactMatchBasis(item,match,title);if(!basis)continue;diagnostics.matchMatched++;
+    const url=String(item.url||'');if(!/^https:\/\//i.test(url)||seen.has(url))continue;seen.add(url);
+    results.push({title:title||info.source.name,url,publisher:info.source.name,domain:info.host,type:info.source.type,date:escSnippet(item.published_date||item.page_age||item.age||''),snippet:description,body:full.slice(0,7000),contentAvailable:full.length>=400,matchBasis:basis,provider:'Tavily Search'});
+  }
+  return results;
 }
 export async function findMatchSpecificSources(match,{apiKey=process.env.TAVILY_API_KEY,fetchImpl=fetch,maxResults=5}={}){
   if(!match||typeof match!=='object')return {status:'invalid_match',provider:'Tavily Search',results:[]};
   if(!apiKey)return {status:'missing_key',provider:'Tavily Search',results:[]};
   const queries=buildMatchQueries(match);if(!queries.length)return {status:'no_query',provider:'Tavily Search',results:[]};
-  const batches=await Promise.allSettled(queries.map((q,i)=>request(q,{apiKey,fetchImpl,domains:domainsForQuery(i)})));
-  const homeAliases=aliasesFor(match,'home'),awayAliases=aliasesFor(match,'away');
-  const results=[],seen=new Set();let requestErrors=0;const diagnostics={returned:0,trusted:0,teamsMatched:0,matchMatched:0};
-  for(const batch of batches){if(batch.status!=='fulfilled'){requestErrors++;continue;}for(const item of batch.value){
-    diagnostics.returned++;
-    const info=domainInfo(item.url);if(!info)continue;diagnostics.trusted++;
-    const title=escSnippet(item.title),description=escSnippet(item.description||item.content||'');
-    const full=plainText(item.raw_content||item.content||item.description||'');
-    const identityText=`${title} ${item.url||''}`;
-    if(!mentions(identityText,homeAliases)||!mentions(identityText,awayAliases))continue;diagnostics.teamsMatched++;
-    const evidenceText=`${title} ${description} ${full}`;
-    const basis=exactMatchBasis(item,match,title);if(!basis)continue;diagnostics.matchMatched++;
-    const url=String(item.url||'');if(!/^https:\/\//i.test(url)||seen.has(url))continue;seen.add(url);
-    results.push({title:title||info.source.name,url,publisher:info.source.name,domain:info.host,type:info.source.type,date:escSnippet(item.published_date||item.page_age||item.age||''),snippet:description,matchBasis:basis,provider:'Tavily Search'});
-  }}
-  const rank={official:0,analysis:1,data:2,media:3};
-  results.sort((a,b)=>(rank[a.type]-rank[b.type])||a.publisher.localeCompare(b.publisher));
-  const status=results.length?'ok':requestErrors===batches.length?'search_failed':'no_match_sources';
-  return {status,provider:'Tavily Search',queries:queries.length,results:results.slice(0,Math.max(1,Math.min(10,maxResults))),errors:requestErrors,diagnostics};
+  const seen=new Set(),results=[];let requestErrors=0,attempted=0;
+  const diagnostics={returned:0,trusted:0,teamsMatched:0,matchMatched:0};
+  // Follow the requested order. Try both preferred specialist publishers first;
+  // use broader trusted sources only when neither yielded enough extracted text.
+  for(let i=0;i<2;i++){
+    attempted++;
+    const onlyPreferred=i===0?name=>name==='Coaches’ Voice':name=>name==='The Athletic';
+    try{results.push(...collectResults(await request(queries[i],{apiKey,fetchImpl,domains:domainsForQuery(i)}),match,diagnostics,seen,onlyPreferred));}
+    catch{requestErrors++;}
+  }
+  const preferredUseful=results.some(r=>r.type==='analysis'&&r.contentAvailable&&['Coaches’ Voice','The Athletic'].includes(r.publisher));
+  let strategy='Coaches’ Voice / The Athletic';
+  if(!preferredUseful){
+    attempted++;
+    strategy='مصادر بديلة موثوقة بعد عدم توفر نص تكتيكي كافٍ من Coaches’ Voice وThe Athletic';
+    try{results.push(...collectResults(await request(queries[2],{apiKey,fetchImpl,domains:domainsForQuery(2)}),match,diagnostics,seen));}
+    catch{requestErrors++;}
+  }
+  results.sort((a,b)=>sourcePriority(a)-sourcePriority(b)||a.publisher.localeCompare(b.publisher));
+  const status=results.length?'ok':requestErrors===attempted?'search_failed':'no_match_sources';
+  return {status,provider:'Tavily Search',queries:attempted,results:results.slice(0,Math.max(1,Math.min(10,maxResults))),errors:requestErrors,diagnostics,strategy,preferredMaterialAvailable:preferredUseful};
 }
 export { SOURCES as TRUSTED_MATCH_SOURCES, domainInfo };
