@@ -1,0 +1,65 @@
+name: KOROVA TACTICS — Upgrade & Publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'match = matchId; upgrade_existing = convert legacy tactic posts; update_only = matchId, never create'
+        required: true
+        type: choice
+        options: [match, upgrade_existing, update_only]
+        default: match
+      match_id:
+        description: 'Worker matchId (required for match/update_only)'
+        required: false
+        type: string
+      limit:
+        description: 'Maximum legacy posts to upgrade per run'
+        required: false
+        type: string
+        default: '5'
+  schedule:
+    - cron: '23 */6 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: korova-tactics-blogger
+  cancel-in-progress: false
+
+jobs:
+  tactics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run unit tests
+        run: node --test korova-tactics.test.mjs
+      - name: Upgrade legacy tactical posts
+        if: github.event_name == 'schedule' || inputs.mode == 'upgrade_existing'
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          BLOGGER_BLOG_ID: ${{ vars.BLOGGER_BLOG_ID }}
+          KOROVA_WORKER_URL: ${{ vars.KOROVA_WORKER_URL }}
+        run: node korova-tactics-publish.mjs --upgrade-existing --limit "${{ inputs.limit || '5' }}"
+      - name: Analyze, update or publish a match
+        if: github.event_name == 'workflow_dispatch' && inputs.mode != 'upgrade_existing'
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          BLOGGER_BLOG_ID: ${{ vars.BLOGGER_BLOG_ID }}
+          KOROVA_WORKER_URL: ${{ vars.KOROVA_WORKER_URL }}
+        run: |
+          if [ -z "${{ inputs.match_id }}" ]; then echo 'match_id is required'; exit 2; fi
+          if [ "${{ inputs.mode }}" = 'update_only' ]; then
+            node korova-tactics-publish.mjs --match-id "${{ inputs.match_id }}" --update-only
+          else
+            node korova-tactics-publish.mjs --match-id "${{ inputs.match_id }}"
+          fi
