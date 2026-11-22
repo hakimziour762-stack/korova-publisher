@@ -1,4 +1,5 @@
-/* Match-specific source discovery via Tavily Search API. Only allowlisted publication/governing-body domains are cited. */
+/* Match-specific source discovery via Tavily Search API.
+   Existing trusted publishers stay in place; official club domains are additive. */
 const SOURCES = [
   { name:'FIFA', type:'official', hosts:['fifa.com'] },
   { name:'FIFA Training Centre', type:'official', hosts:['fifatrainingcentre.com'] },
@@ -19,6 +20,12 @@ const SOURCES = [
   { name:'FFF', type:'official', hosts:['fff.fr'] },
   { name:'FIGC', type:'official', hosts:['figc.it'] },
   { name:'DFB', type:'official', hosts:['dfb.de'] },
+  { name:'Manchester United', type:'official', hosts:['manutd.com'] },
+  { name:'Liverpool FC', type:'official', hosts:['liverpoolfc.com'] },
+  { name:'Arsenal', type:'official', hosts:['arsenal.com'] },
+  { name:'Chelsea FC', type:'official', hosts:['chelseafc.com'] },
+  { name:'Tottenham Hotspur', type:'official', hosts:['tottenhamhotspur.com'] },
+  { name:'Newcastle United', type:'official', hosts:['newcastleunited.com'] },
   { name:'The Analyst / Opta', type:'analysis', hosts:['theanalyst.com'] },
   { name:'StatsBomb', type:'analysis', hosts:['statsbomb.com'] },
   { name:'The Athletic', type:'analysis', hosts:['theathletic.com','nytimes.com'] },
@@ -50,14 +57,21 @@ const ALIASES = new Map([
 ]);
 const clean = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 function domainInfo(raw) {
-  try { const host=new URL(raw).hostname.toLowerCase().replace(/^www\./,''); return SOURCES.find(s=>s.hosts.some(h=>host===h||host.endsWith('.'+h))) ? {host,source:SOURCES.find(s=>s.hosts.some(h=>host===h||host.endsWith('.'+h)))} : null; } catch { return null; }
+  try { const host=new URL(raw).hostname.toLowerCase().replace(/^www\./,''); const source=SOURCES.find(s=>s.hosts.some(h=>host===h||host.endsWith('.'+h)));return source?{host,source}:null; } catch { return null; }
 }
 function aliasesFor(match,side) {
   const team=String(match?.[side]??'').trim();
   const candidates=[team,match?.[`${side}_en`],match?.[`${side}_name_en`],match?.[`${side}_team_name_en`],...(ALIASES.get(team)||[])].filter(Boolean).map(String);
+  // Expand both Arabic->English and English->Arabic aliases so short provider labels
+  // (e.g. Man Utd) still match the full club name used in a report.
+  const normalized=new Set(candidates.map(clean));
+  for(const [local,variants] of ALIASES){if(normalized.has(clean(local))||variants.some(v=>normalized.has(clean(v))))candidates.push(local,...variants);}
   return [...new Set(candidates.map(clean).filter(Boolean))];
 }
-function mentions(text,aliases){const t=clean(text);return aliases.some(a=>a&&t.includes(a));}
+function mentions(text,aliases){
+  const tokens=clean(text).split(' ').filter(Boolean);
+  return aliases.some(alias=>{const phrase=alias.split(' ').filter(Boolean);if(!phrase.length)return false;for(let i=0;i<=tokens.length-phrase.length;i++){const first=tokens[i]===phrase[0]||(phrase[0].startsWith('ال')&&tokens[i]===`و${phrase[0]}`);if(first&&phrase.slice(1).every((word,j)=>tokens[i+j+1]===word))return true;}return false;});
+}
 function exactMatchBasis(item,match,text){
   const t=clean(text);const date=String(match?.date??'').slice(0,10);let dateHit=false;
   if(date){const parts=date.split('-');dateHit=t.includes(clean(date))||t.includes(clean(parts.join(' ')));if(parts.length===3){const [y,mo,d]=parts.map(Number);const dt=new Date(Date.UTC(y,mo-1,d));const fullEn=clean(new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}).format(dt));const shortEn=clean(new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(dt));const dayMonth=clean(new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',timeZone:'UTC'}).format(dt));dateHit=dateHit||t.includes(fullEn)||t.includes(shortEn)||t.includes(dayMonth);}}
@@ -67,11 +81,14 @@ function exactMatchBasis(item,match,text){
   const age=item?.published_date??item?.page_age??item?.age;if(age){const published=new Date(age);const matchDay=new Date(`${date}T00:00:00Z`);if(Number.isFinite(published.getTime())&&Number.isFinite(matchDay.getTime())){const diff=(published-matchDay)/86400000;if(diff>=-1&&diff<=5)return 'publication-date';}}
   return '';
 }
-function escSnippet(value){return String(value??'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,700);}
-async function request(query,{apiKey,fetchImpl,country,searchLang}){
+function plainText(value){return String(value??'').replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&').replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/\s+/g,' ').trim();}
+function escSnippet(value){return plainText(value).slice(0,700);}
+async function request(query,{apiKey,fetchImpl,domains}){
   const headers={'Content-Type':'application/json',Accept:'application/json'};
   if(apiKey)headers.Authorization=`Bearer ${apiKey}`;
-  const res=await fetchImpl('https://api.tavily.com/search',{method:'POST',headers,body:JSON.stringify({query,search_depth:'basic',topic:'general',max_results:20,include_answer:false,include_raw_content:false,include_domains:SOURCES.flatMap(s=>s.hosts)}),signal:AbortSignal.timeout(15000)});
+  const payload={query,search_depth:'basic',topic:'general',max_results:20,include_answer:false,include_raw_content:true};
+  if(domains?.length)payload.include_domains=domains;
+  const res=await fetchImpl('https://api.tavily.com/search',{method:'POST',headers,body:JSON.stringify(payload),signal:AbortSignal.timeout(15000)});
   if(!res.ok)throw new Error(`Tavily Search HTTP ${res.status}`);
   const data=await res.json();return Array.isArray(data?.results)?data.results:[];
 }
@@ -82,30 +99,39 @@ export function buildMatchQueries(match){
   const score=match?.home_score!=null&&match?.away_score!=null?`${match.home_score}-${match.away_score}`:'';
   const red=Array.isArray(match?.cards)&&match.cards.some(c=>/red|حمر|ريد\s*كارد/i.test(String(c?.card??c?.type??'')));
   const eventHint=red?'بطاقة حمراء طرد':'تقرير المباراة';
-  const q1=[home,away,league,date,score,eventHint,'تحليل تكتيكي'].filter(Boolean).join(' ');
+  const raw=[home,away,league,date,score,eventHint].filter(Boolean).join(' ');
   const hEn=aliasesFor(match,'home').find(x=>/[a-z]/i.test(x))||'',aEn=aliasesFor(match,'away').find(x=>/[a-z]/i.test(x))||'';
-  const q2=hEn&&aEn?[hEn,aEn,league,date,score,red?'red card sent off':'football match report tactical analysis'].filter(Boolean).join(' '):'';
-  return [...new Set([q1,q2].filter(Boolean))];
+  const english=[hEn,aEn,league,date,score].filter(Boolean).join(' ');
+  const queries=[raw];
+  if(hEn&&aEn){queries.push(`${english} official match report lineup substitutions`);queries.push(`${hEn} vs ${aEn} ${date} match report tactical analysis`);}
+  return [...new Set(queries.filter(Boolean))];
+}
+function domainsForQuery(index){
+  if(index===0)return SOURCES.flatMap(s=>s.hosts);
+  const selected=index===1?SOURCES.filter(s=>s.type==='official'):SOURCES.filter(s=>['analysis','data','media'].includes(s.type));
+  return selected.flatMap(s=>s.hosts);
 }
 export async function findMatchSpecificSources(match,{apiKey=process.env.TAVILY_API_KEY,fetchImpl=fetch,maxResults=5}={}){
   if(!match||typeof match!=='object')return {status:'invalid_match',provider:'Tavily Search',results:[]};
   if(!apiKey)return {status:'missing_key',provider:'Tavily Search',results:[]};
   const queries=buildMatchQueries(match);if(!queries.length)return {status:'no_query',provider:'Tavily Search',results:[]};
-  const batches=await Promise.allSettled(queries.map((q,i)=>request(q,{apiKey,fetchImpl,country:i===0?'DZ':'GB',searchLang:i===0?'ar':'en'})));
+  const batches=await Promise.allSettled(queries.map((q,i)=>request(q,{apiKey,fetchImpl,domains:domainsForQuery(i)})));
   const homeAliases=aliasesFor(match,'home'),awayAliases=aliasesFor(match,'away');
-  const results=[],seen=new Set();let requestErrors=0;
+  const results=[],seen=new Set();let requestErrors=0;const diagnostics={returned:0,trusted:0,teamsMatched:0,matchMatched:0};
   for(const batch of batches){if(batch.status!=='fulfilled'){requestErrors++;continue;}for(const item of batch.value){
-    const info=domainInfo(item.url);if(!info)continue;
+    diagnostics.returned++;
+    const info=domainInfo(item.url);if(!info)continue;diagnostics.trusted++;
     const title=escSnippet(item.title),description=escSnippet(item.description||item.content||'');
-    const evidenceText=`${title} ${description}`;
-    // Require both participants to be named; avoid attaching a generic club page or an unrelated fixture.
-    if(!mentions(evidenceText,homeAliases)||!mentions(evidenceText,awayAliases))continue;
-    const basis=exactMatchBasis(item,match,evidenceText);if(!basis)continue;
+    const full=plainText(item.raw_content||item.content||item.description||'');
+    const evidenceText=`${title} ${description} ${full}`;
+    if(!mentions(evidenceText,homeAliases)||!mentions(evidenceText,awayAliases))continue;diagnostics.teamsMatched++;
+    const basis=exactMatchBasis(item,match,evidenceText);if(!basis)continue;diagnostics.matchMatched++;
     const url=String(item.url||'');if(!/^https:\/\//i.test(url)||seen.has(url))continue;seen.add(url);
-    results.push({title:title||info.source.name,url,publisher:info.source.name,domain:info.host,type:info.source.type,date:escSnippet(item.page_age||item.age||''),snippet:description,matchBasis:basis,provider:'Tavily Search'});
+    results.push({title:title||info.source.name,url,publisher:info.source.name,domain:info.host,type:info.source.type,date:escSnippet(item.published_date||item.page_age||item.age||''),snippet:description,matchBasis:basis,provider:'Tavily Search'});
   }}
   const rank={official:0,analysis:1,data:2,media:3};
   results.sort((a,b)=>(rank[a.type]-rank[b.type])||a.publisher.localeCompare(b.publisher));
-  return {status:results.length?'ok':requestErrors?'search_failed':'no_match_sources',provider:'Tavily Search',queries:queries.length,results:results.slice(0,Math.max(1,Math.min(10,maxResults))),errors:requestErrors};
+  const status=results.length?'ok':requestErrors===batches.length?'search_failed':'no_match_sources';
+  return {status,provider:'Tavily Search',queries:queries.length,results:results.slice(0,Math.max(1,Math.min(10,maxResults))),errors:requestErrors,diagnostics};
 }
 export { SOURCES as TRUSTED_MATCH_SOURCES, domainInfo };
