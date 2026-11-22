@@ -51,7 +51,7 @@ const SOURCES = [
   { name:'APS', type:'media', hosts:['aps.dz'] }
 ];
 const ALIASES = new Map([
-  ['ليفربول',['Liverpool','Liverpool FC']],['مانشستر يونايتد',['Manchester United','Man United','Man Utd']],['مانشستر سيتي',['Manchester City','Man City']],['أرسنال',['Arsenal']],['تشيلسي',['Chelsea']],['توتنهام هوتسبير',['Tottenham','Tottenham Hotspur']],['نيوكاسل يونايتد',['Newcastle United']],
+  ['ليفربول',['Liverpool','Liverpool FC']],['مانشستر يونايتد',['Manchester United','Man United','Man Utd','United']],['مانشستر سيتي',['Manchester City','Man City']],['أرسنال',['Arsenal']],['تشيلسي',['Chelsea']],['توتنهام هوتسبير',['Tottenham','Tottenham Hotspur']],['نيوكاسل يونايتد',['Newcastle United']],
   ['ريال مدريد',['Real Madrid']],['برشلونة',['Barcelona','FC Barcelona']],['أتلتيكو مدريد',['Atletico Madrid','Atlético Madrid']],['بايرن ميونخ',['Bayern Munich','Bayern München']],['بوروسيا دورتموند',['Borussia Dortmund']],['يوفنتوس',['Juventus']],['إنتر ميلان',['Inter Milan','Inter']],['ميلان',['AC Milan','Milan']],['نابولي',['Napoli']],['باريس سان جيرمان',['Paris Saint-Germain','PSG']],['مارسيليا',['Marseille']],['ليون',['Lyon']],['أياكس',['Ajax']],['بنفيكا',['Benfica']],['بورتو',['Porto']],
   ['الأهلي',['Al Ahly','Al-Ahly']],['الزمالك',['Zamalek']],['الوداد الرياضي',['Wydad','Wydad Casablanca']],['الرجاء الرياضي',['Raja Casablanca','Raja']],['اتحاد العاصمة',['USM Alger']],['شبيبة القبائل',['JS Kabylie']],['مولودية الجزائر',['MC Alger']],['شباب بلوزداد',['CR Belouizdad']]
 ]);
@@ -72,13 +72,17 @@ function mentions(text,aliases){
   const tokens=clean(text).split(' ').filter(Boolean);
   return aliases.some(alias=>{const phrase=alias.split(' ').filter(Boolean);if(!phrase.length)return false;for(let i=0;i<=tokens.length-phrase.length;i++){const first=tokens[i]===phrase[0]||(phrase[0].startsWith('ال')&&tokens[i]===`و${phrase[0]}`);if(first&&phrase.slice(1).every((word,j)=>tokens[i+j+1]===word))return true;}return false;});
 }
-function exactMatchBasis(item,match,text){
-  const t=clean(text);const date=String(match?.date??'').slice(0,10);let dateHit=false;
+function exactMatchBasis(item,match,title){
+  // Match identity is intentionally established from the headline/URL, never from
+  // arbitrary mentions buried elsewhere on a club or league page.
+  const rawIdentity=`${title} ${item?.url??''}`;const t=clean(rawIdentity);const date=String(match?.date??'').slice(0,10);let dateHit=false;
   if(date){const parts=date.split('-');dateHit=t.includes(clean(date))||t.includes(clean(parts.join(' ')));if(parts.length===3){const [y,mo,d]=parts.map(Number);const dt=new Date(Date.UTC(y,mo-1,d));const fullEn=clean(new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}).format(dt));const shortEn=clean(new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(dt));const dayMonth=clean(new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',timeZone:'UTC'}).format(dt));dateHit=dateHit||t.includes(fullEn)||t.includes(shortEn)||t.includes(dayMonth);}}
   const hs=Number(match?.home_score??match?.homeScore),as=Number(match?.away_score??match?.awayScore);let scoreHit=false;
-  if(Number.isFinite(hs)&&Number.isFinite(as)){const scorePattern=new RegExp(`(?:^|\\D)${hs}\\s*[-–—:：]\\s*${as}(?:$|\\D)`);const reversed=new RegExp(`(?:^|\\D)${as}\\s*[-–—:：]\\s*${hs}(?:$|\\D)`);scoreHit=scorePattern.test(String(text))||reversed.test(String(text));}
+  if(Number.isFinite(hs)&&Number.isFinite(as)){const scorePattern=new RegExp(`(?:^|\\D)${hs}\\s*[-–—:：]\\s*${as}(?:$|\\D)`);const reversed=new RegExp(`(?:^|\\D)${as}\\s*[-–—:：]\\s*${hs}(?:$|\\D)`);scoreHit=scorePattern.test(rawIdentity)||reversed.test(rawIdentity);}
   if(dateHit)return 'date';if(scoreHit)return 'score';
-  const age=item?.published_date??item?.page_age??item?.age;if(age){const published=new Date(age);const matchDay=new Date(`${date}T00:00:00Z`);if(Number.isFinite(published.getTime())&&Number.isFinite(matchDay.getTime())){const diff=(published-matchDay)/86400000;if(diff>=-1&&diff<=5)return 'publication-date';}}
+  // Publication timing helps only when the headline itself looks like a fixture/report.
+  const padded=` ${t} `;const headlineContext=[' match ',' report ',' fixture ',' highlights ',' recap ',' vs ',' v ','مباراة','مواجهة','تقرير','ملخص','مباريات'].some(term=>padded.includes(term));
+  const age=item?.published_date??item?.page_age??item?.age;if(headlineContext&&age){const published=new Date(age);const matchDay=new Date(`${date}T00:00:00Z`);if(Number.isFinite(published.getTime())&&Number.isFinite(matchDay.getTime())){const diff=(published-matchDay)/86400000;if(diff>=-1&&diff<=5)return 'publication-date';}}
   return '';
 }
 function plainText(value){return String(value??'').replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&').replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/\s+/g,' ').trim();}
@@ -123,9 +127,10 @@ export async function findMatchSpecificSources(match,{apiKey=process.env.TAVILY_
     const info=domainInfo(item.url);if(!info)continue;diagnostics.trusted++;
     const title=escSnippet(item.title),description=escSnippet(item.description||item.content||'');
     const full=plainText(item.raw_content||item.content||item.description||'');
+    const identityText=`${title} ${item.url||''}`;
+    if(!mentions(identityText,homeAliases)||!mentions(identityText,awayAliases))continue;diagnostics.teamsMatched++;
     const evidenceText=`${title} ${description} ${full}`;
-    if(!mentions(evidenceText,homeAliases)||!mentions(evidenceText,awayAliases))continue;diagnostics.teamsMatched++;
-    const basis=exactMatchBasis(item,match,evidenceText);if(!basis)continue;diagnostics.matchMatched++;
+    const basis=exactMatchBasis(item,match,title);if(!basis)continue;diagnostics.matchMatched++;
     const url=String(item.url||'');if(!/^https:\/\//i.test(url)||seen.has(url))continue;seen.add(url);
     results.push({title:title||info.source.name,url,publisher:info.source.name,domain:info.host,type:info.source.type,date:escSnippet(item.published_date||item.page_age||item.age||''),snippet:description,matchBasis:basis,provider:'Tavily Search'});
   }}
