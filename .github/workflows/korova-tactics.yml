@@ -18,8 +18,6 @@ on:
         required: false
         type: string
         default: '5'
-  schedule:
-    - cron: '23 */6 * * *'
 
 permissions:
   contents: read
@@ -40,7 +38,7 @@ jobs:
       - name: Run unit tests
         run: node --test korova-tactics.test.mjs
       - name: Upgrade legacy tactical posts
-        if: github.event_name == 'schedule' || inputs.mode == 'upgrade_existing'
+        if: inputs.mode == 'upgrade_existing'
         env:
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
@@ -48,7 +46,11 @@ jobs:
           BLOGGER_BLOG_ID: ${{ vars.BLOGGER_BLOG_ID }}
           KOROVA_WORKER_URL: ${{ vars.KOROVA_WORKER_URL }}
           TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
-        run: node korova-tactics-publish.mjs --upgrade-existing --limit "${{ inputs.limit || '5' }}"
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          NVIDIA_API_URL: ${{ vars.NVIDIA_API_URL }}
+          NVIDIA_MODEL: ${{ vars.NVIDIA_MODEL }}
+          LEGACY_LIMIT: ${{ inputs.limit || '5' }}
+        run: node korova-tactics-publish.mjs --upgrade-existing --limit "$LEGACY_LIMIT"
       - name: Analyze, update or publish a match
         if: github.event_name == 'workflow_dispatch' && inputs.mode != 'upgrade_existing'
         env:
@@ -58,10 +60,15 @@ jobs:
           BLOGGER_BLOG_ID: ${{ vars.BLOGGER_BLOG_ID }}
           KOROVA_WORKER_URL: ${{ vars.KOROVA_WORKER_URL }}
           TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          NVIDIA_API_URL: ${{ vars.NVIDIA_API_URL }}
+          NVIDIA_MODEL: ${{ vars.NVIDIA_MODEL }}
+          MATCH_ID: ${{ inputs.match_id }}
+          MODE: ${{ inputs.mode }}
         run: |
-          if [ -z "${{ inputs.match_id }}" ]; then echo 'match_id is required'; exit 2; fi
-          if [ "${{ inputs.mode }}" = 'update_only' ]; then
-            node korova-tactics-publish.mjs --match-id "${{ inputs.match_id }}" --update-only
+          if [ -z "$MATCH_ID" ]; then echo 'match_id is required'; exit 2; fi
+          if [ "$MODE" = 'update_only' ]; then
+            node korova-tactics-publish.mjs --match-id "$MATCH_ID" --update-only
           else
-            node korova-tactics-publish.mjs --match-id "${{ inputs.match_id }}"
+            node korova-tactics-publish.mjs --match-id "$MATCH_ID"
           fi
