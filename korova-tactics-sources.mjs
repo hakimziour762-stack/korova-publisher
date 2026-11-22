@@ -64,7 +64,7 @@ function exactMatchBasis(item,match,text){
   const hs=Number(match?.home_score??match?.homeScore),as=Number(match?.away_score??match?.awayScore);let scoreHit=false;
   if(Number.isFinite(hs)&&Number.isFinite(as)){const scorePattern=new RegExp(`(?:^|\\D)${hs}\\s*[-–—:：]\\s*${as}(?:$|\\D)`);const reversed=new RegExp(`(?:^|\\D)${as}\\s*[-–—:：]\\s*${hs}(?:$|\\D)`);scoreHit=scorePattern.test(String(text))||reversed.test(String(text));}
   if(dateHit)return 'date';if(scoreHit)return 'score';
-  const age=item?.page_age??item?.age;if(age){const published=new Date(age);const matchDay=new Date(`${date}T00:00:00Z`);if(Number.isFinite(published.getTime())&&Number.isFinite(matchDay.getTime())){const diff=(published-matchDay)/86400000;if(diff>=-1&&diff<=5)return 'publication-date';}}
+  const age=item?.published_date??item?.page_age??item?.age;if(age){const published=new Date(age);const matchDay=new Date(`${date}T00:00:00Z`);if(Number.isFinite(published.getTime())&&Number.isFinite(matchDay.getTime())){const diff=(published-matchDay)/86400000;if(diff>=-1&&diff<=5)return 'publication-date';}}
   return '';
 }
 function escSnippet(value){return String(value??'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,700);}
@@ -79,9 +79,12 @@ export function buildMatchQueries(match){
   const home=String(match?.home??'').trim(),away=String(match?.away??'').trim();
   const league=String(match?.league_name??match?.league??'').replace(/[^\p{L}\p{N}\s-]/gu,' ').trim();
   const date=String(match?.date??'').slice(0,10);
-  const q1=[home,away,league,date,'مباراة تحليل تكتيكي'].filter(Boolean).join(' ');
+  const score=match?.home_score!=null&&match?.away_score!=null?`${match.home_score}-${match.away_score}`:'';
+  const red=Array.isArray(match?.cards)&&match.cards.some(c=>/red|حمر|ريد\s*كارد/i.test(String(c?.card??c?.type??'')));
+  const eventHint=red?'بطاقة حمراء طرد':'تقرير المباراة';
+  const q1=[home,away,league,date,score,eventHint,'تحليل تكتيكي'].filter(Boolean).join(' ');
   const hEn=aliasesFor(match,'home').find(x=>/[a-z]/i.test(x))||'',aEn=aliasesFor(match,'away').find(x=>/[a-z]/i.test(x))||'';
-  const q2=hEn&&aEn?[hEn,aEn,league,date,'football match analysis tactics'].filter(Boolean).join(' '):'';
+  const q2=hEn&&aEn?[hEn,aEn,league,date,score,red?'red card sent off':'football match report tactical analysis'].filter(Boolean).join(' '):'';
   return [...new Set([q1,q2].filter(Boolean))];
 }
 export async function findMatchSpecificSources(match,{apiKey=process.env.TAVILY_API_KEY,fetchImpl=fetch,maxResults=5}={}){
