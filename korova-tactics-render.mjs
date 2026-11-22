@@ -10,36 +10,77 @@ function statGrid(m) {
 }
 function pitchSvg(m) {
  const teams=[['home',m.home ?? 'الفريق الأول','#38bdf8'],['away',m.away ?? 'الفريق الثاني','#fbbf24']];
- const xs=[120,225,330,435], ys=[82,175,268,360,450];
- const pos=[];
- for(let si=0;si<2;si++) {
-  const [side,team,color]=teams[si], players=teamPlayers(m,side).slice(0,11), reverse=si===1;
-  const formation=form(m,side).split('-').map(Number).filter(Boolean);
-  // approximate formation plotting (visual cue only, not tracking data)
-  const rows=formation.length?formation:[4,3,3];
-  const coords=[[275,reverse?475:45]]; let row=0;
-  for(const count of rows){ row++; const y=reverse?470-row*95:45+row*95; for(let j=0;j<count;j++){ const width=410, x=70+(j+1)*width/(count+1); coords.push([x,y]); } }
-  players.forEach((p,i)=>{const [x,y]=coords[i]||[275,245];pos.push(`<g><circle cx="${x}" cy="${y}" r="17" fill="#101a27" stroke="${color}" stroke-width="3"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" fill="#fff">${e(p.number ?? i+1)}</text><text x="${x}" y="${y+31}" text-anchor="middle" font-size="10" fill="#e2e8f0">${e(p.name.slice(0,15))}</text></g>`);});
+ const marks=[];
+ for (const [side,team,color] of teams) {
+  const players=teamPlayers(m,side).slice(0,11);
+  if (!players.length) continue;
+  const raw=form(m,side).split('-').map(Number).filter(n=>Number.isInteger(n)&&n>0);
+  const formation=raw.length && raw.reduce((a,b)=>a+b,0)===players.length-1 ? raw : [4,3,3];
+  const home=side==='home';
+  marks.push(`<text x="350" y="${home?24:772}" text-anchor="middle" font-size="17" font-weight="700" fill="${color}">${e(team)} · ${e(form(m,side)||formation.join('-'))}</text>`);
+  const keeper=players[0];
+  const keeperY=home?72:708;
+  marks.push(`<g data-side="${side}" data-player="${e(keeper.name)}" data-y="${keeperY}"><circle cx="350" cy="${keeperY}" r="19" fill="#101a27" stroke="${color}" stroke-width="3"/><text x="350" y="${keeperY+5}" text-anchor="middle" font-size="12" fill="#fff">${e(keeper.number ?? 1)}</text><text x="350" y="${home?keeperY+37:keeperY-28}" text-anchor="middle" font-size="12" fill="#e2e8f0">${e(keeper.name.slice(0,13))}</text></g>`);
+  let offset=1;
+  formation.forEach((count,rowIndex)=>{
+   const row=players.slice(offset,offset+count); offset+=count;
+   // Keep each side entirely in its own half: home above midfield, away below it.
+   const depth=150 + rowIndex*(190/Math.max(1,formation.length-1));
+   const y=home?depth:780-depth;
+   row.forEach((player,j)=>{
+    const x=60+(j+1)*580/(count+1);
+    marks.push(`<g data-side="${side}" data-player="${e(player.name)}" data-y="${Math.round(y)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="18" fill="#101a27" stroke="${color}" stroke-width="3"/><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" font-size="12" fill="#fff">${e(player.number ?? offset-count+j)}</text><text x="${x.toFixed(1)}" y="${(home?y+34:y-24).toFixed(1)}" text-anchor="middle" font-size="11" fill="#e2e8f0">${e(player.name.slice(0,12))}</text></g>`);
+   });
+  });
  }
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 520" width="100%" role="img" aria-label="رسم تقريبي لتشكيل الفريقين"><rect width="550" height="520" rx="16" fill="#0b1722"/><rect x="38" y="22" width="474" height="476" fill="#112638" stroke="#6b8798"/><path d="M38 260H512M275 22V498" stroke="#6b8798" fill="none"/><circle cx="275" cy="260" r="56" fill="none" stroke="#6b8798"/><rect x="147" y="22" width="256" height="85" fill="none" stroke="#6b8798"/><rect x="147" y="413" width="256" height="85" fill="none" stroke="#6b8798"/>${pos.join('')}<text x="46" y="515" fill="#94a3b8" font-size="10">توزيع بصري تقريبي بحسب الرسم المسجل؛ ليس خريطة تمركز أو تتبعاً لحظياً.</text></svg>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 790" width="100%" role="img" aria-label="رسم التشكيل الأساسي للفريقين، كل فريق في نصف منفصل"><rect width="700" height="790" rx="16" fill="#0b1722"/><rect x="30" y="35" width="640" height="710" fill="#112638" stroke="#6b8798" stroke-width="2"/><path d="M30 390H670M350 35V745" stroke="#6b8798" fill="none"/><circle cx="350" cy="390" r="62" fill="none" stroke="#6b8798"/><rect x="175" y="35" width="350" height="105" fill="none" stroke="#6b8798"/><rect x="175" y="640" width="350" height="105" fill="none" stroke="#6b8798"/><text x="45" y="410" fill="#94a3b8" font-size="11">الوسط</text>${marks.join('')}<text x="350" y="787" text-anchor="middle" fill="#94a3b8" font-size="10">كل فريق في نصف مستقل؛ توزيع تقريبي حسب الرسم، وليس بيانات تمركز لحظية.</text></svg>`;
 }
 function scoreSvg(a) { const m=a.match; return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="100%" role="img" aria-label="KOROVA TACTICS ${e(a.home)} ضد ${e(a.away)}"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#07111d"/><stop offset="1" stop-color="#183047"/></linearGradient></defs><rect width="1200" height="630" rx="24" fill="url(#bg)"/><text x="600" y="95" fill="#fbbf24" text-anchor="middle" font-family="Arial,sans-serif" font-size="30" font-weight="700">KOROVA TACTICS</text><text x="600" y="156" fill="#e2e8f0" text-anchor="middle" font-family="Arial,sans-serif" font-size="25">تشريح تكتيكي شامل للمباراة</text><text x="350" y="330" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif" font-size="44">${e(a.home)}</text><text x="850" y="330" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif" font-size="44">${e(a.away)}</text><text x="600" y="340" fill="#fbbf24" text-anchor="middle" font-family="Arial,sans-serif" font-size="68" font-weight="800">${e(a.score)}</text><text x="600" y="435" fill="#94a3b8" text-anchor="middle" font-family="Arial,sans-serif" font-size="22">${e(m.league_name ?? m.league ?? 'مباراة كرة قدم')} · ${e(m.date ?? '')}</text><text x="600" y="560" fill="#38bdf8" text-anchor="middle" font-family="Arial,sans-serif" font-size="18">قراءة مبنية على بيانات المواجهة المتاحة</text></svg>`; }
 const h3=(title)=>`<h3 style="color:#e7aa20;font-size:19px;font-weight:800;margin:30px 0 12px;border-bottom:2px solid #233242;padding-bottom:8px">${title}</h3>`;
 const p=(body)=>`<p style="margin:0 0 16px;line-height:2;color:#e2e8f0;font-size:16px;text-align:justify">${body}</p>`;
 const card=(body)=>`<div style="background:#0e1722;border-right:3px solid #38bdf8;border-radius:7px;padding:12px 14px;margin:0 0 10px;line-height:1.9;color:#cbd5e1">${body}</div>`;
+function matchFlowReading(a){
+ const red=a.context.redCards[0], first=a.context.goals[0];
+ const parts=[];
+ if(red&&first&&red.minute!=null&&first.minute!=null&&red.minute<first.minute){const team=red.side==='home'?a.home:a.away;parts.push(`السياق الأبرز هنا أن ${team} أكمل بقية المواجهة بنقص عددي بعد طرد د.${red.time}، ثم جاء أول هدف في د.${first.time}. هذا يسبق النتيجة زمنياً، لكنه لا يثبت وحده أن الطرد سبب الهدف؛ والإحصاءات المتاحة إجمالية ولا تفصل ما قبل الطرد عمّا بعده.`);}
+ else if(red){const team=red.side==='home'?a.home:a.away;parts.push(`سُجل طرد لاعب من ${team} في د.${red.time||'غير محددة'}؛ يلزم قراءة ما جرى بعده على ضوء النقص العددي، من دون نسبة النتيجة إليه وحده.`);}
+ const early=a.context.goals.filter(g=>g.minute!=null&&g.minute<=15);
+ if(early.length>=2)parts.push(`تغيّرت النتيجة مبكراً: ${early.map(g=>`د.${g.time}`).join(' و')}؛ هذا جعل بقية اللقاء تُلعب من حالة نتيجة متغيرة، لكن لا توجد إحصاءات مقسمة زمنياً لإثبات كيف تبدلت الخطة بعد ذلك.`);
+ if(!parts.length)parts.push('تسلسل النتيجة والأحداث المسجل هو سياق القراءة؛ لا تتوفر بيانات مقسمة حسب فترات المباراة كي ننسب تغيّر الاستحواذ أو الضغط إلى هدف أو تبديل بعينه.');
+ return parts.map(e).join('<br>');
+}
+
+function matchSourceBlock(sourceLookup={}, context={}){
+ const results=Array.isArray(sourceLookup.results)?sourceLookup.results:[];
+ const indexText=results.map(r=>`${r.title||''} ${r.snippet||''}`);
+ const signals=[];
+ for(let i=0;i<results.length;i++){const r=results[i],t=indexText[i];
+  if(/red card|sent off|dismissed|expuls|بطاقة حمراء|طرد|طُرد/i.test(t)&&context.redCards?.length){const card=context.redCards[0];signals.push(`تغطية ${e(r.publisher)} تذكر الطرد، وهو متطابق مع سجل المباراة: ${e(card.player)} في د.${e(card.time||'؟')}؛ تفاصيل الواقعة الرقمية تبقى من Worker.`);}
+  if(/injur|إصابة|مصاب/i.test(t)&&context.substitutions?.some(s=>s.injury))signals.push(`تغطية ${e(r.publisher)} تشير إلى إصابة، كما يسجل Worker تبديلًا موسومًا بالإصابة؛ لا نحدد تشخيصاً طبياً من ذلك.`);
+  if(/penalt|ركلة جزاء/i.test(t)&&context.goals?.some(g=>g.penalty))signals.push(`تغطية ${e(r.publisher)} تشير إلى ركلة جزاء، ويتضمن سجل Worker هدفاً موسوماً بها.`);
+ }
+ const badge={official:'جهة رسمية',analysis:'تحليل',data:'بيانات',media:'تغطية صحفية'};
+ let intro=sourceLookup.status==='missing_key'?'لم يُفعّل البحث الخارجي في هذا التشغيل؛ سياق الأحداث أعلاه مأخوذ من بيانات المواجهة في Worker ولا ننسبه إلى صفحات لم تُفتح.':sourceLookup.status==='not_run'?'لم يُشغّل البحث الخارجي؛ هذا العرض لا يثبت وجود تغطية خاصة بالمباراة أو عدمها.':sourceLookup.status==='search_failed'?'تعذّر البحث الخارجي في هذا التشغيل؛ لم نملأ الفراغ بمراجع عامة أو معلومات غير مؤكدة.':!results.length?'لم تظهر في البحث صفحة موثوقة تذكر الفريقين معاً لهذه المواجهة؛ لذلك ما نضيفوش مرجعاً خارجياً غير مطابق.':'هذه روابط لمواد عُثر عليها خصيصاً عن طرفي المواجهة، مرتبة حسب نوع المصدر. ما نخلطوش بينها وبين مزود أرقام Worker.';
+ const entries=results.map(r=>`<li style="margin:8px 0"><a href="${e(r.url)}" rel="nofollow noopener" style="color:#fbbf24">${e(r.publisher)} — ${e(r.title||'فتح المادة الأصلية')}</a><small style="display:block;color:#94a3b8">${e(badge[r.type]||'مصدر')} · تطابق ${r.matchBasis==='score'?'النتيجة':r.matchBasis==='date'?'تاريخ المباراة':r.matchBasis==='publication-date'?'تاريخ النشر القريب':''} ${r.date?`· ${e(r.date)}`:''}</small></li>`).join('');
+ const cross=signals.length?`<div style="margin-top:10px">${signals.map(s=>`<p style="margin:6px 0;line-height:1.8">${s}</p>`).join('')}</div>`:'';
+ return `<div style="background:#0b1722;border:1px solid #233242;border-radius:10px;padding:13px;margin:16px 0"><b style="color:#38bdf8">🔎 مصادر تخص هذه المواجهة</b><p style="line-height:1.8">${e(intro)}</p>${entries?`<ul style="padding-right:20px">${entries}</ul>`:''}${cross}</div>`;
+}
+
 function referenceBlock(){
  const refs=[['FIFA Training Centre','https://www.fifatrainingcentre.com/'],['FIFA Technical Study Group','https://www.fifa.com/technical'],['UEFA Technical Reports','https://www.uefa.com/insideuefa/technical/'],['CAF','https://www.cafonline.com/'],['The Analyst / Opta','https://theanalyst.com/'],['StatsBomb','https://statsbomb.com/'],["Coaches’ Voice",'https://www.coachesvoice.com/'],['CIES Football Observatory','https://football-observatory.com/']];
  return `<details style="margin:24px 0;background:#0b1722;border:1px solid #233242;border-radius:10px;padding:12px;color:#cbd5e1"><summary style="cursor:pointer;color:#38bdf8;font-weight:700">مراجع منهجية للتعلّم والمقارنة — ليست مصادر أرقام هذه المباراة</summary><p style="line-height:1.8">لم تُنسب لهذه الجهات أرقام مباشرة أو قراءة منشورة عن هذه المواجهة. تُستخدم كمراجع عامة لمفاهيم التدريب والتحليل فقط؛ بيانات المباراة هنا من المصدر المسجل أدناه.</p><ul>${refs.map(([n,u])=>`<li><a href="${u}" rel="nofollow noopener" style="color:#fbbf24">${e(n)}</a></li>`).join('')}</ul></details>`;
 }
-export function renderTacticalArticle(input) {
+export function renderTacticalArticle(input, {sourceLookup={status:'not_run',results:[]}}={}) {
  const a=analyzeTacticalMatch(input); const m=a.match; const id=String(m.id ?? m.matchId ?? m.event_key ?? '');
  if(!id) throw new Error('matchId is required to preserve tactical de-duplication markers');
  const score=String(m.home_score ?? m.homeScore ?? '—')+' - '+String(m.away_score ?? m.awayScore ?? '—');
- const goalsList=goals(m).map(g=>`${g.time ? `د.${e(g.time)}: ` : ''}${e(g.home_scorer ?? g.away_scorer ?? g.player ?? 'هدف مسجل')}${g.home_assist||g.away_assist ? ` (صناعة: ${e(g.home_assist||g.away_assist)})`:''}`).join('؛ ') || 'لا تتوفر قائمة أهداف مفصلة في الاستجابة.';
- const phaseLines=[['الفريق الأول',a.phases.home],['الفريق الثاني',a.phases.away]].map(([label,x])=>card(`<b>${label}:</b> ${e(x.reading)}${x.signals.length?`<br><small>المؤشرات المسجلة: ${e(x.signals.join('؛ '))}</small>`:''}`)).join('');
+ const goalsList=a.context.goals.map(g=>`${g.time ? `د.${e(g.time)}: ` : ''}${e(g.player)}${g.assist ? ` (صناعة: ${e(g.assist)})`:''}${g.penalty?' — ركلة جزاء':''}${g.ownGoal?' — هدف عكسي':''}${g.score?` (${e(g.score)})`:''}`).join('؛ ') || 'لا تتوفر قائمة أهداف مفصلة في الاستجابة.';
+ const phaseLines=[[a.home,a.phases.home],[a.away,a.phases.away]].map(([label,x])=>card(`<b>${label}:</b> ${e(x.reading)}${x.signals.length?`<br><small>المؤشرات المسجلة: ${e(x.signals.join('؛ '))}</small>`:''}`)).join('');
  const roleLines=[a.roles.home,a.roles.away].map(x=>card(`<b>${e(x.summary)}</b> ${x.notes.map(e).join(' ') || 'لا توجد تقييمات موثقة كافية لربط الأدوار بالأداء.'}`)).join('');
  const coachLines=a.coaching.map(x=>card(e(x))).join('');
- const body=`<div style="background:#09121d;color:#e2e8f0;padding:18px;border-radius:12px" dir="rtl">${scoreSvg(a)}<div style="background:#111c29;border:1px solid #263647;border-radius:12px;padding:16px;margin:18px 0"><b>${e(a.home)}</b> ${e(score)} <b>${e(a.away)}</b><br><small>${e(m.league_name ?? m.league ?? '')} · ${e(m.date ?? '')} · ${e(m.venue ?? m.stadium ?? '')}</small><p>مصدر الأرقام: <b>Worker الموقع</b></p>${statGrid(m)}</div><h3 style="color:#e7aa20">📋 التشكيل والتمركز الأساسي لكلا الفريقين</h3><div>${pitchSvg(m)}</div><p style="font-size:12px;color:#94a3b8">ملاحظة: اللوحة تمثيل تقريبي للتشكيل الأساسي المنشور، ولا تدّعي امتلاك إحداثيات تمركز فعلية.</p><div class="ktn-tactical-body" style="margin-top:20px">${h3('1. ♟️ مواجهة الرسمين: أين يبدأ الاختبار؟')}${p(e(a.formation.body))}${h3('2. 🔄 البناء والضغط والكتل والوصول')}${phaseLines}${p('لا تتوفر بيانات تتبع أو خريطة ضغط؛ لذلك لا نصف ضغطاً عالياً أو كتلة متوسطة كحقيقة مؤكدة. تُستخدم المؤشرات المسجلة لتحديد أسئلة الفيديو: أين استقبل حامل الكرة؟ وهل تقدم الفريق بالتمرير أم بالكرات المباشرة؟')}${h3('3. 🎯 أثر الأدوار الفردية داخل الخطة')}${roleLines}${h3('4. ⚙️ قرارات المدربين والتغييرات أثناء المباراة')}${coachLines}${h3('5. ⏱️ لحظات التحول وما تقوله الأرقام')}${p(`النتيجة: ${e(score)}. تسلسل الأهداف المسجل: ${goalsList}. ${a.phases.home.xg!=null&&a.phases.away.xg!=null?`قيمة الأهداف المتوقعة المسجلة: ${e(fmt(a.phases.home.xg))} مقابل ${e(fmt(a.phases.away.xg))}. xG يصف جودة الفرص وفق مزود البيانات، ولا يساوي عدد الأهداف ولا يشرح وحده كيف صنعت الفرص.`:'لا تتوفر قيم xG للطرفين في البيانات المستلمة، لذلك لا نقدّم مقارنة لها.'}`)}${h3('6. 🧭 خلاصة القراءة وحدودها')}${p(`الرسم المسجل ${e(a.formation.h||'غير المتاح')} مقابل ${e(a.formation.a||'غير المتاح')} يحدد نقطة البداية فقط. أقوى استنتاج يمكن دعمه هنا: ${e(a.phases.home.reading)} أما تحديد مسارات الضغط، مواقع الاستلام، أو سبب تفوق لاعب بعينه فيتطلب مراجعة لقطات المباراة وبيانات تمركز غير متاحة في هذه الاستجابة.`)}<p>المصدر: أرقام هذه المواجهة فقط.</p></div>${referenceBlock()}<div style="border-top:1px solid #233242;padding-top:14px;margin-top:24px;color:#94a3b8;font-size:13px">✍️ حرره: <b>فريق التحليل التكتيكي</b> — موقع كوروفا سبور</div></div>`;
+ const contextLines=a.context.lines.map(x=>card(e(x))).join('');
+ const matchSources=matchSourceBlock(sourceLookup,a.context);
+ const body=`<div style="background:#09121d;color:#e2e8f0;padding:18px;border-radius:12px" dir="rtl">${scoreSvg(a)}<div style="background:#111c29;border:1px solid #263647;border-radius:12px;padding:16px;margin:18px 0"><b>${e(a.home)}</b> ${e(score)} <b>${e(a.away)}</b><br><small>${e(m.league_name ?? m.league ?? '')} · ${e(m.date ?? '')} · ${e(m.venue ?? m.stadium ?? '')}</small><p>مصدر الأرقام: <b>Worker الموقع</b></p>${statGrid(m)}</div><h3 style="color:#e7aa20">📋 التشكيل والتمركز الأساسي لكلا الفريقين</h3><div>${pitchSvg(m)}</div><p style="font-size:12px;color:#94a3b8">ملاحظة: اللوحة تمثيل تقريبي للتشكيل الأساسي المنشور، ولا تدّعي امتلاك إحداثيات تمركز فعلية.</p><div style="background:#111c29;border:1px solid #263647;border-radius:12px;padding:14px;margin:18px 0"><h3 style="color:#e7aa20;margin:0 0 10px">📍 ظروف المباراة وسياقها الخاص</h3>${contextLines}</div>${matchSources}<div class="ktn-tactical-body" style="margin-top:20px">${h3('1. ♟️ مواجهة الرسمين: أين يبدأ الاختبار؟')}${p(e(a.formation.body))}${h3('2. 🔄 البناء والضغط والكتل والوصول')}${phaseLines}${p('لا تتوفر بيانات تتبع أو خريطة ضغط؛ لذلك لا نصف ضغطاً عالياً أو كتلة متوسطة كحقيقة مؤكدة. تُستخدم المؤشرات المسجلة لتحديد أسئلة الفيديو: أين استقبل حامل الكرة؟ وهل تقدم الفريق بالتمرير أم بالكرات المباشرة؟')}${h3('3. 🎯 أثر الأدوار الفردية داخل الخطة')}${roleLines}${h3('4. ⚙️ قرارات المدربين والتغييرات أثناء المباراة')}${coachLines}${h3('5. ⏱️ لحظات التحول وما تقوله الأرقام')}${p(`النتيجة: ${e(score)}. تسلسل الأهداف المسجل: ${goalsList}. ${matchFlowReading(a)} ${a.phases.home.xg!=null&&a.phases.away.xg!=null?`قيمة الأهداف المتوقعة المسجلة: ${e(fmt(a.phases.home.xg))} مقابل ${e(fmt(a.phases.away.xg))}. xG يصف جودة الفرص وفق مزود البيانات، ولا يساوي عدد الأهداف ولا يشرح وحده كيف صنعت الفرص.`:'لا تتوفر قيم xG للطرفين في البيانات المستلمة، لذلك لا نقدّم مقارنة لها.'}`)}${h3('6. 🧭 خلاصة القراءة وحدودها')}${p(`الرسم المسجل ${e(a.formation.h||'غير المتاح')} مقابل ${e(a.formation.a||'غير المتاح')} يحدد نقطة البداية فقط. أقوى استنتاج يمكن دعمه هنا: ${e(a.phases.home.reading)} أما تحديد مسارات الضغط، مواقع الاستلام، أو سبب تفوق لاعب بعينه فيتطلب مراجعة لقطات المباراة وبيانات تمركز غير متاحة في هذه الاستجابة.`)}<p>المصدر: أرقام هذه المواجهة فقط.</p></div>${referenceBlock()}<div style="border-top:1px solid #233242;padding-top:14px;margin-top:24px;color:#94a3b8;font-size:13px">✍️ حرره: <b>فريق التحليل التكتيكي</b> — موقع كوروفا سبور</div></div>`;
  const title=`${a.home} ${score} ${a.away} | قراءة تكتيكية للمباراة`;
  const content=`<!-- KOROVA_TACTICS_ENGINE:v1 --><!-- korova-match:${e(id)} --><!-- KOROVA_TACTICS_MATCH_ID:${e(id)};STATS_SOURCE:Worker%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9 --><div class="ktn-news ktn-tactical-article" dir="rtl">${body}</div>`;
  return {id,title,content,labels:['تحليل-تكتيكي'],description:`قراءة تكتيكية لمواجهة ${a.home} و${a.away}، مبنية على بيانات المباراة المتاحة مع توضيح حدود الاستنتاج.`,analysis:a};

@@ -35,14 +35,59 @@ function events(m, key) { const v = m?.[key]; return Array.isArray(v) ? v : []; 
 function goals(m) { return events(m, 'goalscorers'); }
 function subs(m) { return events(m, 'substitutes').length ? events(m, 'substitutes') : events(m, 'substitutions'); }
 function cards(m) { return events(m, 'cards'); }
-function redact(m) { return cards(m).filter(c => /red|حمر/i.test(String(c.card ?? c.type ?? c.card_type ?? ''))); }
+function isRedCard(c) { return /red|حمر|حمراء|ريد\s*كارد/i.test(String(c?.card ?? c?.type ?? c?.card_type ?? '')); }
+function redact(m) { return cards(m).filter(isRedCard); }
+function minuteValue(v) { const match=String(v??'').match(/(\d+)(?:\+(\d+))?/); return match ? Number(match[1]) + Number(match[2]||0)/100 : null; }
+function minuteText(v) { return text(v).replace(/['’]/g,'’'); }
+function eventSide(item, homeKeys, awayKeys) { if(homeKeys.some(k=>text(item?.[k]))) return 'home'; if(awayKeys.some(k=>text(item?.[k]))) return 'away'; const team=norm(item?.team ?? item?.team_name); if(team && team===norm(item?.__home)) return 'home'; if(team && team===norm(item?.__away)) return 'away'; return ''; }
+function normalizedGoals(m) { return goals(m).map(g=>{const home=text(g.home_scorer),away=text(g.away_scorer);return {time:text(g.time??g.minute),minute:minuteValue(g.time??g.minute),side:home?'home':away?'away':'',player:home||away||text(g.player),assist:text(g.home_assist||g.away_assist||g.assist),penalty:!!(g.penalty||g.is_penalty),ownGoal:!!(g.own_goal||g.ownGoal),score:text(g.score)};}).filter(g=>g.player||g.side).sort((a,b)=>(a.minute??999)-(b.minute??999));}
+function normalizedRedCards(m) { return redact(m).map(c=>({time:text(c.time??c.minute),minute:minuteValue(c.time??c.minute),side:text(c.home_fault)?'home':text(c.away_fault)?'away':'',player:text(c.home_fault||c.away_fault||c.player||c.name),label:text(c.card)})).sort((a,b)=>(a.minute??999)-(b.minute??999));}
+function scoreAt(goalsList, minute) { let h=0,a=0; for(const g of goalsList){if(g.minute==null||minute==null||g.minute>=minute) continue; if(g.side==='home')h++;else if(g.side==='away')a++;} return `${h} - ${a}`; }
 const pct = (m, labels, side) => statValue(m, labels, side);
 function coachEvents(m) {
-  return subs(m).map(s => ({
-    time: text(s.time ?? s.minute),
-    homeIn: text(s.home_scorer?.in ?? s.home?.in ?? s.home_in), homeOut: text(s.home_scorer?.out ?? s.home?.out ?? s.home_out),
-    awayIn: text(s.away_scorer?.in ?? s.away?.in ?? s.away_in), awayOut: text(s.away_scorer?.out ?? s.away?.out ?? s.away_out)
-  })).filter(s => s.homeIn || s.awayIn || s.homeOut || s.awayOut);
+  const home=sideName(m,'home'), away=sideName(m,'away');
+  const primary=events(m,'substitutions');
+  if(primary.length) return primary.map(s=>{
+    const team=text(s.team??s.team_name); let side=norm(team)===norm(home)?'home':norm(team)===norm(away)?'away':'';
+    const rawSide=side|| (s.home_scorer?'home':s.away_scorer?'away':'');
+    return {time:text(s.time??s.minute),minute:minuteValue(s.time??s.minute),side:rawSide,team:team||(rawSide==='home'?home:rawSide==='away'?away:''),in:text(s.player_in??s.in??s.substitution_in),out:text(s.player_out??s.out??s.substitution_out),injury:!!s.injury};
+  }).filter(s=>s.in||s.out).sort((a,b)=>(a.minute??999)-(b.minute??999));
+  return events(m,'substitutes').map(s=>{
+    const h=s.home_scorer??s.home??{},a=s.away_scorer??s.away??{};
+    const hi=typeof h==='object'?text(h.in):'',ho=typeof h==='object'?text(h.out):'';
+    const ai=typeof a==='object'?text(a.in):'',ao=typeof a==='object'?text(a.out):'';
+    const side=hi||ho?'home':ai||ao?'away':'';
+    return {time:text(s.time??s.minute),minute:minuteValue(s.time??s.minute),side,team:side?(side==='home'?home:away):'',in:hi||ai,out:ho||ao,injury:!!s.injury};
+  }).filter(s=>s.in||s.out).sort((a,b)=>(a.minute??999)-(b.minute??999));
+}
+function matchContext(m) {
+  const home=sideName(m,'home'), away=sideName(m,'away'), gs=normalizedGoals(m), reds=normalizedRedCards(m);
+  const out=[];
+  const round=text(m.round??m.match_round);
+  const meta=[text(m.league_name??m.league),text(m.date),round?`الجولة ${round}`:'',text(m.venue??m.stadium),m.referee?`الحكم ${text(m.referee)}`:'',m.weather?`الطقس ${text(m.weather)}`:''].filter(Boolean);
+  if(meta.length) out.push(`سياق المواجهة: ${meta.join(' · ')}.`);
+  if(m.source) out.push(`مزود البيانات المسجل في Worker لهذه المباراة: ${text(m.source)}؛ أرقام النتيجة والأحداث تبقى من السطر الأصلي للمصدر.`);
+  if(gs.length){
+    const first=gs[0];
+    out.push(`افتتح ${first.side==='home'?home:first.side==='away'?away:'أحد الفريقين'} التسجيل${first.time?` في د.${first.time}`:''}؛ تسلسل الأهداف المسجل: ${gs.map(g=>`${g.time?`د.${g.time}: `:''}${g.player}${g.score?` (${g.score})`:''}${g.penalty?' — ركلة جزاء':''}${g.ownGoal?' — هدف عكسي':''}`).join('؛ ')}.`);
+  } else if(Number(m.home_score??m.homeScore??0)+Number(m.away_score??m.awayScore??0)>0) out.push('النتيجة النهائية متاحة لكن تفاصيل توقيت ومسجلي الأهداف غير متوفرة؛ لذلك ما نقدرش نبني تسلسلاً زمنياً مؤكداً.');
+  for(const red of reds){
+    const team=red.side==='home'?home:red.side==='away'?away:'فريق غير محدد';
+    out.push(`طُرد ${red.player||'لاعب'} من ${team}${red.time?` في د.${red.time}`:''}؛ النتيجة قبل البطاقة ${scoreAt(gs,red.minute)}. ${gs[0]?.minute!=null&&red.minute!=null&&red.minute<gs[0].minute?`الطرد سبق الهدف الأول المسجل (د.${gs[0].time})، لذلك تُقرأ أرقام المباراة الإجمالية على ضوء النقص العددي، من دون الجزم بأن الطرد وحده سبّب النتيجة.`:'هذا الحدث غيّر العدد المتاح لأحد الفريقين، لكن الأرقام الإجمالية لا تفصل الأداء قبله وبعده.'}`);
+  }
+  const subsList=coachEvents(m);
+  for(const r of reds){const next=subsList.find(s=>r.minute!=null&&s.minute!=null&&s.minute>r.minute&&s.side===r.side);if(next)out.push(`أول تبديل مسجل لـ${next.team} بعد البطاقة جاء في د.${next.time} (${next.in}${next.out?` بدل ${next.out}`:''})؛ الترتيب موثق، أما قصد المدرب فلا نستنتجه من التوقيت وحده.`);}
+  if(!reds.length) out.push('لا تظهر بطاقة حمراء مسجلة في بيانات هذه المواجهة.');
+  const cautions=cards(m).filter(c=>!isRedCard(c));
+  if(cautions.length){const listed=cautions.slice(0,6).map(c=>{const player=text(c.home_fault||c.away_fault||c.player||'لاعب غير محدد');const team=text(c.home_fault)?home:text(c.away_fault)?away:'فريق غير محدد';return `${c.time?`د.${c.time}: `:''}${player} (${team})`;});out.push(`البطاقات غير الحمراء المسجلة: ${listed.join('؛ ')}${cautions.length>6?'؛ وهناك بطاقات أخرى':''}.`);}
+  const injurySubs=subsList.filter(s=>s.injury);
+  if(injurySubs.length)out.push(`تسجل البيانات ${injurySubs.length} تبديل/تبديلات مرتبطة بإصابة: ${injurySubs.map(s=>`${s.time?`د.${s.time}: `:''}${s.team}، ${s.out} → ${s.in}`).join('؛ ')}. نعتمد وصف الإصابة كما وصل من المصدر فقط.`);
+  const varEvents=events(m,'var_events');
+  if(varEvents.length)out.push(`أحداث تقنية الفيديو المسجلة: ${varEvents.slice(0,5).map(v=>`${text(v.time??v.minute)?`د.${text(v.time??v.minute)}: `:''}${text(v.event??v.type??v.decision??v.description)||'مراجعة مسجلة'}`).join('؛ ')}.`);
+  if(!m.weather)out.push('الطقس أو ظروف أرضية الملعب غير متاحة في بيانات Worker لهذه المواجهة، لذلك ما ندخلوهاش كتفسير.');
+  const formLine=(side,name)=>{const f=m[`${side}_form`];if(!Array.isArray(f)||!f.length)return '';const w=f.filter(x=>/^w$/i.test(String(x))).length,d=f.filter(x=>/^d$/i.test(String(x))).length,l=f.filter(x=>/^l$/i.test(String(x))).length;return `${name} في آخر ${f.length} نتائج المسجلة: ${w} فوز، ${d} تعادل، ${l} خسارة (بحسب بيانات Worker).`;};
+  [formLine('home',home),formLine('away',away)].filter(Boolean).forEach(x=>out.push(x));
+  return {lines:out,goals:gs,redCards:reds,substitutions:subsList,home,away};
 }
 function inferPhase(m, s) {
   const possession = pct(m, ['Ball possession'], s);
@@ -100,27 +145,25 @@ function roleImpact(m, side) {
   if (eligiblePotm) notes.push(`رجل المباراة المسجل: ${potmName}.`);
   return { summary, notes, players };
 }
-function coaching(m) {
-  const ev = coachEvents(m), red = redact(m);
-  const home = sideName(m,'home'), away = sideName(m,'away');
-  const goalTimes = goals(m).map(g=>String(g.time ?? g.minute ?? '')).filter(Boolean);
-  const lines = [];
-  if (!ev.length) lines.push('لا تتوفر في الاستجابة تبديلات موثقة؛ لذلك لا ننسب للمدربين تعديلاً محدداً.');
-  for (const s of ev) {
-    const pieces=[];
-    if(s.homeIn) pieces.push(`${home}: دخول ${s.homeIn}${s.homeOut ? ` مكان ${s.homeOut}`:''}`);
-    if(s.awayIn) pieces.push(`${away}: دخول ${s.awayIn}${s.awayOut ? ` مكان ${s.awayOut}`:''}`);
-    lines.push(`${s.time ? `د.${s.time}: ` : ''}${pieces.join('؛ ')}. أثر التبديل على البنية يحتاج تأكيد المركز/الرسم بعد التغيير.`);
+function coaching(m, context=matchContext(m)) {
+  const lines=[];
+  if(!context.substitutions.length) lines.push('لا تتوفر تبديلات موثقة في بيانات المواجهة؛ ما ننسبوش للمدربين تعديلاً غير مسجل.');
+  for(const s of context.substitutions){
+    const team=s.team||(s.side==='home'?context.home:s.side==='away'?context.away:'الفريق غير المحدد');
+    const timing=context.redCards.filter(r=>r.side===s.side&&r.minute!=null&&s.minute!=null&&r.minute<s.minute).at(-1);
+    const goalContext=context.goals.filter(g=>g.minute!=null&&s.minute!=null&&g.minute<s.minute).at(-1);
+    const contextBits=[];
+    if(timing)contextBits.push(`بعد طرد د.${timing.time}`);
+    if(goalContext)contextBits.push(`بعد هدف د.${goalContext.time}`);
+    lines.push(`${s.time?`د.${s.time}: `:''}${team}: دخول ${s.in||'لاعب غير محدد'}${s.out?` مكان ${s.out}`:''}${contextBits.length?` (${contextBits.join('، ')})`:''}. أثر التبديل على الخطة يحتاج معرفة مركز اللاعب ومشاهدة ما بعد التغيير.`);
   }
-  if (red.length) lines.push(`تسجل البيانات ${red.length} بطاقة حمراء؛ هذا يفرض إعادة توازن عددي، لكن لا تتوفر خريطة مراكز لاحقة لتحديد شكل التحول بدقة.`);
-  else lines.push('لا توجد بطاقة حمراء ظاهرة ضمن البيانات المستلمة؛ لا يعني ذلك غياب كل حدث انضباطي إذا كانت الاستجابة ناقصة.');
-  if (goalTimes.length) lines.push(`الأهداف المسجلة عند الدقائق ${goalTimes.join('، ')}؛ مقارنة هذه اللحظات بالتبديلات تساعد في اختبار أثر القرارات، ولا تثبت السببية وحدها.`);
   return lines;
 }
 export function analyzeTacticalMatch(match) {
   if (!match || typeof match !== 'object') throw new TypeError('A match object is required');
   const m = match.match && typeof match.match === 'object' ? match.match : match;
   const phases = { home: inferPhase(m,'home'), away: inferPhase(m,'away') };
+  const context=matchContext(m);
   const hXg=phases.home.xg, aXg=phases.away.xg;
   const dataStatus = [form(m,'home'),form(m,'away')].filter(Boolean).length + (events(m,'statistics').length?1:0);
   return {
@@ -128,8 +171,8 @@ export function analyzeTacticalMatch(match) {
     score: `${text(m.home_score ?? m.homeScore ?? '—')} - ${text(m.away_score ?? m.awayScore ?? '—')}`,
     formation: matchup(m), phases,
     roles: { home: roleImpact(m,'home'), away: roleImpact(m,'away') },
-    coaching: coaching(m),
+    context, coaching: coaching(m,context),
     confidence: { formations: !!(form(m,'home') && form(m,'away')), xg: hXg != null && aXg != null, lineups: lineup(m,'home').length + lineup(m,'away').length, note: 'قراءة استدلالية من الإحصاءات المتاحة؛ لا تتوفر بيانات تتبع المواقع أو فيديو مضمّن.' }
   };
 }
-export { fmt, form, lineup, teamPlayers, sideName, goals, subs, cards, redact, coachEvents };
+export { fmt, form, lineup, teamPlayers, sideName, goals, subs, cards, redact, coachEvents, matchContext, normalizedGoals, normalizedRedCards };
