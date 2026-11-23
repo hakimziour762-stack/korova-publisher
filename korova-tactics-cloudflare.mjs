@@ -120,9 +120,21 @@ export async function analyzeMatchWithCloudflare(match, sourceLookup = {}, { env
     const message = clean(providerError || data?.error?.message || data?.error || raw || 'request failed').replace(/\s+/g, ' ').slice(0, 220);
     throw Object.assign(new Error(`Cloudflare Workers AI HTTP ${response.status}: ${message}`), { code: 'CLOUDFLARE_AI_HTTP_ERROR' });
   }
-  const content = typeof data?.result?.response === 'string' ? data.result.response : typeof data?.response === 'string' ? data.response : '';
-  if (!content.trim()) throw Object.assign(new Error('Cloudflare Workers AI returned an empty analysis.'), { code: 'CLOUDFLARE_RESPONSE_EMPTY' });
-  const analysis = validateAnalysis(parseJsonOutput(content), allowedUrls);
+  // JSON Mode may return a native JSON object in result/response, while ordinary text mode returns a string.
+  const result = data?.result;
+  const candidate = result?.response ?? data?.response ?? result;
+  let decoded;
+  if (typeof candidate === 'string') {
+    if (!candidate.trim()) throw Object.assign(new Error('Cloudflare Workers AI returned an empty analysis.'), { code: 'CLOUDFLARE_RESPONSE_EMPTY' });
+    decoded = parseJsonOutput(candidate);
+  } else if (candidate && typeof candidate === 'object' && !Array.isArray(candidate)) {
+    decoded = candidate;
+  } else {
+    const choiceContent = data?.choices?.[0]?.message?.content;
+    if (typeof choiceContent === 'string' && choiceContent.trim()) decoded = parseJsonOutput(choiceContent);
+    else throw Object.assign(new Error('Cloudflare Workers AI returned no analysis payload (neither JSON object nor text).'), { code: 'CLOUDFLARE_RESPONSE_EMPTY' });
+  }
+  const analysis = validateAnalysis(decoded, allowedUrls);
   const extractedTacticalUrls = new Set(sources.filter(source => source.type === 'analysis' && source.access.startsWith('نص مستخرج')).map(source => source.url));
   const citedUrls = new Set(analysis.sections.flatMap(section => section.source_urls));
   if (extractedTacticalUrls.size && ![...extractedTacticalUrls].some(sourceUrl => citedUrls.has(sourceUrl))) {
