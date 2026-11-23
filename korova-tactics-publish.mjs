@@ -22,7 +22,7 @@ export async function publishTacticalMatch({matchId,env=process.env,fetchImpl=fe
  // Check Blogger credentials before paying for a model completion; no Blogger write happens until all analysis succeeds.
  const bId=blogId||env.BLOGGER_BLOG_ID||DEFAULT_BLOG_ID;const token=await getAccessToken(env,fetchImpl);
  let sourceLookup;try{sourceLookup=await findSourcesImpl(match,{apiKey:env.TAVILY_API_KEY,fetchImpl});}catch(error){sourceLookup={status:'search_failed',provider:'Tavily Search',results:[],error:String(error.message||error).slice(0,180)};}
- const hasFullTacticalText=(sourceLookup.results||[]).some(source=>source.type==='analysis'&&source.contentAvailable===true);
+ const hasFullTacticalText=(sourceLookup.results||[]).some(source=>source.contentAvailable===true&&(source.type==='analysis'||String(source.body||'').length>=1200));
  const useAi=!!analyzeImpl||hasFullTacticalText;
  const tacticalAnalysis=useAi?await (analyzeImpl||configuredAnalyzer(env))(match,sourceLookup,{env,fetchImpl}):null;
  const resultProvider=useAi?(analyzeImpl?'custom':String(env.AI_PROVIDER||'cloudflare').trim().toLowerCase()):'deterministic';
@@ -34,7 +34,7 @@ export async function publishTacticalMatch({matchId,env=process.env,fetchImpl=fe
  const articleLabel=rendered.articleType==='tactical'?'تحليل-تكتيكي':'تقرير-مباراة';const labels=[...new Set([...(existing?.labels||[]).filter(label=>!['تحليل-تكتيكي','تقرير-مباراة'].includes(label)),articleLabel])];const base=`${API}/blogs/${encodeURIComponent(bId)}/posts`;
  let url,method,body;if(existing){url=`${base}/${encodeURIComponent(existing.id)}?publish=true`;method='PUT';body={kind:'blogger#post',id:existing.id,title:rendered.title,content:rendered.content,labels};}else{url=`${base}/?isDraft=false`;method='POST';body={kind:'blogger#post',title:rendered.title,content:rendered.content,labels};}
  const pr=await fetchImpl(url,{method,headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify(body)});const result=await jsonResponse(pr,'BLOGGER_PUBLISH_FAILED');if(!result.id||!result.url)throw fail('BLOGGER_CONFIRMATION_MISSING','Blogger did not confirm a post id and URL.');
- const outcome={ok:true,updated:!!existing,published:!existing,alreadyPublished:false,id:result.id,url:result.url,title:result.title||rendered.title,matchId:String(matchId),labels,articleType:rendered.articleType,editorialScores:rendered.scores,provider:resultProvider,model:resultModel,matchSources:{status:sourceLookup.status,count:sourceLookup.results?.length||0,queries:sourceLookup.queries||0,errors:sourceLookup.errors||0,diagnostics:sourceLookup.diagnostics||null,strategy:sourceLookup.strategy||''}};
+ const outcome={ok:true,updated:!!existing,published:!existing,alreadyPublished:false,id:result.id,url:result.url,title:result.title||rendered.title,matchId:String(matchId),labels,articleType:rendered.articleType,editorialScores:rendered.scores,provider:resultProvider,model:resultModel,matchSources:{status:sourceLookup.status,count:sourceLookup.results?.length||0,sourceTypes:(sourceLookup.results||[]).map(s=>({publisher:s.publisher,type:s.type,chars:String(s.body||'').length,content:!!s.contentAvailable,matchBasis:s.matchBasis})),queries:sourceLookup.queries||0,errors:sourceLookup.errors||0,diagnostics:sourceLookup.diagnostics||null,strategy:sourceLookup.strategy||''}};
  if(summaryPath)await fs.writeFile(summaryPath,JSON.stringify(outcome,null,2));return outcome;
 }
 
