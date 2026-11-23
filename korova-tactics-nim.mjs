@@ -56,9 +56,9 @@ function validateAnalysis(value, allowedUrls) {
 export async function analyzeMatchWithNvidia(match, sourceLookup = {}, { env = process.env, fetchImpl = fetch } = {}) {
   const apiKey = clean(env.NVIDIA_API_KEY);
   if (!apiKey) throw Object.assign(new Error('NVIDIA_API_KEY is required; configure it as a GitHub Actions secret.'), { code: 'NVIDIA_API_KEY_MISSING' });
-  const model = clean(env.NVIDIA_MODEL || env.NVIDIA_AI_MODEL);
-  if (!model) throw Object.assign(new Error('Set NVIDIA_MODEL to the model configured for the production endpoint.'), { code: 'NVIDIA_MODEL_MISSING' });
   const url = endpointUrl(clean(env.NVIDIA_API_URL || env.NVIDIA_BASE_URL));
+  // Match KOROVA's existing NVIDIA integration; deployments may override this if their NIM endpoint exposes another model ID.
+  const model = clean(env.NVIDIA_MODEL || env.NVIDIA_AI_MODEL || 'nvidia/nemotron-3-ultra-550b-a55b');
   const sources = (Array.isArray(sourceLookup.results) ? sourceLookup.results : []).slice(0, 8).map((source, index) => ({
     id: index + 1,
     publisher: clean(source.publisher),
