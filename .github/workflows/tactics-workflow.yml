@@ -1,8 +1,8 @@
 name: Korova Tactical Analysis
 
 on:
-  schedule:
-    - cron: '*/30 * * * *'
+  # ⛔ أُوقف التلقائي (2026-11-23): كان ينشر ستايل «تشريح» القديم ويسبق النظام الجديد
+  # korova-tactics.yml (ستايل «قراءة تكتيكية للمباراة»). التشغيل اليدوي بقى متاحًا.
   workflow_dispatch:
 
 permissions:
