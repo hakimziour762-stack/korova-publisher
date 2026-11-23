@@ -2,7 +2,7 @@ name: Korova Seven Content Types
 
 on:
   schedule:
-    # One eligible article per type per day; all seven builders run locally.
+    # One eligible article per type per day; existing Beyond Football extras stay separate.
     - cron: '41 6 * * *'
   workflow_dispatch:
     inputs:
@@ -42,11 +42,14 @@ jobs:
     timeout-minutes: 60
     env:
       CONTENT_TYPE: ${{ inputs.type || 'auto' }}
-      CONTENT_AI_PROVIDER: ${{ vars.CONTENT_AI_PROVIDER }}
-      CONTENT_AI_MODEL: ${{ vars.CONTENT_AI_MODEL }}
-      CONTENT_BLOG_ID: "5853455550669758392"
+      CONTENT_AI_PROVIDER: ${{ vars.CONTENT_AI_PROVIDER || vars.HISTORY_AI_PROVIDER }}
+      CONTENT_AI_MODEL: ${{ vars.CONTENT_AI_MODEL || vars.HISTORY_AI_MODEL }}
+      HISTORY_AI_PROVIDER: ${{ vars.HISTORY_AI_PROVIDER }}
+      HISTORY_AI_MODEL: ${{ vars.HISTORY_AI_MODEL }}
+      CONTENT_BLOG_ID: ${{ vars.CONTENT_BLOG_ID }}
       NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GUARDIAN_API_KEY: ${{ secrets.GUARDIAN_API_KEY }}
       GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
       GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
       GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
