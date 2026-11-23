@@ -73,17 +73,27 @@ function mentions(text,aliases){
   return aliases.some(alias=>{const phrase=alias.split(' ').filter(Boolean);if(!phrase.length)return false;for(let i=0;i<=tokens.length-phrase.length;i++){const first=tokens[i]===phrase[0]||(phrase[0].startsWith('ال')&&tokens[i]===`و${phrase[0]}`);if(first&&phrase.slice(1).every((word,j)=>tokens[i+j+1]===word))return true;}return false;});
 }
 function exactMatchBasis(item,match,title){
-  // Match identity is intentionally established from the headline/URL, never from
-  // arbitrary mentions buried elsewhere on a club or league page.
+  // Exact fixture date in headline/URL is strongest. Score is NEVER sufficient:
+  // it caused an unrelated 2022 Liverpool–United 4-0 article to pass for a 2026 fixture.
   const rawIdentity=`${title} ${item?.url??''}`;const t=clean(rawIdentity);const date=String(match?.date??'').slice(0,10);let dateHit=false;
   if(date){const parts=date.split('-');dateHit=t.includes(clean(date))||t.includes(clean(parts.join(' ')));if(parts.length===3){const [y,mo,d]=parts.map(Number);const dt=new Date(Date.UTC(y,mo-1,d));const fullEn=clean(new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}).format(dt));const shortEn=clean(new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(dt));const dayMonth=clean(new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',timeZone:'UTC'}).format(dt));dateHit=dateHit||t.includes(fullEn)||t.includes(shortEn)||t.includes(dayMonth);}}
-  const hs=Number(match?.home_score??match?.homeScore),as=Number(match?.away_score??match?.awayScore);let scoreHit=false;
-  if(Number.isFinite(hs)&&Number.isFinite(as)){const scorePattern=new RegExp(`(?:^|\\D)${hs}\\s*[-–—:：]\\s*${as}(?:$|\\D)`);const reversed=new RegExp(`(?:^|\\D)${as}\\s*[-–—:：]\\s*${hs}(?:$|\\D)`);scoreHit=scorePattern.test(rawIdentity)||reversed.test(rawIdentity);}
-  if(dateHit)return 'date';if(scoreHit)return 'score';
-  // Publication timing helps only when the headline itself looks like a fixture/report.
-  const padded=` ${t} `;const headlineContext=[' match ',' report ',' fixture ',' highlights ',' recap ',' vs ',' v ','مباراة','مواجهة','تقرير','ملخص','مباريات'].some(term=>padded.includes(term));
-  const age=item?.published_date??item?.page_age??item?.age;if(headlineContext&&age){const published=new Date(age);const matchDay=new Date(`${date}T00:00:00Z`);if(Number.isFinite(published.getTime())&&Number.isFinite(matchDay.getTime())){const diff=(published-matchDay)/86400000;if(diff>=-1&&diff<=5)return 'publication-date';}}
+  if(dateHit)return 'date';
+  // Otherwise require a real publication timestamp close to the fixture AND a fixture/report-style title.
+  const padded=` ${t} `;const headlineContext=[' match ',' report ',' fixture ',' highlights ',' recap ',' vs ',' v ',' game ',' live ',' liveblog ',' box score ',' statistics ','مباراة','مواجهة','تقرير','ملخص','مباشر','إحصاءات'].some(term=>padded.includes(term));
+  const publishedRaw=item?.published_date??item?.publishedDate??'';const published=new Date(publishedRaw);const matchDay=new Date(`${date}T00:00:00Z`);
+  if(headlineContext&&Number.isFinite(published.getTime())&&Number.isFinite(matchDay.getTime())){const diff=(published-matchDay)/86400000;if(diff>=-1&&diff<=3)return 'publication-date';}
   return '';
+}
+function canonicalUrl(raw){
+  try{const u=new URL(raw);u.hash='';for(const key of [...u.searchParams.keys()])if(/^utm_/i.test(key)||['fbclid','gclid','ref','eafs_enabled'].includes(key.toLowerCase()))u.searchParams.delete(key);u.pathname=u.pathname.replace(/\/$/,'')||'/';return u.toString();}catch{return String(raw||'');}
+}
+function resultType(source,item,title,url,full){
+  if(source.name!=='The Athletic')return source.type;
+  const t=clean(`${title} ${url}`);
+  if(/box score|statistics|statistical|stats|scoreboard/.test(t))return 'data';
+  if(/live blog|live updates|discussion|minute by minute/.test(t))return 'media';
+  if(/tactic|tactical|analysis|breakdown|how |why |coach|formation/.test(t)||full.length>=1200)return 'analysis';
+  return 'media';
 }
 function plainText(value){return String(value??'').replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&').replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/\s+/g,' ').trim();}
 function escSnippet(value){return plainText(value).slice(0,700);}
@@ -134,12 +144,13 @@ function collectResults(items,match,diagnostics,seen,allowedPublisher=null){
     diagnostics.returned++;
     const info=domainInfo(item.url);if(!info||(allowedPublisher&&!allowedPublisher(info.source.name)))continue;diagnostics.trusted++;
     const title=escSnippet(item.title),description=escSnippet(item.description||item.content||'');
-    const full=plainText(item.raw_content||item.content||item.description||'');
+    const extracted=plainText(item.raw_content||'');
+    const body=extracted||description;
     const identityText=`${title} ${item.url||''}`;
     if(!mentions(identityText,homeAliases)||!mentions(identityText,awayAliases))continue;diagnostics.teamsMatched++;
     const basis=exactMatchBasis(item,match,title);if(!basis)continue;diagnostics.matchMatched++;
-    const url=String(item.url||'');if(!/^https:\/\//i.test(url)||seen.has(url))continue;seen.add(url);
-    results.push({title:title||info.source.name,url,publisher:info.source.name,domain:info.host,type:info.source.type,date:escSnippet(item.published_date||item.page_age||item.age||''),snippet:description,body:full.slice(0,7000),contentAvailable:full.length>=400,matchBasis:basis,provider:'Tavily Search'});
+    const url=String(item.url||''),canonical=canonicalUrl(url);if(!/^https:\/\//i.test(url)||seen.has(canonical))continue;seen.add(canonical);
+    results.push({title:title||info.source.name,url,publisher:info.source.name,domain:info.host,type:resultType(info.source,item,title,url,extracted),date:escSnippet(item.published_date||item.page_age||item.age||''),snippet:description,body:body.slice(0,7000),contentAvailable:extracted.length>=800,matchBasis:basis,provider:'Tavily Search'});
   }
   return results;
 }

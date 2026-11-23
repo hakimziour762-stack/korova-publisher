@@ -14,25 +14,37 @@
 ## الملفات
 
 - `korova-tactics-engine.mjs` — التحليل الحتمي.
-- `korova-tactics-render.mjs` — بناء المقال والرسوم مع إظهار القراءة التكتيكية المستخرجة من النموذج ومراجعها.
+- `korova-tactics-render.mjs` — بناء المقال والرسوم؛ لا يظهر إحالة التحليل إلا لنص تحليلي متخصص مستخرج، ويميّز بوضوح بين النص الكامل والمقتطف.
 - `korova-tactics-nim.mjs` — استدعاء NVIDIA NIM المتوافق مع OpenAI، مع حظر نقطة NVIDIA API التجريبية والتحقق من أن إحالات النموذج لا تتجاوز روابط المصادر التي جرى العثور عليها.
 - `korova-tactics-publish.mjs` — OAuth، العثور على منشور موجود، تحديثه بـ Blogger `PUT` أو إنشاء منشور جديد.
-- `korova-tactics-sources.mjs` — تجربة Coaches’ Voice ثم The Athletic أولاً، والانتقال إلى مصادر موثوقة بديلة عند غياب نص مستخرج كافٍ؛ يحفظ نص المادة المتاح لتمريره إلى التحليل، ويصنف المصدر (تحليل تخصصي/تغطية صحفية/بيانات/رسمي).
+- `korova-tactics-sources.mjs` — تجربة Coaches’ Voice ثم The Athletic، ثم المصادر البديلة. يشترط تطابق تاريخ المباراة أو تاريخ نشر قريب مع عنوان يتناول المواجهة؛ النتيجة وحدها لا تثبت تطابق المباراة. يزيل تكرار روابط المصدر، ويميّز مقالات The Athletic عن صفحات النتائج والبث الحي، ويعتبر النص الخام فقط مادة مستخرجة.
 - `korova-tactics.yml` — تشغيل يدوي لمباراة واحدة أو ترقية المنشورات القديمة.
 - `korova-tactics.test.mjs` — اختبارات محلية دون شبكة حقيقية.
 - `uploads/SOURCES-TACTICAL-ADDENDUM.md` — إضافة المصادر، مع إبقاء `SOURCES.md` كما هو.
 
-## إعداد GitHub Actions
+## إعداد GitHub Actions — Cloudflare Workers AI (الافتراضي)
 
-انسخ ملفات `korova-tactics-*.mjs` و`korova-tactics.yml` إلى جذر مستودع GitHub Actions الذي تريده، وضع ملف المصدر الإضافي بمجلد `uploads/` (للتوثيق). من Settings → Secrets and variables → Actions أضف الأسرار الثلاثة نفسها التي يستخدمها ناشر Blogger:
+انسخ ملفات `korova-tactics-*.mjs` و`korova-tactics.yml` إلى جذر مستودع GitHub Actions، وضع ملف المصدر الإضافي بمجلد `uploads/` للتوثيق. الـworkflow يدوي فقط. المزوّد الافتراضي صار Cloudflare Workers AI، مع إبقاء NVIDIA كخيار احتياطي يمكن اختياره.
 
+في مستودع GitHub افتح **Settings → Secrets and variables → Actions** ثم أضف: 
+
+**Repository variables** (زر **New repository variable**):
+- `CLOUDFLARE_ACCOUNT_ID` — معرّف الحساب من صفحة Cloudflare Workers AI.
+- `AI_PROVIDER` — اكتب `cloudflare` (وهو الافتراضي حتى لو تركت المتغير غير موجود).
+- `CLOUDFLARE_MODEL` — اختياري؛ الافتراضي `@cf/meta/llama-3.3-70b-instruct-fp8-fast`.
+
+**Repository secrets** (زر **New repository secret**):
+- `CLOUDFLARE_API_TOKEN` — من لوحة Cloudflare افتح **Workers AI → Use REST API → Create a Workers AI API Token**، ثم انسخ التوكن مرة واحدة إلى هذا السر. إذا أنشأته يدوياً، امنحه صلاحية Workers AI المناسبة. لا تضعه في ملف أو ترسله في المحادثة.
 - `GOOGLE_CLIENT_ID`
 - `GOOGLE_CLIENT_SECRET`
 - `GOOGLE_REFRESH_TOKEN`
-- `TAVILY_API_KEY` — للبحث الآلي عن صفحات تخص المباراة. إذا غاب المفتاح، يصرّح المقال بأن البحث الخارجي لم يُفعّل؛ ولا ينسب للنموذج قراءة مصدر لم يُستخرج نصه.
-- `NVIDIA_API_KEY` — سرّ نقطة NVIDIA NIM الإنتاجية. خزّنه في GitHub Actions Secrets ولا تضعه في الملفات أو المحادثة.
+- `TAVILY_API_KEY` — للبحث الآلي عن صفحات تخص المباراة.
 
-وأضف في GitHub Actions Variables: `NVIDIA_API_URL` (عنوان endpoint المرخّص المتوافق مع واجهة Chat Completions، HTTPS)، و`NVIDIA_MODEL` (معرّف النموذج الذي ضبطته على endpoint). لا يضع المشروع قيمة افتراضية لنقطة NVIDIA؛ كما يرفض صراحةً `integrate.api.nvidia.com` لأنها نقطة التجربة وليست إعداد الإنتاج المعتمد هنا. إعداد Worker/Cloudflare منفصل عن أسرار GitHub Actions، لذلك يجب أن يكون السر متاحاً في مستودع GitHub أيضاً. إذا كان endpoint غير مضبوط أو فشل النموذج/تحقق المخرجات، يتوقف التشغيل قبل أي كتابة إلى Blogger.
+Workers AI يعطي حصة مجانية قدرها **10,000 Neurons يومياً**؛ بعد استهلاكها تتطلب الطلبات الإضافية خطة Workers Paid وتُحاسب حسب الاستهلاك. العدد الفعلي للتحليلات يختلف حسب النموذج وطول نص المباراة والمصادر. نموذج Cloudflare الافتراضي هو Llama 3.3 70B. [التسعير الرسمي](https://developers.cloudflare.com/workers-ai/platform/pricing/) · [توثيق النموذج](https://developers.cloudflare.com/workers-ai/models/llama-3.3-70b-instruct-fp8-fast/).
+
+**إذا أردت الرجوع إلى NVIDIA بدلاً من Cloudflare:** غيّر `AI_PROVIDER` إلى `nvidia`، وأضف `NVIDIA_API_KEY` كسِرّ و`NVIDIA_API_URL` كمتغير أو سرّ (عنوان endpoint إنتاجي مرخّص ومتوافق مع Chat Completions). يمكن استخدام `NVIDIA_BASE_URL` بدلاً منه، و`NVIDIA_MODEL` أو `NVIDIA_AI_MODEL` اختيارياً؛ الافتراضي `nvidia/nemotron-3-ultra-550b-a55b`. لا تستخدم `integrate.api.nvidia.com` لأنها نقطة تجربة محظورة في مسار الإنتاج.
+
+إذا غاب إعداد المزوّد أو فشل التحليل أو لم تجتز المخرجات والتحقق من إحالات المصادر، يتوقف التشغيل قبل أي كتابة إلى Blogger. إعدادات Worker/Cloudflare الموجودة لا تنتقل تلقائياً إلى GitHub Actions، لذلك يلزم إضافة Account ID والتوكن إلى المستودع كما سبق.
 
 أنشئ مفتاح Tavily المجاني (ما تحتاجش اشتراك مدفوع ولا بطاقة بنكية)، ثم خزّنه كسِرّ GitHub باسم `TAVILY_API_KEY` فقط (ما تحطوش في ملف أو كود). توثيق Tavily يذكر 1,000 رصيد بحث شهري مجاني؛ كل بحث أساسي يستهلك رصيداً واحداً [الرصيد والتسعير الرسمي](https://docs.tavily.com/documentation/api-credits). الواجهة تستعمل `POST https://api.tavily.com/search` وترويسة `Authorization: Bearer ...` [دليل API الرسمي](https://docs.tavily.com/api-reference/introduction).
 

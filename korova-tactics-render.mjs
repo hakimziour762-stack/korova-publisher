@@ -59,7 +59,7 @@ function matchSourceBlock(sourceLookup={}, context={}, match={}){
   if(/injur|إصابة|مصاب/i.test(t)&&context.substitutions?.some(s=>s.injury))signals.push(`تغطية ${e(r.publisher)} تشير إلى إصابة، كما يسجل Worker تبديلًا موسومًا بالإصابة؛ لا نحدد تشخيصاً طبياً من ذلك.`);
   if(/penalt|ركلة جزاء/i.test(t)&&context.goals?.some(g=>g.penalty))signals.push(`تغطية ${e(r.publisher)} تشير إلى ركلة جزاء، ويتضمن سجل Worker هدفاً موسوماً بها.`);
  }
- const badge={official:'جهة رسمية',analysis:'تحليل',data:'بيانات',media:'تغطية صحفية'};
+ const badge={official:'جهة رسمية',analysis:'تحليل متخصص',data:'بيانات',media:'تغطية صحفية'};
  const provider=String(match?.source??'');
  const providerName=/fotmob/i.test(provider)?'FotMob':provider;
  const matchId=String(match?.id??match?.matchId??match?.event_key??'');
@@ -68,7 +68,7 @@ function matchSourceBlock(sourceLookup={}, context={}, match={}){
  const safeProviderUrl=/^https:\/\/([a-z0-9-]+\.)*fotmob\.com\//i.test(providerUrl)?providerUrl:'';
  let intro=sourceLookup.status==='missing_key'?'لم يُفعّل البحث الخارجي في هذا التشغيل؛ سياق الأحداث أعلاه مأخوذ من بيانات المواجهة في Worker ولا ننسبه إلى صفحات لم تُفتح.':sourceLookup.status==='not_run'?'لم يُشغّل البحث الخارجي؛ هذا العرض لا يثبت وجود تغطية خاصة بالمباراة أو عدمها.':sourceLookup.status==='search_failed'?'تعذّر البحث الخارجي في هذا التشغيل؛ لم نملأ الفراغ بمراجع عامة أو معلومات غير مؤكدة.':!results.length?'لم تظهر في البحث صفحة موثوقة تذكر الفريقين معاً لهذه المواجهة؛ لذلك ما نضيفوش مرجعاً خارجياً غير مطابق.':'تعرض هذه اللوحة مصادر المباراة بحسب نوعها؛ التحليل المتخصص، والتغطية الصحفية، والبيانات ليست أنواعاً متكافئة من الأدلة.';
  const providerEntry=providerName?`<li style="margin:8px 0">${safeProviderUrl?`<a href="${e(safeProviderUrl)}" rel="nofollow noopener" style="color:#fbbf24">${e(providerName)}</a>`:`<b style="color:#fbbf24">${e(providerName)}</b>`}<small style="display:block;color:#94a3b8">مصدر الإحصاءات والأحداث المسجل في Worker</small></li>`:'';
- const foundEntries=results.map(r=>`<li style="margin:8px 0"><a href="${e(r.url)}" rel="nofollow noopener" style="color:#fbbf24">${e(r.publisher)} — ${e(r.title||'فتح المادة الأصلية')}</a><small style="display:block;color:#94a3b8">${e(badge[r.type]||'مصدر')} · تطابق ${r.matchBasis==='score'?'النتيجة':r.matchBasis==='date'?'تاريخ المباراة':r.matchBasis==='publication-date'?'تاريخ النشر القريب':''} ${r.date?`· ${e(r.date)}`:''}</small></li>`).join('');
+ const foundEntries=results.map(r=>{const basis=r.matchBasis==='date'?'تاريخ ظاهر في العنوان/الرابط':r.matchBasis==='publication-date'?'تاريخ نشر قريب من المباراة':'تطابق غير محدد';const access=r.contentAvailable?'نص مستخرج من الصفحة':'مقتطف/بيانات وصفية فقط؛ لم يُستخرج نص كافٍ';return `<li style="margin:8px 0"><a href="${e(r.url)}" rel="nofollow noopener" style="color:#fbbf24">${e(r.publisher)} — ${e(r.title||'فتح المادة الأصلية')}</a><small style="display:block;color:#94a3b8">${e(badge[r.type]||'مصدر')} · ${e(basis)} · ${e(access)} ${r.date?`· ${e(r.date)}`:''}</small></li>`;}).join('');
  const entries=providerEntry+foundEntries;
  const cross=signals.length?`<div style="margin-top:10px">${signals.map(s=>`<p style="margin:6px 0;line-height:1.8">${s}</p>`).join('')}</div>`:'';
  return `<div style="background:#0b1722;border:1px solid #233242;border-radius:10px;padding:13px;margin:16px 0"><b style="color:#38bdf8">🔎 مصادر تخص هذه المواجهة</b><p style="line-height:1.8">${e(intro)}</p>${entries?`<ul style="padding-right:20px">${entries}</ul>`:''}${cross}</div>`;
@@ -80,7 +80,7 @@ function referenceBlock(){
 }
 
 function renderNvidiaAnalysis(analysis, sourceLookup={}) {
- const allowed=new Map((Array.isArray(sourceLookup.results)?sourceLookup.results:[]).map(r=>[String(r.url||''),r]));
+ const allowed=new Map((Array.isArray(sourceLookup.results)?sourceLookup.results:[]).filter(r=>r.type==='analysis'&&r.contentAvailable).map(r=>[String(r.url||''),r]));
  const thesis=String(analysis?.thesis||'').trim();
  const sections=Array.isArray(analysis?.sections)?analysis.sections:[];
  if(!thesis||sections.length<3)return '';
@@ -90,12 +90,12 @@ function renderNvidiaAnalysis(analysis, sourceLookup={}) {
   const paragraphs=body.split(/\n{1,2}/).map(x=>x.trim()).filter(Boolean).map(x=>p(e(x))).join('');
   const citations=[...new Set((section.source_urls||[]).map(String))].filter(url=>allowed.has(url)).map(url=>{
    const source=allowed.get(url);
-   return `<a href="${e(url)}" rel="nofollow noopener" style="color:#fbbf24">${e(source.publisher||source.title||'المصدر')}</a>`;
+   return `<a href="${e(url)}" rel="nofollow noopener" style="color:#fbbf24">${e(source.publisher||source.title||'المصدر')}</a> <small>(نص تحليلي مستخرج)</small>`;
   });
   return `${h3(e(heading))}${paragraphs}${citations.length?`<p style="font-size:13px;color:#94a3b8">مادة الاستدلال: ${citations.join(' · ')}</p>`:''}`;
  }).join('');
  const caveats=(analysis.limitations||[]).map(x=>`<li>${e(x)}</li>`).join('');
- return `<div class="ktn-tactical-body" style="margin-top:20px"><h3 style="color:#e7aa20">قراءة تكتيكية مستندة إلى المادة المتاحة</h3>${p(e(thesis))}${cards}${caveats?`<h3 style="color:#e7aa20">حدود ما يمكن الجزم به</h3><ul style="line-height:1.9">${caveats}</ul>`:''}<p>أرقام المباراة والأحداث أعلاه من Worker؛ الروابط المشار إليها هي مادة التحليل/التغطية التي استُخدمت لهذه القراءة. لا تعني الإحالة أن كل استنتاج وارد في المصدر.</p></div>`;
+ return `<div class="ktn-tactical-body" style="margin-top:20px"><h3 style="color:#e7aa20">قراءة تكتيكية مستندة إلى المادة المتاحة</h3>${p(e(thesis))}${cards}${caveats?`<h3 style="color:#e7aa20">حدود ما يمكن الجزم به</h3><ul style="line-height:1.9">${caveats}</ul>`:''}<p>أرقام المباراة والأحداث أعلاه من Worker. لا يظهر هنا كمادة استدلال تكتيكي إلا نص تحليلي مستخرج من مصدر طابق تاريخ هذه المباراة؛ وجود الإحالة لا يعني أن المصدر يثبت كل استنتاج.</p></div>`;
 }
 export function renderTacticalArticle(input, {sourceLookup={status:'not_run',results:[]},tacticalAnalysis=null}={}) {
  const a=analyzeTacticalMatch(input); const m=a.match; const id=String(m.id ?? m.matchId ?? m.event_key ?? '');
