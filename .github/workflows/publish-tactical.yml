@@ -17,6 +17,22 @@ on:
         description: "كم مقال في الدورة (1–4)"
         required: false
         default: "1"
+      recheck:
+        description: "إعادة تحليل التقارير السريعة القديمة (شغّلو مرة وحدة)"
+        required: false
+        default: "no"
+        type: choice
+        options:
+          - "no"
+          - "yes"
+      fix_labels:
+        description: "تنظيف قسم أسرار التكتيك — تبديل الـlabels فقط بدون لمس نص المقالات"
+        required: false
+        default: "no"
+        type: choice
+        options:
+          - "no"
+          - "yes"
 
 permissions:
   contents: read
@@ -45,11 +61,13 @@ jobs:
         env:
           RUN_APPLY: ${{ github.event_name == 'schedule' || github.event.inputs.mode == 'apply' }}
         run: |
+          set -o pipefail
           if [ "$RUN_APPLY" = "true" ]; then
-            node scripts/korova-tactical-publish.mjs --apply
+            node scripts/korova-tactical-publish.mjs --apply | tee /tmp/tactical-out.txt
           else
-            node scripts/korova-tactical-publish.mjs --preview
+            node scripts/korova-tactical-publish.mjs --preview | tee /tmp/tactical-out.txt
           fi
+          { echo "## ⚽ التحليلات العادية (${RUN_APPLY})"; echo '```'; head -c 3000 /tmp/tactical-out.txt; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Upgrade pass — يعاون التحليلات العادية ويحط التصميم المطوَّر وينشر
         if: github.event_name == 'schedule' || github.event.inputs.mode == 'apply'
         env:
@@ -65,6 +83,13 @@ jobs:
           CLOUDFLARE_MODEL: ${{ vars.CLOUDFLARE_MODEL || secrets.CLOUDFLARE_MODEL }}
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           NVIDIA_API_URL: ${{ vars.NVIDIA_API_URL || secrets.NVIDIA_API_URL || vars.NVIDIA_BASE_URL || secrets.NVIDIA_BASE_URL }}
-          NVIDIA_MODEL: ${{ vars.NVIDIA_MODEL || secrets.NVIDIA_MODEL || vars.NVIDIA_AI_MODEL || secrets.NVIDIA_AI_MODEL }}
+          NVIDIA_MODEL: ${{ vars.NVIDIA_MODEL || secrets.NVIDIA_MODEL || secrets.NVIDIA_AI_MODEL || secrets.NVIDIA_AI_MODEL }}
           UPGRADE_LIMIT: ${{ vars.AUTO_UPGRADE_LIMIT || '5' }}
-        run: node korova-tactics-publish.mjs --upgrade-existing --limit "$UPGRADE_LIMIT"
+        run: |
+          set -o pipefail
+          if [ "${{ github.event.inputs.fix_labels }}" = "yes" ]; then
+            node korova-tactics-publish.mjs --fix-section-labels | tee /tmp/upgrade-out.txt
+          else
+            node korova-tactics-publish.mjs --upgrade-existing --limit "$UPGRADE_LIMIT" ${{ github.event.inputs.recheck == 'yes' && '--recheck' || '' }} | tee /tmp/upgrade-out.txt
+          fi
+          { echo "## 🆙 التصميم المطوَّر (upgrade pass)"; echo '```json'; head -c 3000 /tmp/upgrade-out.txt; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
