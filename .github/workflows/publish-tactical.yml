@@ -50,3 +50,21 @@ jobs:
           else
             node scripts/korova-tactical-publish.mjs --preview
           fi
+      - name: Upgrade pass — يعاون التحليلات العادية ويحط التصميم المطوَّر وينشر
+        if: github.event_name == 'schedule' || github.event.inputs.mode == 'apply'
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          BLOGGER_BLOG_ID: ${{ vars.BLOGGER_BLOG_ID || vars.NEWS_BLOG_ID }}
+          KOROVA_WORKER_URL: ${{ vars.KOROVA_WORKER_URL || vars.KOROVA_MATCH_WORKER }}
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          AI_PROVIDER: ${{ vars.AI_PROVIDER || 'cloudflare' }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_MODEL: ${{ vars.CLOUDFLARE_MODEL || secrets.CLOUDFLARE_MODEL }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          NVIDIA_API_URL: ${{ vars.NVIDIA_API_URL || secrets.NVIDIA_API_URL || vars.NVIDIA_BASE_URL || secrets.NVIDIA_BASE_URL }}
+          NVIDIA_MODEL: ${{ vars.NVIDIA_MODEL || secrets.NVIDIA_MODEL || vars.NVIDIA_AI_MODEL || secrets.NVIDIA_AI_MODEL }}
+          UPGRADE_LIMIT: ${{ vars.AUTO_UPGRADE_LIMIT || '5' }}
+        run: node korova-tactics-publish.mjs --upgrade-existing --limit "$UPGRADE_LIMIT"
