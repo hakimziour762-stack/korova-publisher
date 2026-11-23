@@ -16,12 +16,29 @@ function compact(value, depth = 0) {
 }
 
 function parseJsonOutput(text) {
-  const value = String(text ?? '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
-  const start = value.indexOf('{');
-  const end = value.lastIndexOf('}');
-  if (start < 0 || end <= start) throw Object.assign(new Error('Cloudflare Workers AI response did not contain a JSON object.'), { code: 'CLOUDFLARE_RESPONSE_NOT_JSON' });
-  try { return JSON.parse(value.slice(start, end + 1)); }
-  catch { throw Object.assign(new Error('Cloudflare Workers AI response JSON could not be parsed.'), { code: 'CLOUDFLARE_RESPONSE_NOT_JSON' }); }
+  const value = String(text ?? '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+  try { return JSON.parse(value); } catch {}
+  // Tolerate a short preamble/trailer without slicing across braces inside quoted text.
+  for (let start = 0; start < value.length; start++) {
+    if (value[start] !== '{') continue;
+    let depth = 0, inString = false, escaped = false;
+    for (let end = start; end < value.length; end++) {
+      const ch = value[end];
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (ch === '\\') escaped = true;
+        else if (ch === '"') inString = false;
+        continue;
+      }
+      if (ch === '"') inString = true;
+      else if (ch === '{') depth++;
+      else if (ch === '}' && --depth === 0) {
+        try { return JSON.parse(value.slice(start, end + 1)); } catch {}
+        break;
+      }
+    }
+  }
+  throw Object.assign(new Error('Cloudflare Workers AI did not return valid JSON; refusing to publish.'), { code: 'CLOUDFLARE_RESPONSE_NOT_JSON' });
 }
 
 function validateAnalysis(value, allowedUrls) {
@@ -78,7 +95,21 @@ export async function analyzeMatchWithCloudflare(match, sourceLookup = {}, { env
   const response = await fetchImpl(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${apiToken}` },
-    body: JSON.stringify({ messages: [{ role: 'system', content: system }, { role: 'user', content: JSON.stringify(input) }], temperature: 0.25, top_p: 0.85, max_tokens: 2600, stream: false }),
+    body: JSON.stringify({
+      messages: [{ role: 'system', content: system }, { role: 'user', content: JSON.stringify(input) }],
+      response_format: { type: 'json_schema', json_schema: {
+        type: 'object',
+        properties: {
+          thesis: { type: 'string' },
+          sections: { type: 'array', items: { type: 'object', properties: {
+            heading: { type: 'string' }, body: { type: 'string' }, source_urls: { type: 'array', items: { type: 'string' } },
+          }, required: ['heading', 'body', 'source_urls'], additionalProperties: false } },
+          limitations: { type: 'array', items: { type: 'string' } },
+        },
+        required: ['thesis', 'sections', 'limitations'], additionalProperties: false,
+      } },
+      temperature: 0.15, top_p: 0.85, max_tokens: 2600, stream: false,
+    }),
     signal: AbortSignal.timeout(60000),
   });
   const raw = await response.text();
