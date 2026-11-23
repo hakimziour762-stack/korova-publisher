@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "8810722784943033601": {
+          "at": "2026-11-23T13:43:50.078Z",
+          "status": "sent",
+          "messageId": 7761,
+          "postId": null
+        },
+        "8503234427133119462": {
+          "at": "2026-11-23T13:43:47.667Z",
+          "status": "sent",
+          "messageId": 7760,
+          "postId": null
+        },
         "2617850796404529371": {
           "at": "2026-11-23T03:41:05.233Z",
           "status": "sent",
@@ -1401,6 +1413,18 @@
     "facebook": {
       "initialized": true,
       "sent": {
+        "8810722784943033601": {
+          "at": "2026-11-23T13:44:09.295Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122142215397457191"
+        },
+        "8503234427133119462": {
+          "at": "2026-11-23T13:44:00.183Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122142215313457191"
+        },
         "2617850796404529371": {
           "at": "2026-11-23T03:41:18.234Z",
           "status": "sent",
@@ -3006,7 +3030,7 @@
         "home": "براجانتينو",
         "away": "فاسكو دي غاما",
         "status": "finished",
-        "score": "0 - 0",
+        "score": "1 - 0",
         "eventKeys": [
           "4efde6522f7b91b1d355",
           "54ac4806ac3dc9d0b782",
@@ -3022,7 +3046,7 @@
           "546dfb8ba60d824dc661",
           "c6e7954ae1270c78ff01",
           "6bc4892223044d9ce9f9",
-          "66e7ceb4ba5acf333fb8",
+          "3e7efa7c0c980593e0e8",
           "eaf5558a20b9323a641e",
           "945e204b28eff8848ef0"
         ],
@@ -3102,6 +3126,10 @@
           {
             "key": "finish:0 - 0",
             "text": "🏁 نهاية المباراة\n\nبراجانتينو — فاسكو دي غاما\n🏆 🇧🇷 الدوري البرازيلي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103718"
+          },
+          {
+            "key": "event:3e7efa7c0c980593e0e8",
+            "text": "🔁 تبديل\n\nبراجانتينو — فاسكو دي غاما\n🏆 🇧🇷 الدوري البرازيلي\n⏱️ 81'\n🔁 غابريل يدخل / راميريز يخرج\n🏳️ براجانتينو\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5103718"
           }
         ]
       },
@@ -5011,22 +5039,6 @@
           "62824e620638a398ea48"
         ],
         "pending": [
-          {
-            "key": "event:1fa58d42f6d50ffce811",
-            "text": "⚽ غوووووول!\n\nتوينتي — ويلم الثاني\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 53'\n👤 دفين هان\n🎯 تمريرة حاسمة: هيدي تر أفست\n🏳️ ويلم الثاني\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5781812"
-          },
-          {
-            "key": "event:e2ecd2cac1f243168265",
-            "text": "⚽ غوووووول!\n\nتوينتي — ويلم الثاني\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 59'\n👤 راميز زروكي\n🎯 تمريرة حاسمة: داودا فادمان\n🏳️ توينتي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5781812"
-          },
-          {
-            "key": "event:ca277bffa567bbca36a4",
-            "text": "⚽ غوووووول!\n\nتوينتي — ويلم الثاني\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 82'\n👤 ماركو بجاكا\n🎯 تمريرة حاسمة: كريستيان هلينسسون\n🏳️ توينتي\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5781812"
-          },
-          {
-            "key": "event:614e8fb491a10d249da0",
-            "text": "🟨 بطاقة صفراء\n\nتوينتي — ويلم الثاني\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 33'\n👤 ناثان تجو أ أون\n🏳️ ويلم الثاني\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5781812"
-          },
           {
             "key": "event:da697022dd35ec09f6f6",
             "text": "🟨 بطاقة صفراء\n\nتوينتي — ويلم الثاني\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 43'\n👤 ناثان تجو أ أون\n🏳️ ويلم الثاني\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5781812"
@@ -10068,24 +10080,7 @@
           "c1fccf20f145d6391250",
           "9ceb66a7dc99a2b81ea4"
         ],
-        "pending": [
-          {
-            "key": "event:b5f2ac1b2d95aaa2a166",
-            "text": "🔁 تبديل\n\nارزروم سبور — غوزتيبي\n🏆 🇹🇷 الدوري التركي\n⏱️ 83'\n🔁 إجي ييلديريم يدخل / ريشارد أكونور يخرج\n🏳️ غوزتيبي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5904811"
-          },
-          {
-            "key": "event:c1fccf20f145d6391250",
-            "text": "🔁 تبديل\n\nارزروم سبور — غوزتيبي\n🏆 🇹🇷 الدوري التركي\n⏱️ 83'\n🔁 جاندرسون يدخل / خوان يخرج\n🏳️ غوزتيبي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5904811"
-          },
-          {
-            "key": "event:9ceb66a7dc99a2b81ea4",
-            "text": "⛔ هدف ملغى بعد الفار\n\nارزروم سبور — غوزتيبي\n🏆 🇹🇷 الدوري التركي\n⏱️ 45+3''\n👤 نواه سونكو ساندبيرغ\n📌 ⛔ هدف ملغى بعد الفار\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5904811"
-          },
-          {
-            "key": "finish:0 - 1",
-            "text": "🏁 نهاية المباراة\n\nارزروم سبور — غوزتيبي\n🏆 🇹🇷 الدوري التركي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=5904811"
-          }
-        ]
+        "pending": []
       },
       "5952303": {
         "date": "2026-11-21",
@@ -11824,24 +11819,7 @@
           "3090744bef18e33ff854",
           "546652a56d4afd44b6ce"
         ],
-        "pending": [
-          {
-            "key": "event:bd2a827fd26fca19b223",
-            "text": "⚽ غوووووول!\n\nسانجوانينسي — اكاديميكا\n🏆 🇵🇹 كأس البرتغال\n⏱️ 16'\n👤 أندريه رامالهو\n🏳️ سانجوانينسي\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6506256"
-          },
-          {
-            "key": "event:3090744bef18e33ff854",
-            "text": "⚽🥅 غول من ضربة جزاء!\n\nسانجوانينسي — اكاديميكا\n🏆 🇵🇹 كأس البرتغال\n⏱️ 43'\n👤 لياندرو سيلفا\n🏳️ اكاديميكا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6506256"
-          },
-          {
-            "key": "event:546652a56d4afd44b6ce",
-            "text": "⚽ غوووووول!\n\nسانجوانينسي — اكاديميكا\n🏆 🇵🇹 كأس البرتغال\n⏱️ 48'\n👤 ريكاردو تايكسايرا\n🏳️ اكاديميكا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6506256"
-          },
-          {
-            "key": "finish:1 - 2",
-            "text": "🏁 نهاية المباراة\n\nسانجوانينسي — اكاديميكا\n🏆 🇵🇹 كأس البرتغال\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=6506256"
-          }
-        ]
+        "pending": []
       },
       "6506257": {
         "date": "2026-11-22",
@@ -12346,7 +12324,7 @@
       },
       "1000021289": {
         "date": "2026-11-23",
-        "home": "اس دوانيس",
+        "home": "نادي الجمارك (موريتانيا)",
         "away": "شباب بلوزداد",
         "status": "scheduled",
         "score": "0 - 0",
@@ -12367,7 +12345,7 @@
         "home": "ريفير بلات",
         "away": "لانوس",
         "status": "finished",
-        "score": "2 - 1",
+        "score": "3 - 1",
         "eventKeys": [
           "42510f3f1405cd998221",
           "a99c14836c99673288fb",
@@ -12383,7 +12361,7 @@
           "bf2aa9479f5c1514bb13",
           "e0110cbde26df5ed9ac1",
           "03053f0baeedd9fed56c",
-          "63c09a5426a507013eae",
+          "c751484d018e4e888733",
           "7ec0ca56ac589bbca8c2",
           "9f8aaffc7fb83cf3cfe5",
           "4b94c00c132bb6f68bf0"
@@ -13076,6 +13054,11 @@
       "at": "2026-11-03T17:19:35.780Z",
       "status": "sent",
       "postId": "122135619795457191"
+    },
+    "6050096": {
+      "at": "2026-11-23T13:44:34.073Z",
+      "status": "sent",
+      "postId": "122142216501457191"
     },
     "6054500": {
       "at": "2026-11-04T17:57:52.389Z",
