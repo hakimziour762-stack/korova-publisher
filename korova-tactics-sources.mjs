@@ -135,14 +135,14 @@ export function buildMatchQueries(match){
   return [...new Set(queries.map(q=>q.replace(/\s+/g,' ').trim()).filter(Boolean))];
 }
 function domainsForQuery(index){
-  if(index===0)return ['coachesvoice.com'];
-  if(index===1)return ['theguardian.com'];
+  if(index===0)return ['theguardian.com'];
+  if(index===1)return ['coachesvoice.com'];
   if(index===2)return ['theathletic.com','nytimes.com'];
   return SOURCES.filter(s=>!['Coaches’ Voice','The Guardian','The Athletic'].includes(s.name)&&['analysis','official','data','media'].includes(s.type)).flatMap(s=>s.hosts);
 }
 function sourcePriority(result){
-  if(result.publisher==='Coaches’ Voice')return 0;
-  if(result.publisher==='The Guardian'&&result.type==='analysis')return 1;
+  if(result.publisher==='The Guardian'&&result.type==='analysis')return 0;
+  if(result.publisher==='Coaches’ Voice')return 1;
   if(result.publisher==='The Athletic')return 2;
   if(result.type==='analysis')return 2;
   if(result.type==='official')return 3;
@@ -174,7 +174,7 @@ export async function findMatchSpecificSources(match,{apiKey=process.env.TAVILY_
   // Prefer full match-specific material from Coaches’ Voice, The Guardian, or
   // The Athletic. Keep all three in the source pool; Guardian reporting counts
   // as analysis only when its extracted text contains substantial tactical detail.
-  const preferredNames=['Coaches’ Voice','The Guardian','The Athletic'];
+  const preferredNames=['The Guardian','Coaches’ Voice','The Athletic'];
   for(let i=0;i<preferredNames.length;i++){
     attempted++;
     const onlyPreferred=name=>name===preferredNames[i];
@@ -182,7 +182,7 @@ export async function findMatchSpecificSources(match,{apiKey=process.env.TAVILY_
     catch{requestErrors++;}
   }
   const preferredUseful=results.some(r=>r.type==='analysis'&&r.contentAvailable&&preferredNames.includes(r.publisher));
-  let strategy='Coaches’ Voice / The Guardian / The Athletic';
+  let strategy='The Guardian / Coaches’ Voice / The Athletic';
   if(!preferredUseful){
     attempted++;
     strategy='مصادر بديلة موثوقة بعد عدم توفر نص تكتيكي كافٍ من Coaches’ Voice أو The Guardian أو The Athletic';

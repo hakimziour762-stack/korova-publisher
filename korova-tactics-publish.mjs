@@ -37,6 +37,43 @@ export async function publishTacticalMatch({matchId,env=process.env,fetchImpl=fe
  const outcome={ok:true,updated:!!existing,published:!existing,alreadyPublished:false,id:result.id,url:result.url,title:result.title||rendered.title,matchId:String(matchId),labels,provider:resultProvider,model:resultModel,matchSources:{status:sourceLookup.status,count:sourceLookup.results?.length||0,queries:sourceLookup.queries||0,errors:sourceLookup.errors||0,diagnostics:sourceLookup.diagnostics||null,strategy:sourceLookup.strategy||''}};
  if(summaryPath)await fs.writeFile(summaryPath,JSON.stringify(outcome,null,2));return outcome;
 }
+
+function dateInTimezone(date, timeZone='Africa/Lagos'){
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);
+ const value=Object.fromEntries(parts.filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
+ return `${value.year}-${value.month}-${value.day}`;
+}
+function shiftIsoDate(date,days){const d=new Date(`${date}T12:00:00Z`);d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10);}
+function isCompletedMatch(match){
+ const status=String(match?.status||'').toLowerCase(),text=`${match?.status_text||''} ${match?.status_ar||''}`.toLowerCase();
+ const complete=status==='finished'||/\bfull time\b|\bft\b|انتهت/.test(text);
+ const hasScore=[match?.home_score,match?.away_score].every(x=>x!==null&&x!==undefined&&String(x).trim()!==''&&Number.isFinite(Number(x)));
+ return complete&&hasScore&&String(match?.id??match?.event_key??'').trim()!=='';
+}
+export async function autoPublishFinishedMatches({env=process.env,fetchImpl=fetch,workerUrl,blogId,now=new Date(),limit=20,findSourcesImpl=findMatchSpecificSources,analyzeImpl}={}){
+ const worker=(workerUrl||env.KOROVA_WORKER_URL||'https://korovasa.hakimziour762.workers.dev').replace(/\/$/,'');
+ const today=dateInTimezone(now),dates=[shiftIsoDate(today,-1),today],byId=new Map();
+ for(const date of dates){
+  const response=await fetchImpl(`${worker}/?date=${encodeURIComponent(date)}`);
+  const payload=await jsonResponse(response,'MATCH_LIST_FETCH_FAILED');
+  if(!Array.isArray(payload.matches))throw fail('MATCH_LIST_INVALID',`Worker did not return a matches array for ${date}.`);
+  for(const match of payload.matches)if(isCompletedMatch(match)){const id=String(match.id??match.event_key);if(!byId.has(id))byId.set(id,{...match,id});}
+ }
+ const allMatches=[...byId.values()].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||String(a.time||'').localeCompare(String(b.time||''))||String(a.id).localeCompare(String(b.id)));
+ const bId=blogId||env.BLOGGER_BLOG_ID||DEFAULT_BLOG_ID,token=await getAccessToken(env,fetchImpl),posts=await listTacticalPosts(bId,token,fetchImpl);
+ const pending=allMatches.filter(match=>{const existing=postIdFromContent(posts,String(match.id));return !(existing&&/KOROVA_TACTICS_ENGINE:v1/.test(existing.content||''));});
+ const matches=pending.slice(0,Math.max(1,Number(limit)||20)),results=[];
+ for(const match of matches){
+  const id=String(match.id),existing=postIdFromContent(posts,id);
+  try{
+   const outcome=await publishTacticalMatch({matchId:id,env,fetchImpl,workerUrl:worker,blogId:bId,createIfMissing:true,updateExisting:true,findSourcesImpl,analyzeImpl});
+   results.push(outcome);
+   if(!existing)posts.push({id:outcome.id,url:outcome.url,content:`<!-- KOROVA_TACTICS_ENGINE:v1 --><!-- korova-match:${id} -->`});
+  }catch(error){results.push({ok:false,matchId:id,error:error.message,code:error.code||'ERROR'});}
+ }
+ return{ok:results.every(result=>result.ok!==false),dates,scanned:byId.size,eligible:allMatches.length,attempted:results.length,skipped:allMatches.length-pending.length,backlog:Math.max(0,pending.length-matches.length),results};
+}
+
 export async function upgradeExistingTacticalPosts({env=process.env,fetchImpl=fetch,workerUrl,blogId,limit=10,findSourcesImpl=findMatchSpecificSources,analyzeImpl}={}){const bId=blogId||env.BLOGGER_BLOG_ID||DEFAULT_BLOG_ID;const token=await getAccessToken(env,fetchImpl);const posts=await listTacticalPosts(bId,token,fetchImpl);const todo=[];for(const p of posts){const c=String(p.content||'');if(/KOROVA_TACTICS_ENGINE:v1/.test(c))continue;const m=c.match(/(?:korova-match:|KOROVA_TACTICS_MATCH_ID:)([A-Za-z0-9_-]+)/);if(m&&!todo.includes(m[1]))todo.push(m[1]);}const results=[];for(const id of todo.slice(0,Math.max(1,limit))){try{results.push(await publishTacticalMatch({matchId:id,env,fetchImpl,workerUrl,blogId:bId,createIfMissing:false,updateExisting:true,findSourcesImpl,analyzeImpl}));}catch(error){results.push({ok:false,matchId:id,error:error.message,code:error.code||'ERROR'});}}return{ok:results.every(x=>x.ok),scanned:posts.length,eligible:todo.length,attempted:results.length,results};}
 function arg(name){const i=process.argv.indexOf(name);return i>=0?process.argv[i+1]:undefined;}
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){const run=process.argv.includes('--upgrade-existing')?upgradeExistingTacticalPosts({limit:Number(arg('--limit')||10)}):publishTacticalMatch({matchId:arg('--match-id'),updateExisting:process.argv.includes('--no-update')?false:true,createIfMissing:!process.argv.includes('--update-only')});run.then(r=>{console.log(JSON.stringify(r,null,2));if(r.ok===false)process.exitCode=1;}).catch(e=>{console.error(`KOROVA TACTICS FAILED [${e.code||'ERROR'}]: ${e.message}`);process.exitCode=1;});}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){const run=process.argv.includes('--auto-finished')?autoPublishFinishedMatches({limit:Number(arg('--limit')||20)}):process.argv.includes('--upgrade-existing')?upgradeExistingTacticalPosts({limit:Number(arg('--limit')||10)}):publishTacticalMatch({matchId:arg('--match-id'),updateExisting:process.argv.includes('--no-update')?false:true,createIfMissing:!process.argv.includes('--update-only')});run.then(r=>{console.log(JSON.stringify(r,null,2));if(r.ok===false)process.exitCode=1;}).catch(e=>{console.error(`KOROVA TACTICS FAILED [${e.code||'ERROR'}]: ${e.message}`);process.exitCode=1;});}
