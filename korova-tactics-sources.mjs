@@ -65,7 +65,8 @@ const ALIASES = new Map([
   ['أياكس',['Ajax']],['بنفيكا',['Benfica']],['بورتو',['Porto']],['سبورتينغ لشبونة',['Sporting CP','Sporting Lisbon']],['غلطة سراي',['Galatasaray']],['فنربخشة',['Fenerbahce','Fenerbahçe']],
   ['الجزائر',['Algeria','Algeria national team','Fennecs']],['تونس',['Tunisia','Carthage Eagles']],['المغرب',['Morocco']],['مصر',['Egypt']],['فرنسا',['France']],['إنجلترا',['England']],['إسبانيا',['Spain']],['ألمانيا',['Germany']],['إيطاليا',['Italy']],['البرتغال',['Portugal']],['هولندا',['Netherlands','Holland']],['البرازيل',['Brazil']],['الأرجنتين',['Argentina']],['السنغال',['Senegal']],['نيجيريا',['Nigeria']],['الكاميرون',['Cameroon']],['ساحل العاج',['Ivory Coast','Cote dIvoire','Côte dIvoire']],['غانا',['Ghana']],['مالي',['Mali']],['بوركينا فاسو',['Burkina Faso']],['جنوب إفريقيا',['South Africa']],['السعودية',['Saudi Arabia']],['قطر',['Qatar']],
   ['بلجيكا',['Belgium']],['صربيا',['Serbia']],['اليونان',['Greece']],['النيجر',['Niger']],['كرواتيا',['Croatia']],['النمسا',['Austria']],['سويسرا',['Switzerland']],['تركيا',['Turkey','Türkiye']],['أوكرانيا',['Ukraine']],['بولندا',['Poland']],['السويد',['Sweden']],['النرويج',['Norway']],['الدنمارك',['Denmark']],['فنلندا',['Finland']],['اسكتلندا',['Scotland']],['ويلز',['Wales']],['أيرلندا',['Ireland','Republic of Ireland']],['أيرلندا الشمالية',['Northern Ireland']],['روسيا',['Russia']],['التشيك',['Czech Republic','Czechia']],['رومانيا',['Romania']],['المجر',['Hungary']],['بلغاريا',['Bulgaria']],['سلوفينيا',['Slovenia']],['سلوفاكيا',['Slovakia']],['جورجيا',['Georgia']],['أرمينيا',['Armenia']],['أذربيجان',['Azerbaijan']],['آيسلندا',['Iceland']],['لوكسمبورغ',['Luxembourg']],['إسرائيل',['Israel']],['أستراليا',['Australia']],['اليابان',['Japan']],['كوريا الجنوبية',['South Korea']],['المكسيك',['Mexico']],['الولايات المتحدة',['United States','USA','USMNT']],['كندا',['Canada']],['كوستاريكا',['Costa Rica']],['بنما',['Panama']],['الإكوادور',['Ecuador']],['تشيلي',['Chile']],['الأوروغواي',['Uruguay']],['كولومبيا',['Colombia']],['بيرو',['Peru']],
-  ['ماميلودي سونداونس إف سي',['Mamelodi Sundowns','Sundowns']],['ماميلودي سونداونس',['Mamelodi Sundowns','Sundowns']],['أورلاندو بايرتس',['Orlando Pirates']],['كايزر تشيفز',['Kaizer Chiefs']],['الهلال السوداني',['Al Hilal Omdurman','Al Hilal Sudan']],['المريخ',['Al Merrikh']],['بيترو أتلتيكو',['Petro Atletico','Petro de Luanda']],['وفاق سطيف',['ES Setif','Entente Setif']],['أولمبياكوس',['Olympiacos','Olympiakos']],['باناثينايكوس',['Panathinaikos']],['باوك',['PAOK']],['ريد ستار',['Red Star Belgrade','Crvena Zvezda']],['بارتيزان',['Partizan Belgrade','Partizan']],['بشكتاش',['Besiktas']],['كلوب بروج',['Club Brugge','Brugge']],['أندرلخت',['Anderlecht']],['أيندهوفن',['PSV','PSV Eindhoven']],['فينورد',['Feyenoord']],['ألكمار',['AZ Alkmaar','AZ']],['سيلتيك',['Celtic']],['رينجرز',['Rangers']],['ريد بول سالزبورغ',['RB Salzburg','Salzburg']],['يونغ بويز',['Young Boys']],['بازل',['FC Basel','Basel']],['فاسكو دي غاما',['Vasco da Gama','Vasco']],['شابيكوينسي',['Chapecoense']],['فلامنغو',['Flamengo']],['بالميراس',['Palmeiras']],['سانتوس',['Santos']],['ساو باولو',['Sao Paulo']],['بوكا جونيورز',['Boca Juniors','Boca']],['ريفر بليت',['River Plate','River']]
+  ['ماميلودي سونداونس إف سي',['Mamelodi Sundowns','Sundowns']],['ماميلودي سونداونس',['Mamelodi Sundowns','Sundowns']],['أورلاندو بايرتس',['Orlando Pirates']],['كايزر تشيفز',['Kaizer Chiefs']],['الهلال السوداني',['Al Hilal Omdurman','Al Hilal Sudan']],['المريخ',['Al Merrikh']],['بيترو أتلتيكو',['Petro Atletico','Petro de Luanda']],['وفاق سطيف',['ES Setif','Entente Setif']],['أولمبياكوس',['Olympiacos','Olympiakos']],['باناثينايكوس',['Panathinaikos']],['باوك',['PAOK']],['ريد ستار',['Red Star Belgrade','Crvena Zvezda']],['بارتيزان',['Partizan Belgrade','Partizan']],['بشكتاش',['Besiktas']],['كلوب بروج',['Club Brugge','Brugge']],['أندرلخت',['Anderlecht']],['أيندهوفن',['PSV','PSV Eindhoven']],['فينورد',['Feyenoord']],['ألكمار',['AZ Alkmaar','AZ']],['سيلتيك',['Celtic']],['رينجرز',['Rangers']],['ريد بول سالزبورغ',['RB Salzburg','Salzburg']],['يونغ بويز',['Young Boys']],['بازل',['FC Basel','Basel']],['فاسكو دي غاما',['Vasco da Gama','Vasco']],['شابيكوينسي',['Chapecoense']],['فلامنغو',['Flamengo']],['بالميراس',['Palmeiras']],['سانتوس',['Santos']],['ساو باولو',['Sao Paulo']],['بوكا جونيورز',['Boca Juniors','Boca']],['ريفر بليت',['River Plate','River']],
+  ['هال سيتي',['Hull City','Hull']],['فنار باغجه',['Fenerbahce','Fenerbahçe']],['ليستر سيتي',['Leicester City','Leicester']],['ساوثهامبتون',['Southampton']],['واتفورد',['Watford']],['نوريتش سيتي',['Norwich City','Norwich']],['ميدلزبره',['Middlesbrough']],['وست بروميتش ألبيون',['West Bromwich Albion','West Brom']],['شيفيلد يونايتد',['Sheffield United']],['شيفيلد وينزداي',['Sheffield Wednesday']],['بلاكبيرن روفرز',['Blackburn Rovers','Blackburn']],['سوانزي سيتي',['Swansea City','Swansea']],['كارديف سيتي',['Cardiff City','Cardiff']],['ديربي كاونتي',['Derby County','Derby']],['بريستون نورث إند',['Preston North End','Preston']],['كوينز بارك رينجرز',['Queens Park Rangers','QPR']],['ميلوول',['Millwall']],['هدرسفيلد تاون',['Huddersfield Town','Huddersfield']],['لوتون تاون',['Luton Town','Luton']],['ستوك سيتي',['Stoke City','Stoke']],['بلاكبول',['Blackpool']],['تشارلتون أثلتيك',['Charlton Athletic','Charlton']],['إكزتر سيتي',['Exeter City','Exeter']],['أكسفورد يونايتد',['Oxford United']],['بريستول سيتي',['Bristol City']],['وست هام',['West Ham','West Ham United']],['توتنهام',['Tottenham','Spurs']],['أولمبيك ليون',['Olympique Lyon','Lyon']],['أولمبيك مرسيليا',['Olympique Marseille','Marseille']],['الجيش الملكي المغربي',['AS FAR','FAR Rabat']],['نيوكاسل',['Newcastle United','Newcastle']]
 ]);
 const clean = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 function domainInfo(raw) {
@@ -86,6 +87,10 @@ function aliasesFor(match,side) {
   // (e.g. Man Utd) still match the full club name used in a report.
   const normalized=new Set(candidates.map(clean));
   for(const [local,variants] of ALIASES){if(normalized.has(clean(local))||variants.some(v=>normalized.has(clean(v))))candidates.push(local,...variants);}
+  // Head-word expansion: headlines often use the distinctive part only
+  // ("Bayern ease past Atlético"), so add the longest non-generic word of each alias.
+  const stop=new Set(['united','city','club','athletic','county','hotspur','wanderers','rovers','town','afc','national','team','real','olympique','borussia','inter','dynamo','sporting','state','calcio','football','soccer','madrid','manchester','يونايتد','سيتي','روفرز','هوتسبير','تاون','أثلتيك','كلوب','نادي','مدريد','مانشستر']);
+  for(const v of [...candidates]){const words=clean(v).split(' ').filter(w=>w.length>=5&&!stop.has(w));words.sort((a,b)=>b.length-a.length);if(words.length)candidates.push(words[0]);}
   return [...new Set(candidates.map(clean).filter(Boolean))];
 }
 function mentions(text,aliases){
@@ -113,117 +118,3 @@ function resultType(source,item,title,url,full){
     // A Guardian page is normally press coverage. Promote only a substantial,
     // match-specific report with multiple tactical signals in extracted text.
     const text=clean(full);
-    const signals=[/press|pressing|pressure|pressed/.test(text),/formation|shape|back five|five man defence|five man defense/.test(text),/defen[cs]|backtracking|covering defender|centre back|center back/.test(text),/midfield|channel|space|wide|width|build up|transition|counter attack/.test(text),/tactic|tactical|overload|marking|line of/.test(text)];
-    if(full.length>=800&&signals.filter(Boolean).length>=2)return 'analysis';
-    return 'media';
-  }
-  if(source.name!=='The Athletic')return source.type;
-  if(/box score|statistics|statistical|stats|scoreboard/.test(t))return 'data';
-  if(/live blog|live updates|discussion|minute by minute/.test(t))return 'media';
-  if(/tactic|tactical|analysis|breakdown|how |why |coach|formation/.test(t)||full.length>=1200)return 'analysis';
-  return 'media';
-}
-function plainText(value){return String(value??'').replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&').replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/\s+/g,' ').trim();}
-function escSnippet(value){return plainText(value).slice(0,700);}
-async function request(query,{apiKey,fetchImpl,domains}){
-  const headers={'Content-Type':'application/json',Accept:'application/json'};
-  if(apiKey)headers.Authorization=`Bearer ${apiKey}`;
-  const payload={query,search_depth:'basic',topic:'general',max_results:20,include_answer:false,include_raw_content:true};
-  if(domains?.length)payload.include_domains=domains;
-  const res=await fetchImpl('https://api.tavily.com/search',{method:'POST',headers,body:JSON.stringify(payload),signal:AbortSignal.timeout(15000)});
-  if(!res.ok)throw new Error(`Tavily Search HTTP ${res.status}`);
-  const data=await res.json();return Array.isArray(data?.results)?data.results:[];
-}
-export function buildMatchQueries(match){
-  const home=String(match?.home??'').trim(),away=String(match?.away??'').trim();
-  const league=String(match?.league_name??match?.league??'').replace(/[^\p{L}\p{N}\s-]/gu,' ').trim();
-  const date=String(match?.date??'').slice(0,10);
-  const score=match?.home_score!=null&&match?.away_score!=null?`${match.home_score}-${match.away_score}`:'';
-  const red=Array.isArray(match?.cards)&&match.cards.some(c=>/red|حمر|ريد\s*كارد/i.test(String(c?.card??c?.type??'')));
-  const eventHint=red?'بطاقة حمراء طرد':'تقرير المباراة';
-  const raw=[home,away,league,date,score,eventHint].filter(Boolean).join(' ');
-  const hEn=aliasesFor(match,'home').find(x=>/[a-z]/i.test(x))||'',aEn=aliasesFor(match,'away').find(x=>/[a-z]/i.test(x))||'';
-  const english=[hEn,aEn,league,date,score].filter(Boolean).join(' ');
-  const matchTerms=english||raw;
-  const queries=[
-    `${matchTerms} ${date} ${score} Coaches Voice tactical analysis`,
-    `${matchTerms} ${date} ${score} Guardian match report tactical analysis`,
-    `${matchTerms} ${date} ${score} The Athletic tactical analysis match breakdown`,
-    `${matchTerms} ${date} ${score} open tactical analysis match report`
-  ];
-  if(red)queries[0]=`${queries[0]} بطاقة حمراء طرد`;
-  return [...new Set(queries.map(q=>q.replace(/\s+/g,' ').trim()).filter(Boolean))];
-}
-function domainsForQuery(index){
-  if(index===0)return ['theguardian.com'];
-  if(index===1)return ['coachesvoice.com'];
-  if(index===2)return ['theathletic.com','nytimes.com'];
-  return SOURCES.filter(s=>!['Coaches’ Voice','The Guardian','The Athletic'].includes(s.name)&&['analysis','official','data','media'].includes(s.type)).flatMap(s=>s.hosts);
-}
-function sourcePriority(result){
-  if(result.publisher==='The Guardian'&&result.type==='analysis')return 0;
-  if(result.publisher==='Coaches’ Voice')return 1;
-  if(result.publisher==='The Athletic')return 2;
-  if(result.type==='analysis')return 2;
-  if(result.type==='official')return 3;
-  if(result.type==='data')return 4;
-  return 5;
-}
-function collectResults(items,match,diagnostics,seen,allowedPublisher=null){
-  const homeAliases=aliasesFor(match,'home'),awayAliases=aliasesFor(match,'away'),results=[];
-  const scoreTokens=match?.home_score!=null&&match?.away_score!=null?[clean(`${match.home_score}-${match.away_score}`),clean(`${match.away_score}-${match.home_score}`)]:[];
-  for(const item of items){
-    diagnostics.returned++;
-    const info=domainInfo(item.url);if(!info||(allowedPublisher&&!allowedPublisher(info.source.name)))continue;diagnostics.trusted++;
-    const title=escSnippet(item.title),description=escSnippet(item.description||item.content||'');
-    const extracted=plainText(item.raw_content||'');
-    const body=extracted||description;
-    const identityText=`${title} ${item.url||''}`;
-    const identityClean=clean(identityText);
-    const homeHit=mentions(identityText,homeAliases),awayHit=mentions(identityText,awayAliases);
-    if(!homeHit&&!awayHit)continue;
-    const basis=exactMatchBasis(item,match,title);
-    if(homeHit&&awayHit){
-      if(!basis)continue;
-      diagnostics.teamsMatched++;diagnostics.matchMatched++;
-    }else{
-      // One team only: accept only with the fixture date inside headline/URL AND the
-      // exact scoreline — together they pin the fixture without needing both names.
-      if(basis!=='date')continue;
-      if(!scoreTokens.some(s=>s&&identityClean.includes(s)))continue;
-      diagnostics.teamsMatched++;diagnostics.matchMatched++;
-    }
-    const url=String(item.url||''),canonical=canonicalUrl(url);if(!/^https:\/\//i.test(url)||seen.has(canonical))continue;seen.add(canonical);
-    results.push({title:title||info.source.name,url,publisher:info.source.name,domain:info.host,type:resultType(info.source,item,title,url,extracted),date:escSnippet(item.published_date||item.page_age||item.age||''),snippet:description,body:body.slice(0,7000),contentAvailable:extracted.length>=800,matchBasis:basis,provider:'Tavily Search'});
-  }
-  return results;
-}
-export async function findMatchSpecificSources(match,{apiKey=process.env.TAVILY_API_KEY,fetchImpl=fetch,maxResults=5}={}){
-  if(!match||typeof match!=='object')return {status:'invalid_match',provider:'Tavily Search',results:[]};
-  if(!apiKey)return {status:'missing_key',provider:'Tavily Search',results:[]};
-  const queries=buildMatchQueries(match);if(!queries.length)return {status:'no_query',provider:'Tavily Search',results:[]};
-  const seen=new Set(),results=[];let requestErrors=0,attempted=0;
-  const diagnostics={returned:0,trusted:0,teamsMatched:0,matchMatched:0};
-  // Prefer full match-specific material from Coaches’ Voice, The Guardian, or
-  // The Athletic. Keep all three in the source pool; Guardian reporting counts
-  // as analysis only when its extracted text contains substantial tactical detail.
-  const preferredNames=['The Guardian','Coaches’ Voice','The Athletic'];
-  for(let i=0;i<preferredNames.length;i++){
-    attempted++;
-    const onlyPreferred=name=>name===preferredNames[i];
-    try{results.push(...collectResults(await request(queries[i],{apiKey,fetchImpl,domains:domainsForQuery(i)}),match,diagnostics,seen,onlyPreferred));}
-    catch{requestErrors++;}
-  }
-  const preferredUseful=results.some(r=>r.type==='analysis'&&r.contentAvailable&&preferredNames.includes(r.publisher));
-  let strategy='The Guardian / Coaches’ Voice / The Athletic';
-  if(!preferredUseful){
-    attempted++;
-    strategy='مصادر بديلة موثوقة بعد عدم توفر نص تكتيكي كافٍ من Coaches’ Voice أو The Guardian أو The Athletic';
-    try{results.push(...collectResults(await request(queries[3],{apiKey,fetchImpl,domains:domainsForQuery(3)}),match,diagnostics,seen));}
-    catch{requestErrors++;}
-  }
-  results.sort((a,b)=>sourcePriority(a)-sourcePriority(b)||a.publisher.localeCompare(b.publisher));
-  const status=results.length?'ok':requestErrors===attempted?'search_failed':'no_match_sources';
-  return {status,provider:'Tavily Search',queries:attempted,results:results.slice(0,Math.max(1,Math.min(10,maxResults))),errors:requestErrors,diagnostics,strategy,preferredMaterialAvailable:preferredUseful};
-}
-export { SOURCES as TRUSTED_MATCH_SOURCES, domainInfo };
