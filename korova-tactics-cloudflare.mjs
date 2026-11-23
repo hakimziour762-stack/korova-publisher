@@ -44,11 +44,11 @@ function parseJsonOutput(text) {
 function validateAnalysis(value, allowedUrls) {
   const sections = Array.isArray(value?.sections) ? value.sections : [];
   if (sections.length < 3) throw Object.assign(new Error('Cloudflare analysis needs at least three substantive sections.'), { code: 'CLOUDFLARE_ANALYSIS_INCOMPLETE' });
-  const normalized = sections.slice(0, 7).map(section => {
+  const normalized = sections.slice(0, 7).map((section, index) => {
     const heading = clean(section?.heading).slice(0, 120);
     const body = clean(section?.body).slice(0, 3600);
     const source_urls = Array.isArray(section?.source_urls) ? [...new Set(section.source_urls.map(clean).filter(url => allowedUrls.has(url)))] : [];
-    if (!heading || body.length < 80) throw Object.assign(new Error('Cloudflare returned an incomplete tactical section.'), { code: 'CLOUDFLARE_ANALYSIS_INCOMPLETE' });
+    if (!heading || body.length < 80) throw Object.assign(new Error(`Cloudflare section ${index + 1} is incomplete (heading=${Boolean(heading)}, bodyChars=${body.length}; minimum 80).`), { code: 'CLOUDFLARE_ANALYSIS_INCOMPLETE' });
     return { heading, body, source_urls };
   });
   const limitations = Array.isArray(value?.limitations) ? value.limitations.map(clean).filter(Boolean).slice(0, 6).map(s => s.slice(0, 700)) : [];
@@ -92,55 +92,70 @@ export async function analyzeMatchWithCloudflare(match, sourceLookup = {}, { env
     'لا تختلق إحصاءً أو واقعة أو اقتباساً. لا تعتبر المقتطف أو البيانات الوصفية قراءة للنص الكامل. إذا لم تتوفر مادة تكتيكية كافية، صرّح بذلك واجعل الاستنتاج محدوداً.',
     'لا تخلط بين الارتباط والسببية، خصوصاً عند الطرد والنتيجة والتبديلات.',
   ].join('\n');
-  const response = await fetchImpl(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${apiToken}` },
-    body: JSON.stringify({
-      messages: [{ role: 'system', content: system }, { role: 'user', content: JSON.stringify(input) }],
-      response_format: { type: 'json_schema', json_schema: {
-        type: 'object',
-        properties: {
-          thesis: { type: 'string' },
-          sections: { type: 'array', items: { type: 'object', properties: {
-            heading: { type: 'string' }, body: { type: 'string' }, source_urls: { type: 'array', items: { type: 'string' } },
-          }, required: ['heading', 'body', 'source_urls'], additionalProperties: false } },
-          limitations: { type: 'array', items: { type: 'string' } },
-        },
-        required: ['thesis', 'sections', 'limitations'], additionalProperties: false,
-      } },
-      temperature: 0.15, top_p: 0.85, max_tokens: 2600, stream: false,
-    }),
-    signal: AbortSignal.timeout(60000),
-  });
-  const raw = await response.text();
-  let data = {};
-  try { data = JSON.parse(raw || '{}'); } catch {}
-  if (!response.ok || data.success === false) {
-    const providerError = Array.isArray(data.errors) ? data.errors.map(item => item.message || item.code).filter(Boolean).join('; ') : '';
-    const message = clean(providerError || data?.error?.message || data?.error || raw || 'request failed').replace(/\s+/g, ' ').slice(0, 220);
-    throw Object.assign(new Error(`Cloudflare Workers AI HTTP ${response.status}: ${message}`), { code: 'CLOUDFLARE_AI_HTTP_ERROR' });
+  const responseFormat = { type: 'json_schema', json_schema: {
+    type: 'object',
+    properties: {
+      thesis: { type: 'string' },
+      sections: { type: 'array', minItems: 3, items: { type: 'object', properties: {
+        heading: { type: 'string', minLength: 2 }, body: { type: 'string', minLength: 120 }, source_urls: { type: 'array', items: { type: 'string' } },
+      }, required: ['heading', 'body', 'source_urls'], additionalProperties: false } },
+      limitations: { type: 'array', items: { type: 'string' } },
+    },
+    required: ['thesis', 'sections', 'limitations'], additionalProperties: false,
+  } };
+  const messages = [{ role: 'system', content: [
+    system,
+    'شرط جودة إلزامي: أخرج 3 أقسام على الأقل، ولكل قسم متن من جملتين كاملتين على الأقل (120 حرفاً أو أكثر). لا تترك أي heading أو body فارغاً.',
+  ].join('\n') }, { role: 'user', content: JSON.stringify(input) }];
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const response = await fetchImpl(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${apiToken}` },
+      body: JSON.stringify({ messages, response_format: responseFormat, temperature: 0.1, top_p: 0.85, max_tokens: 3600, stream: false }),
+      signal: AbortSignal.timeout(60000),
+    });
+    const raw = await response.text();
+    let data = {};
+    try { data = JSON.parse(raw || '{}'); } catch {}
+    if (!response.ok || data.success === false) {
+      const providerError = Array.isArray(data.errors) ? data.errors.map(item => item.message || item.code).filter(Boolean).join('; ') : '';
+      const message = clean(providerError || data?.error?.message || data?.error || raw || 'request failed').replace(/\s+/g, ' ').slice(0, 220);
+      throw Object.assign(new Error(`Cloudflare Workers AI HTTP ${response.status}: ${message}`), { code: 'CLOUDFLARE_AI_HTTP_ERROR' });
+    }
+    const result = data?.result;
+    const candidate = result?.response ?? data?.response ?? result;
+    try {
+      let decoded;
+      if (typeof candidate === 'string') {
+        if (!candidate.trim()) throw Object.assign(new Error('Cloudflare Workers AI returned an empty analysis.'), { code: 'CLOUDFLARE_RESPONSE_EMPTY' });
+        decoded = parseJsonOutput(candidate);
+      } else if (candidate && typeof candidate === 'object' && !Array.isArray(candidate)) {
+        decoded = candidate;
+      } else {
+        const choiceContent = data?.choices?.[0]?.message?.content;
+        if (typeof choiceContent === 'string' && choiceContent.trim()) decoded = parseJsonOutput(choiceContent);
+        else throw Object.assign(new Error('Cloudflare Workers AI returned no analysis payload (neither JSON object nor text).'), { code: 'CLOUDFLARE_RESPONSE_EMPTY' });
+      }
+      const analysis = validateAnalysis(decoded, allowedUrls);
+      const extractedTacticalUrls = new Set(sources.filter(source => source.type === 'analysis' && source.access.startsWith('نص مستخرج')).map(source => source.url));
+      const citedUrls = new Set(analysis.sections.flatMap(section => section.source_urls));
+      if (extractedTacticalUrls.size && ![...extractedTacticalUrls].some(sourceUrl => citedUrls.has(sourceUrl))) {
+        throw Object.assign(new Error('The model did not cite any extracted tactical-analysis source; refusing to publish a generic rewrite.'), { code: 'CLOUDFLARE_SOURCE_NOT_USED' });
+      }
+      return analysis;
+    } catch (error) {
+      const retryable = new Set(['CLOUDFLARE_ANALYSIS_INCOMPLETE', 'CLOUDFLARE_SOURCE_NOT_USED', 'CLOUDFLARE_RESPONSE_NOT_JSON', 'CLOUDFLARE_RESPONSE_EMPTY']);
+      if (attempt === 0 && retryable.has(error.code)) {
+        const previous = typeof candidate === 'string' ? candidate : JSON.stringify(candidate ?? {});
+        messages.push({ role: 'assistant', content: previous.slice(0, 12000) });
+        messages.push({ role: 'user', content: `أعد كتابة التحليل كاملاً وفق مخطط JSON. سبب الرفض: ${error.message}. أخرج 3 أقسام على الأقل، متن كل قسم جملتان واضحتان و120 حرفاً على الأقل، وأدرج إحالة حرفية لمصدر التحليل المتخصص المستخرج إن كان ضمن المدخلات. لا تختصر ولا تترك حقلاً فارغاً.` });
+        continue;
+      }
+      throw error;
+    }
   }
-  // JSON Mode may return a native JSON object in result/response, while ordinary text mode returns a string.
-  const result = data?.result;
-  const candidate = result?.response ?? data?.response ?? result;
-  let decoded;
-  if (typeof candidate === 'string') {
-    if (!candidate.trim()) throw Object.assign(new Error('Cloudflare Workers AI returned an empty analysis.'), { code: 'CLOUDFLARE_RESPONSE_EMPTY' });
-    decoded = parseJsonOutput(candidate);
-  } else if (candidate && typeof candidate === 'object' && !Array.isArray(candidate)) {
-    decoded = candidate;
-  } else {
-    const choiceContent = data?.choices?.[0]?.message?.content;
-    if (typeof choiceContent === 'string' && choiceContent.trim()) decoded = parseJsonOutput(choiceContent);
-    else throw Object.assign(new Error('Cloudflare Workers AI returned no analysis payload (neither JSON object nor text).'), { code: 'CLOUDFLARE_RESPONSE_EMPTY' });
-  }
-  const analysis = validateAnalysis(decoded, allowedUrls);
-  const extractedTacticalUrls = new Set(sources.filter(source => source.type === 'analysis' && source.access.startsWith('نص مستخرج')).map(source => source.url));
-  const citedUrls = new Set(analysis.sections.flatMap(section => section.source_urls));
-  if (extractedTacticalUrls.size && ![...extractedTacticalUrls].some(sourceUrl => citedUrls.has(sourceUrl))) {
-    throw Object.assign(new Error('The model did not cite any extracted tactical-analysis source; refusing to publish a generic rewrite.'), { code: 'CLOUDFLARE_SOURCE_NOT_USED' });
-  }
-  return analysis;
+  throw Object.assign(new Error('Cloudflare Workers AI did not produce a valid complete analysis after one retry.'), { code: 'CLOUDFLARE_ANALYSIS_INCOMPLETE' });
 }
 
 export { accountEndpoint, validateAnalysis, DEFAULT_MODEL };
