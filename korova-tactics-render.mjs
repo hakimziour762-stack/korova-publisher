@@ -79,14 +79,16 @@ function referenceBlock(){
  return `<details style="margin:24px 0;background:#0b1722;border:1px solid #233242;border-radius:10px;padding:12px;color:#cbd5e1"><summary style="cursor:pointer;color:#38bdf8;font-weight:700">مراجع منهجية للتعلّم والمقارنة — ليست مصادر أرقام هذه المباراة</summary><p style="line-height:1.8">لم تُنسب لهذه الجهات أرقام مباشرة أو قراءة منشورة عن هذه المواجهة. تُستخدم كمراجع عامة لمفاهيم التدريب والتحليل فقط؛ بيانات المباراة هنا من المصدر المسجل أدناه.</p><ul>${refs.map(([n,u])=>`<li><a href="${u}" rel="nofollow noopener" style="color:#fbbf24">${e(n)}</a></li>`).join('')}</ul></details>`;
 }
 
+function normalizeRestDefence(text){return String(text??'').replace(/الدفاع المرتد/gi,'التمركز الدفاعي أثناء الاستحواذ (Rest Defence)').replace(/\brest[\s-]*defen[cs]e\b/gi,'التمركز الدفاعي أثناء الاستحواذ (Rest Defence)');}
+
 function renderNvidiaAnalysis(analysis, sourceLookup={}) {
  const allowed=new Map((Array.isArray(sourceLookup.results)?sourceLookup.results:[]).filter(r=>r.type==='analysis'&&r.contentAvailable).map(r=>[String(r.url||''),r]));
- const thesis=String(analysis?.thesis||'').trim();
+ const thesis=normalizeRestDefence(analysis?.thesis||'').trim();
  const sections=Array.isArray(analysis?.sections)?analysis.sections:[];
  if(!thesis||sections.length<3)return '';
  const cards=sections.map(section=>{
   const heading=String(section.heading||'').trim();
-  const body=String(section.body||'').trim();
+  const body=normalizeRestDefence(section.body||'').trim();
   const paragraphs=body.split(/\n{1,2}/).map(x=>x.trim()).filter(Boolean).map(x=>p(e(x))).join('');
   const citations=[...new Set((section.source_urls||[]).map(String))].filter(url=>allowed.has(url)).map(url=>{
    const source=allowed.get(url);
@@ -96,6 +98,27 @@ function renderNvidiaAnalysis(analysis, sourceLookup={}) {
  }).join('');
  const caveats=(analysis.limitations||[]).map(x=>`<li>${e(x)}</li>`).join('');
  return `<div class="ktn-tactical-body" style="margin-top:20px"><h3 style="color:#e7aa20">قراءة تكتيكية مستندة إلى المادة المتاحة</h3>${p(e(thesis))}${cards}${caveats?`<h3 style="color:#e7aa20">حدود ما يمكن الجزم به</h3><ul style="line-height:1.9">${caveats}</ul>`:''}<p>أرقام المباراة والأحداث أعلاه من Worker. لا يظهر هنا كمادة استدلال تكتيكي إلا نص تحليلي مستخرج من مصدر طابق تاريخ هذه المباراة؛ وجود الإحالة لا يعني أن المصدر يثبت كل استنتاج.</p></div>`;
+}
+function editorialScores(sourceLookup={}, tacticalAnalysis=null, tacticalHtml=''){
+ const results=Array.isArray(sourceLookup.results)?sourceLookup.results:[];
+ const exact=results.filter(r=>['date','publication-date'].includes(r.matchBasis));
+ const full=results.filter(r=>r.type==='analysis'&&r.contentAvailable===true&&['date','publication-date'].includes(r.matchBasis));
+ const publishers=new Set(exact.map(r=>r.publisher).filter(Boolean));
+ const sourceScore=Math.min(10,6+(exact.length?1:0)+(full.length?2:0)+(publishers.size>=2?1:0));
+ const citedSections=(tacticalAnalysis?.sections||[]).filter(section=>(section.source_urls||[]).some(url=>full.some(source=>source.url===url))).length;
+ let depthScore=2;
+ if(full.length)depthScore=tacticalHtml&&citedSections>=1?6:4;
+ if(tacticalHtml&&citedSections>=2)depthScore=7;
+ return {sourceScore,depthScore,hasFullTacticalSource:full.length>0};
+}
+function editorialScoreBlock(scores){
+ return `<div style="background:#111c29;border:1px solid #263647;border-radius:10px;padding:14px;margin:16px 0"><h3 style="color:#38bdf8;margin:0 0 10px">📊 تقييم المقال: التوثيق منفصل عن العمق</h3><p style="margin:6px 0"><b>توثيق المصادر ومطابقة المباراة: ${scores.sourceScore}/10</b></p><p style="margin:6px 0"><b>العمق التكتيكي المدعوم بالأدلة: ${scores.depthScore}/10</b></p><small style="display:block;color:#94a3b8;line-height:1.8">درجة التوثيق تقيس وضوح المصدر وتطابقه مع المباراة، ولا تعني تدقيقاً مستقلاً لكل رقم. درجة العمق ترتفع فقط عند توفر نص تحليلي كامل وإحالات مستخدمة؛ ولا تُمنح درجات العمق العالي من الإحصاءات وحدها.</small></div>`;
+}
+function renderQuickReport(a, goalsList, hasUncitedFullText=false){
+ const formations=`التشكيلان المنشوران للبداية: ${e(a.formation.h||'غير متاح')} ل${e(a.home)} و${e(a.formation.a||'غير متاح')} ل${e(a.away)}؛ وهما لا يثبتان شكل الفريقين طوال اللقاء.`;
+ const stats=[a.phases.home,a.phases.away].map(x=>`<li>${e(x.reading)}</li>`).join('');
+ const events=a.context.lines.map(x=>`<li>${e(x)}</li>`).join('');
+ return `<div class="ktn-match-report" style="margin-top:20px"><h3 style="color:#e7aa20">تقرير سريع: أرقام وأحداث المباراة</h3><p style="line-height:2">${hasUncitedFullText?'لم تُستخدم إحالة موثقة إلى النص التحليلي الكامل في صياغة هذا التشغيل؛ لذلك لا نقدمه كتحليل تكتيكي.':'لم يتوفر في هذا التشغيل نص تحليلي كامل مطابق للمباراة؛ لذلك هذا تقرير إحصائي لا تحليل تكتيكي.'} لا نستنتج منه شكل الضغط أو استغلال المساحات أو نية المدرب.</p><p style="line-height:2"><b>${e(a.home)} ${e(String(a.match.home_score??'—'))} - ${e(String(a.match.away_score??'—'))} ${e(a.away)}</b>. تسلسل الأهداف المسجل: ${goalsList}</p><p style="line-height:2">${formations}</p><h4 style="color:#e7aa20">مؤشرات المباراة كما وردت في البيانات</h4><ul style="line-height:1.9">${stats}</ul><h4 style="color:#e7aa20">السياق الزمني للأحداث</h4><ul style="line-height:1.9">${events}</ul><p style="line-height:1.9">الأرقام تصف ما سُجل، لكنها وحدها لا تفسر لماذا حدث التفوق أو كيف صُنعت الفرص. يلزم نص تحليل كامل أو مشاهدة لقطات/بيانات مكانية قبل نشر استنتاج تكتيكي.</p></div>`;
 }
 export function renderTacticalArticle(input, {sourceLookup={status:'not_run',results:[]},tacticalAnalysis=null}={}) {
  const a=analyzeTacticalMatch(input); const m=a.match; const id=String(m.id ?? m.matchId ?? m.event_key ?? '');
@@ -107,10 +130,14 @@ export function renderTacticalArticle(input, {sourceLookup={status:'not_run',res
  const coachLines=a.coaching.map(x=>card(e(x))).join('');
  const contextLines=a.context.lines.map(x=>card(e(x))).join('');
  const matchSources=matchSourceBlock(sourceLookup,a.context,m);
- const tacticalBody=tacticalAnalysis?renderNvidiaAnalysis(tacticalAnalysis,sourceLookup):`<div class="ktn-tactical-body" style="margin-top:20px">${h3('1. ♟️ مواجهة الرسمين: أين يبدأ الاختبار؟')}${p(e(a.formation.body))}${h3('2. 🔄 البناء والضغط والكتل والوصول')}${phaseLines}${p('لا تتوفر بيانات تتبع أو خريطة ضغط؛ لذلك لا نصف ضغطاً عالياً أو كتلة متوسطة كحقيقة مؤكدة. تُستخدم المؤشرات المسجلة لتحديد أسئلة الفيديو: أين استقبل حامل الكرة؟ وهل تقدم الفريق بالتمرير أم بالكرات المباشرة؟')}${h3('3. 🎯 أثر الأدوار الفردية داخل الخطة')}${roleLines}${h3('4. ⚙️ قرارات المدربين والتغييرات أثناء المباراة')}${coachLines}${h3('5. ⏱️ لحظات التحول وما تقوله الأرقام')}${p(`النتيجة: ${e(score)}. تسلسل الأهداف المسجل: ${goalsList}. ${matchFlowReading(a)} ${a.phases.home.xg!=null&&a.phases.away.xg!=null?`قيمة الأهداف المتوقعة المسجلة: ${e(fmt(a.phases.home.xg))} مقابل ${e(fmt(a.phases.away.xg))}. xG يصف جودة الفرص وفق مزود البيانات، ولا يساوي عدد الأهداف ولا يشرح وحده كيف صنعت الفرص.`:'لا تتوفر قيم xG للطرفين في البيانات المستلمة، لذلك لا نقدّم مقارنة لها.'}`)}${h3('6. 🧭 خلاصة القراءة وحدودها')}${p(`الرسم المسجل ${e(a.formation.h||'غير المتاح')} مقابل ${e(a.formation.a||'غير المتاح')} يحدد نقطة البداية فقط. أقوى استنتاج يمكن دعمه هنا: ${e(a.phases.home.reading)} أما تحديد مسارات الضغط، مواقع الاستلام، أو سبب تفوق لاعب بعينه فيتطلب مراجعة لقطات المباراة وبيانات تمركز غير متاحة في هذه الاستجابة.`)}<p>المصدر: أرقام هذه المواجهة فقط.</p></div>`;
- const body=`<div style="background:#09121d;color:#e2e8f0;padding:18px;border-radius:12px" dir="rtl">${scoreSvg(a)}<div style="background:#111c29;border:1px solid #263647;border-radius:12px;padding:16px;margin:18px 0"><b>${e(a.home)}</b> <span dir="ltr" style="direction:ltr;unicode-bidi:isolate;display:inline-block">${e(score)}</span> <b>${e(a.away)}</b><br><small>${e(m.league_name ?? m.league ?? '')} · ${e(m.date ?? '')} · ${e(m.venue ?? m.stadium ?? '')}</small><p>مصدر الأرقام: <b>Worker الموقع</b></p>${statGrid(m)}</div><h3 style="color:#e7aa20">📋 التشكيل والتمركز الأساسي لكلا الفريقين</h3><div>${pitchSvg(m)}</div><p style="font-size:12px;color:#94a3b8">ملاحظة: اللوحة تمثيل تقريبي للتشكيل الأساسي المنشور، ولا تدّعي امتلاك إحداثيات تمركز فعلية.</p><div style="background:#111c29;border:1px solid #263647;border-radius:12px;padding:14px;margin:18px 0"><h3 style="color:#e7aa20;margin:0 0 10px">📍 ظروف المباراة وسياقها الخاص</h3>${contextLines}</div>${matchSources}${tacticalBody}${referenceBlock()}<div style="border-top:1px solid #233242;padding-top:14px;margin-top:24px;color:#94a3b8;font-size:13px">✍️ حرره: <b>فريق التحليل التكتيكي</b> — موقع كوروفا سبور</div></div>`;
- const title=`${a.home} ${score} ${a.away} | قراءة تكتيكية للمباراة`;
- const content=`<!-- KOROVA_TACTICS_ENGINE:v1 --><!-- korova-match:${e(id)} --><!-- KOROVA_TACTICS_MATCH_ID:${e(id)};STATS_SOURCE:Worker%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9 --><div class="ktn-news ktn-tactical-article" dir="rtl">${body}</div>`;
- return {id,title,content,labels:['تحليل-تكتيكي'],description:`قراءة تكتيكية لمواجهة ${a.home} و${a.away}، مبنية على بيانات المباراة المتاحة مع توضيح حدود الاستنتاج.`,analysis:a};
+ const candidateTactical=tacticalAnalysis?renderNvidiaAnalysis(tacticalAnalysis,sourceLookup):'';
+ const scores=editorialScores(sourceLookup,tacticalAnalysis,candidateTactical);
+ const isTactical=Boolean(scores.hasFullTacticalSource&&candidateTactical&&scores.depthScore>=6);
+ const tacticalBody=isTactical?candidateTactical:renderQuickReport(a,goalsList,scores.hasFullTacticalSource);
+ const scoredBody=`${editorialScoreBlock(scores)}${tacticalBody}`;
+ const body=`<div style="background:#09121d;color:#e2e8f0;padding:18px;border-radius:12px" dir="rtl">${scoreSvg(a)}<div style="background:#111c29;border:1px solid #263647;border-radius:12px;padding:16px;margin:18px 0"><b>${e(a.home)}</b> <span dir="ltr" style="direction:ltr;unicode-bidi:isolate;display:inline-block">${e(score)}</span> <b>${e(a.away)}</b><br><small>${e(m.league_name ?? m.league ?? '')} · ${e(m.date ?? '')} · ${e(m.venue ?? m.stadium ?? '')}</small><p>مصدر الأرقام: <b>Worker الموقع</b></p>${statGrid(m)}</div><h3 style="color:#e7aa20">📋 التشكيل والتمركز الأساسي لكلا الفريقين</h3><div>${pitchSvg(m)}</div><p style="font-size:12px;color:#94a3b8">ملاحظة: اللوحة تمثيل تقريبي للتشكيل الأساسي المنشور، ولا تدّعي امتلاك إحداثيات تمركز فعلية.</p><div style="background:#111c29;border:1px solid #263647;border-radius:12px;padding:14px;margin:18px 0"><h3 style="color:#e7aa20;margin:0 0 10px">📍 ظروف المباراة وسياقها الخاص</h3>${contextLines}</div>${matchSources}${scoredBody}${referenceBlock()}<div style="border-top:1px solid #233242;padding-top:14px;margin-top:24px;color:#94a3b8;font-size:13px">✍️ حرره: <b>فريق التحليل التكتيكي</b> — موقع كوروفا سبور</div></div>`;
+ const title=isTactical?`${a.home} ${score} ${a.away} | قراءة تكتيكية للمباراة`:`${a.home} ${score} ${a.away} | تقرير سريع للمباراة`;
+ const content=`<!-- KOROVA_TACTICS_ENGINE:v1 --><!-- korova-match:${e(id)} --><!-- KOROVA_TACTICS_MATCH_ID:${e(id)};STATS_SOURCE:Worker%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9 --><div class="ktn-news ${isTactical?'ktn-tactical-article':'ktn-match-report'}" dir="rtl">${body}</div>`;
+ return {id,title,content,labels:[isTactical?'تحليل-تكتيكي':'تقرير-مباراة'],description:isTactical?`قراءة تكتيكية لمواجهة ${a.home} و${a.away}، مستندة إلى نص تحليلي مطابق مع بيان حدود الأدلة.`:`تقرير سريع لمواجهة ${a.home} و${a.away} مبني على بيانات Worker؛ لا يتوفر نص تحليلي كامل في هذا التشغيل.`,articleType:isTactical?'tactical':'quick-report',scores,analysis:a};
 }
 export { pitchSvg, scoreSvg, statGrid };
