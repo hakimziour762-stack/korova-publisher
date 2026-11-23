@@ -5,15 +5,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import {
-  CONTENT_TYPES, AUTOMATED_TYPE_IDS, DAILY_TYPE_IDS, CURATED_TOPICS, TACTICAL_COMPETITIONS, postTypeIds,
-  parseRss, selectNewsCandidate, classifyTransferReport, articleText, articleImages, officialSource, buildTypeArticle,
-  contentKeys, tacticalUsage, tacticalArchiveTopics, discoverTacticalEntries, runSevenTypes, validateGroundedText, listAllBloggerPosts,
+  CONTENT_TYPES, AUTOMATED_TYPE_IDS, DAILY_TYPE_IDS, CURATED_TOPICS, postTypeIds,
+  parseRss, selectNewsCandidate, classifyTransferReport, articleText, buildTypeArticle,
+  contentKeys, runSevenTypes, validateGroundedText, listAllBloggerPosts,
 } from './seven-types.mjs';
 
 const NOW = new Date('2026-11-02T12:00:00Z');
 const keyHash = value => createHash('sha256').update(String(value)).digest('hex').slice(0, 20);
 const sourceText = 'كرة القدم لعبة جماعية تتطلب تنظيمًا واضحًا وقراءة هادئة للمساحات والتحركات والقرارات المتصلة بين اللاعبين في مختلف أطوار اللعب مع شرح مستفيض للسياق والوقائع والتفاصيل الفنية. '.repeat(30);
-const articleHtmlFor = url => `<meta property="og:image" content="https://images.official.test/${keyHash(url)}.jpg"><article><h1>Official archive source</h1><p>${sourceText}</p><p>${sourceText}</p></article>`;
 function aiText() {
   return `## مدخل واضح
 ينطلق هذا التحليل من الوقائع المتاحة ويعيد ترتيبها بأسلوب مستقل يشرح الفكرة للقارئ دون إضافة واقعة أو رقم خارج المادة المصدرية، مع التركيز على المعنى العملي بدل السرد العام.
@@ -25,7 +24,7 @@ function aiText() {
 يبقى الهدف أن يخرج القارئ بفهم عملي واضح ولغة بسيطة ومصادر ظاهرة، من دون مبالغة أو أحكام نهائية أو حشو لمجرد زيادة طول المقال.`;
 }
 function officialFetcher(calls) {
-  return async url => { calls?.push(String(url)); return articleHtmlFor(url); };
+  return async url => { calls?.push(String(url)); return `<article><p>${sourceText}</p><p>${sourceText}</p></article>`; };
 }
 function archiveFetcher() {
   const trainingArticle = 'https://www.fifatrainingcentre.com/en/game/game-analysis/new-pressing-principles.php';
@@ -46,7 +45,7 @@ function archiveFetcher() {
     if (pages.has(value)) return pages.get(value);
     if (value.startsWith('https://www.cafonline.com/umbraco/api/Article/News')) return JSON.stringify({ items: [{ title: 'Madjer backs Portugal to defend their beach soccer title', description: 'A beach soccer preview', date: '2020-01-02T00:00:00Z', url: '/news/madjer-backs-portugal-beach-soccer-title/' }, { title: 'Algeria historic champions recall their title', description: 'A retrospective on Algerian football history', date: '2020-01-01T00:00:00Z', url: '/caf-africa-cup-of-nations/news/algeria-historic-champions-recall/' }], totalPagesCount: 1 });
     if (/fifatrainingcentre\.com\/en\/(?:game|practice|resources)\/.+\.php$/.test(value) && !value.includes('new-pressing-principles')) return '';
-    if (/^(?:https:\/\/inside\.fifa\.com|https:\/\/www\.cafonline\.com|https:\/\/www\.fifatrainingcentre\.com)\//.test(value)) return articleHtmlFor(value);
+    if (/^(?:https:\/\/inside\.fifa\.com|https:\/\/www\.cafonline\.com|https:\/\/www\.fifatrainingcentre\.com)\//.test(value)) return `<article><h1>Official archive source</h1><p>${sourceText}</p><p>${sourceText}</p></article>`;
     throw new Error(`Unexpected test URL: ${value}`);
   };
 }
@@ -55,20 +54,18 @@ function builtArticle(typeId = 'tactical_secrets') {
   return { typeId, key: `${typeId}:fixture`, label: labels[typeId], title: 'عنوان اختبار أصلي', description: 'وصف تحليلي صالح للاختبار.', topic: 'اختبار', text: aiText(), words: 220, status: typeId === 'transfer_analysis' ? 'تقرير إعلامي' : '', sources: [{ title: 'مصدر', url: 'https://example.test/source' }], html: '<article class="kbf">محتوى اختباري</article>' };
 }
 
-test('all seven types are explicit and their runtime does not depend on legacy History', async () => {
+test('all seven types are explicit, and six builders no longer depend on legacy History', async () => {
   assert.equal(CONTENT_TYPES.length, 7);
   assert.deepEqual(CONTENT_TYPES.map(x => x.number), [1, 2, 3, 4, 5, 6, 7]);
   assert.deepEqual(AUTOMATED_TYPE_IDS, ['tactical_secrets', 'historical_comparisons', 'transfer_analysis', 'unforgettable_stories', 'algerian_memory', 'future_talents']);
   assert.equal(DAILY_TYPE_IDS.length, 7);
-  assert.equal(CONTENT_TYPES.find(x => x.id === 'numbers_tell').owner, 'seven-types');
+  assert.equal(CONTENT_TYPES.find(x => x.id === 'numbers_tell').owner, 'beyond-football-auto');
   assert.equal(CONTENT_TYPES.find(x => x.id === 'algerian_memory').owner, 'seven-types');
-  assert.deepEqual(postTypeIds({ labels: ['قصص كروية غريبة'] }), []);
-  assert.deepEqual(postTypeIds({ labels: ['شبيبة القبائل'] }), []);
-  assert.deepEqual(postTypeIds({ labels: ['قصص لا تُنسى'] }), ['unforgettable_stories']);
-  assert.deepEqual(postTypeIds({ labels: ['ما وراء كرة القدم'] }), []);
-  assert.deepEqual(postTypeIds({ labels: ['الأرقام تحكي'] }), ['numbers_tell']);
+  assert.deepEqual(postTypeIds({ labels: ['قصص كروية غريبة'] }), ['unforgettable_stories']);
+  assert.deepEqual(postTypeIds({ labels: ['شبيبة القبائل'] }), ['algerian_memory']);
+  assert.deepEqual(postTypeIds({ labels: ['ما وراء كرة القدم'] }), ['numbers_tell']);
   const source = await fs.readFile(new URL('./seven-types.mjs', import.meta.url), 'utf8');
-  assert.doesNotMatch(source, /wikipedia\.org|history-articles\.mjs|history-daily\.mjs|HISTORY_AI_|HISTORY_BLOG_ID|KH_NEWS_BLOG_ID/i);
+  assert.doesNotMatch(source, /wikipedia\.org|history-articles\.mjs|history-daily\.mjs/i);
 });
 
 test('official tactical sources build a concise complete article without an 800-word floor', async () => {
@@ -78,10 +75,7 @@ test('official tactical sources build a concise complete article without an 800-
   assert.match(article.title, /الضغط العالي/);
   assert.ok(article.words > 100 && article.words < 400);
   assert.equal(article.sources.length, 2);
-  assert.equal(article.images.length, 2);
-  assert.match(article.html, /kbf-gallery/);
-  assert.ok(article.sources.every(source => /fifatrainingcentre\.com/.test(source.url)));
-  assert.ok(calls.some(url => /fifa-world-cup-2026/.test(url)));
+  assert.ok(calls.every(url => /fifatrainingcentre\.com/.test(url)));
   assert.ok(article.sources.every(source => source.role.includes('رسمي')));
   assert.match(article.html, /تاريخ المراجعة/);
   assert.match(article.html, /family=Cairo:wght@400;500;600;700;800/);
@@ -94,9 +88,6 @@ test('historical comparison uses two official FIFA sources', async () => {
   const article = await buildTypeArticle('historical_comparisons', { fetchText: officialFetcher(calls), generateText: async () => aiText() });
   assert.equal(article.label, 'المقارنات التاريخية');
   assert.equal(article.sources.length, 2);
-  assert.equal(article.images.length, 2);
-  assert.match(article.html, /kbf-compare/);
-  assert.equal((article.html.match(/<figure>/g) || []).length, 2);
   assert.match(article.title, /زيدان وإنييستا/);
   assert.ok(calls.every(url => /inside\.fifa\.com/.test(url)));
 });
@@ -107,8 +98,6 @@ test('unforgettable stories and Algerian memory use their own official sources',
     const article = await buildTypeArticle(typeId, { fetchText: officialFetcher(calls), generateText: async () => aiText() });
     assert.equal(article.label, label);
     assert.equal(article.sources.length, 2);
-    assert.equal(article.images.length, 2);
-    assert.match(article.html, /kbf-gallery/);
     assert.ok(calls.every(url => url.includes(host)));
     assert.equal(article.typeId, typeId);
   }
@@ -129,12 +118,13 @@ test('all four curated series continue into unique official-archive materials af
 });
 
 test('archive candidate pools are not truncated at eight, fourteen or one hundred twenty', async () => {
+  const articleHtml = `<article><p>${sourceText}</p><p>${sourceText}</p></article>`;
   const fetchForUrls = urls => async value => {
     const url = String(value);
     if (url === 'https://inside.fifa.com/sitemaps/sitemapindex') return '<sitemapindex><sitemap><loc>https://inside.fifa.com/sitemaps/articles/0</loc></sitemap></sitemapindex>';
     if (url === 'https://inside.fifa.com/sitemaps/articles/0') return `<urlset>${urls.map(item => `<url><loc>${item}</loc></url>`).join('')}</urlset>`;
     if (url.startsWith('https://www.cafonline.com/umbraco/api/')) return JSON.stringify({ items: [], totalPagesCount: 1 });
-    return articleHtmlFor(url);
+    return articleHtml;
   };
   const stories = Array.from({ length: 121 }, (_, index) => `https://inside.fifa.com/tournaments/mens/worldcup/qatar2022/news/classic-story-${index + 1}`);
   const storyUsed = new Set(CURATED_TOPICS.unforgettable_stories.map(topic => `unforgettable_stories:${topic.id}`));
@@ -160,7 +150,7 @@ test('CAF archive follows pages beyond forty when a valid Algerian source is the
       const page = Number(url.searchParams.get('pageNumber')); requested.push(page);
       return JSON.stringify({ items: page === 41 ? [{ title: 'Algeria historic champions recall their title', description: 'Algerian football history', date: '2020-01-01T00:00:00Z', url: '/caf-africa-cup-of-nations/news/algeria-historic-champions-recall/' }] : [], totalPagesCount: 41 });
     }
-    return articleHtmlFor(url.href);
+    return `<article><p>${sourceText}</p><p>${sourceText}</p></article>`;
   }, generateText: async () => 'TITLE: ذاكرة جزائرية من صفحة بعيدة في الأرشيف\n' + aiText() }, new Set(CURATED_TOPICS.algerian_memory.map(topic => `algerian_memory:${topic.id}`)), new Set());
   assert.match(article.sources[0].url, /algeria-historic-champions-recall/);
   assert.ok(requested.includes(41));
@@ -177,20 +167,10 @@ test('fresh news parsing and candidate selection enforce type and age', () => {
   assert.equal(selectNewsCandidate(entries, 'future_talents', NOW, used), null);
 });
 
-test('article text and image extraction keep factual content and remove noise and logos', () => {
+test('article text keeps factual paragraphs and removes script and subscription noise', () => {
   const text = articleText('<article><script>bad()</script><p>This is a sufficiently long factual paragraph about a football player and his reported move.</p><p>Subscribe now to our newsletter</p></article>');
   assert.match(text, /reported move/);
   assert.doesNotMatch(text, /bad\(\)|Subscribe/i);
-  const images = articleImages('<meta property="og:image" content="/media/photo.jpg?width=1200"><article><img src="/media/photo.jpg?width=300" alt="Historic final photograph"><img src="/media/photo.variant64x64.jpg" alt="Small author thumbnail"><img src="/media/logo.svg" alt="Logo"></article>', 'https://inside.fifa.com/news/example');
-  assert.equal(images.length, 1);
-  assert.equal(images[0].url, 'https://inside.fifa.com/media/photo.jpg?width=1200');
-  assert.equal(images[0].alt, 'Historic final photograph');
-  const matchCenter = articleText(`<main><h1>Uruguay v Brazil</h1><div>Formation used</div><div>${'Possession passes shots and transitions '.repeat(30)}</div></main>`);
-  assert.ok(matchCenter.split(/\s+/).filter(Boolean).length >= 120);
-  assert.match(matchCenter, /Formation used/);
-  const cleanTraining = articleText('<article><p>Training Centre Community Area Profile Email address and other account form noise that must not reach the writer.</p><p>Spain&rsquo;s official tactical analysis explains compact defending and patient possession with enough factual detail for the article.</p></article>');
-  assert.match(cleanTraining, /Spain’s official tactical analysis/);
-  assert.doesNotMatch(cleanTraining, /Community Area/);
 });
 
 test('future talents produces an Arabic title from a fresh grounded report', async () => {
@@ -236,14 +216,6 @@ test('number and copied-phrase guards remain active after removing the length fl
   assert.equal(validateGroundedText(aiText() + '\n' + copied, sourceText).ok, false);
 });
 
-test('ungrounded stadiums, cities and clubs are rejected while sourced names remain allowed', () => {
-  const badVenue = validateGroundedText(aiText() + '\nانتقل الفريق إلى ملعب أولد ترافورد الجديد في هذه الرواية.', sourceText);
-  assert.equal(badVenue.ok, false);
-  assert.match(badVenue.reason, /أسماء خارج المصدر/);
-  assert.equal(validateGroundedText(aiText() + '\nذكر التقرير ملعب أولد ترافورد بوصفه مكان المباراة.', sourceText + ' Old Trafford').ok, true);
-  assert.equal(validateGroundedText(aiText() + '\nتحدث الكاتب عن قطبي غلاسكو دون دليل.', sourceText).ok, false);
-});
-
 test('Blogger memory follows every page instead of forgetting posts after two pages', async () => {
   const calls = [];
   const pages = new Map([
@@ -268,51 +240,12 @@ test('a requested live type publishes one article with explicit label and confir
 });
 
 test('auto mode publishes one article for every one of the seven types', async () => {
-  const bloggerCalls = [], numbersCalls = [];
-  const result = await runSevenTypes({ publish: true, now: NOW, posts: [], buildArticleImpl: async typeId => builtArticle(typeId), runNumbersImpl: async () => { numbersCalls.push('run'); return { reason: 'published', published: 1, title: 'مقال الأرقام', url: 'https://blog.test/numbers', seoDescription: 'وصف' }; }, blogger: { publish: async article => { bloggerCalls.push(article.typeId); return { id: article.typeId, url: `https://blog.test/${article.typeId}`, title: article.title }; } } });
+  const bloggerCalls = [], beyondCalls = [];
+  const result = await runSevenTypes({ publish: true, now: NOW, posts: [], buildArticleImpl: async typeId => builtArticle(typeId), runBeyondImpl: async () => { beyondCalls.push('run'); return { reason: 'published', published: 1, title: 'مقال الأرقام', url: 'https://blog.test/numbers', seoDescription: 'وصف' }; }, blogger: { publish: async article => { bloggerCalls.push(article.typeId); return { id: article.typeId, url: `https://blog.test/${article.typeId}`, title: article.title }; } } });
   assert.equal(result.published, 7);
   assert.equal(bloggerCalls.length, 6);
-  assert.equal(numbersCalls.length, 1);
+  assert.equal(beyondCalls.length, 1);
   assert.equal(new Set(result.results.filter(x => x.reason === 'published').map(x => x.typeId)).size, 7);
-});
-
-test('History posts neither cover a Seven type nor reserve its titles', async () => {
-  let foreignTitleCount = -1;
-  const historyPost = { title: 'عنوان اختبار أصلي', published: NOW.toISOString(), labels: ['شبيبة القبائل'], content: '<!-- KOROVA_HISTORY_V2 -->' };
-  const result = await runSevenTypes({
-    publish: true, now: NOW, posts: [historyPost], typeId: 'algerian_memory',
-    buildArticleImpl: async (typeId, options, keys, titles) => { foreignTitleCount = titles.size; return builtArticle(typeId); },
-    blogger: { publish: async article => ({ id: 'independent-seven', url: 'https://blog.test/independent-seven', title: article.title }) },
-  });
-  assert.equal(result.published, 1);
-  assert.equal(result.results[0].reason, 'published');
-  assert.equal(foreignTitleCount, 0);
-});
-
-test('an external Beyond post does not cover or stop the internal numbers type', async () => {
-  let calls = 0;
-  const external = { title: 'منشور خارجي', published: NOW.toISOString(), labels: ['ما وراء كرة القدم'], content: '<!-- KOROVA_BEYOND_MATCH_ID:123456; -->' };
-  const result = await runSevenTypes({
-    publish: true, now: NOW, posts: [external], typeId: 'numbers_tell', blogger: {},
-    runNumbersImpl: async () => { calls++; return { reason: 'no_eligible_match', published: 0 }; },
-  });
-  assert.equal(calls, 1);
-  assert.equal(result.results[0].reason, 'no_eligible_match');
-});
-
-test('the numbers runtime is shipped inside the Seven service with local imports only', async () => {
-  const local = await import('./seven-types-numbers-auto.mjs');
-  assert.equal(typeof local.runBeyondFootballAuto, 'function');
-  for (const file of ['seven-types-numbers-auto.mjs', 'seven-types-numbers-render.mjs', 'seven-types-numbers-publish.mjs', 'seven-types-numbers-guard.mjs']) {
-    const source = await fs.readFile(new URL('./' + file, import.meta.url), 'utf8');
-    for (const match of source.matchAll(/from\s+['"]([^'"]+)['"]/g)) {
-      if (!match[1].startsWith('node:')) assert.match(match[1], /^\.\/seven-types-numbers-/);
-    }
-  }
-  const publisher = await fs.readFile(new URL('./seven-types-numbers-publish.mjs', import.meta.url), 'utf8');
-  assert.doesNotMatch(publisher, /HISTORY_|KH_NEWS|BEYOND_FOOTBALL_BLOG_ID|env\.BLOG_ID/);
-  assert.match(publisher, /SERIES_LABEL = 'الأرقام تحكي'/);
-  assert.match(publisher, /KOROVA_CONTENT_TYPE:numbers_tell;KOROVA_CONTENT_KEY:numbers_tell:/);
 });
 
 test('daily coverage is per type: a covered type stops, the others may continue', async () => {
@@ -323,7 +256,7 @@ test('daily coverage is per type: a covered type stops, the others may continue'
   assert.equal(coveredOnly.results[0].reason, 'already_covered');
   assert.equal(builds, 0);
   assert.ok(contentKeys(posts).has('tactical_secrets:fixture'));
-  const rest = await runSevenTypes({ publish: true, now: NOW, posts, buildArticleImpl: async typeId => { builds++; return builtArticle(typeId); }, runNumbersImpl: async () => ({ reason: 'published', published: 1, title: 'أرقام', url: 'https://blog.test/numbers' }), blogger: { publish: async article => ({ id: article.typeId, url: `https://blog.test/${article.typeId}`, title: article.title }) } });
+  const rest = await runSevenTypes({ publish: true, now: NOW, posts, buildArticleImpl: async typeId => { builds++; return builtArticle(typeId); }, runBeyondImpl: async () => ({ reason: 'published', published: 1, title: 'أرقام', url: 'https://blog.test/numbers' }), blogger: { publish: async article => ({ id: article.typeId, url: `https://blog.test/${article.typeId}`, title: article.title }) } });
   assert.equal(rest.published, 6);
   assert.equal(rest.results[0].reason, 'already_covered');
 });
@@ -352,148 +285,4 @@ test('preview works without OAuth and writes no Blogger post', async () => {
   assert.equal(result.results[0].reason, 'preview');
   assert.equal(result.results[0].typeId, 'future_talents');
   assert.match(written, /class="kbf"/);
-});
-
-test('tactical registry covers every requested competition and useful reserves', () => {
-  const required = ['world-cup', 'euro', 'copa-america', 'afcon', 'ucl', 'premier-league', 'la-liga', 'serie-a', 'bundesliga', 'ligue-1', 'uel', 'nations-league', 'saudi-pro-league'];
-  for (const id of required) assert.ok(TACTICAL_COMPETITIONS[id], id);
-  for (const id of ['uecl', 'caf-champions-league', 'chan', 'libertadores', 'club-world-cup']) assert.ok(TACTICAL_COMPETITIONS[id], id);
-  assert.ok(TACTICAL_COMPETITIONS['world-cup'].priority + TACTICAL_COMPETITIONS['world-cup'].currentBonus > TACTICAL_COMPETITIONS.ucl.priority);
-  assert.ok(TACTICAL_COMPETITIONS.ucl.priority > TACTICAL_COMPETITIONS['premier-league'].priority);
-  assert.ok(TACTICAL_COMPETITIONS['premier-league'].priority > TACTICAL_COMPETITIONS.uel.priority);
-  assert.ok(TACTICAL_COMPETITIONS.uel.priority > TACTICAL_COMPETITIONS['saudi-pro-league'].priority);
-  for (const id of ['premier-league', 'la-liga', 'serie-a', 'bundesliga', 'ligue-1']) assert.equal(TACTICAL_COMPETITIONS[id].priority, 115);
-});
-
-test('competition priority comes first, then big matches and big teams inside it', () => {
-  const entries = [
-    { url: 'https://www.fifatrainingcentre.com/en/fifa-world-cup-2026/japan-mid-block-analysis.php', title: 'Mid-block tactical analysis' },
-    { url: 'https://www.uefa.com/uefachampionsleague/news/analysis-real-madrid-man-city', title: 'Tactical analysis Real Madrid v Manchester City' },
-    { url: 'https://www.uefa.com/uefachampionsleague/news/analysis-real-madrid-pressing', title: 'Real Madrid pressing analysis' },
-    { url: 'https://www.uefa.com/uefachampionsleague/news/analysis-compact-defending', title: 'Analysis of compact defending' },
-  ];
-  const topics = tacticalArchiveTopics(entries, { now: NOW });
-  assert.equal(topics[0].competition, 'world-cup');
-  const europe = topics.filter(x => x.competition === 'ucl');
-  assert.deepEqual(europe.map(x => x.entities), [['real-madrid', 'man-city'], ['real-madrid'], []]);
-  assert.ok(europe[0].score > europe[1].score && europe[1].score > europe[2].score);
-});
-
-test('an older continental tournament does not bury a current Champions League source', () => {
-  const topics = tacticalArchiveTopics([
-    { url: 'https://copaamerica.com/en/copa-america-2024/matches/match-27-uruguay-brazil', title: 'Uruguay v Brazil match statistics' },
-    { url: 'https://www.uefa.com/uefachampionsleague/news/02a6-current-technical-analysis', title: 'Current Champions League technical analysis', date: '2026-10-30T00:00:00Z' },
-  ], { now: NOW });
-  assert.equal(topics[0].competition, 'ucl');
-  assert.equal(topics[1].competition, 'copa-america');
-});
-
-test('explicit competition cues override publisher defaults and highlight pages are rejected', () => {
-  const topics = tacticalArchiveTopics([
-    { url: 'https://ligue1.com/en/articles/l1_article_931-champions-league-preview-arsenal-vs-psg', title: 'Champions League tactical preview Arsenal v PSG', competition: 'ligue-1' },
-    { url: 'https://ligue1.com/en/articles/l1_article_1-coupe-de-france-psg-derby', title: 'Coupe de France derby review', competition: 'ligue-1' },
-    { url: 'https://www.bundesliga.com/en/bundesliga/news/bundesliga-video-highlights-bayern-dortmund-937', title: 'Watch Matchday highlights', competition: 'bundesliga' },
-    { url: 'https://www.fifatrainingcentre.com/en/fifa-world-cup-2026/match-report-hub-knockout-stage.php', title: 'Match report hub knockout stage' },
-  ], { now: NOW });
-  assert.equal(topics.length, 1);
-  assert.equal(topics[0].competition, 'ucl');
-});
-
-test('a Klassiker report remains eligible as a Bundesliga match source', () => {
-  const topics = tacticalArchiveTopics([{ url: 'https://www.bundesliga.com/en/bundesliga/news/borussia-dortmund-klassiker-bayern-munich-draw-kovac-guirassy-39818', title: 'Borussia Dortmund and Bayern Munich share Klassiker draw' }], { now: NOW });
-  assert.equal(topics.length, 1);
-  assert.equal(topics[0].competition, 'bundesliga');
-  assert.deepEqual(topics[0].entities.sort(), ['bayern', 'dortmund']);
-});
-
-test('CAF competition paths beat stray World Cup mentions and administrative news is rejected', () => {
-  const topics = tacticalArchiveTopics([
-    { url: 'https://www.cafonline.com/afcon2025/news/caf-re-opens-bids-for-totalenergies-afcon-2025/', title: 'CAF re-opens bids for AFCON', description: 'World Cup and technical meeting' },
-    { url: 'https://www.cafonline.com/afcon2025/news/tactical-analysis-algeria-pressing-and-world-cup-lessons/', title: 'Tactical analysis: Algeria pressing and World Cup lessons' },
-  ], { now: NOW });
-  assert.equal(topics.length, 1);
-  assert.equal(topics[0].competition, 'afcon');
-  assert.deepEqual(topics[0].entities, ['algeria']);
-});
-
-test('recent tactical usage rotates comparable leagues and repeated big teams', () => {
-  const entries = [
-    { url: 'https://www.premierleague.com/en/news/1/analysis-arsenal-pressing', title: 'Arsenal pressing analysis' },
-    { url: 'https://www.laliga.com/en-GB/news/analysis-real-madrid-pressing', title: 'Real Madrid pressing analysis' },
-  ];
-  const topics = tacticalArchiveTopics(entries, { now: NOW, tacticalUsage: { competitions: { 'premier-league': 1 }, entities: { arsenal: 1 } } });
-  assert.equal(topics[0].competition, 'la-liga');
-  assert.deepEqual(topics[0].entities, ['real-madrid']);
-});
-
-test('Blogger tactical markers produce a twenty-one-day competition and entity memory', () => {
-  const marker = 'KOROVA_TACTICAL_COMPETITION:ucl;KOROVA_TACTICAL_ENTITIES:real-madrid,man-city;';
-  const usage = tacticalUsage([
-    { published: NOW.toISOString(), content: marker },
-    { published: new Date(NOW.getTime() - 22 * 86400000).toISOString(), content: marker },
-    { published: NOW.toISOString(), content: 'KOROVA_TACTICAL_COMPETITION:unknown;KOROVA_TACTICAL_ENTITIES:unknown;' },
-  ], NOW);
-  assert.deepEqual(usage, { competitions: { ucl: 1 }, entities: { 'real-madrid': 1, 'man-city': 1 } });
-});
-
-test('official tactical discovery reads sitemaps, match indexes and unquoted CONMEBOL links', async () => {
-  const pl = 'https://www.premierleague.com/en/news/1/analysis-arsenal-pressing';
-  const l1 = 'https://ligue1.com/en/articles/l1_article_1-psg-tactical-analysis';
-  const serieA = 'https://en.legaseriea.it/serie-a/match/abc/juventus-vs-napoli';
-  const conmebol = 'https://www.conmebol.com/noticias/grupo-de-estudio-tactico-copa-america-2024/';
-  const copaMatch = 'https://copaamerica.com/en/copa-america-2024/matches/match-32-argentina-colombia';
-  const { entries, errors } = await discoverTacticalEntries({ now: NOW, archiveCache: {}, fetchText: async value => {
-    const url = String(value);
-    if (url === 'https://www.premierleague.com/en/sitemap/news.xml') return `<urlset><url><loc>${pl}</loc><lastmod>2026-11-01T10:00:00Z</lastmod></url></urlset>`;
-    if (url === 'https://ligue1.com/api/sitemap/sitemap-articles-l1-en') return `<urlset><url><loc>${l1}</loc></url></urlset>`;
-    if (url === 'https://en.legaseriea.it/serie-a') return `<a href="${serieA}">Juventus&#x27; tactical match report v Napoli</a>`;
-    if (url === 'https://www.conmebol.com/noticias/') return `<a href=${conmebol}>Grupo de estudio táctico de Copa América</a>`;
-    if (url === 'https://copaamerica.com/en/copa-america-2024/matches') return `<a href="${copaMatch}">View details</a>`;
-    if (url.startsWith('https://www.cafonline.com/umbraco/api/Article/News')) return JSON.stringify({ items: [], totalPagesCount: 1 });
-    return '';
-  } });
-  const topics = tacticalArchiveTopics(entries, { now: NOW });
-  const competitions = new Set(topics.map(x => x.competition));
-  for (const id of ['premier-league', 'ligue-1', 'serie-a', 'copa-america']) assert.ok(competitions.has(id), id);
-  assert.ok(topics.some(x => x.sources[0].url === conmebol));
-  assert.ok(topics.some(x => x.sources[0].url === copaMatch && /argentina colombia/.test(x.title) && !/View details/.test(x.title)));
-  assert.ok(topics.some(x => x.sources[0].url === serieA && x.title.includes('Juventus') && !x.title.includes('&#x27;')));
-  assert.equal(errors.length, 0);
-});
-
-test('clear tactical source cues produce an original KOROVA diagram with source and date', async () => {
-  const url = 'https://www.fifatrainingcentre.com/en/fifa-world-cup-2026/spain-width-and-counter-press.php';
-  const entry = { url, title: 'Spain width and counter-press tactical analysis', competition: 'world-cup' };
-  const archiveCache = { 'tactical-references': Promise.resolve([]), training: Promise.resolve([entry]), 'tactical-indexes': Promise.resolve([]), 'tactical-sitemaps': Promise.resolve([]), caf: Promise.resolve([]) };
-  const facts = 'The final is on Sunday, July 19. Spain maintain width and attack through the inside channel. They counter-press after losing possession and protect the central channel with compact lines. '.repeat(20);
-  const article = await buildTypeArticle('tactical_secrets', { now: NOW, archiveCache, fetchText: async () => `<article><h1>Official tactical analysis</h1><p>${facts}</p></article>`, generateText: async () => 'TITLE: قراءة تكتيكية في العرض والضغط المرتد\n' + aiText() });
-  assert.match(article.html, /<figure class="kbf-diagram">/);
-  assert.match(article.html, /الممر الداخلي/);
-  assert.match(article.html, /الضغط المرتد/);
-  assert.match(article.html, /2026-07-19/);
-  assert.match(article.html, /ليست تشكيلة أو تسلسلًا زمنيًا/);
-});
-
-test('Copa match-center dates use the weekday to avoid swapping day and month', async () => {
-  const url = 'https://copaamerica.com/en/copa-america-2024/matches/match-27-uruguay-brazil';
-  const stats = 'Match info Formation used Possession passes shots and transitions with both teams and their official lineups. '.repeat(12);
-  const source = await officialSource({ title: 'Uruguay v Brazil', url }, { fetchText: async () => `<main><h1>Uruguay v Brazil</h1><div>Match info Date and time Saturday, 07/06/2024 Formation used ${stats}</div></main>` });
-  assert.equal(source.date, '2024-07-06');
-});
-
-test('a priority UEFA archive match beats the old curated tactical library and keeps metadata', async () => {
-  const uclArticle = 'https://www.uefa.com/uefachampionsleague/news/02a6-analysis-real-madrid-man-city';
-  const article = await buildTypeArticle('tactical_secrets', { now: NOW, archiveCache: {}, fetchText: async value => {
-    const url = String(value);
-    if (url === 'https://www.uefa.com/uefachampionsleague/news/') return `<a href="${uclArticle}">Tactical analysis: Real Madrid v Manchester City</a>`;
-    if (url === uclArticle) return articleHtmlFor(url);
-    if (url.startsWith('https://www.cafonline.com/umbraco/api/Article/News')) return JSON.stringify({ items: [], totalPagesCount: 1 });
-    return '';
-  }, generateText: async () => 'TITLE: قراءة تكتيكية في قمة أوروبية بين فريقين كبيرين\n' + aiText() });
-  assert.ok(article.key.startsWith('tactical_secrets:archive-'));
-  assert.equal(article.sources[0].url, uclArticle);
-  assert.equal(article.competition, 'ucl');
-  assert.deepEqual(article.entities, ['real-madrid', 'man-city']);
-  assert.ok(article.description.includes('قراءة تكتيكية في قمة أوروبية'));
-  assert.doesNotMatch(article.description, /analysis-real-madrid|man-city/);
 });
