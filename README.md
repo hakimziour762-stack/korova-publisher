@@ -24,7 +24,7 @@
 
 ## إعداد GitHub Actions — Cloudflare Workers AI (الافتراضي)
 
-انسخ ملفات `korova-tactics-*.mjs` و`korova-tactics.yml` إلى جذر مستودع GitHub Actions، وضع ملف المصدر الإضافي بمجلد `uploads/` للتوثيق. الـworkflow يدوي فقط. المزوّد الافتراضي صار Cloudflare Workers AI، مع إبقاء NVIDIA كخيار احتياطي يمكن اختياره.
+انسخ ملفات `korova-tactics-*.mjs` و`korova-tactics.yml` إلى جذر مستودع GitHub Actions، وضع ملف المصدر الإضافي بمجلد `uploads/` للتوثيق. الـworkflow يدوي فقط. Cloudflare Workers AI هو مزوّد الذكاء الافتراضي عندما يتوفر نص تحليلي متخصص كامل ومطابق للمباراة. إذا لم يوجد هذا النص، يستخدم المحرك قراءة حتمية متحفظة بدلاً من اختلاق إحالة أو ادعاء خطة تكتيكية. NVIDIA يبقى خياراً احتياطياً يمكن اختياره.
 
 في مستودع GitHub افتح **Settings → Secrets and variables → Actions** ثم أضف: 
 
