@@ -6,8 +6,6 @@
 import { writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-/* 🆕 روابط وصفية: publish بعنوان لاتيني ⇒ الـURL كيولي /<slug>.html ⇒ نرجّعو العنوان العربي */
-import { slugFor, publishWithSeoSlug } from './seo-slug.mjs';
 
 export const CONTENT_TYPES = Object.freeze([
   { id: 'tactical_secrets', number: 1, label: 'أسرار التكتيك', series: 'KOROVA TACTICS', owner: 'seven-types', accent: '#e7aa20', brief: 'اشرح التنظيم وبناء اللعب والضغط والتحولات ونقاط القوة والثغرات. لا تستنتج أسلوبًا من لقطة منفردة؛ اربط الاستنتاج بمبدأ أو مشهد موثق.' },
@@ -177,11 +175,35 @@ async function fetchJson(url, options = {}) {
   if (!response.ok) { const error = new Error(`HTTP ${response.status}: ${new URL(url).hostname}`); error.status = response.status; throw error; }
   try { return text ? JSON.parse(text) : {}; } catch { throw new Error(`JSON غير صالح: ${new URL(url).hostname}`); }
 }
+const X = value => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Guardian يحجب بعض عناوين الـdatacenter (403)؛ Open Platform API لا يُحجب، فيُستخدم كبديل.
+async function guardianApiFallback(url) {
+  const key = process.env.GUARDIAN_API_KEY || 'test';
+  const isFeed = /\/rss/i.test(url);
+  const endpoint = isFeed
+    ? `https://content.guardianapis.com/football?order-by=newest&page-size=20&show-fields=headline,bodyText&api-key=${key}`
+    : `https://content.guardianapis.com/${encodeURI(url.replace(/^https?:\/\/www\.theguardian\.com\//i, '').replace(/[?#].*$/, ''))}?show-fields=headline,bodyText&api-key=${key}`;
+  const response = await fetch(endpoint, { headers: { 'User-Agent': 'KorovaContentTypes/2.0' }, signal: AbortSignal.timeout(35000) });
+  if (!response.ok) throw new Error(`Guardian API HTTP ${response.status}`);
+  const data = await response.json();
+  if (isFeed) {
+    const items = ((data?.response?.results) || []).map(r => `<item><title>${X(r.webTitle)}</title><link>${X(r.webUrl)}</link><pubDate>${new Date(r.webPublicationDate).toUTCString()}</pubDate><description>${X(String(r.fields?.bodyText || '').slice(0, 1500))}</description></item>`).join('');
+    return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Guardian Football (API)</title>${items}</channel></rss>`;
+  }
+  const content = data?.response?.content;
+  if (!content) throw new Error('Guardian API: content not found');
+  return `<article><h1>${X(content.webTitle)}</h1><p>${X(String(content.fields?.bodyText || '').replace(/\n{2,}/g, '</p><p>'))}</p></article>`;
+}
 async function fetchText(url, fetchImpl = fetch) {
-  const response = await fetchImpl(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36 Korova/2.0', Accept: 'text/html,application/rss+xml,application/xml,text/xml,application/json', 'Accept-Language': 'en,ar;q=0.8' }, signal: AbortSignal.timeout(35000) });
-  const text = await response.text();
-  if (!response.ok) { const error = new Error(`HTTP ${response.status}: ${new URL(url).hostname}`); error.status = response.status; throw error; }
-  return text;
+  try {
+    const response = await fetchImpl(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36 Korova/2.0', Accept: 'text/html,application/rss+xml,application/xml,text/xml,application/json', 'Accept-Language': 'en,ar;q=0.8' }, signal: AbortSignal.timeout(35000) });
+    const text = await response.text();
+    if (!response.ok) { const error = new Error(`HTTP ${response.status}: ${new URL(url).hostname}`); error.status = response.status; throw error; }
+    return text;
+  } catch (error) {
+    if (/theguardian\.com/i.test(String(url))) return guardianApiFallback(url);
+    throw error;
+  }
 }
 function textFetcher(options = {}) { return options.fetchText || (url => fetchText(url, options.fetchImpl)); }
 export async function generateAiText({ system, user, env = process.env }) {
@@ -514,20 +536,8 @@ async function makeBlogger(env) {
     },
     async publish(article) {
       const content = `<!-- KOROVA_CONTENT_TYPE:${article.typeId};KOROVA_CONTENT_KEY:${article.key}; -->\n${article.html}`;
-      const labels = [...new Set([article.label, 'مقالات', 'KOROVA أصلي', 'كرة القدم'])].slice(0, 8);
-      /* 🔗 رابط وصفي: title = slug وقت النشر ⇒ الـURL كيولي /YYYY/MM/<slug>.html
-         من بعد كنرجّعو العنوان العربي بـPATCH (الـURL ما كيتبدلش). */
-      const slug = slugFor(article.title, article.typeId);
-      try {
-        const out = await publishWithSeoSlug({ base, headers, slug, title: article.title, content, labels, fetchJson });
-        return { ...out, kind: 'blogger#post', title: article.title };
-      } catch (error) {
-        /* 🛡️ إلا طاح الـPATCH، ما نخسروش المقال: نرجعو للطريقة القديمة */
-        console.log(JSON.stringify({ seo_slug_failed: String(error && error.message || error).slice(0, 160) }, null, 2));
-        const data = await fetchJson(`${base}?isDraft=false`, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'blogger#post', title: article.title, content, labels }) });
-        if (!data.id || !data.url) throw new Error('BLOGGER_CONFIRMATION_MISSING');
-        return data;
-      }
+      const data = await fetchJson(`${base}?isDraft=false`, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'blogger#post', title: article.title, content, labels: [...new Set([article.label, 'مقالات', 'KOROVA أصلي', 'كرة القدم'])].slice(0, 8) }) });
+      if (!data.id || !data.url) throw new Error('BLOGGER_CONFIRMATION_MISSING'); return data;
     },
   };
 }
