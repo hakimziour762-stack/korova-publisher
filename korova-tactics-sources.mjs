@@ -63,7 +63,9 @@ const ALIASES = new Map([
   ['اتحاد العاصمة',['USM Alger','USM Algeres']],['اتحاد الجزائر',['USM Alger']],['شبيبة القبائل',['JS Kabylie','Kabylie']],['مولودية الجزائر',['MC Alger','Mouloudia Alger']],['شباب بلوزداد',['CR Belouizdad','Belouizdad']],['مولودية وهران',['MC Oran','Oran']],['شباب قسنطينة',['CS Constantine','Constantine']],['نصر حسين داي',['NA Hussein Dey','Hussein Dey']],['بارادو',['Paradou AC','Paradou']],['جمعية الشلف',['ASO Chlef','Chlef']],
   ['الاتحاد',['Al Ittihad','Ittihad','Al-Ittihad']],['النصر',['Al Nassr','Nassr']],['الهلال',['Al Hilal','Hilal']],['الشباب',['Al Shabab','Shabab']],['أهلي جدة',['Al Ahli','Ahli Jeddah','Al-Ahli Saudi']],['السد',['Al Sadd','Sadd']],['الدحيل',['Al Duhail','Duhail']],
   ['أياكس',['Ajax']],['بنفيكا',['Benfica']],['بورتو',['Porto']],['سبورتينغ لشبونة',['Sporting CP','Sporting Lisbon']],['غلطة سراي',['Galatasaray']],['فنربخشة',['Fenerbahce','Fenerbahçe']],
-  ['الجزائر',['Algeria','Algeria national team','Fennecs']],['تونس',['Tunisia','Carthage Eagles']],['المغرب',['Morocco']],['مصر',['Egypt']],['فرنسا',['France']],['إنجلترا',['England']],['إسبانيا',['Spain']],['ألمانيا',['Germany']],['إيطاليا',['Italy']],['البرتغال',['Portugal']],['هولندا',['Netherlands','Holland']],['البرازيل',['Brazil']],['الأرجنتين',['Argentina']],['السنغال',['Senegal']],['نيجيريا',['Nigeria']],['الكاميرون',['Cameroon']],['ساحل العاج',['Ivory Coast','Cote dIvoire','Côte dIvoire']],['غانا',['Ghana']],['مالي',['Mali']],['بوركينا فاسو',['Burkina Faso']],['جنوب إفريقيا',['South Africa']],['السعودية',['Saudi Arabia']],['قطر',['Qatar']]
+  ['الجزائر',['Algeria','Algeria national team','Fennecs']],['تونس',['Tunisia','Carthage Eagles']],['المغرب',['Morocco']],['مصر',['Egypt']],['فرنسا',['France']],['إنجلترا',['England']],['إسبانيا',['Spain']],['ألمانيا',['Germany']],['إيطاليا',['Italy']],['البرتغال',['Portugal']],['هولندا',['Netherlands','Holland']],['البرازيل',['Brazil']],['الأرجنتين',['Argentina']],['السنغال',['Senegal']],['نيجيريا',['Nigeria']],['الكاميرون',['Cameroon']],['ساحل العاج',['Ivory Coast','Cote dIvoire','Côte dIvoire']],['غانا',['Ghana']],['مالي',['Mali']],['بوركينا فاسو',['Burkina Faso']],['جنوب إفريقيا',['South Africa']],['السعودية',['Saudi Arabia']],['قطر',['Qatar']],
+  ['بلجيكا',['Belgium']],['صربيا',['Serbia']],['اليونان',['Greece']],['النيجر',['Niger']],['كرواتيا',['Croatia']],['النمسا',['Austria']],['سويسرا',['Switzerland']],['تركيا',['Turkey','Türkiye']],['أوكرانيا',['Ukraine']],['بولندا',['Poland']],['السويد',['Sweden']],['النرويج',['Norway']],['الدنمارك',['Denmark']],['فنلندا',['Finland']],['اسكتلندا',['Scotland']],['ويلز',['Wales']],['أيرلندا',['Ireland','Republic of Ireland']],['أيرلندا الشمالية',['Northern Ireland']],['روسيا',['Russia']],['التشيك',['Czech Republic','Czechia']],['رومانيا',['Romania']],['المجر',['Hungary']],['بلغاريا',['Bulgaria']],['سلوفينيا',['Slovenia']],['سلوفاكيا',['Slovakia']],['جورجيا',['Georgia']],['أرمينيا',['Armenia']],['أذربيجان',['Azerbaijan']],['آيسلندا',['Iceland']],['لوكسمبورغ',['Luxembourg']],['إسرائيل',['Israel']],['أستراليا',['Australia']],['اليابان',['Japan']],['كوريا الجنوبية',['South Korea']],['المكسيك',['Mexico']],['الولايات المتحدة',['United States','USA','USMNT']],['كندا',['Canada']],['كوستاريكا',['Costa Rica']],['بنما',['Panama']],['الإكوادور',['Ecuador']],['تشيلي',['Chile']],['الأوروغواي',['Uruguay']],['كولومبيا',['Colombia']],['بيرو',['Peru']],
+  ['ماميلودي سونداونس إف سي',['Mamelodi Sundowns','Sundowns']],['ماميلودي سونداونس',['Mamelodi Sundowns','Sundowns']],['أورلاندو بايرتس',['Orlando Pirates']],['كايزر تشيفز',['Kaizer Chiefs']],['الهلال السوداني',['Al Hilal Omdurman','Al Hilal Sudan']],['المريخ',['Al Merrikh']],['بيترو أتلتيكو',['Petro Atletico','Petro de Luanda']],['وفاق سطيف',['ES Setif','Entente Setif']],['أولمبياكوس',['Olympiacos','Olympiakos']],['باناثينايكوس',['Panathinaikos']],['باوك',['PAOK']],['ريد ستار',['Red Star Belgrade','Crvena Zvezda']],['بارتيزان',['Partizan Belgrade','Partizan']],['بشكتاش',['Besiktas']],['كلوب بروج',['Club Brugge','Brugge']],['أندرلخت',['Anderlecht']],['أيندهوفن',['PSV','PSV Eindhoven']],['فينورد',['Feyenoord']],['ألكمار',['AZ Alkmaar','AZ']],['سيلتيك',['Celtic']],['رينجرز',['Rangers']],['ريد بول سالزبورغ',['RB Salzburg','Salzburg']],['يونغ بويز',['Young Boys']],['بازل',['FC Basel','Basel']],['فاسكو دي غاما',['Vasco da Gama','Vasco']],['شابيكوينسي',['Chapecoense']],['فلامنغو',['Flamengo']],['بالميراس',['Palmeiras']],['سانتوس',['Santos']],['ساو باولو',['Sao Paulo']],['بوكا جونيورز',['Boca Juniors','Boca']],['ريفر بليت',['River Plate','River']]
 ]);
 const clean = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 function domainInfo(raw) {
@@ -71,7 +73,15 @@ function domainInfo(raw) {
 }
 function aliasesFor(match,side) {
   const team=String(match?.[side]??'').trim();
-  const candidates=[team,match?.[`${side}_en`],match?.[`${side}_name_en`],match?.[`${side}_team_name_en`],...(ALIASES.get(team)||[])].filter(Boolean).map(String);
+  // Tolerate worker name decorations: strip a leading "نادي"/"منتخب" and trailing
+  // words like "إف سي"/"كرة القدم" so "ماميلودي سونداونس إف سي" still hits a
+  // "ماميلودي سونداونس" map key.
+  const trimmed=[team];
+  let core=team.replace(/^(نادي|منتخب|فريق)\s+/,'').trim();
+  if(core&&core!==team)trimmed.push(core);
+  const words=core.split(/\s+/).filter(Boolean);
+  for(let drop=1;drop<=2&&words.length-drop>=2;drop++)trimmed.push(words.slice(0,words.length-drop).join(' '));
+  const candidates=[...trimmed,match?.[`${side}_en`],match?.[`${side}_name_en`],match?.[`${side}_team_name_en`],...trimmed.flatMap(x=>ALIASES.get(x)||[])].filter(Boolean).map(String);
   // Expand both Arabic->English and English->Arabic aliases so short provider labels
   // (e.g. Man Utd) still match the full club name used in a report.
   const normalized=new Set(candidates.map(clean));
@@ -86,7 +96,7 @@ function exactMatchBasis(item,match,title){
   // Exact fixture date in headline/URL is strongest. Score is NEVER sufficient:
   // it caused an unrelated 2022 Liverpool–United 4-0 article to pass for a 2026 fixture.
   const rawIdentity=`${title} ${item?.url??''}`;const t=clean(rawIdentity);const date=String(match?.date??'').slice(0,10);let dateHit=false;
-  if(date){const parts=date.split('-');dateHit=t.includes(clean(date))||t.includes(clean(parts.join(' ')));if(parts.length===3){const [y,mo,d]=parts.map(Number);const dt=new Date(Date.UTC(y,mo-1,d));const fullEn=clean(new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}).format(dt));const shortEn=clean(new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(dt));const dayMonth=clean(new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',timeZone:'UTC'}).format(dt));dateHit=dateHit||t.includes(fullEn)||t.includes(shortEn)||t.includes(dayMonth);}}
+  if(date){const parts=date.split('-');dateHit=t.includes(clean(date))||t.includes(clean(parts.join(' ')));if(parts.length===3){const [y,mo,d]=parts.map(Number);const dt=new Date(Date.UTC(y,mo-1,d));const fullEn=clean(new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}).format(dt));const shortEn=clean(new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(dt));const dayMonth=clean(new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',timeZone:'UTC'}).format(dt));const monLong=new Intl.DateTimeFormat('en-US',{month:'long',timeZone:'UTC'}).format(dt);const mon3=new Intl.DateTimeFormat('en-US',{month:'short',timeZone:'UTC'}).format(dt);const dd=String(d).padStart(2,'0');dateHit=dateHit||t.includes(fullEn)||t.includes(shortEn)||t.includes(dayMonth)||t.includes(clean(`${y} ${mon3} ${d}`))||t.includes(clean(`${y} ${mon3} ${dd}`))||t.includes(clean(`${y} ${monLong} ${d}`))||t.includes(clean(`${d} ${mon3} ${y}`))||t.includes(clean(`${dd} ${mon3} ${y}`))||t.includes(clean(`${d} ${monLong} ${y}`));}}
   if(dateHit)return 'date';
   // Otherwise require a real publication timestamp close to the fixture AND a fixture/report-style title.
   const padded=` ${t} `;const headlineContext=[' match ',' report ',' fixture ',' highlights ',' recap ',' vs ',' v ',' game ',' live ',' liveblog ',' box score ',' statistics ',' tactical ',' analysis ',' breakdown ','مباراة','مواجهة','تقرير','تحليل','ملخص','مباشر','إحصاءات'].some(term=>padded.includes(term));
@@ -161,6 +171,7 @@ function sourcePriority(result){
 }
 function collectResults(items,match,diagnostics,seen,allowedPublisher=null){
   const homeAliases=aliasesFor(match,'home'),awayAliases=aliasesFor(match,'away'),results=[];
+  const scoreTokens=match?.home_score!=null&&match?.away_score!=null?[clean(`${match.home_score}-${match.away_score}`),clean(`${match.away_score}-${match.home_score}`)]:[];
   for(const item of items){
     diagnostics.returned++;
     const info=domainInfo(item.url);if(!info||(allowedPublisher&&!allowedPublisher(info.source.name)))continue;diagnostics.trusted++;
@@ -168,8 +179,20 @@ function collectResults(items,match,diagnostics,seen,allowedPublisher=null){
     const extracted=plainText(item.raw_content||'');
     const body=extracted||description;
     const identityText=`${title} ${item.url||''}`;
-    if(!mentions(identityText,homeAliases)||!mentions(identityText,awayAliases))continue;diagnostics.teamsMatched++;
-    const basis=exactMatchBasis(item,match,title);if(!basis)continue;diagnostics.matchMatched++;
+    const identityClean=clean(identityText);
+    const homeHit=mentions(identityText,homeAliases),awayHit=mentions(identityText,awayAliases);
+    if(!homeHit&&!awayHit)continue;
+    const basis=exactMatchBasis(item,match,title);
+    if(homeHit&&awayHit){
+      if(!basis)continue;
+      diagnostics.teamsMatched++;diagnostics.matchMatched++;
+    }else{
+      // One team only: accept only with the fixture date inside headline/URL AND the
+      // exact scoreline — together they pin the fixture without needing both names.
+      if(basis!=='date')continue;
+      if(!scoreTokens.some(s=>s&&identityClean.includes(s)))continue;
+      diagnostics.teamsMatched++;diagnostics.matchMatched++;
+    }
     const url=String(item.url||''),canonical=canonicalUrl(url);if(!/^https:\/\//i.test(url)||seen.has(canonical))continue;seen.add(canonical);
     results.push({title:title||info.source.name,url,publisher:info.source.name,domain:info.host,type:resultType(info.source,item,title,url,extracted),date:escSnippet(item.published_date||item.page_age||item.age||''),snippet:description,body:body.slice(0,7000),contentAvailable:extracted.length>=800,matchBasis:basis,provider:'Tavily Search'});
   }
