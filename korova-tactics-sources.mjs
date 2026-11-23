@@ -88,8 +88,16 @@ function canonicalUrl(raw){
   try{const u=new URL(raw);u.hash='';for(const key of [...u.searchParams.keys()])if(/^utm_/i.test(key)||['fbclid','gclid','ref','eafs_enabled'].includes(key.toLowerCase()))u.searchParams.delete(key);u.pathname=u.pathname.replace(/\/$/,'')||'/';return u.toString();}catch{return String(raw||'');}
 }
 function resultType(source,item,title,url,full){
-  if(source.name!=='The Athletic')return source.type;
   const t=clean(`${title} ${url}`);
+  if(source.name==='The Guardian'){
+    // A Guardian page is normally press coverage. Promote only a substantial,
+    // match-specific report with multiple tactical signals in extracted text.
+    const text=clean(full);
+    const signals=[/press|pressing|pressure|pressed/.test(text),/formation|shape|back five|five man defence|five man defense/.test(text),/defen[cs]|backtracking|covering defender|centre back|center back/.test(text),/midfield|channel|space|wide|width|build up|transition|counter attack/.test(text),/tactic|tactical|overload|marking|line of/.test(text)];
+    if(full.length>=800&&signals.filter(Boolean).length>=2)return 'analysis';
+    return 'media';
+  }
+  if(source.name!=='The Athletic')return source.type;
   if(/box score|statistics|statistical|stats|scoreboard/.test(t))return 'data';
   if(/live blog|live updates|discussion|minute by minute/.test(t))return 'media';
   if(/tactic|tactical|analysis|breakdown|how |why |coach|formation/.test(t)||full.length>=1200)return 'analysis';
@@ -119,6 +127,7 @@ export function buildMatchQueries(match){
   const matchTerms=english||raw;
   const queries=[
     `${matchTerms} ${date} ${score} Coaches Voice tactical analysis`,
+    `${matchTerms} ${date} ${score} Guardian match report tactical analysis`,
     `${matchTerms} ${date} ${score} The Athletic tactical analysis match breakdown`,
     `${matchTerms} ${date} ${score} open tactical analysis match report`
   ];
@@ -127,12 +136,14 @@ export function buildMatchQueries(match){
 }
 function domainsForQuery(index){
   if(index===0)return ['coachesvoice.com'];
-  if(index===1)return ['theathletic.com','nytimes.com'];
-  return SOURCES.filter(s=>!['Coaches’ Voice','The Athletic'].includes(s.name)&&['analysis','official','data','media'].includes(s.type)).flatMap(s=>s.hosts);
+  if(index===1)return ['theguardian.com'];
+  if(index===2)return ['theathletic.com','nytimes.com'];
+  return SOURCES.filter(s=>!['Coaches’ Voice','The Guardian','The Athletic'].includes(s.name)&&['analysis','official','data','media'].includes(s.type)).flatMap(s=>s.hosts);
 }
 function sourcePriority(result){
   if(result.publisher==='Coaches’ Voice')return 0;
-  if(result.publisher==='The Athletic')return 1;
+  if(result.publisher==='The Guardian'&&result.type==='analysis')return 1;
+  if(result.publisher==='The Athletic')return 2;
   if(result.type==='analysis')return 2;
   if(result.type==='official')return 3;
   if(result.type==='data')return 4;
@@ -160,20 +171,22 @@ export async function findMatchSpecificSources(match,{apiKey=process.env.TAVILY_
   const queries=buildMatchQueries(match);if(!queries.length)return {status:'no_query',provider:'Tavily Search',results:[]};
   const seen=new Set(),results=[];let requestErrors=0,attempted=0;
   const diagnostics={returned:0,trusted:0,teamsMatched:0,matchMatched:0};
-  // Follow the requested order. Try both preferred specialist publishers first;
-  // use broader trusted sources only when neither yielded enough extracted text.
-  for(let i=0;i<2;i++){
+  // Prefer full match-specific material from Coaches’ Voice, The Guardian, or
+  // The Athletic. Keep all three in the source pool; Guardian reporting counts
+  // as analysis only when its extracted text contains substantial tactical detail.
+  const preferredNames=['Coaches’ Voice','The Guardian','The Athletic'];
+  for(let i=0;i<preferredNames.length;i++){
     attempted++;
-    const onlyPreferred=i===0?name=>name==='Coaches’ Voice':name=>name==='The Athletic';
+    const onlyPreferred=name=>name===preferredNames[i];
     try{results.push(...collectResults(await request(queries[i],{apiKey,fetchImpl,domains:domainsForQuery(i)}),match,diagnostics,seen,onlyPreferred));}
     catch{requestErrors++;}
   }
-  const preferredUseful=results.some(r=>r.type==='analysis'&&r.contentAvailable&&['Coaches’ Voice','The Athletic'].includes(r.publisher));
-  let strategy='Coaches’ Voice / The Athletic';
+  const preferredUseful=results.some(r=>r.type==='analysis'&&r.contentAvailable&&preferredNames.includes(r.publisher));
+  let strategy='Coaches’ Voice / The Guardian / The Athletic';
   if(!preferredUseful){
     attempted++;
-    strategy='مصادر بديلة موثوقة بعد عدم توفر نص تكتيكي كافٍ من Coaches’ Voice وThe Athletic';
-    try{results.push(...collectResults(await request(queries[2],{apiKey,fetchImpl,domains:domainsForQuery(2)}),match,diagnostics,seen));}
+    strategy='مصادر بديلة موثوقة بعد عدم توفر نص تكتيكي كافٍ من Coaches’ Voice أو The Guardian أو The Athletic';
+    try{results.push(...collectResults(await request(queries[3],{apiKey,fetchImpl,domains:domainsForQuery(3)}),match,diagnostics,seen));}
     catch{requestErrors++;}
   }
   results.sort((a,b)=>sourcePriority(a)-sourcePriority(b)||a.publisher.localeCompare(b.publisher));
