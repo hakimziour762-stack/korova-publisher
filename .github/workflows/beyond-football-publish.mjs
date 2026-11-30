@@ -1,4 +1,6 @@
 import fs from 'node:fs/promises';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { validateBeyondFootballArticle } from './beyond-football-guard.mjs';
 
 const DEFAULT_BLOG_ID = '5853455550669758392';
@@ -155,7 +157,7 @@ async function writeSummary(summaryPath, result) {
   console.log(`PUBLISHED_URL=${result.url}`);
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`, 'file:').href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const prefix = process.argv[2];
   publishBeyondFootball({ prefix }).catch(error => {
     console.error(JSON.stringify({ ok: false, code: error.code || 'PUBLISH_FAILED', message: error.message }, null, 2));
