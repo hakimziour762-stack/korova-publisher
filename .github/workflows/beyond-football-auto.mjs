@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { analyzeMatch, renderMatchArticle } from './beyond-football-render.mjs';
 import { listBeyondFootballPosts, publishBeyondFootball } from './beyond-football-publish.mjs';
 
@@ -123,6 +124,12 @@ export async function runBeyondFootballAuto(options = {}) {
     try {
       const detail = await fetchJson(fetchImpl, `${WORKER}?type=details&matchId=${encodeURIComponent(candidate.id)}`);
       if (!detail?.match) { rejected.push({ id: candidate.id, reason: 'NO_DETAILS' }); continue; }
+      const listHasScores = candidate.match.home_score != null && candidate.match.away_score != null && candidate.match.home_score !== '' && candidate.match.away_score !== '';
+      const detailHasScores = detail.match.home_score != null && detail.match.away_score != null && detail.match.home_score !== '' && detail.match.away_score !== '';
+      if (listHasScores && detailHasScores && (Number(detail.match.home_score) !== Number(candidate.match.home_score) || Number(detail.match.away_score) !== Number(candidate.match.away_score))) {
+        rejected.push({ id: candidate.id, reason: 'STALE_SCORE_MISMATCH' });
+        continue;
+      }
       const analysis = analyzeMatch(detail.match);
       if (!analysis.eligible) { rejected.push({ id: candidate.id, reason: analysis.code }); continue; }
       if (!STRONG_ANGLES.has(analysis.angle)) { rejected.push({ id: candidate.id, reason: 'WEAK_ANGLE', angle: analysis.angle }); continue; }
@@ -171,7 +178,7 @@ export async function runBeyondFootballAuto(options = {}) {
   return result;
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`, 'file:').href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   runBeyondFootballAuto().catch(error => {
     console.error(JSON.stringify({ ok: false, code: error.code || 'AUTO_PUBLISH_FAILED', message: error.message }, null, 2));
     process.exitCode = 1;
