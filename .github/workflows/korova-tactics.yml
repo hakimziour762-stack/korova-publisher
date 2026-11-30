@@ -6,11 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'match = matchId; upgrade_existing = convert legacy tactic posts; update_only = matchId, never create'
+        description: 'auto_finished = auto publish finished matches; match = matchId; upgrade_existing = convert legacy tactic posts; update_only = matchId, never create'
         required: true
         type: choice
-        options: [match, upgrade_existing, update_only]
-        default: match
+        options: [auto_finished, match, upgrade_existing, update_only]
+        default: auto_finished
       match_id:
         description: 'Worker matchId (required for match/update_only)'
         required: false
@@ -40,7 +40,7 @@ jobs:
       - name: Run unit tests
         run: node --test korova-tactics.test.mjs
       - name: Automatically publish finished matches from Worker
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.mode == 'auto_finished' || inputs.mode == ''))
         env:
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
@@ -76,7 +76,7 @@ jobs:
           LEGACY_LIMIT: ${{ inputs.limit || '5' }}
         run: node korova-tactics-publish.mjs --upgrade-existing --limit "$LEGACY_LIMIT"
       - name: Analyze, update or publish a match
-        if: github.event_name == 'workflow_dispatch' && inputs.mode != 'upgrade_existing'
+        if: github.event_name == 'workflow_dispatch' && (inputs.mode == 'match' || inputs.mode == 'update_only')
         env:
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
