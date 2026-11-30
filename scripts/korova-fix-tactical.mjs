@@ -108,6 +108,9 @@ async function listTacticalFeed() {
 function varAr(s) {
   return String(s || "")
     .replace(/ييللاو\s*كارد\s*كانسيلليد/gi, "إلغاء بطاقة صفراء")
+    .replace(/ريد\s*كارد\s*كانسيلليد/gi, "إلغاء بطاقة حمراء")
+    .replace(/ريد\s*كارد/gi, "بطاقة حمراء")
+    .replace(/ييللاو\s*كارد/gi, "بطاقة صفراء")
     .replace(/yellow\s*card\s*cancelled/gi, "إلغاء بطاقة صفراء")
     .replace(/red\s*card\s*cancelled/gi, "إلغاء بطاقة حمراء")
     .replace(/goal\s*cancelled/gi, "هدف ملغى");
@@ -116,7 +119,7 @@ function varAr(s) {
 function needsFix(html) {
   const t = String(html || "");
   if (/لا توجد بيانات.{0,80}تبديل/.test(t)) return true;
-  if (/ييللاو\s*كارد|Yellow Card Cancelled/i.test(t)) return true;
+  if (/ييللاو\s*كارد|ريد\s*كارد|Yellow Card Cancelled|Red Card Cancelled/i.test(t)) return true;
   if (/##\s*1\.\s*♟️/.test(t) && /ماذا بعد/.test(t)) return true;
   if (!/🔄\s*التبديلات/.test(t) && /KOROVA TACTICS|تحليل تكتيكي/.test(t)) return true;
   return false;
