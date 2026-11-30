@@ -141,7 +141,7 @@ export async function runBeyondFootballAuto(options = {}) {
   }
 
   const retrievedAt = now.toISOString();
-  const rendered = await render(selected.detail.match, { retrievedAt });
+  const rendered = await render(selected.detail.match, { retrievedAt, now });
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'korova-beyond-auto-'));
   const prefix = path.join(directory, 'draft');
   await Promise.all([
