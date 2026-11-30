@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { beyondFootballConfig, validateBeyondFootballArticle } from './beyond-football-guard.mjs';
 
 export const WORKER_DETAILS = 'https://korovasa.hakimziour762.workers.dev/?type=details&matchId=';
@@ -33,8 +34,16 @@ const minuteValue = value => {
   const parts = String(value ?? '').match(/\d+/g);
   return parts?.length ? parts.reduce((sum, part) => sum + Number(part), 0) : null;
 };
-const minuteLabel = value => String(value ?? '').replace(/\s+/g, '');
+const minuteSortKey = value => {
+  const match = String(value ?? '').trim().match(/(\d+)(?:\s*\+\s*(\d+))?/);
+  return match ? Number(match[1]) + (Number(match[2] || 0) / 100) : null;
+};
+const minuteLabel = value => String(value ?? '').replace(/['′’\s]+/g, '');
 const sideOther = side => side === 'home' ? 'away' : 'home';
+function isRedCard(card) {
+  const raw = String(card?.card ?? card?.type ?? card?.card_type ?? card?.info ?? '').toLowerCase();
+  return /red|حمر|حمراء|طرد|ريد\s*كارد|second.?yellow|yellowred|إنذار ثان/i.test(raw);
+}
 
 function rawStat(match, englishName) {
   return (match.statistics || []).find(stat => stat.type_en === englishName || stat.type === englishName);
@@ -49,13 +58,40 @@ function pair(match, englishName) {
 }
 function normalizeSubstitutions(match) {
   const output = [];
+  const seen = new Set();
+  const pushSub = (minute, playerIn, playerOut, team) => {
+    const min = minuteLabel(minute);
+    const inName = String(playerIn ?? '').trim();
+    const outName = String(playerOut ?? '').trim();
+    const teamName = String(team ?? '').trim();
+    if (!min || !inName || !outName || !teamName) return;
+    const key = `${min}|${teamName}|${inName}|${outName}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    output.push({ minute: min, playerIn: inName, playerOut: outName, team: teamName });
+  };
   for (const event of match.substitutes || []) {
+    if (!event) continue;
+    let nestedFound = false;
     for (const [key, team] of [['home_scorer', match.home], ['away_scorer', match.away]]) {
       const value = event?.[key];
       if (value && typeof value === 'object' && value.in && value.out) {
-        output.push({ minute: String(event.time), playerIn: String(value.in), playerOut: String(value.out), team });
+        pushSub(event.time ?? event.minute, value.in, value.out, team);
+        nestedFound = true;
       }
     }
+    if (!nestedFound && (event.player_in || event.in) && (event.player_out || event.out)) {
+      const team = event.team || (event.side === 'home' || event.isHome === true ? match.home : event.side === 'away' || event.isHome === false ? match.away : '');
+      pushSub(event.time ?? event.minute, event.player_in ?? event.in, event.player_out ?? event.out, team);
+    }
+  }
+  for (const event of match.substitutions || []) {
+    if (!event) continue;
+    const nested = event.home_scorer || event.away_scorer;
+    const team = event.team || (event.home_scorer ? match.home : event.away_scorer ? match.away : event.side === 'home' || event.isHome === true ? match.home : event.side === 'away' || event.isHome === false ? match.away : '');
+    const inName = event.player_in ?? event.in ?? (typeof nested === 'object' ? nested?.in : '');
+    const outName = event.player_out ?? event.out ?? (typeof nested === 'object' ? nested?.out : '');
+    pushSub(event.time ?? event.minute, inName, outName, team);
   }
   return output;
 }
@@ -66,6 +102,7 @@ function goalView(match, goal, index) {
     side,
     minute: String(goal.time),
     minuteNumber: minuteValue(goal.time),
+    sortKey: minuteSortKey(goal.time),
     scorer: String(goal.home_scorer || goal.away_scorer || ''),
     assist: String(goal.home_assist || goal.away_assist || ''),
     ownGoal: Boolean(goal.own_goal),
@@ -76,10 +113,10 @@ function goalView(match, goal, index) {
 function benchContributions(match, substitutions, goals) {
   const contributions = [];
   for (const goal of goals) {
-    if (goal.ownGoal || goal.minuteNumber === null) continue;
+    if (goal.ownGoal || goal.minuteNumber === null || goal.sortKey === null) continue;
     for (const [role, player] of [['score', goal.scorer], ['assist', goal.assist]]) {
       if (!player) continue;
-      const sub = substitutions.find(item => item.playerIn === player && item.team === (goal.side === 'home' ? match.home : match.away) && minuteValue(item.minute) !== null && minuteValue(item.minute) <= goal.minuteNumber);
+      const sub = substitutions.find(item => item.playerIn === player && item.team === (goal.side === 'home' ? match.home : match.away) && minuteSortKey(item.minute) !== null && minuteSortKey(item.minute) <= goal.sortKey);
       if (!sub) continue;
       contributions.push({
         player,
@@ -88,7 +125,7 @@ function benchContributions(match, substitutions, goals) {
         side: goal.side,
         entry: sub.minute,
         eventMinute: goal.minute,
-        delta: goal.minuteNumber - minuteValue(sub.minute),
+        delta: Math.max(0, goal.minuteNumber - (minuteValue(sub.minute) ?? goal.minuteNumber)),
         goalIndex: goal.index
       });
     }
@@ -111,6 +148,7 @@ function impactPhrase(item) {
   return `${item.player} دخل ${minuteLabel(item.entry)} و${item.role === 'score' ? 'سجل' : 'صنع'} ${minuteLabel(item.eventMinute)}`;
 }
 function durationPhrase(minutes) {
+  if (minutes <= 0) return 'في نفس دقيقة دخوله';
   if (minutes === 1) return 'بعد دقيقة واحدة من دخوله';
   if (minutes === 2) return 'بعد دقيقتين من دخوله';
   if (minutes >= 3 && minutes <= 10) return `بعد ${minutes} دقائق من دخوله`;
@@ -172,14 +210,18 @@ export function analyzeMatch(inputMatch) {
     xgot: pair(match, 'xG on target (xGOT)')
   };
   const substitutions = normalizeSubstitutions(match);
-  const goals = (match.goalscorers || []).map((goal, index) => goalView(match, goal, index));
+  const goals = (match.goalscorers || []).map((goal, index) => goalView(match, goal, index)).sort((a, b) => (a.sortKey ?? 999) - (b.sortKey ?? 999));
   const contributions = benchContributions(match, substitutions, goals);
-  const reds = (match.cards || []).filter(card => card.card === 'red card').map(card => ({
-    minute: String(card.time),
-    minuteNumber: minuteValue(card.time),
-    side: card.home_fault ? 'home' : 'away',
-    player: String(card.home_fault || card.away_fault || '')
-  }));
+  const reds = (match.cards || []).filter(isRedCard).map(card => {
+    const isHome = Boolean(card.home_fault || card.home_player_id || card.isHome === true || (card.team && card.team === match.home));
+    return {
+      minute: String(card.time ?? card.minute ?? ''),
+      minuteNumber: minuteValue(card.time ?? card.minute),
+      sortKey: minuteSortKey(card.time ?? card.minute),
+      side: isHome ? 'home' : 'away',
+      player: String(card.home_fault || card.away_fault || card.player || card.name || '').trim()
+    };
+  }).sort((a, b) => (a.sortKey ?? 999) - (b.sortKey ?? 999));
   const winnerSide = Number(match.home_score) === Number(match.away_score) ? 'draw' : Number(match.home_score) > Number(match.away_score) ? 'home' : 'away';
   let angle = 'balance';
   let focalSide = winnerSide === 'draw' ? (stats.xg.home >= stats.xg.away ? 'home' : 'away') : winnerSide;
@@ -319,8 +361,11 @@ function passText(pairData) {
   const accuracy = raw => String(raw).match(/\((\d+)%\)/)?.[1] || null;
   return { home: pairData.home, away: pairData.away, homeAccuracy: accuracy(pairData.homeRaw), awayAccuracy: accuracy(pairData.awayRaw) };
 }
-function scoreAtMinute(m, goals, minute) {
-  const before = goals.filter(goal => goal.minuteNumber !== null && goal.minuteNumber < minute);
+function scoreAtMinute(m, goals, minuteOrSortKey) {
+  const before = goals.filter(goal => {
+    const k = goal.sortKey ?? goal.minuteNumber;
+    return k !== null && minuteOrSortKey !== null && k < minuteOrSortKey;
+  });
   return {
     home: before.filter(goal => goal.side === 'home').length,
     away: before.filter(goal => goal.side === 'away').length
@@ -416,14 +461,22 @@ export async function renderMatchArticle(inputMatch, options = {}) {
 
   if (a.reds.length) {
     const redBlocks = a.reds.map(red => {
-      const at = scoreAtMinute(m, a.goals, red.minuteNumber);
-      const after = a.goals.filter(goal => goal.minuteNumber !== null && goal.minuteNumber >= red.minuteNumber).length;
-      return `<div class="red-minute"><b>${esc(minuteLabel(red.minute))}</b><div><h3>طرد ${esc(red.player)} • ${esc(sideName(m, red.side))}</h3><p>النتيجة قبل الطرد: ${esc(m.home)} ${at.home} — ${at.away} ${esc(m.away)}</p></div></div><p>${esc(goalsAfterPhrase(after))} نذكر موقعها الزمني لأنها تغيّر سياق اللقاء، لكن مجرد حدوث هدف بعدها لا يثبت أنها سببه الوحيد.</p>`;
+      const redKey = red.sortKey ?? red.minuteNumber;
+      const at = scoreAtMinute(m, a.goals, redKey);
+      const after = a.goals.filter(goal => {
+        const k = goal.sortKey ?? goal.minuteNumber;
+        return k !== null && redKey !== null && k >= redKey;
+      }).length;
+      const redTitle = red.player ? `طرد ${red.player}` : 'بطاقة حمراء';
+      return `<div class="red-minute"><b>${esc(minuteLabel(red.minute))}</b><div><h3>${esc(redTitle)} • ${esc(sideName(m, red.side))}</h3><p>النتيجة قبل الطرد: ${esc(m.home)} ${at.home} — ${at.away} ${esc(m.away)}</p></div></div><p>${esc(goalsAfterPhrase(after))} نذكر موقعها الزمني لأنها تغيّر سياق اللقاء، لكن مجرد حدوث هدف بعدها لا يثبت أنها سببه الوحيد.</p>`;
     }).join('');
     sections.push(`<section class="block" id="discipline">${sectionHead(String(index++).padStart(2, '0'), 'البطاقات الحمراء في سياقها الزمني', 'لا اختصار للمباراة في حدث واحد')}
       <div class="red-context">${redBlocks}</div>
     </section>`);
-    for (const red of a.reds) claims.push({ kind: 'fact', text: `طرد ${red.player} في الدقيقة ${minuteLabel(red.minute)}.`, evidence: { sourceIndex: 0, locator: 'match.cards: red card' } });
+    for (const red of a.reds) {
+      const redFact = red.player ? `طرد ${red.player} في الدقيقة ${minuteLabel(red.minute)}.` : `بطاقة حمراء لـ${sideName(m, red.side)} في الدقيقة ${minuteLabel(red.minute)}.`;
+      claims.push({ kind: 'fact', text: redFact, evidence: { sourceIndex: 0, locator: 'match.cards: red card' } });
+    }
     claims.push({ kind: 'analysis', text: 'يُقرأ أثر الطرد مع ترتيب الأهداف، ولا يُستنتج سبب الهدف من التتابع الزمني وحده.', evidence: { sourceIndex: 0, locator: 'match.cards; match.goalscorers' } });
   }
 
@@ -525,7 +578,7 @@ async function cli() {
   console.log(JSON.stringify({ ok: true, matchId, angle: rendered.analysis.angle, modules: rendered.analysis.modules, title: rendered.input.title, files: [`${base}-blogger.html`, `${base}-preview.html`, `${base}-input.json`, `${base}-raw.json`], publication: 'manual-review-only' }, null, 2));
 }
 
-if (process.argv[1] && import.meta.url === new URL(`file://${path.resolve(process.argv[1])}`, 'file:').href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   cli().catch(error => {
     console.error(JSON.stringify({ ok: false, code: error.code || 'RENDER_FAILED', message: error.message, missing: error.missing, errors: error.errors }, null, 2));
     process.exitCode = error.code === 'INSUFFICIENT_MATCH_DATA' ? 2 : 1;
