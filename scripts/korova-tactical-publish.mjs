@@ -460,8 +460,8 @@ function eventsOf(details, match) {
     if (!c) continue;
     const who = txt(c.home_fault || c.away_fault || c.player || c.name);
     if (!who) continue;
-    const raw = String(c.card || c.type || c.info || "").toLowerCase();
-    const red = /red|حمراء|طرد|second_yellow/.test(raw);
+    const raw = String(c.card || c.type || c.card_type || c.info || "").toLowerCase();
+    const red = /red|حمر|حمراء|طرد|ريد\s*كارد|second.?yellow|yellowred|إنذار ثان/i.test(raw);
     out.push({
       type: "card",
       card_type: red ? "red" : "yellow",
