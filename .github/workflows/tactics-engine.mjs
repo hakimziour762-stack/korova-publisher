@@ -357,8 +357,8 @@ function korovaTelegramDetailsEvents_(details, m) {
   var cards = Array.isArray(details && details.cards) ? details.cards : [];
   cards.forEach(function(c) {
     if (!c) return;
-    var raw = (c.card || c.type || c.info || c.reason || '').toLowerCase();
-    var isRed = /red|حمراء|طرد|second_yellow|إنذار ثاني/i.test(raw);
+    var raw = (c.card || c.type || c.card_type || c.info || c.reason || '').toLowerCase();
+    var isRed = /red|حمر|حمراء|طرد|ريد\s*كارد|second.?yellow|yellowred|إنذار ثان/i.test(raw);
     var team = c.home_fault ? (m.home || 'المضيف') : (c.away_fault ? (m.away || 'الضيف') : (c.team || ''));
     out.push({
       type: 'card',
@@ -1539,13 +1539,13 @@ function korovaBuildTacticalArticle_(opts) {
     (context.date ? ('التاريخ: ' + context.date + '\n') : '') +
     'رجل المباراة بالأرقام: ' + (potm || '') + '\n' +
     'أحداث المباراة مرتبة زمنياً:\n' + (eventsSummary || 'أهداف وتفاصيل اللقاء التكتيكية') + '\n' +
-    'إحصائيات المصدر (' + (statsSource || 'الممرر') + '):\n' +
-    'الاستحواذ: ' + stats.home_possession + ' - ' + stats.away_possession + '\n' +
-    'الأهداف المتوقعة xG: ' + stats.home_xg + ' - ' + stats.away_xg + '\n' +
-    'التسديدات على المرمى: ' + stats.home_shots_on_target + ' - ' + stats.away_shots_on_target + '\n' +
-    'دقة التمرير: ' + stats.home_pass_acc + ' - ' + stats.away_pass_acc + '\n' +
-    'مؤشر حدة الضغط PPDA: ' + stats.home_ppda + ' - ' + stats.away_ppda + '\n' +
-    'الصراعات الأرضية المكسوبة: ' + stats.home_ground_duels_won + ' - ' + stats.away_ground_duels_won + '\n' +
+    'إحصائيات المصدر (' + (statsSource || 'الممرر') + ') — [المضيف: ' + home + ' | الضيف: ' + away + ']:\n' +
+    'الاستحواذ: ' + home + ' ' + stats.home_possession + ' | ' + away + ' ' + stats.away_possession + '\n' +
+    'الأهداف المتوقعة xG: ' + home + ' ' + stats.home_xg + ' | ' + away + ' ' + stats.away_xg + '\n' +
+    'التسديدات على المرمى: ' + home + ' ' + stats.home_shots_on_target + ' | ' + away + ' ' + stats.away_shots_on_target + '\n' +
+    'دقة التمرير: ' + home + ' ' + stats.home_pass_acc + ' | ' + away + ' ' + stats.away_pass_acc + '\n' +
+    'مؤشر حدة الضغط PPDA: ' + home + ' ' + stats.home_ppda + ' | ' + away + ' ' + stats.away_ppda + '\n' +
+    'الصراعات الأرضية المكسوبة: ' + home + ' ' + stats.home_ground_duels_won + ' | ' + away + ' ' + stats.away_ground_duels_won + '\n' +
     'ملاحظات إضافية:\n' + (notes || 'مباراة رسمية') + '\n\n' +
     'اكتب التحليل التكتيكي المباشر والمطابق تماماً للأرقام والبيانات أعلاه دون أي تخمين.';
 
