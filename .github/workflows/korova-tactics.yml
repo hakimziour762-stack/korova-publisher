@@ -38,7 +38,7 @@ jobs:
         with:
           node-version: '20'
       - name: Run unit tests
-        run: node --test korova-tactics.test.mjs
+        run: node --test korova-tactics.test.mjs korova-tactics-ratelimit.test.mjs
       - name: Automatically publish finished matches from Worker
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.mode == 'auto_finished' || inputs.mode == ''))
         env:
