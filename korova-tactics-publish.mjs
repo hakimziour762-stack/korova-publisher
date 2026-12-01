@@ -14,7 +14,30 @@ async function jsonResponse(res,code){let data;try{data=await res.json();}catch{
 export async function getAccessToken(env=process.env,fetchImpl=fetch){const {GOOGLE_CLIENT_ID:id,GOOGLE_CLIENT_SECRET:secret,GOOGLE_REFRESH_TOKEN:refresh}=env;if(!id||!secret||!refresh)throw fail('GOOGLE_OAUTH_ENV_MISSING','Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GOOGLE_REFRESH_TOKEN.');const r=await fetchImpl('https://oauth2.googleapis.com/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:id,client_secret:secret,refresh_token:refresh,grant_type:'refresh_token'})});const d=await jsonResponse(r,'GOOGLE_TOKEN_FAILED');if(!d.access_token)throw fail('GOOGLE_TOKEN_MISSING','OAuth response did not include access_token.');return d.access_token;}
 async function listTacticalPosts(blogId,token,fetchImpl){const all=new Map();for(const label of ['تحليل-تكتيكي','تقرير-مباراة']){let pageToken='';for(let page=0;page<20;page++){const u=new URL(`${API}/blogs/${encodeURIComponent(blogId)}/posts`);u.searchParams.set('status','LIVE');u.searchParams.set('labels',label);u.searchParams.set('maxResults','100');u.searchParams.set('fetchBodies','true');if(pageToken)u.searchParams.set('pageToken',pageToken);const r=await fetchImpl(u,{headers:{authorization:`Bearer ${token}`}});const d=await jsonResponse(r,'BLOGGER_LIST_FAILED');for(const post of d.items||[])all.set(String(post.id),post);pageToken=d.nextPageToken||'';if(!pageToken)break;}}return [...all.values()];}
 function postIdFromContent(posts,id){const escaped=String(id).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const re=new RegExp(`(?:korova-match:${escaped}\\s*-->|KOROVA_TACTICS_MATCH_ID:${escaped};)`);return posts.find(p=>re.test(p.content||''))||null;}
-export async function publishTacticalMatch({matchId,env=process.env,fetchImpl=fetch,workerUrl,blogId,createIfMissing=true,updateExisting=true,summaryPath,findSourcesImpl=findMatchSpecificSources,analyzeImpl}={}){
+const RETRYABLE=/\b(429|500|502|503|504)\b/;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function retryAfterMs(res,attempt){
+ const h=res?.headers?.get?res.headers.get('retry-after'):null;
+ const sec=Number(h);
+ if(Number.isFinite(sec)&&sec>0)return Math.min(sec*1000,60000);
+ return Math.min(1000*2**attempt,30000); // 1s,2s,4s,8s,16s,30s
+}
+// Publishes with throttle-aware retry. Blogger quota errors (429) are transient:
+// they clear within seconds, so back off and re-POST instead of dropping the match.
+export async function postWithRetry(url,init,fetchImpl,code,maxAttempts=6,onWait){
+ for(let attempt=0;;attempt++){
+  const res=await fetchImpl(url,init);
+  if(res.ok)return res;
+  let data={};try{data=await res.clone().json();}catch{}
+  const msg=`${res.status}: ${data?.error?.message||JSON.stringify(data).slice(0,350)}`;
+  if(!RETRYABLE.test(String(res.status))||attempt>=maxAttempts-1){const e=fail(code,msg);e.status=res.status;throw e;}
+  const wait=retryAfterMs(res,attempt);
+  if(onWait)onWait({attempt:attempt+1,status:res.status,waitMs:wait});
+  await sleep(wait);
+ }
+}
+
+export async function publishTacticalMatch({matchId,env=process.env,fetchImpl=fetch,workerUrl,blogId,createIfMissing=true,updateExisting=true,summaryPath,findSourcesImpl=findMatchSpecificSources,analyzeImpl,onRateLimit}={}){
  if(!matchId)throw fail('MATCH_ID_REQUIRED','Provide a real matchId.');
  const worker=(workerUrl||env.KOROVA_WORKER_URL||'https://korovasa.hakimziour762.workers.dev').replace(/\/$/,'');
  const detailsUrl=`${worker}/?type=details&matchId=${encodeURIComponent(matchId)}`;
@@ -38,7 +61,7 @@ export async function publishTacticalMatch({matchId,env=process.env,fetchImpl=fe
  if(!existing&&!createIfMissing)throw fail('TACTICAL_POST_NOT_FOUND',`No live تحليل-تكتيكي post found for match ${matchId}.`);
  const isTactical=rendered.articleType==='tactical';const articleLabel=isTactical?'تحليل-تكتيكي':'تقرير-مباراة';const dropLabels=new Set(['تحليل-تكتيكي','تقرير-مباراة','أسرار-التكتيك']);const labels=[...new Set([...(existing?.labels||[]).filter(label=>!dropLabels.has(label)),articleLabel])];const base=`${API}/blogs/${encodeURIComponent(bId)}/posts`;
  let url,method,body;if(existing){url=`${base}/${encodeURIComponent(existing.id)}?publish=true`;method='PUT';body={kind:'blogger#post',id:existing.id,title:rendered.title,content:rendered.content,labels};}else{url=`${base}/?isDraft=false`;method='POST';body={kind:'blogger#post',title:rendered.title,content:rendered.content,labels};}
- const pr=await fetchImpl(url,{method,headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify(body)});const result=await jsonResponse(pr,'BLOGGER_PUBLISH_FAILED');if(!result.id||!result.url)throw fail('BLOGGER_CONFIRMATION_MISSING','Blogger did not confirm a post id and URL.');
+ const pr=await postWithRetry(url,{method,headers:{authorization:`Bearer ${token}`,'content-type':'application/json'},body:JSON.stringify(body)},fetchImpl,'BLOGGER_PUBLISH_FAILED',6,onRateLimit);const result=await jsonResponse(pr,'BLOGGER_PUBLISH_FAILED');if(!result.id||!result.url)throw fail('BLOGGER_CONFIRMATION_MISSING','Blogger did not confirm a post id and URL.');
  const outcome={ok:true,updated:!!existing,published:!existing,alreadyPublished:false,id:result.id,url:result.url,title:result.title||rendered.title,matchId:String(matchId),labels,articleType:rendered.articleType,editorialScores:rendered.scores,provider:resultProvider,model:resultModel,matchSources:{status:sourceLookup.status,count:sourceLookup.results?.length||0,sourceTypes:(sourceLookup.results||[]).map(s=>({publisher:s.publisher,type:s.type,chars:String(s.body||'').length,content:!!s.contentAvailable,matchBasis:s.matchBasis})),queries:sourceLookup.queries||0,errors:sourceLookup.errors||0,diagnostics:sourceLookup.diagnostics||null,strategy:sourceLookup.strategy||''}};
  if(summaryPath)await fs.writeFile(summaryPath,JSON.stringify(outcome,null,2));return outcome;
 }
@@ -68,13 +91,16 @@ export async function autoPublishFinishedMatches({env=process.env,fetchImpl=fetc
  const bId=blogId||env.BLOGGER_BLOG_ID||DEFAULT_BLOG_ID,token=await getAccessToken(env,fetchImpl),posts=await listTacticalPosts(bId,token,fetchImpl);
  const pending=allMatches.filter(match=>{const existing=postIdFromContent(posts,String(match.id));return !(existing&&/KOROVA_TACTICS_ENGINE:v1/.test(existing.content||''));});
  const matches=pending.slice(0,Math.max(1,Number(limit)||20)),results=[];
- for(const match of matches){
+ const gapMs=Math.max(0,Number(env.KOROVA_PUBLISH_GAP_MS??1500));
+ const onRateLimit=info=>console.error(`⏳ Blogger rate limit (${info.status}) — backoff ${info.waitMs}ms, attempt ${info.attempt}`);
+ for(let i=0;i<matches.length;i++){const match=matches[i];
   const id=String(match.id),existing=postIdFromContent(posts,id);
   try{
-   const outcome=await publishTacticalMatch({matchId:id,env,fetchImpl,workerUrl:worker,blogId:bId,createIfMissing:true,updateExisting:true,findSourcesImpl,analyzeImpl});
+   const outcome=await publishTacticalMatch({matchId:id,env,fetchImpl,workerUrl:worker,blogId:bId,createIfMissing:true,updateExisting:true,findSourcesImpl,analyzeImpl,onRateLimit});
    results.push(outcome);
    if(!existing)posts.push({id:outcome.id,url:outcome.url,content:`<!-- KOROVA_TACTICS_ENGINE:v1 --><!-- korova-match:${id} -->`});
   }catch(error){results.push({ok:false,matchId:id,error:error.message,code:error.code||'ERROR'});}
+  if(i<matches.length-1&&gapMs>0)await sleep(gapMs);
  }
  return{ok:results.every(result=>result.ok!==false),dates,scanned:byId.size,eligible:allMatches.length,attempted:results.length,skipped:allMatches.length-pending.length,backlog:Math.max(0,pending.length-matches.length),results};
 }
