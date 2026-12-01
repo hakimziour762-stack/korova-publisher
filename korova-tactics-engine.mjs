@@ -60,11 +60,33 @@ function coachEvents(m) {
     return {time:text(s.time??s.minute),minute:minuteValue(s.time??s.minute),side,team:side?(side==='home'?home:away):'',in:hi||ai,out:ho||ao,injury:!!s.injury};
   }).filter(s=>s.in||s.out).sort((a,b)=>(a.minute??999)-(b.minute??999));
 }
+function normalizedVarEvents(m) {
+  return events(m, 'var_events').map(v => {
+    const homePlayer = text(v?.home_scorer), awayPlayer = text(v?.away_scorer);
+    const side = homePlayer ? 'home' : awayPlayer ? 'away' : '';
+    const player = text(v?.player || homePlayer || awayPlayer);
+    const assistText = text(v?.home_assist || v?.away_assist);
+    const kind = text(v?.kind).toLowerCase();
+    const info = text(v?.info);
+    let label = assistText || text(v?.event || v?.type || v?.decision || v?.description) || '';
+    if (!label) {
+      if (/missed.?pen/.test(kind) || /جزاء/.test(info)) label = 'ضربة جزاء ضائعة';
+      else if (/red/.test(kind) || /طرد/.test(info)) label = 'بطاقة حمراء بعد مراجعة تقنية الفيديو';
+      else if (/off.?side/.test(kind)) label = 'تسلل بعد تقنية الفيديو';
+      else if (info) label = info;
+      else label = 'حدث مراجعة تقنية فيديو مسجل';
+    }
+    const time = text(v?.time ?? v?.minute).replace(/['’’`]/g, '');
+    return { time, minute: minuteValue(time), side, player, label, kind, info, assistText };
+  }).sort((a, b) => (a.minute ?? 999) - (b.minute ?? 999));
+}
+const STADIUM_AR = { 'ملعب دو سبورت ليسبوا ي بينفيكا دا لوز': 'ملعب دا لوز' };
+const stadiumAr = value => { const raw = text(value); return STADIUM_AR[raw] || raw; };
 function matchContext(m) {
   const home=sideName(m,'home'), away=sideName(m,'away'), gs=normalizedGoals(m), reds=normalizedRedCards(m);
   const out=[];
   const round=text(m.round??m.match_round);
-  const meta=[text(m.league_name??m.league),text(m.date),round?`الجولة ${round}`:'',text(m.venue??m.stadium),m.referee?`الحكم ${text(m.referee)}`:'',m.weather?`الطقس ${text(m.weather)}`:''].filter(Boolean);
+  const meta=[text(m.league_name??m.league),text(m.date),round?`الجولة ${round}`:'',stadiumAr(m.venue??m.stadium),m.referee?`الحكم ${text(m.referee)}`:'',m.weather?`الطقس ${text(m.weather)}`:''].filter(Boolean);
   if(meta.length) out.push(`سياق المواجهة: ${meta.join(' · ')}.`);
   if(m.source) out.push(`مزود البيانات المسجل في Worker لهذه المباراة: ${text(m.source)}؛ أرقام النتيجة والأحداث تبقى من السطر الأصلي للمصدر.`);
   if(gs.length){
@@ -79,11 +101,11 @@ function matchContext(m) {
   for(const r of reds){const next=subsList.find(s=>r.minute!=null&&s.minute!=null&&s.minute>r.minute&&s.side===r.side);if(next)out.push(`أول تبديل مسجل لـ${next.team} بعد البطاقة جاء في د.${next.time} (${next.in}${next.out?` بدل ${next.out}`:''})؛ الترتيب موثق، أما قصد المدرب فلا نستنتجه من التوقيت وحده.`);}
   if(!reds.length) out.push('لا تظهر بطاقة حمراء مسجلة في بيانات هذه المواجهة.');
   const cautions=cards(m).filter(c=>!isRedCard(c));
-  if(cautions.length){const listed=cautions.slice(0,6).map(c=>{const player=text(c.home_fault||c.away_fault||c.player||'لاعب غير محدد');const team=text(c.home_fault)?home:text(c.away_fault)?away:'فريق غير محدد';return `${c.time?`د.${c.time}: `:''}${player} (${team})`;});out.push(`البطاقات غير الحمراء المسجلة: ${listed.join('؛ ')}${cautions.length>6?'؛ وهناك بطاقات أخرى':''}.`);}
+  if(cautions.length){const listed=cautions.slice(0,12).map(c=>{const player=text(c.home_fault||c.away_fault||c.player||'لاعب غير محدد');const team=text(c.home_fault)?home:text(c.away_fault)?away:'فريق غير محدد';return `${c.time?`د.${c.time}: `:''}${player} (${team})`;});out.push(`البطاقات غير الحمراء المسجلة: ${listed.join('؛ ')}${cautions.length>12?'؛ وهناك بطاقات أخرى غير مسماة':''}.`);}
   const injurySubs=subsList.filter(s=>s.injury);
   if(injurySubs.length)out.push(`تسجل البيانات ${injurySubs.length} تبديل/تبديلات مرتبطة بإصابة: ${injurySubs.map(s=>`${s.time?`د.${s.time}: `:''}${s.team}، ${s.out} → ${s.in}`).join('؛ ')}. نعتمد وصف الإصابة كما وصل من المصدر فقط.`);
-  const varEvents=events(m,'var_events');
-  if(varEvents.length)out.push(`أحداث تقنية الفيديو المسجلة: ${varEvents.slice(0,5).map(v=>`${text(v.time??v.minute)?`د.${text(v.time??v.minute)}: `:''}${text(v.event??v.type??v.decision??v.description)||'مراجعة مسجلة'}`).join('؛ ')}.`);
+  const varEvents=normalizedVarEvents(m);
+  if(varEvents.length)out.push(`أحداث تقنية الفيديو والركلات المسجلة: ${varEvents.slice(0,6).map(v=>{const team=v.side?sideName(m,v.side):'';const who=v.player?`${v.player}${team?` (${team})`:''}`:'';return `${v.time?`د.${v.time}: `:''}${who?`${who} — `:''}${v.label}`;}).join('؛ ')}.`);
   if(!m.weather)out.push('الطقس أو ظروف أرضية الملعب غير متاحة في بيانات Worker لهذه المواجهة، لذلك ما ندخلوهاش كتفسير.');
   const formLine=(side,name)=>{const f=m[`${side}_form`];if(!Array.isArray(f)||!f.length)return '';const w=f.filter(x=>/^w$/i.test(String(x))).length,d=f.filter(x=>/^d$/i.test(String(x))).length,l=f.filter(x=>/^l$/i.test(String(x))).length;return `${name} في آخر ${f.length} نتائج المسجلة: ${w} فوز، ${d} تعادل، ${l} خسارة (بحسب بيانات Worker).`;};
   [formLine('home',home),formLine('away',away)].filter(Boolean).forEach(x=>out.push(x));
@@ -175,4 +197,4 @@ export function analyzeTacticalMatch(match) {
     confidence: { formations: !!(form(m,'home') && form(m,'away')), xg: hXg != null && aXg != null, lineups: lineup(m,'home').length + lineup(m,'away').length, note: 'قراءة استدلالية من الإحصاءات المتاحة؛ لا تتوفر بيانات تتبع المواقع أو فيديو مضمّن.' }
   };
 }
-export { fmt, form, lineup, teamPlayers, sideName, goals, subs, cards, redact, coachEvents, matchContext, normalizedGoals, normalizedRedCards };
+export { fmt, form, lineup, teamPlayers, sideName, goals, subs, cards, redact, coachEvents, matchContext, normalizedGoals, normalizedRedCards, normalizedVarEvents };
