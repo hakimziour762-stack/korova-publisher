@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { renderTacticalArticle } from './korova-tactics-render.mjs';
+import { verifyMatchArticle } from './korova-match-guard.mjs';
 import { findMatchSpecificSources } from './korova-tactics-sources.mjs';
 import { analyzeMatchWithNvidia } from './korova-tactics-nim.mjs';
 import { analyzeMatchWithCloudflare, DEFAULT_MODEL as CLOUDFLARE_DEFAULT_MODEL } from './korova-tactics-cloudflare.mjs';
@@ -28,6 +29,10 @@ export async function publishTacticalMatch({matchId,env=process.env,fetchImpl=fe
  const resultProvider=useAi?(analyzeImpl?'custom':String(env.AI_PROVIDER||'cloudflare').trim().toLowerCase()):'deterministic';
  const resultModel=useAi?configuredModel(env):'KOROVA TACTICS ENGINE';
  const rendered=renderTacticalArticle(match,{sourceLookup,tacticalAnalysis});
+ const guardReport=verifyMatchArticle({match,html:rendered.content});
+ const guardEnabled=String(env.KOROVA_MATCH_GUARD||'on').trim().toLowerCase()!=='off';
+ const guardStrict=String(env.KOROVA_MATCH_GUARD_STRICT||'').trim().toLowerCase()==='1'||/^true$/i.test(String(env.KOROVA_MATCH_GUARD_STRICT||''));
+ if(guardEnabled){const blocking=(guardReport.checks||[]).filter(c=>!c.pass&&(c.severity==='fail'||(guardStrict&&c.severity==='warn')));if(blocking.length){const summary=blocking.map(c=>`- **${c.id}:** ${c.detail}`).join('\n');if(summaryPath)await fs.writeFile(summaryPath,JSON.stringify({ok:false,published:false,reason:'GUARD_FAILED',matchId:String(matchId),failed:blocking.map(c=>c.id),summary:blocking.map(c=>`${c.id}: ${c.detail}`)},null,2));return {ok:false,published:false,reason:'GUARD_FAILED',matchId:String(matchId),failed:blocking.map(c=>c.id),checks:guardReport.checks};}}
  const posts=await listTacticalPosts(bId,token,fetchImpl);const existing=postIdFromContent(posts,matchId);
  if(existing&&!updateExisting)return {ok:true,updated:false,published:false,alreadyPublished:true,id:existing.id,url:existing.url,title:existing.title,matchId:String(matchId)};
  if(!existing&&!createIfMissing)throw fail('TACTICAL_POST_NOT_FOUND',`No live تحليل-تكتيكي post found for match ${matchId}.`);
