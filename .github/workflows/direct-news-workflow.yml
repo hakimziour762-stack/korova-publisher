@@ -2,7 +2,7 @@ name: Korova Direct Arabic News
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '12 * * * *'
   workflow_dispatch:
 
 permissions:

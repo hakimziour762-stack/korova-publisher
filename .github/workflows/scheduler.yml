@@ -1,0 +1,79 @@
+name: Scheduler (دقيق)
+
+# GitHub cron ما كيتشغّلش فـالوقت (شوف PUBLISHING-CADENCE-AR.md).
+# هاد الـworkflow كيتشغّل من برا (cron-job.org / Cloudflare) كل 15 دقيقة،
+# وكيشغّل الـworkflows ديال النشر وحدة بوحدة، بترتيب، وبفاصل بيناتهم.
+#
+#   Actions → Scheduler (دقيق) → Run workflow → job = all | tactics | news | social | tactical
+#
+# السر المطلوب: SCHEDULER_TOKEN
+#   GitHub → Settings → Developer settings → Personal access tokens → Fine-grained
+#   Repository: korova-publisher · Permissions: Actions = Read and write
+#   ثم: Settings → Secrets and variables → Actions → New secret → SCHEDULER_TOKEN
+
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: 'شنو نشغّل'
+        required: true
+        type: choice
+        options: [all, tactics, tactical, news, social, dedup]
+        default: all
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: korova-scheduler
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Dispatch workflows
+        env:
+          TOKEN: ${{ secrets.SCHEDULER_TOKEN }}
+          REPO: ${{ github.repository }}
+          JOB: ${{ inputs.job }}
+          GH_TOKEN: ${{ secrets.SCHEDULER_TOKEN }}
+        run: |
+          set -u
+          if [ -z "${TOKEN:-}" ]; then
+            echo "::error::SCHEDULER_TOKEN غير موجود — شوف التعليق فوق فـالملف"
+            exit 1
+          fi
+
+          fire () {   # fire <workflow-file> <json-inputs>
+            local wf="$1"; local inputs="${2:-{\}}"
+            echo "→ $wf  payload=$inputs"
+            CODE=$(curl -s -o /tmp/r.json -w '%{http_code}' -X POST \
+              -H "authorization: Bearer $TOKEN" \
+              -H "accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              -d "{\"ref\":\"main\",\"inputs\":$inputs}" \
+              "https://api.github.com/repos/$REPO/actions/workflows/$wf/dispatches")
+            echo "   HTTP $CODE $(head -c 200 /tmp/r.json)"
+            [ "$CODE" = "204" ] || { echo "::warning::$wf فشل ($CODE)"; return 1; }
+          }
+
+          case "$JOB" in
+            all)
+              fire korova-tactics.yml       '{"mode":"auto_finished"}'
+              sleep 20
+              fire publish-tactical.yml     '{"mode":"apply","max_posts":"1"}'
+              sleep 20
+              fire direct-news-workflow.yml '{}'
+              sleep 20
+              fire korova-social.yml        '{"mode":"run"}'
+              ;;
+            tactics)  fire korova-tactics.yml       '{"mode":"auto_finished"}' ;;
+            tactical) fire publish-tactical.yml     '{"mode":"apply","max_posts":"1"}' ;;
+            news)     fire direct-news-workflow.yml '{}' ;;
+            social)   fire korova-social.yml        '{"mode":"run"}' ;;
+            dedup)    fire dedup-posts.yml          '{"mode":"apply","max_del":"12"}' ;;
+          esac
+          echo "✅ خلص"

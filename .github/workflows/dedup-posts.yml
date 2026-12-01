@@ -2,7 +2,7 @@ name: Dedup posts
 
 on:
   schedule:
-    - cron: "25 * * * *"  # كل ساعة — يمنع رجوع المعاوَدة
+    - cron: "25 */3 * * *"  # كل 3 سوايع — يمنع رجوع المعاوَدة
   workflow_dispatch:
     inputs:
       mode:

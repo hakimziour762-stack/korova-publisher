@@ -2,7 +2,7 @@ name: Publish tactical analysis
 
 on:
   schedule:
-    - cron: "5,35 * * * *"  # كل 30 دقيقة — بعد الصافرة فقط
+    - cron: "20 * * * *"  # كل ساعة — بعد الصافرة فقط
   workflow_dispatch:
     inputs:
       mode:

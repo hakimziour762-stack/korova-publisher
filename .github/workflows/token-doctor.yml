@@ -1,0 +1,116 @@
+name: Google token doctor 🩺
+
+# غرض واحد: يقولك بالضبط واش التوكن ديال Blogger حيّ ولا ميّت — فـ30 ثانية، بلا نشر.
+# كيتحقق من: Secrets + refresh token + قراية المدونة + كتابة draft (كيتنحى آلياً).
+#
+# الاستعمال: Actions → Google token doctor → Run workflow
+
+on:
+  workflow_dispatch:
+    inputs:
+      write_test:
+        description: 'جرّب الكتابة (draft) باش نتأكدو من صلاحية Blogger'
+        required: true
+        type: choice
+        options: ["yes", "no"]
+        default: "yes"
+  schedule:
+    - cron: '13 4 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  doctor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 1) Secrets present?
+        env:
+          CID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          CSEC: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          RT: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          BID: ${{ vars.BLOGGER_BLOG_ID }}
+        run: |
+          fail=0
+          [ -z "$CID" ]  && { echo "::error::GOOGLE_CLIENT_ID غير موجود (Secrets)"; fail=1; }
+          [ -z "$CSEC" ] && { echo "::error::GOOGLE_CLIENT_SECRET غير موجود (Secrets)"; fail=1; }
+          [ -z "$RT" ]   && { echo "::error::GOOGLE_REFRESH_TOKEN غير موجود (Secrets)"; fail=1; }
+          [ -z "$BID" ]  && echo "::warning::BLOGGER_BLOG_ID ماشي فـVariables — غادي نستعملو الافتراضي"
+          [ "$fail" = "1" ] && exit 1
+          echo "CID length: ${#CID} | CSEC length: ${#CSEC} | RT length: ${#RT}"
+
+      - name: 2) Refresh token alive?
+        id: token
+        env:
+          CID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          CSEC: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          RT: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+        run: |
+          CODE=$(curl -s -o /tmp/t.json -w '%{http_code}' \
+            -d "client_id=$CID&client_secret=$CSEC&refresh_token=$RT&grant_type=refresh_token" \
+            https://oauth2.googleapis.com/token)
+          echo "HTTP $CODE"
+          if [ "$CODE" != "200" ]; then
+            echo "::error::التوكن ميّت (HTTP $CODE): $(head -c 300 /tmp/t.json)"
+            exit 1
+          fi
+          ACCESS=$(jq -r .access_token /tmp/t.json)
+          echo "::add-mask::$ACCESS"
+          echo "access_token=$ACCESS" >> "$GITHUB_OUTPUT"
+          echo "SCOPE=$(jq -r '.scope // "—"' /tmp/t.json)" >> "$GITHUB_ENV"
+          echo "✅ التوكن حيّ · expires_in=$(jq -r .expires_in /tmp/t.json)s"
+
+      - name: 3) Can read the blog?
+        env:
+          ACCESS: ${{ steps.token.outputs.access_token }}
+          BID: ${{ vars.BLOGGER_BLOG_ID || '5853455550669758392' }}
+        run: |
+          CODE=$(curl -s -o /tmp/b.json -w '%{http_code}' \
+            -H "authorization: Bearer $ACCESS" \
+            "https://www.googleapis.com/blogger/v3/blogs/$BID")
+          echo "HTTP $CODE"
+          if [ "$CODE" != "200" ]; then
+            echo "::error::ما قدرتش نقرا المدونة (HTTP $CODE): $(head -c 300 /tmp/b.json)"
+            exit 1
+          fi
+          echo "✅ المدونة: $(jq -r .name /tmp/b.json) · id: $(jq -r .id /tmp/b.json) · posts: $(jq -r '.posts.totalItems // 0' /tmp/b.json)"
+
+      - name: 4) Can write? (draft test + cleanup)
+        if: inputs.write_test == 'yes'
+        env:
+          ACCESS: ${{ steps.token.outputs.access_token }}
+          BID: ${{ vars.BLOGGER_BLOG_ID || '5853455550669758392' }}
+        run: |
+          jq -n '{kind:"blogger#post",title:"KOROVA token doctor — draft (auto-deleted)",content:"<p>write test</p>"}' > /tmp/body.json
+          CODE=$(curl -s -o /tmp/p.json -w '%{http_code}' -X POST \
+            -H "authorization: Bearer $ACCESS" -H "content-type: application/json" \
+            --data @/tmp/body.json \
+            "https://www.googleapis.com/blogger/v3/blogs/$BID/posts/?isDraft=true")
+          echo "HTTP $CODE"
+          if [ "$CODE" != "200" ]; then
+            echo "::error::ما قدرتش نكتب (HTTP $CODE): $(head -c 300 /tmp/p.json)"
+            exit 1
+          fi
+          PID=$(jq -r .id /tmp/p.json)
+          echo "✅ الكتابة خدامة · draft id=$PID"
+          DEL=$(curl -s -o /dev/null -w '%{http_code}' -X DELETE \
+            -H "authorization: Bearer $ACCESS" \
+            "https://www.googleapis.com/blogger/v3/blogs/$BID/posts/$PID")
+          echo "تنظيف الـdraft: HTTP $DEL"
+          case "$DEL" in 204|200) ;; *) echo "::warning::امسح الـdraft $PID بيدك";; esac
+
+      - name: 5) الخلاصة
+        if: always()
+        run: |
+          {
+            echo "## 🩺 Google token doctor"
+            echo ""
+            echo "- scope: \`${{ env.SCOPE || '—' }}\`"
+            echo "- الحالة: ${{ job.status }}"
+            echo ""
+            echo "| فشل | الحل |"
+            echo "|---|---|"
+            echo "| فحص 2 | جدّد GOOGLE_REFRESH_TOKEN |"
+            echo "| فحص 3 أو 4 | الصلاحيات ناقصة (خاص blogger scope) ولا BLOG_ID غالط |"
+          } >> "$GITHUB_STEP_SUMMARY"

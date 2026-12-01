@@ -2,7 +2,7 @@ name: Fix tactical articles
 
 on:
   schedule:
-    - cron: "10,40 * * * *"  # كل 30 دقيقة — كل مقالات التحليل
+    - cron: '40 */2 * * *'  # كل ساعتين — كل مقالات التحليل
   workflow_dispatch:
     inputs:
       mode:
