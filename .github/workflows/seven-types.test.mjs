@@ -270,7 +270,7 @@ test('a shared series prefix is not mistaken for a duplicate full title', async 
 
 test('an AI or source quota error stops the run without burning more attempts', async () => {
   let builds = 0;
-  await assert.rejects(runSevenTypes({ publish: false, now: NOW, posts: [], buildArticleImpl: async () => { builds++; throw new Error('429 quota exceeded'); } }), /429 quota/);
+  await assert.rejects(runSevenTypes({ publish: false, now: NOW, posts: [], env: {}, typeId: 'tactical_secrets', buildArticleImpl: async () => { builds++; throw new Error('429 quota exceeded'); } }), /429 quota/);
   assert.equal(builds, 1);
 });
 

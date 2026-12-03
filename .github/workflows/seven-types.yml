@@ -40,20 +40,6 @@ jobs:
   publish-one:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    env:
-      CONTENT_TYPE: ${{ inputs.type || 'auto' }}
-      CONTENT_AI_PROVIDER: ${{ vars.CONTENT_AI_PROVIDER || vars.HISTORY_AI_PROVIDER }}
-      CONTENT_AI_MODEL: ${{ vars.CONTENT_AI_MODEL || vars.HISTORY_AI_MODEL }}
-      HISTORY_AI_PROVIDER: ${{ vars.HISTORY_AI_PROVIDER }}
-      HISTORY_AI_MODEL: ${{ vars.HISTORY_AI_MODEL }}
-      CONTENT_BLOG_ID: ${{ vars.CONTENT_BLOG_ID }}
-      SEVEN_NUMBERS_LIVE: ${{ vars.SEVEN_NUMBERS_LIVE }}
-      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      GUARDIAN_API_KEY: ${{ secrets.GUARDIAN_API_KEY }}
-      GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
-      GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
-      GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -63,6 +49,19 @@ jobs:
         run: node --test .github/workflows/seven-types.test.mjs
       - name: Build grounded previews or publish eligible daily types
         env:
+          CONTENT_TYPE: ${{ inputs.type || 'auto' }}
+          CONTENT_AI_PROVIDER: ${{ vars.CONTENT_AI_PROVIDER || vars.HISTORY_AI_PROVIDER }}
+          CONTENT_AI_MODEL: ${{ vars.CONTENT_AI_MODEL || vars.HISTORY_AI_MODEL }}
+          HISTORY_AI_PROVIDER: ${{ vars.HISTORY_AI_PROVIDER }}
+          HISTORY_AI_MODEL: ${{ vars.HISTORY_AI_MODEL }}
+          CONTENT_BLOG_ID: ${{ vars.CONTENT_BLOG_ID }}
+          SEVEN_NUMBERS_LIVE: ${{ vars.SEVEN_NUMBERS_LIVE }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GUARDIAN_API_KEY: ${{ secrets.GUARDIAN_API_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
           PUBLISH_MODE: ${{ inputs.mode || 'publish' }}
         run: |
           set -euo pipefail
