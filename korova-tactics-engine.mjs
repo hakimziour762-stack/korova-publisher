@@ -93,6 +93,7 @@ function matchContext(m) {
     const first=gs[0];
     out.push(`افتتح ${first.side==='home'?home:first.side==='away'?away:'أحد الفريقين'} التسجيل${first.time?` في د.${first.time}`:''}؛ تسلسل الأهداف المسجل: ${gs.map(g=>`${g.time?`د.${g.time}: `:''}${g.player}${g.score?` (${g.score})`:''}${g.penalty?' — ركلة جزاء':''}${g.ownGoal?' — هدف عكسي':''}`).join('؛ ')}.`);
   } else if(Number(m.home_score??m.homeScore??0)+Number(m.away_score??m.awayScore??0)>0) out.push('النتيجة النهائية متاحة لكن تفاصيل توقيت ومسجلي الأهداف غير متوفرة؛ لذلك ما نقدرش نبني تسلسلاً زمنياً مؤكداً.');
+  const incidentsStart=out.length;
   for(const red of reds){
     const team=red.side==='home'?home:red.side==='away'?away:'فريق غير محدد';
     out.push(`طُرد ${red.player||'لاعب'} من ${team}${red.time?` في د.${red.time}`:''}؛ النتيجة قبل البطاقة ${scoreAt(gs,red.minute)}. ${gs[0]?.minute!=null&&red.minute!=null&&red.minute<gs[0].minute?`الطرد سبق الهدف الأول المسجل (د.${gs[0].time})، لذلك تُقرأ أرقام المباراة الإجمالية على ضوء النقص العددي، من دون الجزم بأن الطرد وحده سبّب النتيجة.`:'هذا الحدث غيّر العدد المتاح لأحد الفريقين، لكن الأرقام الإجمالية لا تفصل الأداء قبله وبعده.'}`);
@@ -105,11 +106,12 @@ function matchContext(m) {
   const injurySubs=subsList.filter(s=>s.injury);
   if(injurySubs.length)out.push(`تسجل البيانات ${injurySubs.length} تبديل/تبديلات مرتبطة بإصابة: ${injurySubs.map(s=>`${s.time?`د.${s.time}: `:''}${s.team}، ${s.out} → ${s.in}`).join('؛ ')}. نعتمد وصف الإصابة كما وصل من المصدر فقط.`);
   const varEvents=normalizedVarEvents(m);
-  if(varEvents.length)out.push(`أحداث تقنية الفيديو والركلات المسجلة: ${varEvents.slice(0,6).map(v=>{const team=v.side?sideName(m,v.side):'';const who=v.player?`${v.player}${team?` (${team})`:''}`:'';return `${v.time?`د.${v.time}: `:''}${who?`${who} — `:''}${v.label}`;}).join('؛ ')}.`);
+  if(varEvents.length)out.push(`أحداث تقنية الفيديو والركلات المسجلة: ${varEvents.map(v=>{const team=v.side?sideName(m,v.side):'';const who=v.player?`${v.player}${team?` (${team})`:''}`:'';return `${v.time?`د.${v.time}: `:''}${who?`${who} — `:''}${v.label}`;}).join('؛ ')}.`);
+  const reportIncidents=out.slice(incidentsStart).filter(line=>!line.startsWith('لا تظهر بطاقة حمراء')&&!line.startsWith('أول تبديل مسجل'));
   if(!m.weather)out.push('الطقس أو ظروف أرضية الملعب غير متاحة في بيانات Worker لهذه المواجهة، لذلك ما ندخلوهاش كتفسير.');
   const formLine=(side,name)=>{const f=m[`${side}_form`];if(!Array.isArray(f)||!f.length)return '';const w=f.filter(x=>/^w$/i.test(String(x))).length,d=f.filter(x=>/^d$/i.test(String(x))).length,l=f.filter(x=>/^l$/i.test(String(x))).length;return `${name} في آخر ${f.length} نتائج المسجلة: ${w} فوز، ${d} تعادل، ${l} خسارة (بحسب بيانات Worker).`;};
   [formLine('home',home),formLine('away',away)].filter(Boolean).forEach(x=>out.push(x));
-  return {lines:out,goals:gs,redCards:reds,substitutions:subsList,home,away};
+  return {lines:out,reportIncidents,goals:gs,redCards:reds,substitutions:subsList,home,away};
 }
 function inferPhase(m, s) {
   const possession = pct(m, ['Ball possession'], s);

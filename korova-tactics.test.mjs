@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { analyzeTacticalMatch, statValue } from './korova-tactics-engine.mjs';
 import { renderTacticalArticle, pitchSvg } from './korova-tactics-render.mjs';
+import { verifyMatchArticle } from './korova-match-guard.mjs';
 import { publishTacticalMatch, upgradeExistingTacticalPosts, autoPublishFinishedMatches, readMatchWorker } from './korova-tactics-publish.mjs';
 import { findMatchSpecificSources, buildMatchQueries } from './korova-tactics-sources.mjs';
 import { analyzeMatchWithNvidia, endpointUrl } from './korova-tactics-nim.mjs';
@@ -15,7 +16,7 @@ function fixture(id='5795521') {return {id,date:'2026-11-22',status:'finished',l
 function network(match,posts=[]){const calls=[];const fetchImpl=async(url,options={})=>{const u=String(url);calls.push({url:u,options});if(u.includes('type=details'))return json({success:true,match});if(u.includes('oauth2.googleapis.com/token'))return json({access_token:'token'});if(u.includes('/blogs/')&&u.includes('/posts?status=LIVE&labels='))return json({items:posts});if(u.includes('/blogs/')&&options.method==='PUT'){const b=JSON.parse(options.body);return json({id:b.id,url:'https://korova.blogspot.com/updated',title:b.title});}if(u.includes('/blogs/')&&options.method==='POST'){const b=JSON.parse(options.body);return json({id:'new-post',url:'https://korova.blogspot.com/new',title:b.title});}throw new Error('Unexpected request '+u);};return{fetchImpl,calls};}
 
 test('reads granular match values without inventing missing statistics',()=>{const m=fixture();assert.equal(statValue(m,'Expected goals (xG)','home'),1.8);assert.equal(statValue(m,'Distance covered','home'),null);const a=analyzeTacticalMatch(m);assert.equal(a.formation.h,'4-3-3');assert.equal(a.roles.home.players.length,2);assert.match(a.coaching.join(' '),/د\.60/);assert.match(a.phases.home.reading,/استحواذ/);});
-test('match-specific context reads a red card before the opening goals and the first response substitution',()=>{const m=fixture();m.cards=[{time:'8',away_fault:'مدافع الفريق الذهبي',card:'ريد كارد'}];m.goalscorers=[{time:'10',home_scorer:'مهاجم الأزرق',score:'1 - 0'},{time:'13',home_scorer:'جناح الأزرق',score:'2 - 0'}];m.substitutions=[{time:'22',team:'الفريق الذهبي',player_in:'مدافع بديل',player_out:'مهاجم'}];m.home_form=['W','D','L'];const a=analyzeTacticalMatch(m);assert.equal(a.context.redCards.length,1);assert.ok(a.context.lines.some(x=>x.includes('طُرد مدافع الفريق الذهبي')&&x.includes('قبل البطاقة 0 - 0')));assert.ok(a.context.lines.some(x=>x.includes('الطرد سبق الهدف الأول')&&x.includes('من دون الجزم')));assert.ok(a.context.lines.some(x=>x.includes('أول تبديل مسجل')&&x.includes('د.22')));assert.ok(a.coaching[0].includes('بعد طرد د.8'));assert.ok(a.context.lines.some(x=>x.includes('1 فوز، 1 تعادل، 1 خسارة')));const rendered=renderTacticalArticle(m);assert.ok(rendered.content.includes('ظروف المباراة وسياقها الخاص'));assert.ok(rendered.content.includes('الطرد سبق الهدف الأول المسجل'));});
+test('match-specific context reads a red card before the opening goals and the first response substitution',()=>{const m=fixture();m.cards=[{time:'8',away_fault:'مدافع الفريق الذهبي',card:'ريد كارد'}];m.goalscorers=[{time:'10',home_scorer:'مهاجم الأزرق',score:'1 - 0'},{time:'13',home_scorer:'جناح الأزرق',score:'2 - 0'}];m.substitutions=[{time:'22',team:'الفريق الذهبي',player_in:'مدافع بديل',player_out:'مهاجم'}];m.home_form=['W','D','L'];const a=analyzeTacticalMatch(m);assert.equal(a.context.redCards.length,1);assert.ok(a.context.lines.some(x=>x.includes('طُرد مدافع الفريق الذهبي')&&x.includes('قبل البطاقة 0 - 0')));assert.ok(a.context.lines.some(x=>x.includes('الطرد سبق الهدف الأول')&&x.includes('من دون الجزم')));assert.ok(a.context.lines.some(x=>x.includes('أول تبديل مسجل')&&x.includes('د.22')));assert.ok(a.coaching[0].includes('بعد طرد د.8'));assert.ok(a.context.lines.some(x=>x.includes('1 فوز، 1 تعادل، 1 خسارة')));const rendered=renderTacticalArticle(m);assert.ok(rendered.content.includes('الأهداف والأحداث المسجلة'));assert.ok(!rendered.content.includes('ظروف المباراة وسياقها الخاص'));assert.ok(rendered.content.includes('الطرد سبق الهدف الأول المسجل'));});
 test('data-only article is labeled as a quick report with separate source and depth grades',()=>{const r=renderTacticalArticle(fixture());assert.match(r.content,/<!-- korova-match:5795521 -->/);assert.match(r.content,/<!-- KOROVA_TACTICS_MATCH_ID:5795521;STATS_SOURCE:Worker%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9 -->/);assert.match(r.content,/مصدر بيانات المباراة: <b>FotMob<\/b> عبر KOROVA Worker/);assert.equal(r.articleType,'quick-report');assert.deepEqual(r.labels,['تقرير-مباراة']);assert.match(r.title,/تقرير سريع للمباراة/);assert.equal(r.scores.sourceScore,6);assert.equal(r.scores.depthScore,2);assert.ok(!r.content.includes('تقييم المقال: التوثيق منفصل عن العمق'));assert.ok(r.content.includes('هذا تقرير إحصائي لا تحليل تكتيكي'));assert.ok(!r.content.includes('مواجهة الرسمين: أين يبدأ الاختبار؟'));assert.ok(r.content.includes('direction=\"ltr\" unicode-bidi=\"bidi-override\">2 - 1</text>'));});
 test('full-source analysis receives separate evidence scores and uses the agreed Rest Defence translation',()=>{const source={publisher:'The Guardian',type:'analysis',title:'Liverpool match analysis',url:'https://www.theguardian.com/football/2026/nov/22/liverpool-match-report',body:'Full tactical match report '.repeat(50),contentAvailable:true,matchBasis:'date'};const lookup={status:'ok',results:[source]};const analysis=sampleAnalysis(lookup);analysis.thesis='The team maintained Rest Defence after losing possession.';analysis.sections[0].body='قراءة الدفاع المرتد تشرح شكل الفريق عند فقدان الكرة.';const result=renderTacticalArticle(fixture(),{sourceLookup:lookup,tacticalAnalysis:analysis});assert.equal(result.articleType,'tactical');assert.deepEqual(result.labels,['تحليل-تكتيكي']);assert.equal(result.scores.sourceScore,9);assert.equal(result.scores.depthScore,6);assert.ok(result.content.includes('التمركز الدفاعي أثناء الاستحواذ (Rest Defence)'));assert.ok(!result.content.includes('الدفاع المرتد'));assert.ok(!result.content.includes('تقييم المقال: التوثيق منفصل عن العمق'));});
 
@@ -139,4 +140,25 @@ test('pitch suppresses incomplete or invalid formations instead of assuming 4-3-
 test('numeric match source link identifies exact match; arbitrary ID not added to Worker URL',()=>{
  assert.match(renderTacticalArticle(fixture()).content,/type=details&amp;matchId=5795521/);
  assert.doesNotMatch(renderTacticalArticle(fixture('other')).content,/type=details&amp;matchId=/);
+});
+
+
+test('quick report shows scorers once, keeps important events under the guard, and removes generic references only there',()=>{
+ const m=fixture();m.home_form=['W','D','L'];m.statistics=[row('Total shots',19,7),row('Expected goals (xG)',0.7,1.1)];
+ m.goalscorers=[{time:'10',home_scorer:'هداف فريد',score:'1 - 0'},{time:'22',away_scorer:'هداف الضيف',score:'1 - 1'},{time:'76',home_scorer:'هداف آخر',score:'2 - 1'}];
+ m.cards=[{time:'34',away_fault:'مدافع مطرود',card:'ريد كارد'}];
+ m.var_events=[{time:'52',kind:'missed_pen',player:'مسدد الجزاء',info:'ركلة جزاء ضائعة',team:'home'}];
+ const rendered=renderTacticalArticle(m);const body=rendered.content;
+ assert.equal((body.match(/هداف فريد/g)||[]).length,1);
+ assert.doesNotMatch(body,/مراجع منهجية|السياق الزمني|في آخر 3 نتائج/);
+ assert.match(body,/إجمالي الأهداف المتوقعة/);
+ assert.match(body,/مسدد الجزاء/);
+ assert.match(body,/طُرد مدافع مطرود/);
+ assert.match(body,/type=details&amp;matchId=5795521/);
+ assert.equal(verifyMatchArticle({match:m,html:body}).ok,true);
+});
+
+test('quick report does not derive an xG comparison when either side has missing metrics',()=>{
+ const m=fixture();m.statistics=[row('Total shots',19,7),row('Expected goals (xG)','—',1.1)];
+ assert.doesNotMatch(renderTacticalArticle(m).content,/ما الذي تبرزه الأرقام/);
 });

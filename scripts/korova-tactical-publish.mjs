@@ -682,7 +682,7 @@ function scorecardSvg(opts) {
     "</defs>" +
     '<rect width="1200" height="630" fill="url(#' + uid + 'bg)" rx="14"/>' +
     '<rect x="50" y="30" width="1100" height="48" rx="8" fill="#152232" stroke="#22364c"/>' +
-    '<text x="600" y="60" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="900" fill="#f8fafc"><tspan fill="#e7aa20">KOROVA TACTICS</tspan> | 📊 تشريح تكتيكي شامل للمباراة | <tspan fill="#38bdf8">' +
+    '<text x="600" y="60" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="900" fill="#f8fafc"><tspan fill="#e7aa20">KOROVA TACTICS</tspan> | 📊 بطاقة المباراة: الأرقام والتشكيلات | <tspan fill="#38bdf8">' +
     comp +
     "</tspan></text>" +
     '<g transform="translate(60, 110)"><rect width="1080" height="260" rx="14" fill="#0d1722" stroke="#1c2d3f"/>' +
