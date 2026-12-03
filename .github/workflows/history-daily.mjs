@@ -961,7 +961,7 @@ export async function runDailyHistory(options = {}) {
   const repairOnly = options.repairOnly === true;
   const fetcher = throttled(options.fetchJson || fetchJson, Number(env.HISTORY_HTTP_GAP_MS || 350));
   const requested = DAILY_CATEGORIES.slice(0, Math.max(1, Math.min(6, Number(options.count || 6))));
-  const perCategory = Math.max(1, Number(env.HISTORY_DAILY_PER_CATEGORY || 4));
+  const perCategory = Math.min(8, Math.max(1, Math.trunc(Number(env.HISTORY_DAILY_PER_CATEGORY)) || 4));
   const build = options.buildArticle || buildDailyArticle;
   const articles = [], errors = [];
   let blogger = null, categories = requested, alreadyPublished = 0, repairs = [];
@@ -1016,8 +1016,7 @@ export async function runDailyHistory(options = {}) {
   }
 
   for (const category of categories) {
-    let succeeded = false, attempts = 0, quotaError = null;
-    const maxAttempts = perCategory * (discoveryEnabled ? 2 : 1);
+    let succeeded = false, attempts = 0, duplicateCandidates = 0, discoveredCount = 0, quotaError = null;
     const registered = ALL_TOPICS.filter(topic => category.match(topic) && OFFICIAL_TOPIC_SOURCES[topic.name]).sort((a, b) => {
       if (category.id !== "clubs") return 0;
       return (CLUB_PRIORITY.indexOf(a.name) < 0 ? 999 : CLUB_PRIORITY.indexOf(a.name)) - (CLUB_PRIORITY.indexOf(b.name) < 0 ? 999 : CLUB_PRIORITY.indexOf(b.name));
@@ -1029,7 +1028,7 @@ export async function runDailyHistory(options = {}) {
         const titleKey = entityKey(historyTitle(topic)), nameKey = entityKey(topic.name);
         const discoveryKey = String(topic.discoveryKey || "").replace(/\/$/, "");
         const discoveryTerms = (topic.discoveryAnchors || []).map(term => String(term).toLowerCase()).filter(term => term && !/^\d{4}$/.test(term));
-        if (usedTitles.has(titleKey) || usedNames.has(nameKey) || (discoveryKey && usedDiscoveryKeys.has(discoveryKey)) || discoveryTerms.some(term => usedDiscoveryTerms.has(term))) continue;
+        if (usedTitles.has(titleKey) || usedNames.has(nameKey) || (discoveryKey && usedDiscoveryKeys.has(discoveryKey)) || discoveryTerms.some(term => usedDiscoveryTerms.has(term))) { duplicateCandidates++; continue; }
         attempts++;
         try {
           const article = await build(topic, { env, fetchJson: fetcher, fetchText: options.fetchText, verifyImage: options.verifyImage, generateText: options.generateText, aiGenerate: options.aiGenerate });
@@ -1077,23 +1076,28 @@ export async function runDailyHistory(options = {}) {
       try {
         discovered = await discover({
           category, cache: discoveryCache, excludeKeys: usedDiscoveryKeys, excludeNames: usedNames, excludeTerms: usedDiscoveryTerms,
-          knownNames, knownSources, knownTopics, limit: Math.max(8, perCategory * 3),
+          knownNames, knownSources, knownTopics, limit: Math.max(12, perCategory * 4),
           fetchText: options.discoveryFetchText, timeoutMs: Number(env.HISTORY_DISCOVERY_TIMEOUT_MS || 45_000),
         });
       } catch (error) {
         errors.push({ category: category.label, error: `DISCOVERY: ${String(error?.message || error).slice(0, 260)}` });
       }
+      discoveredCount = Array.isArray(discovered) ? discovered.length : 0;
       await attemptCandidates(Array.isArray(discovered) ? discovered : [], perCategory);
       const stopped = stopForQuota();
       if (stopped) return stopped;
     }
-    if (!succeeded) await attemptCandidates(registered, maxAttempts);
+    if (!succeeded) await attemptCandidates(registered, attempts + perCategory);
     const stopped = stopForQuota();
     if (stopped) return stopped;
-    if (!succeeded) errors.push({ category: category.label, error: "لم ينجح موضوع جديد في هذا الصنف." });
+    if (!succeeded) errors.push({ category: category.label,
+      code: attempts ? "NO_VERIFIED_TOPIC" : "NO_UNUSED_TOPIC",
+      error: attempts ? "لم يجتز أي موضوع جديد مراحل التحقق والتحرير." : "لم نجد مرشحًا جديدًا غير مكرر لهذا الصنف.",
+      attempted: attempts, discovered: discoveredCount, registered: registered.length, duplicateCandidates });
   }
   const repairFailed = repairs.some(item => item.status === "error");
-  return { ok: articles.length === categories.length && !repairFailed, preview: !publish, published: publish ? articles.length : 0, count: articles.length, target: requested.length, dailyCompleted: alreadyPublished + articles.length, alreadyPublished, articles, errors, repairs, repaired: repairs.filter(item => item.status === "repaired").length };
+  return { ok: articles.length === categories.length && !repairFailed,
+    missingCategories: categories.filter(category => !articles.some(article => article.category === category.label)).map(category => category.label), preview: !publish, published: publish ? articles.length : 0, count: articles.length, target: requested.length, dailyCompleted: alreadyPublished + articles.length, alreadyPublished, articles, errors, repairs, repaired: repairs.filter(item => item.status === "repaired").length };
 }
 
 async function main() {

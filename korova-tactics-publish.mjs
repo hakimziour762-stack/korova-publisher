@@ -37,11 +37,26 @@ export async function postWithRetry(url,init,fetchImpl,code,maxAttempts=6,onWait
  }
 }
 
+// Repeat only the read-only match request, never the Blogger write here.
+export async function readMatchWorker(url, fetchImpl, code, wait=sleep){
+ for(let attempt=0;attempt<3;attempt++){
+  let response;
+  try{response=await fetchImpl(url,{signal:AbortSignal.timeout(15000)});}
+  catch(err){if(attempt===2)throw fail(code,`Worker network error: ${err?.message||err}`);await wait(1000*2**attempt);continue;}
+  if(!response.ok && RETRYABLE.test(String(response.status)) && attempt<2){
+   const delay=Math.min(retryAfterMs(response,attempt),10000);
+   try{await response.body?.cancel();}catch{}
+   await wait(delay);continue;
+  }
+  return jsonResponse(response,code);
+ }
+}
+
 export async function publishTacticalMatch({matchId,env=process.env,fetchImpl=fetch,workerUrl,blogId,createIfMissing=true,updateExisting=true,summaryPath,findSourcesImpl=findMatchSpecificSources,analyzeImpl,onRateLimit}={}){
  if(!matchId)throw fail('MATCH_ID_REQUIRED','Provide a real matchId.');
  const worker=(workerUrl||env.KOROVA_WORKER_URL||'https://korovasa.hakimziour762.workers.dev').replace(/\/$/,'');
  const detailsUrl=`${worker}/?type=details&matchId=${encodeURIComponent(matchId)}`;
- const dr=await fetchImpl(detailsUrl);const payload=await jsonResponse(dr,'MATCH_FETCH_FAILED');const match=payload.match||payload.data?.match||payload;
+ const payload=await readMatchWorker(detailsUrl,fetchImpl,'MATCH_FETCH_FAILED');const match=payload.match||payload.data?.match||payload;
  if(String(match.id??match.matchId??match.event_key??'')!==String(matchId))throw fail('MATCH_ID_MISMATCH','Worker returned a different or unlabelled match id.');
  // Check Blogger credentials before paying for a model completion; no Blogger write happens until all analysis succeeds.
  const bId=blogId||env.BLOGGER_BLOG_ID||DEFAULT_BLOG_ID;const token=await getAccessToken(env,fetchImpl);
@@ -82,8 +97,7 @@ export async function autoPublishFinishedMatches({env=process.env,fetchImpl=fetc
  const worker=(workerUrl||env.KOROVA_WORKER_URL||'https://korovasa.hakimziour762.workers.dev').replace(/\/$/,'');
  const today=dateInTimezone(now),dates=[shiftIsoDate(today,-1),today],byId=new Map();
  for(const date of dates){
-  const response=await fetchImpl(`${worker}/?date=${encodeURIComponent(date)}`);
-  const payload=await jsonResponse(response,'MATCH_LIST_FETCH_FAILED');
+  const payload=await readMatchWorker(`${worker}/?date=${encodeURIComponent(date)}`,fetchImpl,'MATCH_LIST_FETCH_FAILED');
   if(!Array.isArray(payload.matches))throw fail('MATCH_LIST_INVALID',`Worker did not return a matches array for ${date}.`);
   for(const match of payload.matches)if(isCompletedMatch(match)){const id=String(match.id??match.event_key);if(!byId.has(id))byId.set(id,{...match,id});}
  }

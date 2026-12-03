@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { analyzeTacticalMatch, statValue } from './korova-tactics-engine.mjs';
 import { renderTacticalArticle, pitchSvg } from './korova-tactics-render.mjs';
-import { publishTacticalMatch, upgradeExistingTacticalPosts, autoPublishFinishedMatches } from './korova-tactics-publish.mjs';
+import { publishTacticalMatch, upgradeExistingTacticalPosts, autoPublishFinishedMatches, readMatchWorker } from './korova-tactics-publish.mjs';
 import { findMatchSpecificSources, buildMatchQueries } from './korova-tactics-sources.mjs';
 import { analyzeMatchWithNvidia, endpointUrl } from './korova-tactics-nim.mjs';
 import { analyzeMatchWithCloudflare, accountEndpoint, DEFAULT_MODEL as CF_DEFAULT_MODEL } from './korova-tactics-cloudflare.mjs';
@@ -76,3 +76,19 @@ test('article marks snippets as snippets and does not present them as tactical e
 test('tactical analysis rejects numerically mislabelled shot statistics',async()=>{const payload=sampleAnalysis({results:[]});payload.sections[0].body='ليفربول سجل 28 تسديدة على المرمى في المباراة، وهذا يوضح تفوقه الكبير أمام خصمه بوضوح.';let calls=0;await assert.rejects(analyzeMatchWithCloudflare(fixture(),{results:[]},{env:{CLOUDFLARE_API_TOKEN:'fake',CLOUDFLARE_ACCOUNT_ID:'abc'},fetchImpl:async()=>{calls++;return new Response(JSON.stringify({success:true,result:{response:payload}}),{status:200});}}),e=>e.code==='CLOUDFLARE_NUMERIC_STAT_UNSAFE');assert.equal(calls,2);});
 
 test('uses cautious deterministic analysis rather than unsupported AI when there is no full specialist text',async()=>{const n=network(fixture());const lookup={status:'ok',results:[{publisher:'The Athletic',type:'data',title:'Liverpool vs Manchester United box score',url:'https://www.nytimes.com/athletic/football/game/liverpool-vs-manchester-united/abc',snippet:'Box score excerpt',body:'Box score excerpt',contentAvailable:false,matchBasis:'date'}]};const r=await publishTacticalMatch({matchId:'5795521',env:ENV,fetchImpl:n.fetchImpl,findSourcesImpl:async()=>lookup});assert.equal(r.provider,'deterministic');assert.equal(r.model,'KOROVA TACTICS ENGINE');assert.ok(!n.calls.some(c=>String(c.url).includes('api.cloudflare.com/client/v4/accounts/')));const body=JSON.parse(n.calls.find(c=>c.options.method==='POST'&&c.url.includes('/blogs/')).options.body).content;assert.ok(body.includes('هذا تقرير إحصائي لا تحليل تكتيكي'));assert.ok(body.includes('مقتطف/بيانات وصفية فقط؛ لم يُستخرج نص كافٍ'));assert.ok(!body.includes('مادة الاستدلال:'));});
+
+test('match reads retry transient 503 only up to three attempts', async () => {
+ const waits=[];let calls=0;
+ const recover=await readMatchWorker('https://worker.test/',async (_url,opts)=>{
+  assert.ok(opts.signal);
+  calls++;
+  return calls===1 ? new Response('{}',{status:503,headers:{'Retry-After':'30'}}) : json({id:'ok'});
+ },'MATCH_FETCH_FAILED',async ms=>waits.push(ms));
+ assert.equal(recover.id,'ok');assert.equal(calls,2);assert.deepEqual(waits,[10000]);
+ calls=0;
+ await assert.rejects(readMatchWorker('https://worker.test/',async()=>{calls++;return new Response('{}',{status:503});},'MATCH_FETCH_FAILED',async()=>{}),{code:'MATCH_FETCH_FAILED'});
+ assert.equal(calls,3);
+ calls=0;
+ await assert.rejects(readMatchWorker('https://worker.test/',async()=>{calls++;return new Response('{}',{status:404});},'MATCH_FETCH_FAILED',async()=>{}),{code:'MATCH_FETCH_FAILED'});
+ assert.equal(calls,1);
+});

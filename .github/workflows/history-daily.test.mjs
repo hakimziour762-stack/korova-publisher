@@ -551,3 +551,16 @@ test("repair-only updates legacy posts without publishing a new article", async 
     assert.equal(updates[0].html.includes(forbidden), false, forbidden);
   }
 });
+
+test("unverified history remains unpublished and identifies the missing category", async () => {
+  let writes = 0;
+  const outcome=await runDailyHistory({count:1,publish:true,env:{...gapless,HISTORY_DAILY_PER_CATEGORY:'2'},
+    blogger:{listPosts:async()=>[],publish:async()=>{writes++;}},
+    buildArticle:async()=>{throw new Error('NO_RELEVANT_OFFICIAL_IMAGES');},
+  });
+  assert.equal(writes,0);
+  assert.equal(outcome.ok,false);
+  assert.deepEqual(outcome.missingCategories,['أندية']);
+  assert.equal(outcome.errors.at(-1).code,'NO_VERIFIED_TOPIC');
+  assert.equal(outcome.errors.at(-1).attempted,2);
+});

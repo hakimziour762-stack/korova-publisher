@@ -3,6 +3,10 @@ name: Deploy fixed KOROVA news Worker
 on:
   workflow_dispatch:
     inputs:
+      preflight_only:
+        description: "Check access to the existing Worker without uploading anything"
+        type: boolean
+        default: true
       worker_path:
         description: "Repository file to deploy"
         required: false
@@ -31,7 +35,7 @@ jobs:
         id: source
         env:
           INPUT_PATH: ${{ inputs.worker_path }}
-          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_KV_API_TOKEN }}
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID }}
         run: |
           set -euo pipefail
@@ -53,11 +57,12 @@ jobs:
           echo "path=$TARGET" >> "$GITHUB_OUTPUT"
           echo "Source and credentials verified; live Worker has not been changed yet."
 
-      - name: Deploy while preserving existing Worker bindings
+      - name: Read existing settings and optionally deploy while preserving bindings
         env:
           TARGET: ${{ steps.source.outputs.path }}
           WORKER_NAME: ${{ inputs.worker_name }}
-          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN || secrets.CLOUDFLARE_KV_API_TOKEN }}
+          PREFLIGHT_ONLY: ${{ inputs.preflight_only }}
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
           CF_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID }}
         run: |
           set -euo pipefail
@@ -69,6 +74,8 @@ jobs:
             -H 'Accept: application/json' \
             "$SETTINGS_URL" -o /tmp/worker-settings.json; then
             echo "Could not read the existing Worker settings. Deployment stopped before upload."
+            echo "Check the Worker account ID and the actual deploy token selected in this repository."
+            echo "For live upload the token must have Workers Scripts: Edit on that account. A KV-only token is not a deploy token."
             head -c 800 /tmp/worker-settings.json 2>/dev/null || true
             exit 1
           fi
@@ -95,6 +102,10 @@ jobs:
           Path('/tmp/worker-metadata.json').write_text(json.dumps(metadata, separators=(',', ':')))
           print('Prepared code-only upload; preserving binding types:', ', '.join(types))
           PY
+          if [ "$PREFLIGHT_ONLY" != "false" ]; then
+            echo "Read-only preflight passed. Upload and live health verification were not run."
+            exit 0
+          fi
           BASENAME="$(basename "$TARGET")"
           UPLOAD_URL="$API_BASE/accounts/$CF_ACCOUNT_ID/workers/scripts/$WORKER_NAME"
           if ! curl -sS --fail-with-body --max-time 120 --request PUT \
@@ -117,6 +128,7 @@ jobs:
           PY
 
       - name: Verify the live version without running a news cycle
+        if: ${{ inputs.preflight_only == false }}
         env:
           WORKER_NAME: ${{ inputs.worker_name }}
         run: |
