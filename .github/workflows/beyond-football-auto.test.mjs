@@ -79,7 +79,7 @@ test('daily limit stops before any Worker request', async () => {
 });
 
 test('skips an already published matchId and selects the next strong match', async () => {
-  const details = { 1: strongMatch(1, 'منشور أ', 'منشور ب'), 2: strongMatch(2) };
+  const details = { 1: strongMatch(1, 'منشور أ', 'منشور ب'), 2: strongMatch(2, 'ريال مدريد', 'فريق ب') };
   const posts = [{ id: 'old', published: '2026-10-31T10:00:00Z', content: '<!-- KOROVA_BEYOND_MATCH_ID:1; -->' }];
   const f = options(details, posts);
   const result = await runBeyondFootballAuto(f.options);
@@ -184,4 +184,55 @@ test('head-to-head recognizes world teams, but never counts two aliases of the s
   assert.equal(matchEditorialRank({home:'Brasil',away:'Argentina'}).spotlight,true);
   assert.equal(matchEditorialRank({home:'Real Madrid',away:'ريال مدريد'}).spotlight,false);
   assert.equal(matchEditorialRank({home:'الجزائر',away:'France'}).priority,2);
+});
+
+test('quiet today and no publication yesterday allow only a finished ordinary match from today', async () => {
+  const old=strongMatch(31,'فريق أ','فريق ب'); old.date='2026-10-31'; old.time='2026-10-31T19:00Z';
+  const current=strongMatch(32,'فريق ج','فريق د');
+  const f=options({31:old,32:current},[{published:'2026-10-31T18:00Z',status:'DRAFT'}]);
+  const result=await runBeyondFootballAuto(f.options);
+  assert.equal(result.matchId,'32');
+  assert.deepEqual(result.ordinaryFallback,{allowed:true,yesterdayPosts:0,priorityMatchesToday:0});
+  assert.equal(f.networkCalls.some(url=>url.includes('matchId=31')),false);
+});
+
+test('a live series post yesterday blocks ordinary today, even without a match marker', async () => {
+  const f=options({33:strongMatch(33,'فريق أ','فريق ب')},[{published:'2026-10-31T18:00Z'}]);
+  const result=await runBeyondFootballAuto(f.options);
+  assert.equal(result.published,0);
+  assert.deepEqual(result.ordinaryFallback,{allowed:false,yesterdayPosts:1,priorityMatchesToday:0});
+  assert.equal(f.publishCalls.length,0);
+});
+
+test('upcoming priority fixtures and finished priority fixtures without complete stats both block ordinary matches', async () => {
+  const normal=strongMatch(34,'فريق أ','فريق ب');
+  const large=strongMatch(35,'الجزائر','تونس');
+  large.status='scheduled'; large.status_ar='لم تبدأ'; large.time='2026-11-01T21:45Z';
+  const f=options({34:normal,35:large});
+  const first=await runBeyondFootballAuto(f.options);
+  assert.equal(first.published,0);
+  assert.deepEqual(first.ordinaryFallback,{allowed:false,yesterdayPosts:0,priorityMatchesToday:1});
+  large.status='finished'; large.status_ar='انتهت'; large.time='2026-11-01T18:00Z'; large.statistics=[];
+  const second=await runBeyondFootballAuto(f.options);
+  assert.equal(second.published,0);
+  assert.equal(second.rejected[0].reason,'INSUFFICIENT_MATCH_DATA');
+  assert.equal(f.networkCalls.some(url=>url.includes('matchId=34')),false);
+});
+
+test('a cancelled or postponed priority fixture does not block an ordinary match', async () => {
+  const normal=strongMatch(36,'فريق أ','فريق ب');
+  const cancelled=strongMatch(37,'ريال مدريد','فريق ج'); cancelled.status='cancelled';
+  const postponed=strongMatch(38,'France','Brazil'); postponed.status='postponed';
+  const f=options({36:normal,37:cancelled,38:postponed});
+  const result=await runBeyondFootballAuto(f.options);
+  assert.equal(result.matchId,'36');
+  assert.equal(result.ordinaryFallback.allowed,true);
+  assert.equal(f.networkCalls.some(url=>/matchId=3[78]/.test(url)),false);
+});
+
+test('invalid Worker schedule is not mistaken for a quiet day', async () => {
+  const f=options({});
+  f.options.fetchImpl=async()=>json({success:true});
+  await assert.rejects(runBeyondFootballAuto(f.options),/INVALID_MATCH_LIST/);
+  assert.equal(f.publishCalls.length,0);
 });

@@ -12,6 +12,15 @@ const ANGLE_WEIGHT = { bench: 28, efficiency: 27, wasted: 24, territory: 20, low
 
 function idOf(match) { return String(match?.id || match?.event_key || '').trim(); }
 function finished(match) { return match?.status === 'finished' || match?.status_ar === 'انتهت' || match?.status_text === 'FT'; }
+function removedFromSchedule(match) {
+  const english = `${match?.status || ''} ${match?.status_text || ''}`;
+  return /\b(?:canceled|cancelled|postponed|abandoned)\b/i.test(english) || /ملغا[ةه]|ملغ[اى]|مؤجل[ةه]?|تأجلت/.test(String(match?.status_ar || ''));
+}
+function livePublicationOn(post, day) {
+  if (post?.status && String(post.status).toUpperCase() !== 'LIVE') return false;
+  const value = post?.published;
+  return Boolean(value && Number.isFinite(Date.parse(value)) && dayKey(value) === day);
+}
 export function dayKey(value) {
   const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(value));
   const get = type => parts.find(part => part.type === type)?.value || '';
@@ -93,6 +102,10 @@ async function writeSummary(summaryPath, result) {
     lines.push(`- **المباراة:** ${result.home} × ${result.away}`, `- **matchId:** \`${result.matchId}\``, `- **زاوية التحليل:** \`${result.angle}\``, `- **[فتح التدوينة](${result.url})**`);
     if (result.seoDescription) lines.push(`- **وصف SEO للنسخ اليدوي:** ${result.seoDescription}`);
   }
+  if (result.ordinaryFallback) {
+    const policy = result.ordinaryFallback;
+    lines.push(`- **المباريات العادية:** ${policy.allowed ? 'مسموح بها اليوم' : 'غير مسموح بها اليوم'} — منشورات السلسلة أمس: ${policy.yesterdayPosts}، مباريات الأولوية اليوم: ${policy.priorityMatchesToday}.`);
+  }
   if (summaryPath) await fs.appendFile(summaryPath, lines.join('\n') + '\n');
   console.log(JSON.stringify(result, null, 2));
 }
@@ -119,19 +132,42 @@ export async function runBeyondFootballAuto(options = {}) {
     return result;
   }
 
-  const dates = [today, shiftDay(today, -1)];
-  const lists = await Promise.all(dates.map(date => fetchJson(fetchImpl, `${WORKER}?type=matches&date=${date}`)));
+  const yesterday = shiftDay(today, -1);
+  const dates = [today, yesterday];
+  const lists = await Promise.all(dates.map(async date => {
+    const listing = await fetchJson(fetchImpl, `${WORKER}?type=matches&date=${date}`);
+    if (listing.success === false || !Array.isArray(listing.matches) || (listing.date && listing.date !== date)) {
+      throw new Error(`INVALID_MATCH_LIST: ${date}`);
+    }
+    return listing.matches;
+  }));
+  const priorityToday = new Set();
+  lists.forEach((matches, index) => {
+    for (const match of matches) {
+      if (!matchPriority(match) || removedFromSchedule(match)) continue;
+      const time = matchTime(match);
+      if ((time ? dayKey(time) : dates[index]) !== today) continue;
+      // An incomplete schedule entry still blocks the fallback conservatively.
+      priorityToday.add(idOf(match) || JSON.stringify([match.home, match.away, match.time]));
+    }
+  });
+  const yesterdayPosts = posts.filter(post => livePublicationOn(post, yesterday)).length;
+  const ordinaryFallback = { allowed: yesterdayPosts === 0 && priorityToday.size === 0,
+    yesterdayPosts, priorityMatchesToday: priorityToday.size };
   const seen = new Set();
   const candidates = [];
-  for (const data of lists) {
-    for (const match of data.matches || []) {
+  for (const matches of lists) {
+    for (const match of matches) {
       const id = idOf(match);
       const time = matchTime(match);
-      if (!id || seen.has(id) || publishedIds.has(id) || !finished(match) || !time) continue;
+      if (!id || seen.has(id) || publishedIds.has(id) || !finished(match) || removedFromSchedule(match) || !time) continue;
       const age = now - time;
       if (age < 0 || age > 60 * 3600000) continue;
+      const day = dayKey(time);
+      const rank = matchEditorialRank(match);
+      if (!rank.priority && (!ordinaryFallback.allowed || day !== today)) continue;
       seen.add(id);
-      candidates.push({ match, id, time, day: dayKey(time), ...matchEditorialRank(match) });
+      candidates.push({ match, id, time, day, ...rank });
     }
   }
   candidates.sort(compareCandidates);
@@ -160,7 +196,7 @@ export async function runBeyondFootballAuto(options = {}) {
   eligible.sort(compareCandidates);
   const selected = eligible[0];
   if (!selected) {
-    const result = { ok: true, published: 0, reason: 'no_eligible_match', attempted: shortlisted.length, rejected };
+    const result = { ok: true, published: 0, reason: 'no_eligible_match', attempted: shortlisted.length, rejected, ordinaryFallback };
     await writeSummary(summaryPath, result);
     return result;
   }
@@ -189,6 +225,7 @@ export async function runBeyondFootballAuto(options = {}) {
     editorialPriority: ['normal', 'priority_team', 'algeria'][selected.priority],
     priorityHeadToHead: selected.spotlight,
     teamStature: [selected.largerTeam, selected.otherTeam],
+    ordinaryFallback,
     candidates: shortlisted.length,
     todayCount,
     dailyLimit,
