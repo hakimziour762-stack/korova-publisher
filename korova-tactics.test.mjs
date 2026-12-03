@@ -46,7 +46,7 @@ test('source search does not call the API when no key is configured',async()=>{l
 
 test('match-specific citations are visible and only corroborate events already in Worker data',()=>{const m=fixture();m.cards=[{time:'8',away_fault:'مدافع الفريق الذهبي',card:'ريد كارد'}];m.goalscorers=[{time:'10',home_scorer:'مهاجم الأزرق'}];const lookup={status:'ok',results:[{publisher:'FIFA',type:'official',title:'تقرير المباراة: الفريق الأزرق والفريق الذهبي',url:'https://www.fifa.com/report',snippet:'Red card before opening goal'}]};const r=renderTacticalArticle(m,{sourceLookup:lookup});assert.ok(r.content.includes('مصادر تخص هذه المواجهة'));assert.ok(r.content.includes('https://www.fifa.com/report'));assert.ok(r.content.includes('تذكر الطرد'));assert.ok(r.content.includes('تفاصيل الواقعة الرقمية تبقى من Worker'));});
 
-test('match source panel lists FotMob data provenance and only the verified BBC report',()=>{const m=fixture();m.source='fotmob';const lookup={status:'ok',results:[{publisher:'BBC Sport',type:'media',title:'Liverpool 4-0 Manchester United: Match report',url:'https://www.bbc.co.uk/sport/football/live/example',snippet:'Liverpool and Manchester United match report',matchBasis:'score'}]};const content=renderTacticalArticle(m,{sourceLookup:lookup}).content;const start=content.indexOf('🔎 مصادر تخص هذه المواجهة'),end=content.indexOf('class="ktn-match-report"',start);const panel=content.slice(start,end);assert.ok(panel.includes('FotMob'));assert.ok(panel.includes('https://www.fotmob.com/matches/liverpool-vs-manchester-united/2ygkcb'));assert.ok(panel.includes('BBC Sport'));assert.ok(panel.includes('مصدر الإحصاءات والأحداث المسجل في Worker'));assert.equal((panel.match(/<li/g)||[]).length,2);assert.ok(!panel.includes('Premier League —'));});
+test('match source panel separates FotMob, exact Worker record, and only the verified BBC report',()=>{const m=fixture();m.source='fotmob';const lookup={status:'ok',results:[{publisher:'BBC Sport',type:'media',title:'Liverpool 4-0 Manchester United: Match report',url:'https://www.bbc.co.uk/sport/football/live/example',snippet:'Liverpool and Manchester United match report',matchBasis:'score'}]};const content=renderTacticalArticle(m,{sourceLookup:lookup}).content;const start=content.indexOf('🔎 مصادر تخص هذه المواجهة'),end=content.indexOf('class="ktn-match-report"',start);const panel=content.slice(start,end);assert.ok(panel.includes('FotMob'));assert.ok(panel.includes('https://www.fotmob.com/matches/liverpool-vs-manchester-united/2ygkcb'));assert.ok(panel.includes('BBC Sport'));assert.ok(panel.includes('مصدر الإحصاءات والأحداث المسجل في Worker'));assert.equal((panel.match(/<li/g)||[]).length,3);assert.ok(panel.includes("type=details&amp;matchId=5795521"));assert.ok(!panel.includes('Premier League —'));});
 
 test('publisher passes verified match-specific search hits into the article and result summary',async()=>{const m=fixture();const n=network(m);const findSourcesImpl=async()=>({status:'ok',provider:'Tavily Search',results:[{publisher:'UEFA',type:'official',title:'تقرير المباراة',url:'https://www.uefa.com/match/report',snippet:''}]});const r=await publishTacticalMatch({matchId:'5795521',env:ENV,fetchImpl:n.fetchImpl,findSourcesImpl,analyzeImpl:fakeAnalyze});assert.equal(r.matchSources.count,1);const body=JSON.parse(n.calls.find(c=>c.options.method==='POST'&&c.url.includes('/blogs/')).options.body);assert.ok(body.content.includes('مصادر تخص هذه المواجهة'));assert.ok(body.content.includes('https://www.uefa.com/match/report'));});
 
@@ -128,4 +128,15 @@ test('auto batch stops on Blogger authorization errors and reports unattempted m
  const result=await autoPublishFinishedMatches({env:ENV,now:new Date('2026-11-23T12:00Z'),fetchImpl,findSourcesImpl:async()=>({status:'no_match_sources',results:[]})});
  assert.equal(result.ok,false);assert.equal(result.attempted,1);assert.equal(result.backlog,1);assert.equal(attempts,1);
  assert.equal(result.stopped,'blogger_http_403');
+});
+
+
+test('pitch suppresses incomplete or invalid formations instead of assuming 4-3-3',()=>{
+ const incomplete=fixture();assert.doesNotMatch(pitchSvg(incomplete),/<svg|data-player=/);
+ const m=fixture();for(const side of ['home','away'])while(m.lineups[`${side}_team`].starting_lineups.length<11){const rows=m.lineups[`${side}_team`].starting_lineups;rows.push({player:`${side} ${rows.length}`});}
+ m.home_formation='4-3-3';m.away_formation='3-3-3';const svg=pitchSvg(m);assert.match(svg,/<svg/);assert.equal([...svg.matchAll(/data-side="home"/g)].length,11);assert.doesNotMatch(svg,/data-side="away"/);assert.match(svg,/تشكيل موثّق غير مكتمل/);
+});
+test('numeric match source link identifies exact match; arbitrary ID not added to Worker URL',()=>{
+ assert.match(renderTacticalArticle(fixture()).content,/type=details&amp;matchId=5795521/);
+ assert.doesNotMatch(renderTacticalArticle(fixture('other')).content,/type=details&amp;matchId=/);
 });
