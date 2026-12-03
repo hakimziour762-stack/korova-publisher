@@ -269,9 +269,9 @@ test('an uncertain Blogger POST stops the cycle instead of publishing a second a
   assert.equal(writes, 1);
 });
 
-test('daytime throughput uses two spaced runs per hour without removing dedup safeguards', async () => {
+test('hourly schedule at minute 12 keeps dedup safeguards', async () => {
   const workflow = await readFile(new URL('./direct-news-workflow.yml', import.meta.url), 'utf8');
-  assert.match(workflow, /cron: '\*\/30 \* \* \* \*'/);
+  assert.match(workflow, /cron: '12 \* \* \* \*'/);
   assert.match(workflow, /NEWS_MIN_INTERVAL_MIN: '25'/);
   assert.match(workflow, /NEWS_DAILY_CAP: '36'/);
   assert.match(workflow, /NEWS_MAX_CANDIDATES: '10'/);
