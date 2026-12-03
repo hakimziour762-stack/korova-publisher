@@ -47,6 +47,7 @@ jobs:
       HISTORY_AI_PROVIDER: ${{ vars.HISTORY_AI_PROVIDER }}
       HISTORY_AI_MODEL: ${{ vars.HISTORY_AI_MODEL }}
       CONTENT_BLOG_ID: ${{ vars.CONTENT_BLOG_ID }}
+      SEVEN_NUMBERS_LIVE: ${{ vars.SEVEN_NUMBERS_LIVE }}
       NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GUARDIAN_API_KEY: ${{ secrets.GUARDIAN_API_KEY }}

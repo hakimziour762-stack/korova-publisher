@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { runBeyondFootballAuto as runNumbers } from './seven-types-numbers-auto.mjs';
 import {
   CONTENT_TYPES, AUTOMATED_TYPE_IDS, DAILY_TYPE_IDS, CURATED_TOPICS, postTypeIds,
   parseRss, selectNewsCandidate, classifyTransferReport, articleText, buildTypeArticle,
@@ -59,11 +60,11 @@ test('all seven types are explicit, and six builders no longer depend on legacy 
   assert.deepEqual(CONTENT_TYPES.map(x => x.number), [1, 2, 3, 4, 5, 6, 7]);
   assert.deepEqual(AUTOMATED_TYPE_IDS, ['tactical_secrets', 'historical_comparisons', 'transfer_analysis', 'unforgettable_stories', 'algerian_memory', 'future_talents']);
   assert.equal(DAILY_TYPE_IDS.length, 7);
-  assert.equal(CONTENT_TYPES.find(x => x.id === 'numbers_tell').owner, 'beyond-football-auto');
+  assert.equal(CONTENT_TYPES.find(x => x.id === 'numbers_tell').owner, 'seven-types-numbers-auto');
   assert.equal(CONTENT_TYPES.find(x => x.id === 'algerian_memory').owner, 'seven-types');
   assert.deepEqual(postTypeIds({ labels: ['قصص كروية غريبة'] }), ['unforgettable_stories']);
   assert.deepEqual(postTypeIds({ labels: ['شبيبة القبائل'] }), ['algerian_memory']);
-  assert.deepEqual(postTypeIds({ labels: ['ما وراء كرة القدم'] }), ['numbers_tell']);
+  assert.deepEqual(postTypeIds({ labels: ['ما وراء كرة القدم'] }), []);
   const source = await fs.readFile(new URL('./seven-types.mjs', import.meta.url), 'utf8');
   assert.doesNotMatch(source, /wikipedia\.org|history-articles\.mjs|history-daily\.mjs/i);
 });
@@ -241,7 +242,7 @@ test('a requested live type publishes one article with explicit label and confir
 
 test('auto mode publishes one article for every one of the seven types', async () => {
   const bloggerCalls = [], beyondCalls = [];
-  const result = await runSevenTypes({ publish: true, now: NOW, posts: [], buildArticleImpl: async typeId => builtArticle(typeId), runBeyondImpl: async () => { beyondCalls.push('run'); return { reason: 'published', published: 1, title: 'مقال الأرقام', url: 'https://blog.test/numbers', seoDescription: 'وصف' }; }, blogger: { publish: async article => { bloggerCalls.push(article.typeId); return { id: article.typeId, url: `https://blog.test/${article.typeId}`, title: article.title }; } } });
+  const result = await runSevenTypes({ publish: true, now: NOW, posts: [], buildArticleImpl: async typeId => builtArticle(typeId), env: { SEVEN_NUMBERS_LIVE: 'true' }, runNumbersImpl: async () => { beyondCalls.push('run'); return { reason: 'published', published: 1, title: 'مقال الأرقام', url: 'https://blog.test/numbers', seoDescription: 'وصف' }; }, blogger: { publish: async article => { bloggerCalls.push(article.typeId); return { id: article.typeId, url: `https://blog.test/${article.typeId}`, title: article.title }; } } });
   assert.equal(result.published, 7);
   assert.equal(bloggerCalls.length, 6);
   assert.equal(beyondCalls.length, 1);
@@ -256,7 +257,7 @@ test('daily coverage is per type: a covered type stops, the others may continue'
   assert.equal(coveredOnly.results[0].reason, 'already_covered');
   assert.equal(builds, 0);
   assert.ok(contentKeys(posts).has('tactical_secrets:fixture'));
-  const rest = await runSevenTypes({ publish: true, now: NOW, posts, buildArticleImpl: async typeId => { builds++; return builtArticle(typeId); }, runBeyondImpl: async () => ({ reason: 'published', published: 1, title: 'أرقام', url: 'https://blog.test/numbers' }), blogger: { publish: async article => ({ id: article.typeId, url: `https://blog.test/${article.typeId}`, title: article.title }) } });
+  const rest = await runSevenTypes({ publish: true, now: NOW, posts, buildArticleImpl: async typeId => { builds++; return builtArticle(typeId); }, env: { SEVEN_NUMBERS_LIVE: 'true' }, runNumbersImpl: async () => ({ reason: 'published', published: 1, title: 'أرقام', url: 'https://blog.test/numbers' }), blogger: { publish: async article => ({ id: article.typeId, url: `https://blog.test/${article.typeId}`, title: article.title }) } });
   assert.equal(rest.published, 6);
   assert.equal(rest.results[0].reason, 'already_covered');
 });
@@ -285,4 +286,73 @@ test('preview works without OAuth and writes no Blogger post', async () => {
   assert.equal(result.results[0].reason, 'preview');
   assert.equal(result.results[0].typeId, 'future_talents');
   assert.match(written, /class="kbf"/);
+});
+
+const stat = (type_en, home, away) => ({ type: type_en, type_en, home: String(home), away: String(away) });
+
+function strongNumbersFixture(id, home = 'يوفنتوس', away = 'نابولي') {
+  return {
+    id: String(id), event_key: String(id), date: '2026-11-01', time: '2026-11-01T20:00', status: 'finished', status_ar: 'انتهت',
+    home, away, home_score: 2, away_score: 0, home_logo: `https://images.fotmob.com/${id}h.png`, away_logo: `https://images.fotmob.com/${id}a.png`,
+    league_name: '🇮🇹 الدوري الإيطالي', round: '10', home_formation: '4-4-2', away_formation: '4-3-3',
+    statistics: [stat('Ball possession', 49, 51), stat('Expected goals (xG)', 0.79, 0.52), stat('Total shots', 18, 8), stat('Shots on target', 4, 1), stat('Touches in opposition box', 36, 11), stat('Big chances', 0, 0), stat('Big chances missed', 0, 0), stat('Shots inside box', 9, 6), stat('Shots outside box', 9, 2), stat('Corners', 13, 4), stat('Accurate passes', '372 (84%)', '420 (87%)')],
+    goalscorers: [
+      { time: '70', home_scorer: 'الأساسي', home_assist: 'البديل صانع', away_scorer: '', away_assist: '', score: '1 - 0' },
+      { time: '87', home_scorer: 'البديل هداف', home_assist: 'البديل أخير', away_scorer: '', away_assist: '', score: '2 - 0' }
+    ],
+    cards: [],
+    substitutes: [
+      { time: '59', home_scorer: { in: 'البديل صانع', out: 'خارج 1' }, away_scorer: '' },
+      { time: '72', home_scorer: { in: 'البديل هداف', out: 'الأساسي' }, away_scorer: '' },
+      { time: '83', home_scorer: { in: 'البديل أخير', out: 'خارج 2' }, away_scorer: '' }
+    ]
+  };
+}
+
+test('numbers live remains opt-in and prior Beyond Football posts do not count as Numbers coverage', async () => {
+  const posts = [{ published: NOW.toISOString(), labels: ['ما وراء كرة القدم'], content: 'KOROVA_BEYOND_MATCH_ID:42;' }];
+  const result = await runSevenTypes({ env: {}, publish: true, now: NOW, posts, typeId: 'numbers_tell', blogger: {}, runNumbersImpl: async () => assert.fail('must not invoke live') });
+  assert.equal(result.results[0].reason,'numbers_live_disabled');
+  assert.deepEqual(postTypeIds({labels:['الأرقام تحكي','تحليل مباريات']}),['numbers_tell']);
+});
+
+test('independent Numbers preview retries a temporary Worker read and renders without OAuth or a Blogger write', async () => {
+  const match = strongNumbersFixture(71);
+  const waits=[];let detailCalls=0;
+  const result = await runNumbers({ preview:true, env:{}, now:new Date('2026-11-01T22:00:00Z'), summaryPath:null,
+    listPostsImpl:async()=>assert.fail('preview does not authenticate'),publishImpl:async()=>assert.fail('preview does not write'),waitImpl:async ms=>waits.push(ms),
+    fetchImpl:async url=>{
+      if(new URL(url).searchParams.get('type')==='matches') return Response.json({matches:[match]});
+      if(++detailCalls===1) return new Response('{}',{status:503});
+      return Response.json({match});
+    }
+  });
+  assert.equal(result.reason,'preview');assert.equal(result.published,0);assert.deepEqual(waits,[500]);
+  assert.match(result.html,/الأرقام تحكي/);assert.doesNotMatch(result.html,/ما وراء كرة القدم/);
+});
+
+test('Seven preview creates the Numbers artifact and never enables live publishing', async () => {
+  const files=[];
+  const result=await runSevenTypes({env:{SEVEN_NUMBERS_LIVE:'true'},now:NOW,typeId:'numbers_tell',runNumbersImpl:async options=>{
+    assert.equal(options.preview,true);return {ok:true,reason:'preview',html:'<html>preview</html>',title:'أرقام'};
+  },writeFileImpl:async(file,html)=>files.push([file,html])});
+  assert.deepEqual(files,[['seven-types-preview-numbers_tell.html','<html>preview</html>']]);assert.equal(result.published,0);
+});
+
+test('technical partial failure is visible while a known no-topic result is a skip', async () => {
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'korova-seven-status-'));
+  try {
+    const summaryPath=path.join(dir,'summary.md');
+    const result=await runSevenTypes({env:{SEVEN_NUMBERS_LIVE:'true'},now:NOW,publish:true,posts:[],summaryPath,
+      buildArticleImpl:async type=>{
+        if(type==='transfer_analysis') throw new Error('NO_ELIGIBLE_CONTENT:no fresh matching report');
+        if(type==='tactical_secrets') throw new Error('Worker technical issue');
+        return builtArticle(type);
+      },runNumbersImpl:async()=>({ok:false,reason:'match_data_unavailable'}),
+      blogger:{publish:async a=>({id:a.typeId,url:`https://blog.test/${a.typeId}`,title:a.title})}
+    });
+    assert.equal(result.ok,false);assert.equal(result.errors.length,2);assert.equal(result.published,4);
+    assert.equal(result.results.find(x=>x.typeId==='transfer_analysis').reason,'no_eligible_content');
+    assert.match(await fs.readFile(summaryPath,'utf8'),/تعذّر تشغيل الأرقام تحكي/);
+  } finally {await fs.rm(dir,{recursive:true,force:true});}
 });

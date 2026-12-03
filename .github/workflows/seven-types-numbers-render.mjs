@@ -438,7 +438,7 @@ export async function renderMatchArticle(inputMatch, options = {}) {
   ];
   const nav = [['quality', 'جودة الفرص'], ['territory', 'الاستحواذ والعمق'], ...(a.contributions.length ? [['bench', 'أثر البدلاء']] : []), ...(a.reds.length ? [['discipline', 'سياق الطرد']] : []), ['conclusion', 'الخلاصة']];
   let article = `<article class="kbf" id="article">
-    <header class="hero"><div class="brand"><span>KOROVA<small>ما وراء كرة القدم</small></span><span class="brand-mark">K</span></div>
+    <header class="hero"><div class="brand"><span>KOROVA<small>الأرقام تحكي</small></span><span class="brand-mark">K</span></div>
       <div class="meta"><span class="pill gold">تحليل بالأرقام</span><span class="pill">بعد المباراة</span><span class="pill">قراءة __READ_TIME__ دقائق</span></div>
       <div class="hero-grid"><div><p class="eyebrow">${esc((m.league_name || 'مباراة كرة القدم').replace(/^[^\p{L}\p{N}]+/u, ''))}${m.round ? ` • الجولة ${esc(m.round)}` : ''}</p><h1>${esc(n.title.split(':')[0])}${n.title.includes(':') ? `<span>${esc(n.title.split(':').slice(1).join(':').trim())}</span>` : ''}</h1><p class="lead">${esc(n.lead)}</p></div>
         <section class="scoreboard" aria-label="نتيجة مباراة ${esc(m.home)} و${esc(m.away)}"><div class="team"><img src="${esc(m.home_logo || '')}" alt="شعار ${esc(m.home)}" width="64" height="64"><h2>${esc(m.home)}</h2><strong aria-label="${m.home_score} أهداف لـ${esc(m.home)}">${m.home_score}</strong></div><div class="score-mid"><b>انتهت</b><span>${esc(arabicDate(m.date || ''))}</span></div><div class="team away"><img src="${esc(m.away_logo || '')}" alt="شعار ${esc(m.away)}" width="64" height="64"><h2>${esc(m.away)}</h2><strong aria-label="${m.away_score} أهداف لـ${esc(m.away)}">${m.away_score}</strong></div></section>

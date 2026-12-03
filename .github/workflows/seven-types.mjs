@@ -13,7 +13,7 @@ export const CONTENT_TYPES = Object.freeze([
   { id: 'transfer_analysis', number: 3, label: 'كواليس الانتقالات', series: 'KOROVA TRANSFER ROOM', owner: 'seven-types', accent: '#72d6a0', brief: 'ابدأ بحالة الخبر: رسمي أو مفاوضات أو تقرير إعلامي. حلل الدور والملاءمة والمنافسة والمخاطر، ولا تضف عقدًا أو رسمًا أو تأكيدًا غير منشور.' },
   { id: 'unforgettable_stories', number: 4, label: 'قصص لا تُنسى', series: 'KOROVA LEGENDS', owner: 'seven-types', accent: '#f0a36c', brief: 'ابنِ القصة بالسياق والرهان والظروف واللحظات المفصلية والقرارات والنهاية والأثر التاريخي. لا تسرد الأهداف وحدها ولا تضف ردود فعل غير موثقة.' },
   { id: 'algerian_memory', number: 5, label: 'ذاكرة الكرة الجزائرية', series: 'KOROVA DZ HISTORY', owner: 'seven-types', accent: '#69c788', brief: 'اربط الواقعة بهوية الكرة الجزائرية ومسار المنتخب أو النادي، مع سياقها ونتائجها وأثرها. ميّز الواقعة الرسمية عن القراءة التحريرية.' },
-  { id: 'numbers_tell', number: 6, label: 'الأرقام تحكي', series: 'KOROVA DATA LAB', owner: 'beyond-football-auto', accent: '#b69ae7', brief: 'الأرقام والأحداث من Worker الموقع فقط، مع تعريف المؤشر والعينة والمصدر والاستنتاج المنفصل عن الرقم.' },
+  { id: 'numbers_tell', number: 6, label: 'الأرقام تحكي', series: 'KOROVA DATA LAB', owner: 'seven-types-numbers-auto', accent: '#b69ae7', brief: 'الأرقام والأحداث من Worker الموقع فقط، مع تعريف المؤشر والعينة والمصدر والاستنتاج المنفصل عن الرقم.' },
   { id: 'future_talents', number: 7, label: 'مواهب المستقبل', series: 'KOROVA SCOUTING', owner: 'seven-types', accent: '#f1d36a', brief: 'العمر والنادي والمركز والدقائق والمهارات فقط إذا وردت بالمصدر. ناقش القوة والتطور والدور الممكن، ولا تقدم النجومية المستقبلية كحقيقة.' },
 ]);
 export const AUTOMATED_TYPE_IDS = Object.freeze(CONTENT_TYPES.filter(x => x.owner === 'seven-types').map(x => x.id));
@@ -500,7 +500,7 @@ export function contentKeys(posts) { const keys = new Set(); for (const post of 
 export function postTypeIds(post) {
   const ids = new Set(), content = String(post?.content || ''), labels = new Set(post?.labels || []), marker = content.match(/KOROVA_CONTENT_TYPE:([a-z_]+);/)?.[1];
   if (DAILY_TYPE_IDS.includes(marker)) ids.add(marker);
-  if (labels.has('ما وراء كرة القدم') || /KOROVA_BEYOND_MATCH_ID:/.test(content)) ids.add('numbers_tell');
+  if (labels.has('الأرقام تحكي')) ids.add('numbers_tell');
   if ([...ALGERIAN_LABELS].some(name => labels.has(name))) ids.add('algerian_memory');
   else if (labels.has('قصص كروية غريبة') || labels.has('حروب وأحداث استثنائية')) ids.add('unforgettable_stories');
   return [...ids];
@@ -547,7 +547,11 @@ async function writeSummary(path, result) {
   if (result.reason === 'published') lines.push(`- **النوع:** ${result.label}`, `- **العنوان:** ${result.title}`, `- **[فتح التدوينة](${result.url})**`, `- **وصف SEO للنسخ اليدوي:** ${result.description}`);
   else if (result.reason === 'preview') lines.push(`معاينة بلا نشر: **${result.label} — ${result.title}**`);
   else if (result.reason === 'delegated_preview') lines.push(`- **${result.label}:** ${result.title}.`);
-  else if (result.reason === 'completed') lines.push(`اكتملت الدورة: **${result.published} مقالات جديدة**؛ الحد اليومي لكل صنف مستقل.`);
+  else if (result.reason === 'completed') {
+    lines.push(`اكتملت الدورة: **${result.published} مقالات جديدة**؛ الحد اليومي لكل صنف مستقل.`);
+    const status = { published: 'نُشر', preview: 'معاينة بلا نشر', already_covered: 'منشور اليوم', numbers_live_disabled: 'نشر الأرقام تحكي غير مفعّل', no_eligible_content: 'لا موضوع مؤهل', no_eligible_match: 'لا مباراة مؤهلة', daily_limit: 'الحد اليومي', already_published: 'سبق النشر', numbers_failed: 'تعذّر تشغيل الأرقام تحكي', build_or_source_failed: 'تعذّر التحقق من المادة أو توليدها' };
+    for (const item of result.results) lines.push(`- **${item.label}:** ${status[item.reason] || item.reason}${item.url ? ` — [فتح المقال](${item.url})` : ''}`);
+  }
   else lines.push('لا يوجد موضوع صالح جديد لهذا الصنف.');
   const { appendFile } = await import('node:fs/promises'); await appendFile(path, lines.join('\n') + '\n');
 }
@@ -555,7 +559,7 @@ export async function runSevenTypes(options = {}) {
   const env = options.env || process.env, now = options.now instanceof Date ? options.now : new Date(), publish = options.publish === true;
   const blogger = options.blogger || (publish ? await makeBlogger(env) : null), posts = options.posts || (blogger ? await blogger.listPosts() : []);
   const keys = contentKeys(posts), titles = new Set(posts.map(x => titleKey(x.title || '')).filter(Boolean)), today = dayKey(now);
-  const covered = new Set(posts.filter(x => x.published && dayKey(x.published) === today).flatMap(postTypeIds));
+  const covered = new Set(posts.filter(x => x.published && (!x.status || String(x.status).toUpperCase() === 'LIVE') && Number.isFinite(Date.parse(x.published)) && dayKey(x.published) === today).flatMap(postTypeIds));
   const requested = String(options.typeId || env.CONTENT_TYPE || 'auto').trim();
   if (requested !== 'auto' && !DAILY_TYPE_IDS.includes(requested)) throw new Error('INVALID_CONTENT_TYPE');
   const order = requested === 'auto' ? [...DAILY_TYPE_IDS] : [requested], results = [], errors = [];
@@ -564,12 +568,27 @@ export async function runSevenTypes(options = {}) {
     const type = typeOf(typeId);
     if (covered.has(typeId)) { results.push({ ok: true, published: 0, reason: 'already_covered', typeId, label: type.label }); continue; }
     if (typeId === 'numbers_tell') {
-      if (!publish) { const result = { ok: true, published: 0, reason: 'delegated_preview', typeId, label: type.label, title: 'المعاينة والنشر عبر Beyond Football Auto Publisher' }; results.push(result); await writeSummary(options.summaryPath, result); continue; }
-      let output;
-      try { const beyond = options.runBeyondImpl || (await import('./beyond-football-auto.mjs')).runBeyondFootballAuto; output = await beyond({ env, now, summaryPath: null }); }
-      catch (error) { errors.push(`${typeId}: ${String(error.message || error).slice(0, 180)}`); results.push({ ok: false, published: 0, reason: 'beyond_failed', typeId, label: type.label }); continue; }
-      if (output?.reason === 'published' && output.url) { const result = { ok: true, published: 1, reason: 'published', typeId, label: type.label, title: output.title, url: output.url, description: output.seoDescription || '', words: output.words || 0 }; results.push(result); covered.add(typeId); await writeSummary(options.summaryPath, result); }
-      else results.push({ ok: true, published: 0, reason: output?.reason || 'no_eligible_content', typeId, label: type.label });
+      if (publish && String(env.SEVEN_NUMBERS_LIVE).trim().toLowerCase() !== 'true') {
+        results.push({ ok: true, published: 0, reason: 'numbers_live_disabled', typeId, label: type.label }); continue;
+      }
+      try {
+        const runNumbers = options.runNumbersImpl || (await import('./seven-types-numbers-auto.mjs')).runBeyondFootballAuto;
+        const output = await runNumbers({ env, now, preview: !publish, summaryPath: null });
+        if (!output || output.ok === false) throw new Error(output?.reason || 'INVALID_NUMBERS_RESULT');
+        if (!publish && output.reason === 'preview') {
+          if (!output.html) throw new Error('INVALID_NUMBERS_PREVIEW');
+          const file = 'seven-types-preview-numbers_tell.html';
+          await (options.writeFileImpl || writeFile)(file, output.html, 'utf8');
+          results.push({ ok: true, published: 0, reason: 'preview', typeId, label: type.label, title: output.title, file });
+        } else if (publish && output.reason === 'published' && output.url) {
+          results.push({ ok: true, published: 1, reason: 'published', typeId, label: type.label, title: output.title, url: output.url }); covered.add(typeId);
+        } else if (['daily_limit','no_eligible_match','already_published'].includes(output.reason)) {
+          results.push({ ok: true, published: 0, reason: output.reason, typeId, label: type.label });
+        } else throw new Error('INVALID_NUMBERS_RESULT');
+      } catch (error) {
+        errors.push(`${typeId}: ${String(error.message || error).slice(0, 180)}`);
+        results.push({ ok: false, published: 0, reason: 'numbers_failed', typeId, label: type.label });
+      }
       continue;
     }
     let article;
@@ -577,7 +596,14 @@ export async function runSevenTypes(options = {}) {
       const build = options.buildArticleImpl || buildTypeArticle;
       article = await build(typeId, buildOptions, keys, titles);
       if (!article?.html || !article.title || !article.text || article.typeId !== typeId) throw new Error('INVALID_BUILT_ARTICLE');
-    } catch (error) { if (quotaError(error)) throw error; errors.push(`${typeId}: ${String(error.message || error).slice(0, 180)}`); continue; }
+    } catch (error) {
+      if (quotaError(error)) throw error;
+      const message = String(error.message || error).slice(0, 180);
+      const skipped = /^NO_ELIGIBLE_CONTENT:(?:no fresh matching report|all curated and archive topics used)$/.test(message);
+      if (!skipped) errors.push(`${typeId}: ${message}`);
+      results.push({ ok: skipped, published: 0, reason: skipped ? 'no_eligible_content' : 'build_or_source_failed', typeId, label: type.label });
+      continue;
+    }
     if (publish) {
       const posted = await blogger.publish(article), result = { ok: true, published: 1, reason: 'published', typeId, label: article.label, title: posted.title || article.title, url: posted.url, description: article.description, words: article.words };
       results.push(result); covered.add(typeId); keys.add(article.key); titles.add(titleKey(article.title)); await writeSummary(options.summaryPath, result); continue;
@@ -587,8 +613,8 @@ export async function runSevenTypes(options = {}) {
     const result = { ok: true, published: 0, reason: 'preview', typeId, label: article.label, title: article.title, file, words: article.words };
     results.push(result); covered.add(typeId); await writeSummary(options.summaryPath, result);
   }
-  const result = { ok: true, published: results.filter(x => x.reason === 'published').length, reason: 'completed', results, errors };
+  const result = { ok: errors.length === 0, published: results.filter(x => x.reason === 'published').length, reason: 'completed', results, errors };
   await writeSummary(options.summaryPath, result); return result;
 }
-async function main() { const args = process.argv.slice(2), index = args.indexOf('--type'); const result = await runSevenTypes({ publish: args.includes('--publish'), typeId: index >= 0 ? args[index + 1] : 'auto', summaryPath: process.env.GITHUB_STEP_SUMMARY }); console.log(JSON.stringify(result, null, 2)); }
+async function main() { const args = process.argv.slice(2), index = args.indexOf('--type'); const result = await runSevenTypes({ publish: args.includes('--publish'), typeId: index >= 0 ? args[index + 1] : 'auto', summaryPath: process.env.GITHUB_STEP_SUMMARY }); console.log(JSON.stringify(result, null, 2)); if (!result.ok) process.exitCode = 1; }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch(error => { console.error(JSON.stringify({ ok: false, error: String(error.message || error) }, null, 2)); process.exitCode = 1; });

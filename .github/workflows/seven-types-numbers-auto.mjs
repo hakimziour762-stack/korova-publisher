@@ -52,13 +52,29 @@ function baseScore(match, now) {
   if (time) score += Math.max(0, 12 - Math.max(0, now - time) / 3600000 / 4);
   return score;
 }
-async function fetchJson(fetchImpl, url) {
-  const response = await fetchImpl(url, { cache: 'no-store', signal: AbortSignal.timeout(25000) });
-  const text = await response.text();
-  let data = {};
-  try { data = text ? JSON.parse(text) : {}; } catch { data = {}; }
-  if (!response.ok) throw new Error(`WORKER_HTTP_${response.status}: ${String(data.error || text).slice(0, 180)}`);
-  return data;
+async function fetchJson(fetchImpl, url, wait) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    let response, text;
+    try {
+      response = await fetchImpl(url, { cache: 'no-store', signal: AbortSignal.timeout(12000) });
+      text = await response.text();
+    } catch (error) {
+      if (attempt === 2) throw error;
+      await wait(500 * 2 ** attempt);
+      continue;
+    }
+    if (!response.ok) {
+      if (attempt < 2 && [408, 429, 500, 502, 503, 504].includes(response.status)) {
+        const header = response.headers.get('Retry-After');
+        const seconds = header && /^\d+$/.test(header) ? Number(header) : NaN;
+        const delay = !header ? 0 : Number.isFinite(seconds) ? seconds * 1000 : Date.parse(header) - Date.now();
+        await wait(Math.min(5000, Math.max(500 * 2 ** attempt, delay || 0)));
+        continue;
+      }
+      throw new Error(`WORKER_HTTP_${response.status}`);
+    }
+    try { return JSON.parse(text); } catch { throw new Error('INVALID_WORKER_JSON'); }
+  }
 }
 function numberSetting(value, fallback, max) {
   const raw = String(value ?? '').trim();
@@ -67,8 +83,9 @@ function numberSetting(value, fallback, max) {
   return Math.max(0, Math.min(max, Math.floor(number)));
 }
 async function writeSummary(summaryPath, result) {
-  const lines = ['\n## KOROVA – الاختيار التلقائي\n'];
+  const lines = ['\n## KOROVA – الأرقام تحكي\n'];
   if (result.reason === 'daily_limit') lines.push(`توقف دون نشر: بلوغ الحد اليومي (${result.todayCount}/${result.dailyLimit}).`);
+  else if (result.reason === 'match_data_unavailable') lines.push('تعذر التحقق من بيانات بعض المباريات. لم يحدث نشر.');
   else if (result.reason === 'no_eligible_match') lines.push(`توقف دون نشر: لا توجد مباراة حديثة بزاوية قوية وبيانات كاملة. فُحصت ${result.attempted || 0} مباراة.`);
   else {
     lines.push(`- **المباراة:** ${result.home} × ${result.away}`, `- **matchId:** \`${result.matchId}\``, `- **زاوية التحليل:** \`${result.angle}\``, `- **[فتح التدوينة](${result.url})**`);
@@ -81,6 +98,7 @@ async function writeSummary(summaryPath, result) {
 export async function runBeyondFootballAuto(options = {}) {
   const env = options.env || process.env;
   const fetchImpl = options.fetchImpl || fetch;
+  const wait = options.waitImpl || (ms => new Promise(resolve => setTimeout(resolve, ms)));
   const now = options.now instanceof Date ? options.now : new Date();
   const listPosts = options.listPostsImpl || listBeyondFootballPosts;
   const render = options.renderImpl || renderMatchArticle;
@@ -89,19 +107,21 @@ export async function runBeyondFootballAuto(options = {}) {
   const summaryPath = options.summaryPath === undefined ? process.env.GITHUB_STEP_SUMMARY : options.summaryPath;
   const dailyLimit = numberSetting(env.BEYOND_FOOTBALL_DAILY_LIMIT, 5, 10);
   const maxCandidates = Math.max(1, numberSetting(env.BEYOND_FOOTBALL_MAX_CANDIDATES, 8, 15));
-  const state = await listPosts({ env, fetchImpl });
+  const preview = options.preview === true;
+  const state = preview ? { posts: options.posts || [] } : await listPosts({ env, fetchImpl });
   const posts = state.posts || [];
   const publishedIds = publishedMatchIds(posts);
   const today = dayKey(now);
   const todayCount = posts.filter(post => post.published && dayKey(post.published) === today && publishedMatchIds([post]).size).length;
-  if (todayCount >= dailyLimit) {
+  if (!preview && todayCount >= dailyLimit) {
     const result = { ok: true, published: 0, reason: 'daily_limit', todayCount, dailyLimit };
     await writeSummary(summaryPath, result);
     return result;
   }
 
   const dates = [today, shiftDay(today, -1)];
-  const lists = await Promise.all(dates.map(date => fetchJson(fetchImpl, `${WORKER}?type=matches&date=${date}`)));
+  const lists = await Promise.all(dates.map(date => fetchJson(fetchImpl, `${WORKER}?type=matches&date=${date}`, wait)));
+  if (lists.some(list => !list || list.success === false || !Array.isArray(list.matches))) throw new Error('INVALID_NUMBERS_MATCH_LIST');
   const seen = new Set();
   const candidates = [];
   for (const data of lists) {
@@ -119,29 +139,32 @@ export async function runBeyondFootballAuto(options = {}) {
   const shortlisted = candidates.slice(0, maxCandidates);
   const eligible = [];
   const rejected = [];
+  let blockedReads = 0;
   for (const candidate of shortlisted) {
     try {
-      const detail = await fetchJson(fetchImpl, `${WORKER}?type=details&matchId=${encodeURIComponent(candidate.id)}`);
-      if (!detail?.match) { rejected.push({ id: candidate.id, reason: 'NO_DETAILS' }); continue; }
+      const detail = await fetchJson(fetchImpl, `${WORKER}?type=details&matchId=${encodeURIComponent(candidate.id)}`, wait);
+      if (detail?.success === false || !detail?.match || idOf(detail.match) !== candidate.id) { blockedReads++; rejected.push({ id: candidate.id, reason: 'NO_DETAILS' }); continue; }
       const analysis = analyzeMatch(detail.match);
       if (!analysis.eligible) { rejected.push({ id: candidate.id, reason: analysis.code }); continue; }
       if (!STRONG_ANGLES.has(analysis.angle)) { rejected.push({ id: candidate.id, reason: 'WEAK_ANGLE', angle: analysis.angle }); continue; }
       const score = candidate.base + (ANGLE_WEIGHT[analysis.angle] || 0) + Math.min(8, (detail.match.statistics || []).length / 5) + Math.min(8, analysis.contributions.length * 3);
       eligible.push({ ...candidate, detail, analysis, score });
     } catch (error) {
+      blockedReads++;
       rejected.push({ id: candidate.id, reason: String(error.message || error).slice(0, 140) });
     }
   }
   eligible.sort((a, b) => b.score - a.score || b.time - a.time);
   const selected = eligible[0];
   if (!selected) {
-    const result = { ok: true, published: 0, reason: 'no_eligible_match', attempted: shortlisted.length, rejected };
+    const result = { ok: blockedReads === 0, published: 0, reason: blockedReads ? 'match_data_unavailable' : 'no_eligible_match', attempted: shortlisted.length, rejected };
     await writeSummary(summaryPath, result);
     return result;
   }
 
   const retrievedAt = now.toISOString();
-  const rendered = await render(selected.detail.match, { retrievedAt });
+  const rendered = await render(selected.detail.match, { retrievedAt, now });
+  if (preview) return { ok: true, published: 0, reason: 'preview', title: rendered.input.title, html: rendered.preview };
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'korova-beyond-auto-'));
   const prefix = path.join(directory, 'draft');
   await Promise.all([
