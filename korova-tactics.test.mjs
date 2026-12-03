@@ -92,3 +92,40 @@ test('match reads retry transient 503 only up to three attempts', async () => {
  await assert.rejects(readMatchWorker('https://worker.test/',async()=>{calls++;return new Response('{}',{status:404});},'MATCH_FETCH_FAILED',async()=>{}),{code:'MATCH_FETCH_FAILED'});
  assert.equal(calls,1);
 });
+
+test('automatic tactical batch reuses one OAuth exchange and one set of Blogger label lists',async()=>{
+ const calls=[];
+ const now=new Date('2026-11-23T20:00:00Z');
+ const rows=['201','202','203'].map(id=>({...fixture(id),date:'2026-11-23',time:'2026-11-23T17:00'}));
+ const fetchImpl=async(url,opts={})=>{
+  const u=new URL(String(url));calls.push([u,opts]);
+  if(u.searchParams.has('date'))return json({matches:rows});
+  if(u.searchParams.get('type')==='details')return json({match:fixture(u.searchParams.get('matchId'))});
+  if(u.hostname==='oauth2.googleapis.com')return json({access_token:'token'});
+  if(u.searchParams.has('labels'))return json({items:[]});
+  if(opts.method==='POST'){const i=calls.length;return json({id:`post-${i}`,url:`https://korovasa.blogspot.com/${i}`});}
+  throw new Error(`Unexpected request ${u}`);
+ };
+ const result=await autoPublishFinishedMatches({env:{...ENV,KOROVA_PUBLISH_GAP_MS:'0'},now,limit:2,fetchImpl,findSourcesImpl:async()=>({status:'no_match_sources',results:[]})});
+ assert.equal(result.ok,true);assert.equal(result.attempted,2);assert.equal(result.backlog,1);
+ assert.equal(calls.filter(([u])=>u.hostname==='oauth2.googleapis.com').length,1);
+ assert.equal(calls.filter(([u])=>u.searchParams.has('labels')).length,2);
+ assert.equal(calls.filter(([u,o])=>u.hostname==='www.googleapis.com'&&o.method==='POST').length,2);
+});
+
+test('auto batch stops on Blogger authorization errors and reports unattempted matches',async()=>{
+ let attempts=0;
+ const row1=fixture('301'),row2=fixture('302');
+ const fetchImpl=async(url,opts={})=>{
+  const u=new URL(String(url));
+  if(u.searchParams.has('date'))return json({matches:[row1,row2]});
+  if(u.searchParams.has('matchId'))return json({match:u.searchParams.get('matchId')==='301'?row1:row2});
+  if(u.hostname==='oauth2.googleapis.com')return json({access_token:'token'});
+  if(u.searchParams.has('labels'))return json({items:[]});
+  if(opts.method==='POST'){attempts++;return json({error:{message:'Forbidden'}},403);}
+  throw new Error(`Unexpected request ${u}`);
+ };
+ const result=await autoPublishFinishedMatches({env:ENV,now:new Date('2026-11-23T12:00Z'),fetchImpl,findSourcesImpl:async()=>({status:'no_match_sources',results:[]})});
+ assert.equal(result.ok,false);assert.equal(result.attempted,1);assert.equal(result.backlog,1);assert.equal(attempts,1);
+ assert.equal(result.stopped,'blogger_http_403');
+});

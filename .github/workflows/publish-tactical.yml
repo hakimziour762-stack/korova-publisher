@@ -2,7 +2,9 @@ name: Publish tactical analysis
 
 on:
   schedule:
-    - cron: "20 * * * *"  # كل ساعة — بعد الصافرة فقط
+    # Keep the article scan hourly; the heavier upgrade runs only every four hours.
+    - cron: '35 */4 * * *'
+    - cron: '35 1-3,5-7,9-11,13-15,17-19,21-23 * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -38,7 +40,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: korova-tactical-publish
+  group: korova-tactics-blogger
   cancel-in-progress: false
 
 jobs:
@@ -69,7 +71,7 @@ jobs:
           fi
           { echo "## ⚽ التحليلات العادية (${RUN_APPLY})"; echo '```'; head -c 3000 /tmp/tactical-out.txt; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Upgrade pass — يعاون التحليلات العادية ويحط التصميم المطوَّر وينشر
-        if: github.event_name == 'schedule' || github.event.inputs.mode == 'apply'
+        if: (github.event_name == 'schedule' && github.event.schedule == '35 */4 * * *') || (github.event_name == 'workflow_dispatch' && inputs.mode == 'apply')
         env:
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
@@ -84,7 +86,7 @@ jobs:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           NVIDIA_API_URL: ${{ vars.NVIDIA_API_URL || secrets.NVIDIA_API_URL || vars.NVIDIA_BASE_URL || secrets.NVIDIA_BASE_URL }}
           NVIDIA_MODEL: ${{ vars.NVIDIA_MODEL || secrets.NVIDIA_MODEL || secrets.NVIDIA_AI_MODEL || secrets.NVIDIA_AI_MODEL }}
-          UPGRADE_LIMIT: ${{ vars.AUTO_UPGRADE_LIMIT || '5' }}
+          UPGRADE_LIMIT: ${{ vars.AUTO_UPGRADE_LIMIT || '2' }}
         run: |
           set -o pipefail
           if [ "${{ github.event.inputs.fix_labels }}" = "yes" ]; then

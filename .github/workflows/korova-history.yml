@@ -6,7 +6,7 @@ on:
       mode:
         description: "Publish six, repair existing history posts, or write previews"
         required: true
-        default: publish
+        default: preview
         type: choice
         options:
           - publish

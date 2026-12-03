@@ -57,3 +57,10 @@ test('non-retryable errors are not retried', async () => {
   );
   assert.equal(calls, 1);
 });
+
+test('an ambiguous 503 create is not re-sent', async () => {
+  let calls = 0;
+  await assert.rejects(postWithRetry('u', { method: 'POST' }, async () => { calls++; return res(503); }, 'BLOGGER_PUBLISH_FAILED'),
+    {code:'BLOGGER_PUBLISH_FAILED',status:503});
+  assert.equal(calls,1);
+});

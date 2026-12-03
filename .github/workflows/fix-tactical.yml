@@ -2,7 +2,7 @@ name: Fix tactical articles
 
 on:
   schedule:
-    - cron: '40 */2 * * *'  # كل ساعتين — كل مقالات التحليل
+    - cron: '55 3,13,23 * * *'  # maintenance only; three windows per day
   workflow_dispatch:
     inputs:
       mode:
@@ -16,13 +16,13 @@ on:
       max_fix:
         description: "كم مقال يتصلّح في الدورة (بلوجر 429)"
         required: false
-        default: "12"
+        default: "4"
 
 permissions:
   contents: read
 
 concurrency:
-  group: korova-tactical-fix
+  group: korova-tactics-blogger
   cancel-in-progress: false
 
 jobs:
@@ -34,7 +34,7 @@ jobs:
       GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
       GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
       GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
-      MAX_FIX: ${{ github.event.inputs.max_fix || '12' }}
+      MAX_FIX: ${{ inputs.max_fix || '4' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

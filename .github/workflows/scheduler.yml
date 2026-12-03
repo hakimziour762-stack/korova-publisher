@@ -1,19 +1,18 @@
 name: Scheduler (دقيق)
 
-# GitHub cron ما كيتشغّلش فـالوقت (شوف PUBLISHING-CADENCE-AR.md).
-# هاد الـworkflow كيتشغّل من برا (cron-job.org / Cloudflare) كل 15 دقيقة،
-# وكيشغّل الـworkflows ديال النشر وحدة بوحدة، بترتيب، وبفاصل بيناتهم.
-#
-#   Actions → Scheduler (دقيق) → Run workflow → job = all | tactics | news | social | tactical
-#
-# السر المطلوب: SCHEDULER_TOKEN
-#   GitHub → Settings → Developer settings → Personal access tokens → Fine-grained
-#   Repository: korova-publisher · Permissions: Actions = Read and write
-#   ثم: Settings → Secrets and variables → Actions → New secret → SCHEDULER_TOKEN
+# Plan mode is read-only and needs no token. No external caller is enabled here.
+# To allow live dispatch, explicitly set KOROVA_EXTERNAL_DISPATCH_ENABLED=1 on the repository
+# and select mode=dispatch. A 204 only accepts the request; it does not prove publication.
 
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: 'plan: بلا إرسال؛ dispatch: إرسال تشغيل فعلي'
+        type: choice
+        required: true
+        options: [plan, dispatch]
+        default: plan
       job:
         description: 'شنو نشغّل'
         required: true
@@ -23,7 +22,7 @@ on:
 
 permissions:
   contents: read
-  actions: write
+  actions: read
 
 concurrency:
   group: korova-scheduler
@@ -39,35 +38,49 @@ jobs:
           TOKEN: ${{ secrets.SCHEDULER_TOKEN }}
           REPO: ${{ github.repository }}
           JOB: ${{ inputs.job }}
-          GH_TOKEN: ${{ secrets.SCHEDULER_TOKEN }}
+          MODE: ${{ inputs.mode }}
+          DISPATCH_ENABLED: ${{ vars.KOROVA_EXTERNAL_DISPATCH_ENABLED }}
         run: |
-          set -u
-          if [ -z "${TOKEN:-}" ]; then
-            echo "::error::SCHEDULER_TOKEN غير موجود — شوف التعليق فوق فـالملف"
+          set -euo pipefail
+          failures=0
+          if [ "${MODE:-plan}" = dispatch ]; then
+            if [ "${DISPATCH_ENABLED:-}" != 1 ] || [ -z "${TOKEN:-}" ]; then
+              echo "::error::Live dispatch is not enabled or SCHEDULER_TOKEN is missing. No request was sent."
+              exit 1
+            fi
+          elif [ "${MODE:-plan}" != plan ]; then
+            echo "::error::Unknown scheduler mode."
             exit 1
           fi
 
-          fire () {   # fire <workflow-file> <json-inputs>
-            local wf="$1"; local inputs="${2:-{\}}"
-            echo "→ $wf  payload=$inputs"
-            CODE=$(curl -s -o /tmp/r.json -w '%{http_code}' -X POST \
+          fire () {
+            local wf="$1" inputs="$2" code
+            if [ "${MODE:-plan}" = plan ]; then
+              printf 'PLAN only: %s %s\n' "$wf" "$inputs"
+              return 0
+            fi
+            if code=$(curl --silent --show-error --max-time 20 -o /dev/null -w '%{http_code}' -X POST \
               -H "authorization: Bearer $TOKEN" \
-              -H "accept: application/vnd.github+json" \
-              -H "X-GitHub-Api-Version: 2022-11-28" \
+              -H 'accept: application/vnd.github+json' \
+              -H 'X-GitHub-Api-Version: 2022-11-28' \
               -d "{\"ref\":\"main\",\"inputs\":$inputs}" \
-              "https://api.github.com/repos/$REPO/actions/workflows/$wf/dispatches")
-            echo "   HTTP $CODE $(head -c 200 /tmp/r.json)"
-            [ "$CODE" = "204" ] || { echo "::warning::$wf فشل ($CODE)"; return 1; }
+              "https://api.github.com/repos/$REPO/actions/workflows/$wf/dispatches") && [ "$code" = 204 ]; then
+              echo "Accepted: $wf (HTTP 204); downstream result not verified."
+            else
+              echo "::error::$wf dispatch not confirmed (HTTP ${code:-unknown}). Do not retry blindly."
+              failures=$((failures + 1))
+            fi
           }
+          pause () { if [ "${MODE:-plan}" = dispatch ]; then sleep 20; fi; }
 
           case "$JOB" in
             all)
               fire korova-tactics.yml       '{"mode":"auto_finished"}'
-              sleep 20
+              pause
               fire publish-tactical.yml     '{"mode":"apply","max_posts":"1"}'
-              sleep 20
+              pause
               fire direct-news-workflow.yml '{}'
-              sleep 20
+              pause
               fire korova-social.yml        '{"mode":"run"}'
               ;;
             tactics)  fire korova-tactics.yml       '{"mode":"auto_finished"}' ;;
@@ -75,5 +88,7 @@ jobs:
             news)     fire direct-news-workflow.yml '{}' ;;
             social)   fire korova-social.yml        '{"mode":"run"}' ;;
             dedup)    fire dedup-posts.yml          '{"mode":"apply","max_del":"12"}' ;;
+            *) echo "::error::Unknown scheduler job."; exit 1 ;;
           esac
-          echo "✅ خلص"
+          if [ "$failures" -gt 0 ]; then exit 1; fi
+          if [ "${MODE:-plan}" = plan ]; then echo 'Plan complete. No requests were sent.'; fi
