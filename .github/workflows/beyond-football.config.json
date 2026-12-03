@@ -6,6 +6,51 @@
   "minBodyCharacters": 800,
   "maxSourceRetrievalAgeDays": 7,
   "workerHost": "korovasa.hakimziour762.workers.dev",
+  "matchPriority": {
+    "statureTiers": [
+      { "weight": 4, "teams": ["ريال مدريد", "برشلونة", "البرازيل", "الأرجنتين", "فرنسا"] },
+      { "weight": 3, "teams": ["ليفربول", "مانشستر سيتي", "بايرن ميونخ", "باريس سان جيرمان", "إسبانيا", "إنجلترا", "ألمانيا", "البرتغال", "إيطاليا", "هولندا"] },
+      { "weight": 2, "teams": ["أرسنال", "مولودية الجزائر", "اتحاد العاصمة", "شبيبة القبائل", "شباب بلوزداد", "وفاق سطيف", "المغرب", "مصر", "السنغال", "بلجيكا", "كرواتيا", "أوروغواي"] }
+    ],
+    "algeria": ["الجزائر", "Algeria", "Algérie"],
+    "regionalNationalTeams": [
+      ["المغرب", "Morocco", "Maroc"],
+      ["تونس", "Tunisia", "Tunisie"],
+      ["مصر", "Egypt", "Égypte"],
+      ["السعودية", "المملكة العربية السعودية", "Saudi Arabia", "Arabie saoudite"],
+      ["السنغال", "Senegal", "Sénégal"],
+      ["نيجيريا", "Nigeria", "Nigéria"],
+      ["كوت ديفوار", "ساحل العاج", "Ivory Coast", "Côte d’Ivoire"]
+    ],
+    "worldNationalTeams": [
+      ["الأرجنتين", "Argentina", "Argentine"],
+      ["البرازيل", "Brazil", "Brasil", "Brésil"],
+      ["فرنسا", "France"],
+      ["إسبانيا", "Spain", "España"],
+      ["إنجلترا", "England", "Angleterre"],
+      ["ألمانيا", "Germany", "Deutschland", "Allemagne"],
+      ["البرتغال", "Portugal"],
+      ["إيطاليا", "Italy", "Italia", "Italie"],
+      ["هولندا", "Netherlands", "Holland", "Pays-Bas"],
+      ["بلجيكا", "Belgium", "Belgique"],
+      ["كرواتيا", "Croatia", "Croatie"],
+      ["أوروغواي", "أوروجواي", "Uruguay"]
+    ],
+    "clubs": [
+      ["مولودية الجزائر", "MC Alger", "Mouloudia Club d’Alger"],
+      ["اتحاد العاصمة", "اتحاد الجزائر", "USM Alger", "USMA"],
+      ["شبيبة القبائل", "JS Kabylie", "JSK"],
+      ["شباب بلوزداد", "شباب رياضي بلوزداد", "بلوزداد", "CR Belouizdad", "CRB"],
+      ["وفاق سطيف", "الوفاق السطايفي", "ES Sétif", "ES Setif"],
+      ["ريال مدريد", "Real Madrid", "Real Madrid CF"],
+      ["برشلونة", "FC Barcelona", "Barcelona"],
+      ["ليفربول", "Liverpool", "Liverpool FC"],
+      ["أرسنال", "Arsenal", "Arsenal FC"],
+      ["مانشستر سيتي", "مان سيتي", "Manchester City", "Manchester City FC", "Man City"],
+      ["بايرن ميونخ", "بايرن مونيخ", "Bayern Munich", "Bayern München", "FC Bayern München", "FC Bayern Munich"],
+      ["باريس سان جيرمان", "باريس سان جرمان", "Paris Saint-Germain", "Paris Saint Germain", "PSG"]
+    ]
+  },
   "categories": {
     "tactics": { "historical": false, "maxDataAgeDays": 31 },
     "historical_comparison": { "historical": true },

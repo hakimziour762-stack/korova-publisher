@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import { runBeyondFootballAuto } from './beyond-football-auto.mjs';
+import { matchEditorialRank, matchPriority, runBeyondFootballAuto } from './beyond-football-auto.mjs';
 
 const NOW = new Date('2026-11-01T21:00:00.000Z');
 const json = data => new Response(JSON.stringify(data), { status: 200, headers: { 'Content-Type': 'application/json' } });
@@ -123,4 +123,65 @@ test('empty GitHub variables use safe defaults instead of disabling publication'
   assert.equal(result.reason, 'published');
   assert.equal(result.dailyLimit, 5);
   assert.equal(f.publishCalls.length, 1);
+});
+
+test('priority matches exact team aliases, not competition names, club cities, or youth teams', () => {
+  assert.equal(matchPriority({ home:'منتخب الجزائر', away:'France' }), 2);
+  for (const home of ['Côte d’Ivoire', 'شَباب بلوزداد', 'ريال مدريد', 'Deutschland', 'Argentina', 'البرازيل']) {
+    assert.equal(matchPriority({ home }), 1, home);
+  }
+  assert.equal(matchPriority({ home:'أولمبيك أقبو', away:'فريق آخر', league_name:'الدوري الجزائري' }), 0);
+  assert.equal(matchPriority({ home:'Real Madrid Castilla', away:'France U21' }), 0);
+  assert.equal(matchPriority({ home:'اتحاد الجزائر' }), 1);
+});
+
+test('an eligible match today outranks an Algeria match yesterday', async () => {
+  const old = strongMatch(10, 'الجزائر', 'تونس');
+  old.date = '2026-10-31'; old.time = '2026-10-31T20:30Z';
+  const today = strongMatch(11, 'فريق أ', 'فريق ب');
+  const f = options({10:old,11:today});
+  f.options.env.BEYOND_FOOTBALL_MAX_CANDIDATES = '1';
+  const result = await runBeyondFootballAuto(f.options);
+  assert.equal(result.matchId,'11');
+  assert.equal(result.matchDay,'2026-11-01');
+  assert.equal(result.editorialPriority,'normal');
+  assert.equal(f.networkCalls.some(url => url.includes('matchId=10')),false);
+});
+
+test('Algeria wins within today; incomplete Algeria does not block the latest eligible priority team', async () => {
+  const dz=strongMatch(12,'الجزائر','المغرب'); dz.time='2026-11-01T16:00Z';
+  const world=strongMatch(13,'البرازيل','الأرجنتين'); world.time='2026-11-01T19:15Z';
+  const club=strongMatch(14,'ريال مدريد','برشلونة'); club.time='2026-11-01T18:00Z';
+  const recent=strongMatch(15,'فريق أ','فريق ب'); recent.time='2026-11-01T20:50Z';
+  const details={12:dz,13:world,14:club,15:recent};
+  const first=await runBeyondFootballAuto(options(details).options);
+  assert.equal(first.matchId,'12'); assert.equal(first.editorialPriority,'algeria');
+  dz.statistics=[];
+  const second=await runBeyondFootballAuto(options(details).options);
+  assert.equal(second.matchId,'13'); assert.equal(second.editorialPriority,'priority_team');
+});
+
+test('within a day and tier, a bigger team outranks a more recent match', async () => {
+  const smaller=strongMatch(20,'أرسنال','فريق أ'); smaller.time='2026-11-01T20:30Z';
+  const larger=strongMatch(21,'Real Madrid CF','فريق ب'); larger.time='2026-11-01T17:30Z';
+  const result=await runBeyondFootballAuto(options({20:smaller,21:larger}).options);
+  assert.equal(result.matchId,'21');
+  assert.equal(result.priorityHeadToHead,false);
+});
+
+test('a meeting between two priority teams outranks a later match involving only one', async () => {
+  const single=strongMatch(22,'Real Madrid','فريق أ'); single.time='2026-11-01T20:30Z';
+  const meeting=strongMatch(23,'MC Alger','JS Kabylie'); meeting.time='2026-11-01T17:30Z';
+  const f=options({22:single,23:meeting});
+  f.options.env.BEYOND_FOOTBALL_MAX_CANDIDATES='1';
+  const result=await runBeyondFootballAuto(f.options);
+  assert.equal(result.matchId,'23');
+  assert.equal(result.priorityHeadToHead,true);
+  assert.deepEqual(result.teamStature,[2,2]);
+});
+
+test('head-to-head recognizes world teams, but never counts two aliases of the same team', () => {
+  assert.equal(matchEditorialRank({home:'Brasil',away:'Argentina'}).spotlight,true);
+  assert.equal(matchEditorialRank({home:'Real Madrid',away:'ريال مدريد'}).spotlight,false);
+  assert.equal(matchEditorialRank({home:'الجزائر',away:'France'}).priority,2);
 });

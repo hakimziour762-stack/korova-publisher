@@ -4,6 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { analyzeMatch, renderMatchArticle } from './beyond-football-render.mjs';
 import { listBeyondFootballPosts, publishBeyondFootball } from './beyond-football-publish.mjs';
+import { beyondFootballConfig } from './beyond-football-guard.mjs';
 
 const WORKER = 'https://korovasa.hakimziour762.workers.dev/';
 const STRONG_ANGLES = new Set(['bench', 'efficiency', 'wasted', 'territory', 'low_quality']);
@@ -41,17 +42,34 @@ export function publishedMatchIds(posts) {
   }
   return ids;
 }
-function baseScore(match, now) {
-  const text = `${match.league_name || ''} ${match.home || ''} ${match.away || ''}`.toLowerCase();
-  let score = 4;
-  if (/الجزائر|الجزائري|algeria/i.test(text)) score += 34;
-  else if (/أبطال أوروبا|دوري الأبطال|champions league/i.test(text)) score += 36;
-  else if (/الإنجليزي|الإسباني|الإيطالي|الألماني|الفرنسي|premier|la liga|serie a|bundesliga|ligue 1/i.test(text)) score += 27;
-  else if (/كونفدرالية|الكونفيدرالية|caf/i.test(text)) score += 20;
-  if (/ريال مدريد|برشلونة|أتلتيكو|اتلتيكو|مانشستر|ليفربول|أرسنال|ارسنال|تشيلسي|بايرن|دورتموند|باريس سان|ميلان|إنتر|انتر|يوفنتوس|نابولي|مولودية|اتحاد الجزائر|شبيبة القبائل|الوفاق/i.test(text)) score += 13;
-  const time = matchTime(match);
-  if (time) score += Math.max(0, 12 - Math.max(0, now - time) / 3600000 / 4);
-  return score;
+function teamKey(value) {
+  return String(value || '').normalize('NFKD').toLowerCase()
+    .replace(/\p{M}/gu, '').replace(/ـ/g, '').replace(/ى/g, 'ي')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/^منتخب /, '');
+}
+const priorityConfig = beyondFootballConfig.matchPriority;
+const statureByTeam = new Map(priorityConfig.statureTiers.flatMap(tier =>
+  tier.teams.map(name => [teamKey(name), tier.weight])));
+const flagsByAlias = new Map(priorityConfig.algeria.map(name => [teamKey(name), { id: 'algeria', priority: 2, stature: 4 }]));
+for (const group of [...priorityConfig.regionalNationalTeams, ...priorityConfig.worldNationalTeams, ...priorityConfig.clubs]) {
+  const id = teamKey(group[0]);
+  for (const name of group) flagsByAlias.set(teamKey(name), { id, priority: 1, stature: statureByTeam.get(id) || 1 });
+}
+export function matchEditorialRank(match) {
+  const home = flagsByAlias.get(teamKey(match?.home));
+  const away = flagsByAlias.get(teamKey(match?.away));
+  return {
+    priority: Math.max(home?.priority || 0, away?.priority || 0),
+    spotlight: Boolean(home && away && home.id !== away.id),
+    largerTeam: Math.max(home?.stature || 0, away?.stature || 0),
+    otherTeam: Math.min(home?.stature || 0, away?.stature || 0)
+  };
+}
+export function matchPriority(match) { return matchEditorialRank(match).priority; }
+function compareCandidates(a, b) {
+  return b.day.localeCompare(a.day) || b.priority - a.priority || Number(b.spotlight) - Number(a.spotlight) ||
+    b.largerTeam - a.largerTeam || b.otherTeam - a.otherTeam || b.time - a.time ||
+    (b.score || 0) - (a.score || 0) || a.id.localeCompare(b.id, 'en', { numeric: true });
 }
 async function fetchJson(fetchImpl, url) {
   const response = await fetchImpl(url, { cache: 'no-store', signal: AbortSignal.timeout(25000) });
@@ -113,10 +131,10 @@ export async function runBeyondFootballAuto(options = {}) {
       const age = now - time;
       if (age < 0 || age > 60 * 3600000) continue;
       seen.add(id);
-      candidates.push({ match, id, time, base: baseScore(match, now) });
+      candidates.push({ match, id, time, day: dayKey(time), ...matchEditorialRank(match) });
     }
   }
-  candidates.sort((a, b) => b.base - a.base || b.time - a.time);
+  candidates.sort(compareCandidates);
   const shortlisted = candidates.slice(0, maxCandidates);
   const eligible = [];
   const rejected = [];
@@ -133,13 +151,13 @@ export async function runBeyondFootballAuto(options = {}) {
       const analysis = analyzeMatch(detail.match);
       if (!analysis.eligible) { rejected.push({ id: candidate.id, reason: analysis.code }); continue; }
       if (!STRONG_ANGLES.has(analysis.angle)) { rejected.push({ id: candidate.id, reason: 'WEAK_ANGLE', angle: analysis.angle }); continue; }
-      const score = candidate.base + (ANGLE_WEIGHT[analysis.angle] || 0) + Math.min(8, (detail.match.statistics || []).length / 5) + Math.min(8, analysis.contributions.length * 3);
+      const score = (ANGLE_WEIGHT[analysis.angle] || 0) + Math.min(8, (detail.match.statistics || []).length / 5) + Math.min(8, analysis.contributions.length * 3);
       eligible.push({ ...candidate, detail, analysis, score });
     } catch (error) {
       rejected.push({ id: candidate.id, reason: String(error.message || error).slice(0, 140) });
     }
   }
-  eligible.sort((a, b) => b.score - a.score || b.time - a.time);
+  eligible.sort(compareCandidates);
   const selected = eligible[0];
   if (!selected) {
     const result = { ok: true, published: 0, reason: 'no_eligible_match', attempted: shortlisted.length, rejected };
@@ -167,6 +185,10 @@ export async function runBeyondFootballAuto(options = {}) {
     home: selected.detail.match.home,
     away: selected.detail.match.away,
     angle: selected.analysis.angle,
+    matchDay: selected.day,
+    editorialPriority: ['normal', 'priority_team', 'algeria'][selected.priority],
+    priorityHeadToHead: selected.spotlight,
+    teamStature: [selected.largerTeam, selected.otherTeam],
     candidates: shortlisted.length,
     todayCount,
     dailyLimit,
