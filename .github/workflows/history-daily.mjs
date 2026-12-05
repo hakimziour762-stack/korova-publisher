@@ -697,7 +697,16 @@ export async function selectOfficialImages(topic, official, options = {}) {
     seen.add(key);
     selected.push(image);
   }
-  if (selected.length !== 3) throw new Error(`NO_RELEVANT_OFFICIAL_IMAGES: الصور الرسمية المؤكدة ${selected.length}/3 لـ ${topic.name}.`);
+  if (selected.length !== 3) {
+    const error = new Error(`NO_RELEVANT_OFFICIAL_IMAGES: الصور الرسمية المؤكدة ${selected.length}/3 لـ ${topic.name}.`);
+    const counts = new Map();
+    for (const image of candidates) counts.set(image.sourceUrl, (counts.get(image.sourceUrl) || 0) + 1);
+    error.imageChecks = official.fetched.slice(0, 6).map(source => ({
+      url: source.url, extracted: source.images.length, relevant: counts.get(source.url) || 0,
+      verified: selected.filter(image => image.sourceUrl === source.url).length,
+    }));
+    throw error;
+  }
   return selected;
 }
 
@@ -1082,7 +1091,11 @@ export async function runDailyHistory(options = {}) {
         } catch (error) {
           if (error?.name === "BloggerPublishError") throw error;
           const message = String(error?.message || error).slice(0, 300);
-          errors.push({ category: category.label, topic: topic.name, error: message });
+          const issue = { category: category.label, topic: topic.name, error: message };
+          if (Array.isArray(error?.fetched)) issue.sourceChecks = error.fetched.slice(0, 6).map(({ url, words, facts, images }) => ({ url, words, facts, images }));
+          if (Array.isArray(error?.imageChecks)) issue.imageChecks = error.imageChecks.slice(0, 6);
+          if (Array.isArray(error?.details)) issue.sourceErrors = error.details.slice(0, 6).map(({ url, error: detail }) => ({ url, error: detail }));
+          errors.push(issue);
           /* فشل صفحة رسمية أو صورة أو مسودة يخص المرشح وحده؛ ننتقل للمرشح
              التالي ثم لباقي الأصناف. التوقف المؤقت فقط لحصة مزود الكتابة. */
           if (error?.historyAi && /429|quota|rate\s*limit/i.test(message)) quotaError = error;

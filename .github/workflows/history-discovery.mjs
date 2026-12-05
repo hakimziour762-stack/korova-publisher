@@ -29,6 +29,7 @@ const CLUB_MARK = /club[ -]?facts|club[ -]?history|football[ -]?club|(?:^|[-/\s]
 const DATABASE_PAGE = /\/history\/(?:clubs?|teams?|players?|rankings?|h2h|video|winners|seasons)(?:\/|$)/i;
 const CLUB_HISTORY_MARK = /club(?:['’]s)?[ -]history|history[ -]of[ -](?:the[ -])?club/i;
 const SHORT_ENTITY_TOKENS = new Set(["fus", "usm", "tp"]);
+const COLLECTIVE_PLAYER_EVENT = /(?:^|\b)(?:fifa[ -]+legends(?:[ -]+(?:bring|visit|meet|join|take|gather))|legends[ -]+in[ -]+[^:]{1,80}[ -]+discuss|legends[ -]+(?:gather|meet|visit|discuss))(?:\b|$)/i;
 const STRONG_PLAYER_MARK = /goalkeeper|striker|midfielder|defender|forward|winger|playmaker|captain|scorer|greatest[ -]goal|goal[ -]scorer|retirement|retired|his[ -]career|her[ -]career|he[ -](?:scored|played|made|became)|she[ -](?:scored|played|made|became)/i;
 const MATCH_STORY_MARK = /comeback|superclasico|agony|ecstasy|rebound|thriller|thrilling|match|final|beat|clash|showdown|against|derby|rivals|face|wins?|won|victory|defeat|draw|triumph|opening[ -]day|group[ -]stage|goals[ -]scored|v[ -]|\bvs\b/i;
 const COMPILATION_MARK = /greatest[ -]goals\b|best[ -]goals\b|goals[ -]of[ -]the|top[ -]goals\b|goal[ -]compilation/i;
@@ -129,6 +130,7 @@ export function typeOf(entry) {
   if (/\/history\/clubs?\//i.test(titleText)) return "نادي";
   if (/\/history\/teams?\//i.test(titleText)) return "قصة";
   if (/\/history\/players?\//i.test(titleText)) return "لاعب";
+  if (COLLECTIVE_PLAYER_EVENT.test(titleText)) return "قصة";
   const descriptionText = folded(entry.description || "");
   if (COACH_TITLE_MARK.test(titleText) || (COACH_DESCRIPTION_MARK.test(descriptionText) && !/coaches[ -](?:conference|symposium)|players[ -]and[ -]coaches/i.test(descriptionText))) return "مدرب";
   if (COMPILATION_MARK.test(titleText)) return "قصة";
@@ -372,9 +374,12 @@ function anchorList(seed, frequency) {
     return count > 0 && (!respectCap || count <= Math.max(80, Math.floor(frequency.total * 0.04)));
   }).sort((a, b) => {
     const yearA = /^\d{4}$/.test(a) ? 1 : 0, yearB = /^\d{4}$/.test(b) ? 1 : 0;
-    return (frequency.get(a) - frequency.get(b)) || (yearA - yearB) || (b.length - a.length) || a.localeCompare(b);
+    // A token seen only in this headline cannot tie it to a second source.
+    // Prefer repeatable non-year anchors without weakening the match gates.
+    const singleA = frequency.get(a) < 2 ? 1 : 0, singleB = frequency.get(b) < 2 ? 1 : 0;
+    return (singleA - singleB) || (yearA - yearB) || (frequency.get(a) - frequency.get(b)) || (b.length - a.length) || a.localeCompare(b);
   });
-  const urlAnchors = sort([...urlTokensOf(seed)], false);
+  const urlAnchors = sort([...urlTokensOf(seed)], false).filter(token => frequency.get(token) >= 2);
   const urlSet = new Set(urlAnchors);
   const supplemental = isExceptional(seed) ? sort([...seed.tokens].filter(token => !urlSet.has(token))) : [];
   return [...urlAnchors, ...supplemental].slice(0, 5);
@@ -494,7 +499,7 @@ export async function discoverOfficialTopics({ category, cache = {}, excludeKeys
   const registeredSources = new Set([...knownSources].map(value => canonicalUrl(value, false)).filter(Boolean));
   const seeds = entries.filter(entry => {
     const genericPage = /\/history(?:\/(?:clubs?|players?|teams?|video|winners|rankings|h2h|seasons|finals|classics?|legends?))?$/i.test(new URL(entry.url).pathname) || /^(?:history|clubs?|players?|teams?|video|winners|rankings|h2h|seasons|finals|classics?|legends?)$/i.test(entry.title);
-    return entry.score >= 3 && !genericPage && !DATABASE_PAGE.test(new URL(entry.url).pathname) && categoryMatches(entry, category) && !registeredSources.has(entry.url) && !excludeKeys.has(entry.url);
+    return entry.score >= 3 && !COLLECTIVE_PLAYER_EVENT.test(`${entry.url} ${entry.title}`) && !genericPage && !DATABASE_PAGE.test(new URL(entry.url).pathname) && categoryMatches(entry, category) && !registeredSources.has(entry.url) && !excludeKeys.has(entry.url);
   }).sort((a, b) => (b.score - a.score) || (a.lastmod || "").localeCompare(b.lastmod || "") || a.url.localeCompare(b.url));
   const topics = [], seenNames = new Set(), seenFamilies = new Set(), seenAnchors = new Set();
   const knownEntities = knownEntityHaystacks(knownTopics);

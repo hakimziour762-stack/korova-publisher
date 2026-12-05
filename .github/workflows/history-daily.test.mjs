@@ -17,7 +17,7 @@ import {
   verifyOfficialImage,
 } from "./history-daily.mjs";
 import { HISTORY_TOPICS, buildArticleHtml, historyTitle } from "./history-articles.mjs";
-import { discoverOfficialTopics, parseCafSearch, parseDiscoverySitemap } from "./history-discovery.mjs";
+import { discoverOfficialTopics, parseCafSearch, parseDiscoverySitemap, relatedEntries, typeOf } from "./history-discovery.mjs";
 
 const gapless = { HISTORY_HTTP_GAP_MS: "0", HISTORY_DISCOVERY: "0" };
 function longArticle() {
@@ -579,4 +579,24 @@ test('recent Algeria AFCON story rotates History to another subject without bann
   assert.ok(!seen.includes(event.name));
   assert.ok(seen.includes(distinct.name));
   assert.equal(result.articles.find(a=>a.category==='قصص كروية غريبة')?.topic,distinct.name);
+});
+
+
+test("a one-off word in the first headline does not hide official corroboration", () => {
+  const entries = discoveredEntries([
+    "https://inside.fifa.com/news/northbridge-club-history-memorabilia",
+    "https://inside.fifa.com/news/northbridge-120th-anniversary",
+  ]);
+  const frequency = new Map();
+  for (const entry of entries) for (const token of entry.tokens) frequency.set(token,(frequency.get(token)||0)+1);
+  frequency.total=entries.length;
+  const result = relatedEntries(entries[0],entries,frequency);
+  assert.equal(result.anchors[0],"northbridge");
+  assert.equal(result.related.length,2);
+});
+
+test("collective FIFA legends coverage is not a player profile", () => {
+  for(const url of ["https://inside.fifa.com/news/fifa-legends-bring-smiles-during-rabat-visits", "https://inside.fifa.com/news/legends-in-moscow-discuss-the-best"]) {
+    assert.notEqual(typeOf({url,title:"",description:"Former midfielders and captains gathered for the event."}),"لاعب");
+  }
 });
