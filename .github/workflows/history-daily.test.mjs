@@ -564,3 +564,19 @@ test("unverified history remains unpublished and identifies the missing category
   assert.equal(outcome.errors.at(-1).code,'NO_VERIFIED_TOPIC');
   assert.equal(outcome.errors.at(-1).attempted,2);
 });
+
+test('recent Algeria AFCON story rotates History to another subject without banning Algeria', async () => {
+  const seen = [];
+  const event = {name:'تتويج الجزائر بكأس أمم أفريقيا 1990',type:'قصة'};
+  const distinct = {name:'الجزائر في كأس العالم 2014',type:'قصة'};
+  const options = {
+    count:5, publish:true, now:new Date('2026-12-05T17:00:00Z'), env:{HISTORY_HTTP_GAP_MS:'0'},
+    blogger:{listPosts:async()=>[{title:'ملف تاريخي عن الجزائر بطلة أفريقيا 2019: القصة والمحطات الموثقة',status:'LIVE',published:'2026-12-04T17:00:00Z',labels:['قصص كروية غريبة']}],publish:async article=>({url:'https://example.invalid/'+encodeURIComponent(article.title)})},
+    discoverTopics:async({category})=>category.id==='strange'?[event,distinct]:[],
+    buildArticle:async topic=>{seen.push(topic.name);return {title:historyTitle(topic),html:'<p>test</p>',images:[]};}
+  };
+  const result=await runDailyHistory(options);
+  assert.ok(!seen.includes(event.name));
+  assert.ok(seen.includes(distinct.name));
+  assert.equal(result.articles.find(a=>a.category==='قصص كروية غريبة')?.topic,distinct.name);
+});

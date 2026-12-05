@@ -4,6 +4,7 @@
  * One article per type per day; existing Beyond Football extras remain intact.
  */
 import { writeFile } from 'node:fs/promises';
+import { algeriaAfconKey, comparisonKey, comparisonTitleKey, editorialMarker } from "./editorial-topic-keys.mjs";
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
@@ -116,6 +117,30 @@ const COMPARISON_PAIRS = [
   ['ancelotti', 'guardiola'], ['mourinho', 'guardiola'], ['ronaldinho', 'neymar'],
 ];
 const ENTITY_LABELS = { zidane: 'زيدان', iniesta: 'إنييستا', pele: 'بيليه', maradona: 'مارادونا', messi: 'ميسي', mbappe: 'مبابي', 'cristiano ronaldo': 'كريستيانو رونالدو', xavi: 'تشافي', ronaldinho: 'رونالدينيو', neymar: 'نيمار', salah: 'صلاح', mane: 'ماني', guardiola: 'غوارديولا', klopp: 'كلوب', ancelotti: 'أنشيلوتي', mourinho: 'مورينيو' };
+const COMPARISON_CURATED_KEYS = new Map([
+  ['zidane-iniesta-fifa', comparisonKey('zidane','iniesta')],
+  ['pele-maradona-fifa', comparisonKey('pele','maradona')],
+  ['messi-mbappe-2022-fifa', comparisonKey('messi','mbappe')],
+]);
+function seedTopicKey(typeId, seed) {
+  if (typeId === 'historical_comparisons') return seed.editorialKey || COMPARISON_CURATED_KEYS.get(seed.id) || comparisonTitleKey(seed.title, COMPARISON_PAIRS, ENTITY_LABELS);
+  if (typeId === 'algerian_memory' || typeId === 'unforgettable_stories') return algeriaAfconKey(seed.title) || algeriaAfconKey(seed.topic);
+  return '';
+}
+function existingEditorialTopics(posts) {
+  const result = new Set();
+  for (const post of posts) {
+    const previous = editorialMarker(post);
+    const content = String(post.content || '');
+    const marker = content.match(/KOROVA_CONTENT_KEY:historical_comparisons:([a-z0-9-]+);/)?.[1];
+    const comparison = previous.startsWith('comparison:') ? previous : COMPARISON_CURATED_KEYS.get(marker) ||
+      ((marker || post.labels?.includes('المقارنات التاريخية')) ? comparisonTitleKey(post.title, COMPARISON_PAIRS, ENTITY_LABELS) : '');
+    const afcon = previous.startsWith('algeria-afcon:') ? previous : algeriaAfconKey(post.title);
+    if (comparison) result.add(comparison);
+    if (afcon) result.add(afcon);
+  }
+  return result;
+}
 const TACTICAL_RX = /press|possession|build|transition|attack|defen[cs]e|midfield|compact|counter|passing|receiving|movement|space|width|depth|line|block|goal.kick|set.play|corner|scanning|switch|intercept|tackle|position|formation|outplaying|combination|playmaker|number.9/i;
 const STORY_CUE_RX = /history|historic|classic|remember|recall|retro|story|greatest|best|legend|icon|anniversary|years?.ago|on.this.day|throwback|magic|miracle|shock|upset|comeback|heartbreak|glory|heroes|memorable|unforgettable|debut|first|final|title|champion/i;
 const STORY_CONTEXT_RX = /worldcup|world.cup|africa.cup|afcon|champions.league|olympic/i;
@@ -378,7 +403,7 @@ function archiveTopics(typeId, entries, options) {
         combinations.push({ a, b, score: shared.length ? 5 : 0 });
       }
       combinations.sort((a, b) => b.score - a.score);
-      for (const { a, b } of combinations) topics.push({ id: `archive-${hash(`${a.url}|${b.url}`)}`, title: `${ENTITY_LABELS[left]} و${ENTITY_LABELS[right]}: مقارنة من مصدرين رسميين جديدين`, topic: `مقارنة بين ${ENTITY_LABELS[left]} و${ENTITY_LABELS[right]} انطلاقًا من: ${a.title} / ${b.title}`, dynamicTitle: true, sources: [{ title: a.title, url: a.url }, { title: b.title, url: b.url }] });
+      for (const { a, b } of combinations) topics.push({ id: `archive-${hash(`${a.url}|${b.url}`)}`, editorialKey: comparisonKey(left, right), title: `${ENTITY_LABELS[left]} و${ENTITY_LABELS[right]}: مقارنة من مصدرين رسميين جديدين`, topic: `مقارنة بين ${ENTITY_LABELS[left]} و${ENTITY_LABELS[right]} انطلاقًا من: ${a.title} / ${b.title}`, dynamicTitle: true, sources: [{ title: a.title, url: a.url }, { title: b.title, url: b.url }] });
     }
     return topics;
   }
@@ -405,7 +430,7 @@ async function buildFromOfficialArchive(typeId, options, usedKeys, usedTitles, e
   const topics = archiveTopics(typeId, archive.entries, options);
   for (const topic of topics) {
     const key = `${typeId}:${topic.id}`;
-    if (usedKeys.has(key)) continue;
+    if (usedKeys.has(key) || options.usedEditorialTopics?.has(seedTopicKey(typeId, topic))) continue;
     try {
       const sources = [];
       for (const reference of topic.sources) sources.push(await officialSource(reference, options));
@@ -437,7 +462,7 @@ function renderArticle(article) {
 }
 async function buildGrounded(typeId, seed, sources, options) {
   const type = typeOf(typeId);
-  const base = { typeId, label: type.label, key: `${typeId}:${seed.id}`, title: seed.title, topic: seed.topic, dynamicTitle: Boolean(seed.dynamicTitle), status: seed.status || (typeId === 'transfer_analysis' ? 'تقرير إعلامي' : ''), description: String(seed.description || `${type.label}: ${seed.topic}، بمصادر واضحة وتحليل مستقل.`).slice(0, 150), sources, reviewedAt: (options.now instanceof Date ? options.now : new Date()).toISOString().slice(0, 10) };
+  const base = { typeId, label: type.label, key: `${typeId}:${seed.id}`, editorialKey: seedTopicKey(typeId, seed), title: seed.title, topic: seed.topic, dynamicTitle: Boolean(seed.dynamicTitle), status: seed.status || (typeId === 'transfer_analysis' ? 'تقرير إعلامي' : ''), description: String(seed.description || `${type.label}: ${seed.topic}، بمصادر واضحة وتحليل مستقل.`).slice(0, 150), sources, reviewedAt: (options.now instanceof Date ? options.now : new Date()).toISOString().slice(0, 10) };
   const packet = sources.map(x => x.text).join('\n');
   const generate = options.generateText || (prompt => generateAiText({ ...prompt, env: options.env || process.env }));
   let feedback = '', reason = '';
@@ -451,7 +476,9 @@ async function buildGrounded(typeId, seed, sources, options) {
       if (!match || title.length < 15 || title.length > 110 || !/[\u0600-\u06ff]/.test(title) || /[<>{}\[\]\\/]/.test(title) || unsupportedTitleNumbers.length) { reason = 'العنوان العربي المولد غير صالح أو يتضمن رقمًا خارج المصدر'; feedback = reason; continue; }
     }
     const check = validateGroundedText(text, packet);
-    if (check.ok) { const output = { ...base, title, text }; return { ...output, words: check.words, html: renderArticle(output) }; }
+    const editorialKey = base.editorialKey || seedTopicKey(typeId, { title });
+    if (editorialKey && options.usedEditorialTopics?.has(editorialKey)) { reason = 'EDITORIAL_TOPIC_ALREADY_USED'; continue; }
+    if (check.ok) { const output = { ...base, title, text, editorialKey }; return { ...output, words: check.words, html: renderArticle(output) }; }
     reason = check.reason; feedback = reason;
   }
   throw new Error(`WRITER_REJECTED:${reason}`);
@@ -460,7 +487,7 @@ async function buildCurated(typeId, options, usedKeys, usedTitles) {
   const errors = [];
   for (const topic of CURATED_TOPICS[typeId] || []) {
     const key = `${typeId}:${topic.id}`;
-    if (usedKeys.has(key) || usedTitles.has(titleKey(topic.title))) continue;
+    if (usedKeys.has(key) || usedTitles.has(titleKey(topic.title)) || options.usedEditorialTopics?.has(seedTopicKey(typeId, topic))) continue;
     try {
       const sources = [];
       for (const reference of topic.sources) sources.push(await officialSource(reference, options));
@@ -535,7 +562,8 @@ async function makeBlogger(env) {
       });
     },
     async publish(article) {
-      const content = `<!-- KOROVA_CONTENT_TYPE:${article.typeId};KOROVA_CONTENT_KEY:${article.key}; -->\n${article.html}`;
+      const topic = article.editorialKey ? `<!-- KOROVA_EDITORIAL_TOPIC:${article.editorialKey}; -->\n` : "";
+      const content = `<!-- KOROVA_CONTENT_TYPE:${article.typeId};KOROVA_CONTENT_KEY:${article.key}; -->\n${topic}${article.html}`;
       const data = await fetchJson(`${base}?isDraft=false`, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'blogger#post', title: article.title, content, labels: [...new Set([article.label, 'مقالات', 'KOROVA أصلي', 'كرة القدم'])].slice(0, 8) }) });
       if (!data.id || !data.url) throw new Error('BLOGGER_CONFIRMATION_MISSING'); return data;
     },
@@ -563,7 +591,8 @@ export async function runSevenTypes(options = {}) {
   const requested = String(options.typeId || env.CONTENT_TYPE || 'auto').trim();
   if (requested !== 'auto' && !DAILY_TYPE_IDS.includes(requested)) throw new Error('INVALID_CONTENT_TYPE');
   const order = requested === 'auto' ? [...DAILY_TYPE_IDS] : [requested], results = [], errors = [];
-  const buildOptions = { ...options, env, now, archiveCache: options.archiveCache || {} };
+  const usedEditorialTopics = existingEditorialTopics(posts);
+  const buildOptions = { ...options, env, now, usedEditorialTopics, archiveCache: options.archiveCache || {} };
   for (const typeId of order) {
     const type = typeOf(typeId);
     if (covered.has(typeId)) { results.push({ ok: true, published: 0, reason: 'already_covered', typeId, label: type.label }); continue; }
@@ -596,17 +625,18 @@ export async function runSevenTypes(options = {}) {
       const build = options.buildArticleImpl || buildTypeArticle;
       article = await build(typeId, buildOptions, keys, titles);
       if (!article?.html || !article.title || !article.text || article.typeId !== typeId) throw new Error('INVALID_BUILT_ARTICLE');
+      if (article.editorialKey && usedEditorialTopics.has(article.editorialKey)) throw new Error('NO_ELIGIBLE_CONTENT:editorial topic already used');
     } catch (error) {
       if (quotaError(error)) throw error;
       const message = String(error.message || error).slice(0, 180);
-      const skipped = /^NO_ELIGIBLE_CONTENT:(?:no fresh matching report|all curated and archive topics used)$/.test(message);
+      const skipped = /^NO_ELIGIBLE_CONTENT:(?:no fresh matching report|all curated and archive topics used|editorial topic already used)$/.test(message);
       if (!skipped) errors.push(`${typeId}: ${message}`);
       results.push({ ok: skipped, published: 0, reason: skipped ? 'no_eligible_content' : 'build_or_source_failed', typeId, label: type.label });
       continue;
     }
     if (publish) {
       const posted = await blogger.publish(article), result = { ok: true, published: 1, reason: 'published', typeId, label: article.label, title: posted.title || article.title, url: posted.url, description: article.description, words: article.words };
-      results.push(result); covered.add(typeId); keys.add(article.key); titles.add(titleKey(article.title)); await writeSummary(options.summaryPath, result); continue;
+      results.push(result); covered.add(typeId); keys.add(article.key); titles.add(titleKey(article.title)); if (article.editorialKey) usedEditorialTopics.add(article.editorialKey); await writeSummary(options.summaryPath, result); continue;
     }
     const file = `seven-types-preview-${typeId}.html`;
     await (options.writeFileImpl || writeFile)(file, `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${esc(article.title)}</title><body style="margin:0;background:#070b10">${article.html}</body></html>`, 'utf8');

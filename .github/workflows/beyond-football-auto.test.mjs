@@ -236,3 +236,28 @@ test('invalid Worker schedule is not mistaken for a quiet day', async () => {
   await assert.rejects(runBeyondFootballAuto(f.options),/INVALID_MATCH_LIST/);
   assert.equal(f.publishCalls.length,0);
 });
+
+test('skips a recent legacy Beyond angle even when the fixture itself is new', async () => {
+  const f = options({ 81: strongMatch(81) }, [{ published: '2026-10-30T09:00:00Z', title: 'فريق أ × فريق ب: كيف صنع بديلان الفارق؟' }]);
+  const result = await runBeyondFootballAuto(f.options);
+  assert.equal(result.published, 0);
+  assert.deepEqual(result.rejected, [{id:'81',reason:'RECENT_EDITORIAL_ANGLE',angle:'bench'}]);
+});
+
+test('structured angle history falls through to another supported angle', async () => {
+  const m = strongMatch(83); m.home_score=1; m.away_score=1; m.goalscorers=[]; m.substitutes=[];
+  m.statistics = m.statistics.map(s => s.type_en === 'Expected goals (xG)' ? stat(s.type_en, 2.8, 0.9) : s);
+  const f = options({ 82: strongMatch(82), 83: m }, [{ published:'2026-10-30T09:00:00Z', content:'<!-- KOROVA_BEYOND_ANGLE:bench; -->' }]);
+  const result = await runBeyondFootballAuto(f.options);
+  assert.equal(result.matchId, '83');
+  assert.equal(result.angle, 'wasted');
+  assert.equal(f.publishCalls.length, 1);
+});
+
+test('old and draft issues do not consume an angle', async () => {
+  const f = options({ 84: strongMatch(84) }, [
+    {status:'LIVE',published:'2026-10-29T20:00:00Z',content:'<!-- KOROVA_BEYOND_ANGLE:bench; -->'},
+    {status:'DRAFT',published:'2026-10-31T10:00:00Z',content:'<!-- KOROVA_BEYOND_ANGLE:bench; -->'}
+  ]);
+  assert.equal((await runBeyondFootballAuto(f.options)).published,1);
+});

@@ -356,3 +356,24 @@ test('technical partial failure is visible while a known no-topic result is a sk
     assert.match(await fs.readFile(summaryPath,'utf8'),/تعذّر تشغيل الأرقام تحكي/);
   } finally {await fs.rm(dir,{recursive:true,force:true});}
 });
+
+test('published archive and curated comparison identities survive source and headline changes', async () => {
+  const posts = [
+    { title:'بيليه ومارادونا: قراءتان في العظمة من أزتيكا إلى زيورخ', content:'<!-- KOROVA_CONTENT_TYPE:historical_comparisons;KOROVA_CONTENT_KEY:historical_comparisons:archive-new-url; -->' },
+    { title:'ملف قديم بعنوان مختلف', content:'<!-- KOROVA_CONTENT_TYPE:historical_comparisons;KOROVA_CONTENT_KEY:historical_comparisons:zidane-iniesta-fifa; -->' }
+  ];
+  const result = await runSevenTypes({ typeId:'historical_comparisons', now:NOW, posts, buildArticleImpl:async(_type, options)=>{
+    assert.deepEqual([...options.usedEditorialTopics].sort(),['comparison:iniesta+zidane','comparison:maradona+pele']);
+    return {typeId:'historical_comparisons',key:'historical_comparisons:changed',title:'نفس الثنائي بعنوان جديد',text:'test only',html:'<p>test</p>',editorialKey:'comparison:maradona+pele'};
+  }, writeFileImpl:async()=>assert.fail('duplicate was written') });
+  assert.equal(result.results[0].reason,'no_eligible_content');
+});
+
+test('the archive history even outside Seven Types blocks repeating Algeria 2019, not the country', async () => {
+  const posts = [{title:'ملف تاريخي عن الجزائر بطلة أفريقيا ٢٠١٩: القصة والمحطات الموثقة'}, {title:'الجزائر في كأس العالم 2014: ليلة في بورتو أليغري'}];
+  const result = await runSevenTypes({typeId:'algerian_memory',now:NOW,posts,buildArticleImpl:async(_type, options)=>{
+    assert.deepEqual([...options.usedEditorialTopics],['algeria-afcon:2019']);
+    return {typeId:'algerian_memory',key:'algerian_memory:new',title:'الجزائر وكأس أمم إفريقيا',text:'test only',html:'<p>test</p>',editorialKey:'algeria-afcon:2019'};
+  },writeFileImpl:async()=>assert.fail('duplicate was written')});
+  assert.equal(result.results[0].reason,'no_eligible_content');
+});

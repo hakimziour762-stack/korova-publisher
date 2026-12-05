@@ -129,7 +129,10 @@ export async function publishBeyondFootball({ prefix, env = process.env, fetchIm
   }
 
   const labels = [...new Set([SERIES_LABEL, ...(input.seo?.labels || [])].map(label => String(label).trim()).filter(Boolean))].slice(0, 8);
-  const content = `${postMarker(matchId)}\n${fragment}`;
+  const angle = input.editorial?.angle;
+  const angleMarker = /^(?:bench|efficiency|wasted|territory|low_quality)$/.test(angle || '')
+    ? `<!-- KOROVA_BEYOND_ANGLE:${angle}; -->\n` : '';
+  const content = `${postMarker(matchId)}\n${angleMarker}${fragment}`;
   const data = await api(fetchImpl, `${base}?isDraft=false`, {
     method: 'POST',
     headers: { ...auth, 'Content-Type': 'application/json' },

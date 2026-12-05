@@ -8,6 +8,25 @@ import { beyondFootballConfig } from './beyond-football-guard.mjs';
 
 const WORKER = 'https://korovasa.hakimziour762.workers.dev/';
 const STRONG_ANGLES = new Set(['bench', 'efficiency', 'wasted', 'territory', 'low_quality']);
+const ANGLE_COOLDOWN_MS = 72 * 3600_000;
+// Recognize previous issues too: older posts predate the structured angle marker.
+function recentAngles(posts, now) {
+  const angles = new Set();
+  for (const post of posts) {
+    const age = now - Date.parse(post?.published || '');
+    if (!Number.isFinite(age) || age < 0 || age >= ANGLE_COOLDOWN_MS ||
+        (post.status && String(post.status).toUpperCase() !== 'LIVE')) continue;
+    const title = String(post.title || '').replace(/\s+/g, ' ');
+    const marker = String(post.content || '').match(/<!-- KOROVA_BEYOND_ANGLE:([a-z_]+); -->/)?.[1];
+    const legacy = /كيف صنع.*بديل.*الفارق/.test(title) ? 'bench'
+      : /لماذا انتهت/.test(title) && /xG/i.test(title) ? 'wasted'
+      : /رغم تفوق.*الأهداف المتوقعة/.test(title) ? 'efficiency'
+      : /من دون أفضلية الاستحواذ/.test(title) ? 'territory'
+      : /وصفر فرص محققة/.test(title) ? 'low_quality' : '';
+    if (STRONG_ANGLES.has(marker || legacy)) angles.add(marker || legacy);
+  }
+  return angles;
+}
 const ANGLE_WEIGHT = { bench: 28, efficiency: 27, wasted: 24, territory: 20, low_quality: 15 };
 
 function idOf(match) { return String(match?.id || match?.event_key || '').trim(); }
@@ -102,6 +121,8 @@ async function writeSummary(summaryPath, result) {
     lines.push(`- **المباراة:** ${result.home} × ${result.away}`, `- **matchId:** \`${result.matchId}\``, `- **زاوية التحليل:** \`${result.angle}\``, `- **[فتح التدوينة](${result.url})**`);
     if (result.seoDescription) lines.push(`- **وصف SEO للنسخ اليدوي:** ${result.seoDescription}`);
   }
+  const repeats = (result.rejected || []).filter(item => item.reason === 'RECENT_EDITORIAL_ANGLE');
+  if (repeats.length) lines.push(`- استبعاد زوايا مكررة خلال 72 ساعة: ${repeats.map(item => `${item.id} (${item.angle})`).join('، ')}.`);
   if (result.ordinaryFallback) {
     const policy = result.ordinaryFallback;
     lines.push(`- **المباريات العادية:** ${policy.allowed ? 'مسموح بها اليوم' : 'غير مسموح بها اليوم'} — منشورات السلسلة أمس: ${policy.yesterdayPosts}، مباريات الأولوية اليوم: ${policy.priorityMatchesToday}.`);
@@ -124,6 +145,7 @@ export async function runBeyondFootballAuto(options = {}) {
   const state = await listPosts({ env, fetchImpl });
   const posts = state.posts || [];
   const publishedIds = publishedMatchIds(posts);
+  const blockedAngles = recentAngles(posts, now);
   const today = dayKey(now);
   const todayCount = posts.filter(post => post.published && dayKey(post.published) === today && publishedMatchIds([post]).size).length;
   if (todayCount >= dailyLimit) {
@@ -187,6 +209,7 @@ export async function runBeyondFootballAuto(options = {}) {
       const analysis = analyzeMatch(detail.match);
       if (!analysis.eligible) { rejected.push({ id: candidate.id, reason: analysis.code }); continue; }
       if (!STRONG_ANGLES.has(analysis.angle)) { rejected.push({ id: candidate.id, reason: 'WEAK_ANGLE', angle: analysis.angle }); continue; }
+      if (blockedAngles.has(analysis.angle)) { rejected.push({ id: candidate.id, reason: 'RECENT_EDITORIAL_ANGLE', angle: analysis.angle }); continue; }
       const score = (ANGLE_WEIGHT[analysis.angle] || 0) + Math.min(8, (detail.match.statistics || []).length / 5) + Math.min(8, analysis.contributions.length * 3);
       eligible.push({ ...candidate, detail, analysis, score });
     } catch (error) {
@@ -227,6 +250,7 @@ export async function runBeyondFootballAuto(options = {}) {
     teamStature: [selected.largerTeam, selected.otherTeam],
     ordinaryFallback,
     candidates: shortlisted.length,
+    rejected,
     todayCount,
     dailyLimit,
     title: posted.title,

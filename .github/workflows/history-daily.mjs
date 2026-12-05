@@ -16,6 +16,9 @@ import {
   wordCount,
 } from "./history-articles.mjs";
 import { discoverOfficialTopics } from "./history-discovery.mjs";
+import { algeriaAfconKey, editorialMarker } from "./editorial-topic-keys.mjs";
+
+const AFCON_STORY_GAP_MS = 7 * 86400_000;
 
 const EXCEPTIONAL = new Set(["حرب كرة القدم", "كارثة ميونخ الجوية", "كارثة هيلزبرة", "كارثة ملعب هيسل", "كارثة سوبرغا الجوية"]);
 const DAILY_SKIP = new Set(["يد مارادونا", "مباراة الجزائر وألمانيا 1982", "حرب كرة القدم"]);
@@ -965,6 +968,9 @@ export async function runDailyHistory(options = {}) {
   const build = options.buildArticle || buildDailyArticle;
   const articles = [], errors = [];
   let blogger = null, categories = requested, alreadyPublished = 0, repairs = [];
+  const now = options.now instanceof Date ? options.now : new Date();
+  const afconStories = new Set();
+  let algeriaAfconRecent = false;
   const usedTitles = new Set(), usedNames = new Set(), usedDiscoveryKeys = new Set(), usedDiscoveryTerms = new Set();
   const knownNames = new Set(ALL_TOPICS.flatMap(topic => [topic.name, ...(topic.aliases || [])]).map(entityKey));
   const knownSources = new Set(Object.values(OFFICIAL_TOPIC_SOURCES).flat().map(source => source.url));
@@ -975,7 +981,15 @@ export async function runDailyHistory(options = {}) {
 
   if (publish) {
     blogger = options.blogger || await dailyBlogger(env, fetcher);
-    const posts = (await blogger.listPosts()).filter(isHistoryPost);
+    const allPosts = await blogger.listPosts();
+    const posts = allPosts.filter(isHistoryPost);
+    for (const post of allPosts) {
+      const key = algeriaAfconKey(post.title);
+      if (!key) continue;
+      afconStories.add(key);
+      const age = now - Date.parse(post.published || '');
+      if ((!post.status || post.status === 'LIVE') && age >= 0 && age < AFCON_STORY_GAP_MS) algeriaAfconRecent = true;
+    }
     const repairPosts = posts.some(post => post?.content)
       ? posts
       : (await blogger.listPosts(true)).filter(isHistoryPost);
@@ -991,6 +1005,8 @@ export async function runDailyHistory(options = {}) {
     }
     posts.forEach(post => { if (post.title) usedTitles.add(entityKey(post.title)); });
     repairPosts.forEach(post => {
+      const tag = editorialMarker(post);
+      if (tag.startsWith("algeria-afcon:")) afconStories.add(tag);
       const meta = historyPostMeta(post.content);
       if (meta.name) usedNames.add(entityKey(meta.name));
       if (meta.identifier) usedDiscoveryKeys.add(meta.identifier.replace(/\/$/, ""));
@@ -1004,7 +1020,7 @@ export async function runDailyHistory(options = {}) {
         }
       }
     }
-    const today = dayKey(Date.now()), completed = new Set();
+    const today = dayKey(now), completed = new Set();
     posts.filter(post => post.status === "LIVE" && post.published && dayKey(post.published) === today)
       .forEach(post => {
         (post.labels || []).forEach(label => completed.add(label));
@@ -1025,13 +1041,23 @@ export async function runDailyHistory(options = {}) {
       for (const topic of candidates) {
         if (succeeded || quotaError || attempts >= attemptLimit) break;
         if (!topic || !category.match(topic)) continue;
-        const titleKey = entityKey(historyTitle(topic)), nameKey = entityKey(topic.name);
+        const title = historyTitle(topic);
+        const afconKey = algeriaAfconKey(topic.name) || algeriaAfconKey(title);
+        if (afconKey && (afconStories.has(afconKey) || algeriaAfconRecent)) { duplicateCandidates++; continue; }
+        const titleKey = entityKey(title), nameKey = entityKey(topic.name);
         const discoveryKey = String(topic.discoveryKey || "").replace(/\/$/, "");
         const discoveryTerms = (topic.discoveryAnchors || []).map(term => String(term).toLowerCase()).filter(term => term && !/^\d{4}$/.test(term));
         if (usedTitles.has(titleKey) || usedNames.has(nameKey) || (discoveryKey && usedDiscoveryKeys.has(discoveryKey)) || discoveryTerms.some(term => usedDiscoveryTerms.has(term))) { duplicateCandidates++; continue; }
         attempts++;
         try {
           const article = await build(topic, { env, fetchJson: fetcher, fetchText: options.fetchText, verifyImage: options.verifyImage, generateText: options.generateText, aiGenerate: options.aiGenerate });
+          const finalAfconKey = afconKey || algeriaAfconKey(article.title);
+          if (finalAfconKey && (afconStories.has(finalAfconKey) || algeriaAfconRecent)) { duplicateCandidates++; continue; }
+          if (finalAfconKey) {
+            afconStories.add(finalAfconKey);
+            algeriaAfconRecent = true;
+            article.html = `<!-- KOROVA_EDITORIAL_TOPIC:${finalAfconKey}; -->\n${article.html}`;
+          }
           const previewFile = `history-preview-${category.id}.html`;
           usedTitles.add(entityKey(article.title));
           usedNames.add(nameKey);
