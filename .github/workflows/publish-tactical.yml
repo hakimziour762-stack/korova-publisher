@@ -87,11 +87,15 @@ jobs:
           NVIDIA_API_URL: ${{ vars.NVIDIA_API_URL || secrets.NVIDIA_API_URL || vars.NVIDIA_BASE_URL || secrets.NVIDIA_BASE_URL }}
           NVIDIA_MODEL: ${{ vars.NVIDIA_MODEL || secrets.NVIDIA_MODEL || secrets.NVIDIA_AI_MODEL || secrets.NVIDIA_AI_MODEL }}
           UPGRADE_LIMIT: ${{ vars.AUTO_UPGRADE_LIMIT || '2' }}
+          FIX_LABELS: ${{ github.event.inputs.fix_labels }}
+          RECHECK: ${{ github.event.inputs.recheck }}
         run: |
           set -o pipefail
-          if [ "${{ github.event.inputs.fix_labels }}" = "yes" ]; then
+          if [ "$FIX_LABELS" = "yes" ]; then
             node korova-tactics-publish.mjs --fix-section-labels | tee /tmp/upgrade-out.txt
           else
-            node korova-tactics-publish.mjs --upgrade-existing --limit "$UPGRADE_LIMIT" ${{ github.event.inputs.recheck == 'yes' && '--recheck' || '' }} | tee /tmp/upgrade-out.txt
+            args=(--upgrade-existing --limit "$UPGRADE_LIMIT")
+            if [ "$RECHECK" = "yes" ]; then args+=(--recheck); fi
+            node korova-tactics-publish.mjs "${args[@]}" | tee /tmp/upgrade-out.txt
           fi
           { echo "## 🆙 التصميم المطوَّر (upgrade pass)"; echo '```json'; head -c 3000 /tmp/upgrade-out.txt; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
