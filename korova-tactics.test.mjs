@@ -170,3 +170,14 @@ test('blocks a country mistranslated as a domestic club, while allowing a nation
   assert.equal(fixtureIdentityIssue({id:'12',home:'موناكو',away:'رين',league_name:'Ligue 1'},'12'),'');
   assert.equal(fixtureIdentityIssue({id:'13'},'12'),'MATCH_ID_MISMATCH');
 });
+
+test('reviewed route cutover preserves an old tactical article but still allows a separate quick report',async()=>{
+  const old={id:'old',labels:['تحليل-تكتيكي'],content:'<!-- korova-match:5795521 -->'};
+  for(const existing of [[old],[]]){
+    const n=network(fixture(),existing);
+    const r=await publishTacticalMatch({matchId:'5795521',env:{...ENV,KOROVA_TACTICAL_REVIEW_REQUIRED:'1'},fetchImpl:n.fetchImpl,analyzeImpl:fakeAnalyze});
+    assert.equal(r.published,!existing.length);assert.equal(r.updated,false);
+    if(existing.length){assert.equal(r.reason,'REVIEWED_TACTICAL_PATH_ONLY');assert.ok(!n.calls.some(c=>c.options.method==='PUT'));}
+    else assert.deepEqual(r.labels,['تقرير-مباراة']);
+  }
+});

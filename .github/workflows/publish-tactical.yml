@@ -48,6 +48,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
+      KOROVA_TACTICAL_REVIEW_REQUIRED: ${{ vars.KOROVA_TACTICAL_REVIEW_REQUIRED }}
       NEWS_BLOG_ID: ${{ vars.NEWS_BLOG_ID }}
       GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
       GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}

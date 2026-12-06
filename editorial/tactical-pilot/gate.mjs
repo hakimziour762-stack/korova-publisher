@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 
 export const VERSION = '2.1';
 const localCalendar = new Intl.DateTimeFormat('en-CA', {timeZone:'Africa/Algiers',year:'numeric',month:'2-digit',day:'2-digit'});
-function editorialDay(ms) {
+export function editorialDay(ms) {
   const parts = Object.fromEntries(localCalendar.formatToParts(ms).map(p=>[p.type,p.value]));
   return `${parts.year}-${parts.month}-${parts.day}`;
 }

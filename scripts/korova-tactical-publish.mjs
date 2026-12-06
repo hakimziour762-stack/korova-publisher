@@ -1858,6 +1858,7 @@ function buildHtml(m, details) {
 }
 
 async function main() {
+  if (APPLY && process.env.KOROVA_TACTICAL_REVIEW_REQUIRED === "1") { console.log("REVIEWED_TACTICAL_PATH_ONLY: legacy public tactical writes disabled; preview unchanged."); return; }
   console.log(APPLY ? "🔧 apply — نشر تحليل من الووركر" : "👀 preview — بلا نشر");
   if (MATCH_ARG) {
     const details = await detailsOf(MATCH_ARG);
