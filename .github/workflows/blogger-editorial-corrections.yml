@@ -1,0 +1,46 @@
+name: Blogger Editorial Corrections (four posts)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Preview checks and backs up; apply edits the four reviewed posts in place
+        type: choice
+        options: [preview, apply]
+        default: preview
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blogger-editorial-corrections
+  cancel-in-progress: false
+
+jobs:
+  corrections:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check or update the reviewed posts
+        env:
+          MODE: ${{ inputs.mode }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+        run: node scripts/editorial-corrections/run.mjs "$MODE"
+      - name: Keep backup and reviewed HTML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blogger-editorial-review
+          path: editorial-review/
+          if-no-files-found: ignore
+          retention-days: 7
