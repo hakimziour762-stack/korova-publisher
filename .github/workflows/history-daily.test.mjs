@@ -600,3 +600,40 @@ test("collective FIFA legends coverage is not a player profile", () => {
     assert.notEqual(typeOf({url,title:"",description:"Former midfielders and captains gathered for the event."}),"لاعب");
   }
 });
+
+test('History does not infer a common subject from Video Vault, Beckons, or generic verbs', () => {
+  const inputs = [
+    ['history-savoured-as-a-new-chapter-beckons','england-immortality-beckons-for-kane-in-qatar'],
+    ['video-vault-ldu-de-quito-s-historic-legacy','video-vault-england-s-hat-trick-hero-makes-history-2910239'],
+    ['pioneering-wharton-finally-takes-his-place-1413035','noe-takes-fast-track-to-futsal-history'],
+    ['new-chapter-in-history-of-african-womens-football-written','history-written-in-the-san-siro'],
+    ['tanzania-eye-history-as-car-seek-farewell-pride-at-chan-2024','cabo-verde-seek-to-write-wafcon-history-against-ghana'],
+    ['pickford-we-can-create-our-own-history','fiorentina-create-history-with-maiden-title-2883226']
+  ];
+  for (const slugs of inputs) {
+    const entries=discoveredEntries(slugs.map(slug=>'https://inside.fifa.com/news/'+slug));
+    const counts=new Map();
+    for (const entry of entries) for (const token of entry.tokens) counts.set(token,(counts.get(token)||0)+1);
+    counts.total=entries.length;
+    assert.ok(relatedEntries(entries[0],entries,counts).related.length<2, slugs.join(' vs '));
+  }
+});
+
+test('generic previews and video collections cannot seed a historical piece', async () => {
+  const entries=discoveredEntries([
+    'https://inside.fifa.com/news/olunga-looks-to-make-history-with-kenya',
+    'https://inside.fifa.com/news/video-vault-ldu-de-quito-s-historic-legacy',
+    'https://inside.fifa.com/news/history-savoured-as-a-new-chapter-beckons',
+  ]);
+  assert.equal(entries.length,3);
+  assert.ok(entries.every(entry=>entry.score===0));
+});
+
+test('confirmed Zambia disaster source produces an Arabic subject, not a press release headline', async () => {
+  const entries=discoveredEntries([
+    'https://www.cafonline.com/news/statement-by-caf-president-on-25th-anniversary-zambia-air-disaster',
+    'https://inside.fifa.com/news/gianni-infantino-pays-tribute-victims-1993-air-disaster-zambia-visit',
+  ]);
+  const topics=await discoverOfficialTopics({category:category('exceptional'),cache:discoveryCache(entries),metadataFetchText:async()=>''});
+  assert.equal(topics[0]?.name,'كارثة طائرة منتخب زامبيا');
+});

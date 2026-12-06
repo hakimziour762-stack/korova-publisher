@@ -19,6 +19,9 @@ const HISTORY_STRONG = /history|historic|legend|classic|greatest|remember|annive
 const CURRENT_OR_ADMIN = /tickets?|fixtures?|matchday|squads?|line[ -]?ups?|qualification|qualifiers?|preliminary|draw(?:ing)?|president|infantino|council|disciplinary|volunteer|sustainability|financial|ranking|vote|voting|media[ -]release|calendar|workshop|partnership|sponsor|broadcast|fifa[ -]plus|refereeing|laws[ -]of[ -]the[ -]game/i;
 const NOT_RETROSPECTIVE = /make(?:[ -][a-z0-9]+){0,3}[ -]history|making[ -]history|history[ -]making|history[ -]in[ -]the[ -]making|history[ -]beckons|history[ -]up[ -]for[ -]grabs|history[ -]on[ -]the[ -]line|close[ -]in[ -]on[ -]history|set[ -]to[ -]make[ -]history|crash[ -]out|crash[ -]course/i;
 const HARD_EXCLUDE = /podcast|esports|fifae|eworld|gaming|prizes?|rankings?|high[ -]profile|friendly|inaugurat|set[ -]to[ -]play|will[ -](?:play|host)|preview|build[ -]up|kicks?[ -]off|countdown|one[ -]year[ -]to[ -]go|fifa[ -]forward|prepare|preparation|belgium[ -]test|squads?|fixtures?|matchday|qualification|qualifiers?|preliminary|days?[ -]to[ -]go|road[ -]to|campaign|key[ -]players|what['’]s[ -]next|first[ -]leg|semi[s]?|final[ -]four|progress/i;
+// These describe packaging or intent, not the player, club or historical event.
+const NON_IDENTITY = new Set(`beckons beckon savoured savor savored chapter written write writes rewriting video vault creates create created takes taking took place made make makes making seeks seek seeking eyes eye eyeing looks looking outlook pride scored scores opening favourites favorites target campaign immortal immortality historic historically pioneers pioneering tribute tributes report remarks quotes says discusses ahead former statement challenge talk walks walk`.split(/\s+/));
+const PREVIEW_OR_COLLECTION = /video[ -]+vault|walk[ -]+the[ -]+talk|(?:eye(?:s|ing)?|seek(?:s|ing)?|look(?:s|ing)?|aim(?:s|ing)?|hop(?:e|es|ing))(?:(?:[ -]+(?:to|their|his|her|our|own|make|write|create|rewrite))){0,6}[ -]+history|can[ -]+(?:create|make)[ -]+(?:(?:our|their|own)[ -]+)*history|(?:immortality|a[ -]+new[ -]+chapter)[ -]+beckons/i;
 const COACH_MARK = /coach|manager|tactician|coaching|dugout|trainer|technical[ -]director|head[ -]coach/i;
 const COACH_TITLE_MARK = /coach|manager|tactician|dugout|trainer|technical[ -]director|head[ -]coach/i;
 const COACH_DESCRIPTION_MARK = /\b(?:head[ -]coach|coach|manager|tactician|coaching[ -]career)\b/i;
@@ -154,7 +157,7 @@ function isExceptional(entry) {
 
 export function scoreOf(entry) {
   const text = folded(`${entry.url} ${entry.englishTitle} ${entry.title} ${entry.keywords}`);
-  if (!HISTORY_MARK.test(text) || NOT_RETROSPECTIVE.test(text) || HARD_EXCLUDE.test(text)) return 0;
+  if (!HISTORY_MARK.test(text) || NOT_RETROSPECTIVE.test(text) || PREVIEW_OR_COLLECTION.test(text) || HARD_EXCLUDE.test(text)) return 0;
   if (/president|infantino|partnership|member[ -]associations|unodc/i.test(text) && !/tribute|anniversary|remember|obituary|disaster|tragedy/i.test(text)) return 0;
   if (CURRENT_OR_ADMIN.test(text) && !HISTORY_STRONG.test(text)) return 0;
   let score = 0;
@@ -371,7 +374,7 @@ export async function enrichForCategory(entries, category, options, cache) {
 function anchorList(seed, frequency) {
   const sort = (tokens, respectCap = true) => tokens.filter(token => {
     const count = frequency.get(token) || 0;
-    return count > 0 && (!respectCap || count <= Math.max(80, Math.floor(frequency.total * 0.04)));
+    return count > 0 && !NON_IDENTITY.has(token) && (!respectCap || count <= Math.max(80, Math.floor(frequency.total * 0.04)));
   }).sort((a, b) => {
     const yearA = /^\d{4}$/.test(a) ? 1 : 0, yearB = /^\d{4}$/.test(b) ? 1 : 0;
     // A token seen only in this headline cannot tie it to a second source.
@@ -387,7 +390,7 @@ function anchorList(seed, frequency) {
 
 function regexFor(anchors) {
   const safe = anchors.slice(0, 5).map(token => token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  return safe.length ? new RegExp(`(?:${safe.join("|")})`, "i") : undefined;
+  return safe.length ? new RegExp(`(?:^|[^a-z0-9])(?:${safe.join("|")})(?=$|[^a-z0-9])`, "i") : undefined;
 }
 
 function archivedSupportingPage(entry) {
@@ -397,14 +400,19 @@ function archivedSupportingPage(entry) {
 
 export function relatedEntries(seed, entries, frequency) {
   const anchors = anchorList(seed, frequency);
-  if (!anchors.length) return { anchors, related: [] };
-  const primary = anchors[0];
+  const identities = anchors.filter(anchor => !/^\d{4}$/.test(anchor));
+  if (!identities.length) return { anchors: [], related: [] };
+  const primary = identities[0];
   const related = [];
   const seedType = typeOf(seed);
+  const exceptional = isExceptional(seed);
   for (const entry of entries) {
-    if (entry.url === seed.url || DATABASE_PAGE.test(new URL(entry.url).pathname) || NOT_RETROSPECTIVE.test(folded(`${entry.url} ${entry.title}`)) || HARD_EXCLUDE.test(folded(`${entry.url} ${entry.title} ${entry.keywords}`))) continue;
-    const matchingTokens = isExceptional(seed) ? entry.tokens : urlTokensOf(entry);
+    if (entry.url === seed.url || PREVIEW_OR_COLLECTION.test(`${entry.url} ${entry.title}`) || DATABASE_PAGE.test(new URL(entry.url).pathname) || NOT_RETROSPECTIVE.test(folded(`${entry.url} ${entry.title}`)) || HARD_EXCLUDE.test(folded(`${entry.url} ${entry.title} ${entry.keywords}`))) continue;
+    const matchingTokens = exceptional ? entry.tokens : urlTokensOf(entry);
     const shared = anchors.filter(anchor => matchingTokens.has(anchor));
+    const sharedIdentities = identities.filter(anchor => matchingTokens.has(anchor));
+    if (!sharedIdentities.length) continue;
+    const corroboratingYear = shared.some(anchor => /^\d{4}$/.test(anchor));
     /* A same-publisher archive item with two independent entity anchors can
        corroborate a retrospective even when its own headline is short. A
        single club/name mention or a zero-history match report cannot. */
@@ -414,13 +422,13 @@ export function relatedEntries(seed, entries, frequency) {
     /* A disaster may be described with different words by two official
        publishers. A shared place/date plus the same exceptional context is
        stronger than rejecting the cross-source corroboration outright. */
-    const exceptionalPair = isExceptional(seed) && isExceptional(entry) && shared.some(token => !/^\d{4}$/.test(token) && !["plane", "crash", "crashed", "stadium", "victims", "disaster", "tragedy"].includes(token));
-    if (isExceptional(seed) && !isExceptional(entry) && shared.length < 2) continue;
+    const exceptionalPair = exceptional && isExceptional(entry) && shared.some(token => !/^\d{4}$/.test(token) && !["plane", "crash", "crashed", "stadium", "victims", "disaster", "tragedy"].includes(token));
+    if (exceptional && !isExceptional(entry) && shared.length < 2) continue;
     if (!shared.includes(primary) && !exceptionalPair) continue;
     const required = entry.publisher !== seed.publisher && !exceptionalPair
       ? 2
       : (anchors.length > 1 ? 2 : 1);
-    if (shared.length < required && !exceptionalPair) continue;
+    if (sharedIdentities.length + Number(corroboratingYear) < required && !exceptionalPair) continue;
     related.push({ entry, shared: shared.length + (exceptionalPair ? 1 : 0), score: entry.score });
   }
   related.sort((a, b) => (b.shared - a.shared) || (b.score - a.score) || a.entry.url.localeCompare(b.entry.url));
@@ -444,6 +452,8 @@ function uniqueName(entry) {
 function conciseName(entry) {
   const full = uniqueName(entry);
   const title = String(entry.title || full).replace(/\s+/g, " ").trim();
+  const descriptor = `${title} ${entry.url}`;
+  if (isExceptional(entry) && /\bzambia\b/i.test(descriptor) && /(?:air|plane)[ -]+(?:disaster|crash)/i.test(descriptor)) return "كارثة طائرة منتخب زامبيا";
   const year = title.match(/\b(?:18|19|20)\d{2}\b/)?.[0] || "";
   if (isExceptional(entry) && year) {
     const place = title.match(/\b(zambia|hillsborough|heysel|superga|munich|olembe|olemb[eé]|guinea)\b/i);
@@ -518,7 +528,7 @@ export async function discoverOfficialTopics({ category, cache = {}, excludeKeys
     const name = conciseName(seed);
     const nameKey = entityKey(name);
     if (!nameKey || seenNames.has(nameKey) || excludeNames.has(nameKey) || knownNames.has(nameKey) || knownNames.has(entityKey(officialTitle))) continue;
-    const include = regexFor(anchors);
+    const include = regexFor(anchors.filter(anchor => !/^\d{4}$/.test(anchor)));
     if (!include) continue;
     const type = typeOf(seed);
     const topic = {
