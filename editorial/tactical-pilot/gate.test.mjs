@@ -1,16 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { inspect, fingerprint, reviewFingerprint, runLedger } from './gate.mjs';
+import { inspect, fingerprint, reviewFingerprint, runLedger, nominationIssues } from './gate.mjs';
 
 const ledger=JSON.parse(readFileSync(new URL('./ledger.json',import.meta.url),'utf8'));
-const draft=()=>{const a=structuredClone(ledger.entries[1]);a.writer='SampleWriter';a.novelty={state:'not_found',note:'Synthetic fixture for gate tests only.'};return a;};
+const draft=()=>{const a=structuredClone(ledger.entries[1]);delete a.purpose;a.fixture.date='2026-12-02';a.fixture.finishedAt='2026-12-02T08:00:00+01:00';a.fixture.status='FINISHED';a.nominatedAt='2026-12-02T09:00:00+01:00';a.writer='SampleWriter';a.novelty={state:'not_found',note:'Synthetic fixture for gate tests only.'};return a;};
 function sign(a){const f=fingerprint(a);a.review={by:'OtherReviewer',on:'2026-12-02',fingerprint:f,checks:Object.fromEntries(['facts','rights','opponent','titleWithinEvidence','novelty','classification'].map(c=>[c,true])),claims:Object.fromEntries(a.claims.map(c=>[c.id,'verified']))};a.approval={by:'Editor',on:'2026-12-02',fingerprint:f,reviewFingerprint:reviewFingerprint(a.review),decision:'approve'};return a;}
 const opp=(n,half=1,m='one-match')=>({match:m,possession:`poss-${n}`,locator:`fixture event ${n}`,half});
 
-test('the initial ledger flags the prior angle and an unreviewed novelty check, with eight empty slots',()=>{
+test('the initial ledger flags the prior angle and the archive calibration, with eight empty slots',()=>{
   const r=runLedger(ledger);
-  assert.equal(r[0].state,'HOLD_DUPLICATE');assert.equal(r[1].state,'NEEDS_WORK');assert.ok(r[1].blockers.includes('NOVELTY_PENDING'));assert.equal(r.filter(x=>x.state==='EMPTY').length,8);
+  assert.equal(r[0].state,'HOLD_DUPLICATE');assert.equal(r[1].state,'CALIBRATION_ONLY');assert.ok(r[1].blockers.includes('ARCHIVE_NOT_FOR_PUBLICATION'));assert.equal(r.filter(x=>x.state==='EMPTY').length,8);
 });
 test('candidate slots fixed and ordered; no moving later entries into a rejected slot',()=>{
   assert.throws(()=>runLedger({...ledger,entries:[...ledger.entries].reverse()}),/T01/);assert.throws(()=>runLedger({...ledger,entries:ledger.entries.slice(1)}),/T01/);
@@ -55,4 +55,33 @@ test('study scope cannot use one match as evidence of an era',()=>{
 });
 test('research trace requires safe URL, a locator, and limits',()=>{
   const a=draft();a.claims[0].evidence[0].url='http://example.org';a.claims[0].evidence[1].url='https://user:pass@example.org';a.claims[0].evidence[0].locator='';assert.ok(inspect(a).blockers.includes('C01:EVIDENCE_FIELDS'));
+});
+
+
+test('same-day window closes at midnight Algeria time, not UTC and not 24 hours later',()=>{
+  const a=draft(), now=Date.parse('2026-12-03T01:00:00Z');
+  a.fixture.finishedAt='2026-12-02T23:55:00+01:00';
+  a.nominatedAt='2026-12-02T22:59:59Z';assert.deepEqual(nominationIssues(a,now),[]);
+  a.nominatedAt='2026-12-02T23:00:00Z';assert.deepEqual(nominationIssues(a,now),['MATCH_NOT_FINISHED_ON_NOMINATION_DAY']);
+  assert.equal(inspect(a,{now}).state,'NEEDS_WORK');
+});
+test('a fixture crossing midnight is assigned to its finish day, not its kickoff day',()=>{
+  const a=draft(),now=Date.parse('2026-12-03T03:00:00Z');
+  a.fixture.finishedAt='2026-12-03T00:20:00+01:00';a.nominatedAt='2026-12-02T23:21:00Z';
+  assert.deepEqual(nominationIssues(a,now),[]);
+});
+test('a next-day sign-off cannot clear a same-day nomination',()=>{
+  const a=sign(draft());a.approval.on='2026-12-03';
+  assert.ok(inspect(a,{now:Date.parse('2026-12-03T10:00:00Z')}).blockers.includes('SAME_DAY_SIGNOFF_REQUIRED'));
+});
+test('does not use an article date instead of actual finish, and rejects scheduled or future nominations',()=>{
+  const a=draft(), now=Date.parse('2026-12-02T12:00:00Z');
+  for (const bad of ['2026-12-01T20:00:00','2026-11-31T20:00:00Z']){
+    a.fixture.finishedAt=bad;assert.ok(nominationIssues(a,now).includes('MATCH_FINISH_OR_NOMINATION_MISSING'));
+  }
+  a.fixture.finishedAt='2026-12-02T08:00:00+01:00';a.fixture.status='SCHEDULED';assert.ok(nominationIssues(a,now).includes('MATCH_FINISH_OR_NOMINATION_MISSING'));
+  a.fixture.status='FINISHED';a.nominatedAt='2026-12-02T15:00:00Z';assert.ok(nominationIssues(a,now).includes('NOMINATION_TIME_INVALID'));
+});
+test('the archived example cannot be cleared by adding sign-offs',()=>{
+  assert.equal(inspect(sign(structuredClone(ledger.entries[1]))).state,'CALIBRATION_ONLY');
 });
