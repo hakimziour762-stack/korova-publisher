@@ -1,0 +1,23 @@
+name: Tactical Editorial Pilot (preview only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test the editorial gate
+        run: node --test editorial/tactical-pilot/gate.test.mjs
+      - name: Check the ten review slots without publication
+        run: node editorial/tactical-pilot/gate.mjs

@@ -1,0 +1,153 @@
+{
+  "standard": "2.1",
+  "entries": [
+    {
+      "id": "T01",
+      "revision": "r1",
+      "format": "single-play",
+      "category": "تحليل-تكتيكي",
+      "fixture": {
+        "home": "الجزائر",
+        "away": "النمسا",
+        "date": "2026-06-27",
+        "competition": "كأس العالم 2026",
+        "official": "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/algeria-austria-match-report-highlights"
+      },
+      "question": "كيف وزّعت الجزائر الطرف والداخل في لقطة تعادل محرز؟",
+      "title": "في لقطة التعادل: كيف وجد محرز مساحة عند القائم البعيد؟",
+      "body": "في لقطة هدف الجزائر الثاني، يصف آرون وينتر في FIFA Training Centre تمركز الظهيرين في الداخل وبقاء الجناحين على العرض. أرسل حسام عوار الكرة من اليسار واستقبلها رياض محرز عند القائم البعيد ليسجّل في الدقيقة 60 وفق تقرير المباراة. هذه قراءة منسوبة لتوزيع الأدوار في اللقطة؛ لا تثبت أن تمركز الظهيرين وحده سبّب الهدف أو أنه كان السلوك الغالب. هذه مسودّة اختبار وليست للنشر.",
+      "rights": "تلخيص منسوب وروابط فقط؛ لا فيديو أو صورة منسوخة.",
+      "source": "https://www.fifatrainingcentre.com/en/fifa-world-cup-2026/algeria-full-back-movements-and-mahrez-influence.php",
+      "angle": {
+        "problem": "صناعة فرص",
+        "mechanism": "دوران أدوار",
+        "effect": "مساحة للجناح عند القائم البعيد",
+        "phase": "استحواذ"
+      },
+      "novelty": {
+        "state": "known_duplicate",
+        "note": "مقال منشور في أسرار التكتيك يشرح تحركات الظهيرين وتأثير محرز في المباراة نفسها. استخدام الحالة كاختبار؛ لا إعادة نشر ولا تغيير تصنيف المقال القائم.",
+        "url": "https://korovasa.blogspot.com/2026/11/algeria-thrkat-alzhhyryn-wtathyr.html"
+      },
+      "claims": [
+        {
+          "id": "C01",
+          "text": "في هدف الجزائر الثاني، وصف وينتر الظهيرين في الممرات الداخلية والجناحين على العرض.",
+          "kind": "single-play",
+          "scope": "instance",
+          "countercheck": "المصدر نفسه يصف في جزء 00:14 شكلاً آخر من توزيع العرض؛ لا نعمم لقطة الهدف.",
+          "evidence": [
+            {
+              "level": "E3",
+              "url": "https://www.fifatrainingcentre.com/en/fifa-world-cup-2026/algeria-full-back-movements-and-mahrez-influence.php",
+              "publisher": "FIFA Training Centre",
+              "locator": "مادة التحليل 03:41؛ لقطة هدف الجزائر الثاني",
+              "limits": "قراءة منسوبة؛ لم نراجع بث المباراة بالكامل.",
+              "checkedOn": "2026-12-02",
+              "role": "support"
+            },
+            {
+              "level": "E6",
+              "url": "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/algeria-austria-match-report-highlights",
+              "publisher": "FIFA",
+              "locator": "بطاقة الأهداف: محرز 60′",
+              "limits": "يثبت الدقيقة والهدف، لا تمركز اللاعبين.",
+              "checkedOn": "2026-12-02",
+              "role": "context"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "revision": "r1",
+      "format": "pattern",
+      "category": "تحليل-تكتيكي",
+      "fixture": {
+        "home": "باريس سان جيرمان",
+        "away": "إنتر",
+        "date": "2025-05-31",
+        "competition": "دوري أبطال أوروبا 2024/25",
+        "official": "https://www.uefa.com/uefachampionsleague/news/029a-1dfb39189978-f79df551a125-1000--read-the-official-2024-25-technical-reports/"
+      },
+      "question": "ماذا غيّر باريس في مسار التقدّم حين تحرّك وسط إنتر لتغطية الجهة؟",
+      "title": "اللاعب الحرّ في الوسط: خيار باريس حين غطّى إنتر الطرف",
+      "body": "بدأ باريس بالتقدّم على الأطراف، بحسب تحليل Coaches’ Voice لنهائي 2025. ووصف التحليل خروج ظهيري الجناح عند إنتر إلى ظهيري باريس، ما أتاح لمهاجمي باريس التحرك أمام قلبي الدفاع الخارجيين. ثم تحرّك وسط إنتر لمساعدتهم على الجهة؛ أبطأ ذلك تقدّم باريس من الطرف، لكن التحليل يصف كيف وجد باريس لاعبًا حرًا في الوسط بوصفه خيارًا آخر. لا نقول إن هذا الحل تكرر طوال اللقاء، ولا نربط الأهداف الخمسة به. ويصف تقرير UEFA تبديل المراكز في باريس أمام الرقابة الفردية؛ وهو سياق يدعم اختيار زاوية المقارنة، لكنه لا يثبت وحده التسلسل الذي نسبناه إلى Coaches’ Voice. قراءة The Guardian لضغط باريس وتحركات ديمبيلي نحو الطرف تضيف سياقًا مختلفًا، وليست مرجعًا مستقلًا يثبت هاتين المرحلتين تحديدًا. قبل النشر، يبقى تدقيق الشاهد وتسجيل الحالات المخالفة في يد المراجع.",
+      "rights": "مسودة نصية منسوبة إلى مصادر مفتوحة؛ لا نستنسخ صور أو مخططات أو فيديو.",
+      "source": "https://learning.coachesvoice.com/cv/psg-inter-2025-champions-league-final-tactics/",
+      "angle": {
+        "problem": "تقدّم",
+        "mechanism": "لاعب حر",
+        "effect": "خيار تمرير بديل عبر الوسط بعد تغطية الطرف",
+        "phase": "استحواذ"
+      },
+      "novelty": {
+        "state": "unchecked",
+        "note": "لم يظهر عنوان مطابق في عينة التدقيق السابقة. لا يكفي ذلك لإثبات الجِدّة؛ يلزم فحص آخر 12 تحليلًا منشورًا والمواد المنتظرة وتسجيل النتيجة."
+      },
+      "claims": [
+        {
+          "id": "C01",
+          "text": "يصف Coaches’ Voice انتقال باريس من التقدّم من الطرف إلى إيجاد لاعب حرّ في الوسط بعد أن دعم لاعبو وسط إنتر التغطية على الجهة.",
+          "kind": "collective",
+          "scope": "instance",
+          "countercheck": "في نفس فقرة المصدر ظهرت استجابة إنتر التي أوقفت تقدّم باريس من الطرف؛ لا مراجعة لجميع الحيازات ولا تعميم. يُعاد فحص اللقطات المتاحة قبل قبولها.",
+          "evidence": [
+            {
+              "level": "E3",
+              "url": "https://learning.coachesvoice.com/cv/psg-inter-2025-champions-league-final-tactics/",
+              "publisher": "Coaches’ Voice",
+              "locator": "فقرة التقدّم من الأطراف وتحرك لاعبي وسط إنتر للتغطية، في تحليل نهائي 31 مايو 2025",
+              "limits": "مرجع فني منسوب يشرح التسلسل؛ ليس مشاهدة كاملة من كوروفا.",
+              "checkedOn": "2026-12-02",
+              "role": "support"
+            },
+            {
+              "level": "E3",
+              "url": "https://www.uefa.com/uefachampionsleague/news/029a-1dfb39189978-f79df551a125-1000--read-the-official-2024-25-technical-reports/",
+              "publisher": "UEFA Technical Observers",
+              "locator": "ملخص التقرير الفني: التناوب الموضعي ضد رقابة إنتر",
+              "limits": "سياق داعم؛ لا يوثّق تسلسل الجهة والوسط وحده.",
+              "checkedOn": "2026-12-02",
+              "role": "context"
+            },
+            {
+              "level": "E3",
+              "url": "https://www.theguardian.com/football/2025/may/31/inters-champions-league-journey-ends-in-bitter-humiliation-and-record-defeat",
+              "publisher": "The Guardian — Jonathan Liew",
+              "locator": "فقرة تحرّك ديمبيلي وراء ظهيري الجناح",
+              "limits": "قراءة صحفية إضافية للسياق، لا تثبت دعوى اللاعب الحرّ نفسها.",
+              "checkedOn": "2026-12-02",
+              "role": "context"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T03"
+    },
+    {
+      "id": "T04"
+    },
+    {
+      "id": "T05"
+    },
+    {
+      "id": "T06"
+    },
+    {
+      "id": "T07"
+    },
+    {
+      "id": "T08"
+    },
+    {
+      "id": "T09"
+    },
+    {
+      "id": "T10"
+    }
+  ]
+}
