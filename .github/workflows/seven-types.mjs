@@ -83,6 +83,20 @@ export const CURATED_TOPICS = {
 const FEEDS = ['https://www.theguardian.com/football/rss', 'https://feeds.bbci.co.uk/sport/football/rss.xml'];
 const TRANSFER_RX = /\b(?:transfer|signs?|signing|signed|joins?|joined|bid|offer|loan|clause|move|linked|interest|window|fee|agent|free agent)\b/i;
 const TALENT_RX = /wonderkid|teenager|teenage|youngsters?|starlet|prospect|academy|under[- ]?21|u[- ]?21|breakthrough|young talents?/i;
+// Reject keyword collisions before the model can invent an editorial angle.
+const TRANSFER_WRONG_CONTEXT = /football manager|football life|video game|efootball|fantasy football|(?:playoffs?|play[- ]offs?|qualifiers?)\b|promot(?:ion|ed) bid|joining (?:the )?(?:squad|camp)|rights bid/i;
+const TRANSFER_CONCRETE = /\b(?:transfer(?:s|red)?|signs?|signing|signed|loan(?:ed)?|release clause|new contract|contract extension|free agent)\b|\b(?:joins?|joined)\s+(?:[A-Z]|(?:the )?club)|\b(?:bid|offer|talks?|linked)\b.{0,65}\b(?:sign(?:ing)?|striker|midfielder|defender|forward|goalkeeper|winger|player|left.back|right.back)\b/i;
+const HISTORY_PREVIEW = /(?:countdown|days? to go|months? to go|look(?:s|ing)? ahead|in search of|will (?:host|face|play)|approach(?:es|ing)|(?:pre.?view|prepare[s]? for)|everything you need to know)/i;
+const COMPARISON_OFF_PITCH = /muscular dystrophy|walk the talk|fan (?:meet|visit)|human rights|charity|humanitarian|disability|campaign ambassador|meet and greet/i;
+function comparisonLens(entry) {
+  const text = archiveText(entry);
+  return new Set([...(entryContexts(entry)), ...(/career|record|statistics?|professional goals|goalscorer|appearances/i.test(text) ? ['career-record'] : []), ...(/award|golden boot|ballon d|the best in/i.test(text) ? ['individual-award'] : [])]);
+}
+export function isMatchGoalAccountingWrong(seed, text) {
+  if (seed.id !== 'messi-mbappe-2022-fifa') return false;
+  const value = normalizeDigits(text).normalize('NFKD').replace(/\p{M}/gu,'').replace(/[اأإآ]/g,'ا');
+  return /ثلاثي[ةه]\s+(?:ليونيل\s+)?ميسي|(?:سجل|احرز|احرزت)\s+(?:ليونيل\s+)?ميسي\s+(?:ثلاث[ةه]?|3)\s*(?:اهداف|هدف)|مبابي\s+(?:سجل\s+)?(?:4|اربعة|اربع)\s*(?:اهداف|هدف)|(?:سجل|احرز)\s+(?:كيليان\s+)?مبابي\s+(?:4|اربعة|اربع)\s*(?:اهداف|هدف)/i.test(value);
+}
 const NEWS_EXCLUDE = {
   transfer_analysis: /streaming|broadcast|television|tv rights|legal action|manager|head coach|sacked|move (?:clear|top|up)|win at|victory|defeat|draw/i,
   future_talents: /under threat|manager|head coach|sacked|young boys|as a youngster|retired|legend|former/i,
@@ -97,7 +111,6 @@ export function classifyTransferReport(item, { official = false } = {}) {
   if (official && /\b(?:signs?|signed|joins?|joined|completes?|confirmed|contract)\b/i.test(text)) return 'رسمي';
   return 'تقرير إعلامي';
 }
-const ALGERIAN_LABELS = new Set(['مولودية الجزائر', 'شبيبة القبائل', 'وفاق سطيف', 'شباب قسنطينة', 'رابح ماجر', 'لخضر بلومي', 'جمال بلماضي']);
 const OFFICIAL_HOSTS = /(?:^|\.)(?:fifa\.com|fifatrainingcentre\.com|uefa\.com|cafonline\.com|faf\.dz)$/i;
 const ARCHIVE_TYPES = new Set(['tactical_secrets', 'historical_comparisons', 'unforgettable_stories', 'algerian_memory']);
 const TRAINING_INDEXES = [
@@ -266,6 +279,7 @@ export function selectNewsCandidate(entries, typeId, now = new Date(), usedKeys 
   return (entries || []).filter(item => {
     const age = timestamp - Date.parse(item.published);
     if (age < 0 || age > rule.maxAgeMs || !rule.regex.test(item.title) || NEWS_EXCLUDE[typeId].test(item.title)) return false;
+    if (typeId === 'transfer_analysis' && (TRANSFER_WRONG_CONTEXT.test(`${item.title} ${item.url}`) || !TRANSFER_CONCRETE.test(`${item.title} ${item.description || ''}`))) return false;
     if (!/^https:\/\/(?:www\.theguardian\.com|www\.bbc\.com|www\.bbc\.co\.uk)\//i.test(item.url)) return false;
     return !usedKeys.has(`${typeId}:${hash(item.url)}`);
   }).sort((a, b) => Date.parse(b.published) - Date.parse(a.published))[0] || null;
@@ -398,8 +412,9 @@ function archiveTopics(typeId, entries, options) {
       const aEntries = entityEntries(entries, left, role), bEntries = entityEntries(entries, right, role), combinations = [];
       for (const a of aEntries) for (const b of bEntries) {
         if (a.url === b.url) continue;
-        const aContexts = entryContexts(a), bContexts = entryContexts(b), shared = [...aContexts].filter(x => bContexts.has(x));
-        if (aContexts.size && bContexts.size && !shared.length) continue;
+        if (COMPARISON_OFF_PITCH.test(archiveText(a)) || COMPARISON_OFF_PITCH.test(archiveText(b))) continue;
+        const aContexts = comparisonLens(a), bContexts = comparisonLens(b), shared = [...aContexts].filter(x => bContexts.has(x));
+        if (!shared.length) continue;
         combinations.push({ a, b, score: shared.length ? 5 : 0 });
       }
       combinations.sort((a, b) => b.score - a.score);
@@ -411,7 +426,7 @@ function archiveTopics(typeId, entries, options) {
   let candidates = entries.filter(entry => {
     const text = archiveText(entry);
     if (typeId === 'tactical_secrets') return /fifatrainingcentre\.com/.test(entry.url) && /\/(?:game|practice)\//.test(new URL(entry.url).pathname) && TACTICAL_RX.test(text) && !ARCHIVE_EXCLUDE_RX.test(text);
-    if (!historicalEnough(entry, now) || ARCHIVE_EXCLUDE_RX.test(text)) return false;
+    if (!historicalEnough(entry, now) || ARCHIVE_EXCLUDE_RX.test(text) || HISTORY_PREVIEW.test(text)) return false;
     if (typeId === 'algerian_memory') {
       if (!ALGERIAN_RX.test(text) || /beach.soccer|futsal/i.test(text)) return false;
       const nationalContext = /algeria|algerian/i.test(text);
@@ -475,6 +490,10 @@ async function buildGrounded(typeId, seed, sources, options) {
       const unsupportedTitleNumbers = [...numberSet(title)].filter(number => !numberSet(packet).has(number));
       if (!match || title.length < 15 || title.length > 110 || !/[\u0600-\u06ff]/.test(title) || /[<>{}\[\]\\/]/.test(title) || unsupportedTitleNumbers.length) { reason = 'العنوان العربي المولد غير صالح أو يتضمن رقمًا خارج المصدر'; feedback = reason; continue; }
     }
+    if (typeId === 'transfer_analysis' && base.status !== 'رسمي' && /رسميا|إعلان رسمي|بيان رسمي يعلن|أعلن النادي تعاقده/.test(title.normalize('NFKD').replace(/\p{M}/gu,''))) {
+      feedback = reason = 'عنوان انتقال غير مؤكد: قدّم حالة التقرير ولا تصفه رسميًا.'; continue;
+    }
+    if (isMatchGoalAccountingWrong(seed, `${title}\n${text}`)) { feedback = reason = 'أهداف اللعب منفصلة عن ركلات الترجيح: ميسي هدفان ومبابي ثلاثة في النهائي.'; continue; }
     const check = validateGroundedText(text, packet);
     const editorialKey = base.editorialKey || seedTopicKey(typeId, { title });
     if (editorialKey && options.usedEditorialTopics?.has(editorialKey)) { reason = 'EDITORIAL_TOPIC_ALREADY_USED'; continue; }
@@ -525,12 +544,11 @@ export async function buildTypeArticle(typeId, options = {}, usedKeys = new Set(
 }
 export function contentKeys(posts) { const keys = new Set(); for (const post of posts || []) for (const match of String(post.content || '').matchAll(/KOROVA_CONTENT_KEY:([a-z_]+:[A-Za-z0-9_-]+);/g)) keys.add(match[1]); return keys; }
 export function postTypeIds(post) {
-  const ids = new Set(), content = String(post?.content || ''), labels = new Set(post?.labels || []), marker = content.match(/KOROVA_CONTENT_TYPE:([a-z_]+);/)?.[1];
-  if (DAILY_TYPE_IDS.includes(marker)) ids.add(marker);
-  if (labels.has('الأرقام تحكي')) ids.add('numbers_tell');
-  if ([...ALGERIAN_LABELS].some(name => labels.has(name))) ids.add('algerian_memory');
-  else if (labels.has('قصص كروية غريبة') || labels.has('حروب وأحداث استثنائية')) ids.add('unforgettable_stories');
-  return [...ids];
+  const content = String(post?.content || ''), labels = new Set(post?.labels || []);
+  const marker = content.match(/<!--\s*KOROVA_CONTENT_TYPE:([a-z_]+);/)?.[1];
+  // A team's ordinary tag or a History label does not complete a Seven Types slot.
+  if (DAILY_TYPE_IDS.includes(marker)) return [marker];
+  return CONTENT_TYPES.filter(type => labels.has(type.label)).map(type => type.id);
 }
 function dayKey(value) { const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(value)), get = type => parts.find(x => x.type === type)?.value || ''; return `${get('year')}-${get('month')}-${get('day')}`; }
 function requiredGoogle(env) { const missing = ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'GOOGLE_REFRESH_TOKEN'].filter(x => !String(env[x] || '').trim()); if (missing.length) throw new Error(`GOOGLE_OAUTH_ENV_MISSING:${missing.join(',')}`); }

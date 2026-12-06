@@ -9,6 +9,8 @@
  * أسرار GH: GOOGLE_CLIENT_ID · GOOGLE_CLIENT_SECRET · GOOGLE_REFRESH_TOKEN
  * متغيرات: NEWS_BLOG_ID · KOROVA_MATCH_WORKER (اختياري) · MAX_POSTS
  */
+import { fixtureIdentityIssue } from '../korova-fixture-identity.mjs';
+
 const args = process.argv.slice(2);
 const ARG = new Set(args);
 const APPLY = ARG.has("--apply");
@@ -1954,6 +1956,9 @@ async function main() {
       console.log("⏭️ بلا تفاصيل:", m.home, "–", m.away);
       continue;
     }
+    const issue = fixtureIdentityIssue(m,id) || fixtureIdentityIssue(details,id);
+    const scoresMatch = ["home_score", "away_score"].every(k => details[k] != null && details[k] !== '' && Number(details[k]) === Number(m[k]));
+    if (issue || !scoresMatch) { console.warn("⏭️ توقفت مباراة قبل النشر:", id, issue || "MATCH_SCORE_MISMATCH"); continue; }
     const subs = subsFromDetails(details, m);
     const title = makeTitle(m);
     console.log((APPLY ? "✍️ " : "📝 ") + title + (subs.length ? " · تبديلات " + subs.length : " · بلا تبديلات في المصدر") + " · rank " + item.rank);
@@ -1964,7 +1969,7 @@ async function main() {
     const html = buildHtml(m, details);
     if (/لا توجد بيانات.{0,80}تبديل/.test(html)) fail("حاجز: جملة بيانات التبديلات الفاضية ما خاصهاش تتنشر");
     if (subs.length && !/🔄\s*التبديلات/.test(html)) fail("حاجز: التبديلات كاينة في المصدر وما بانتش في المقال");
-    const labels = ["أسرار-التكتيك", "تحليل-تكتيكي", "مقالات", "KOROVA أصلي", m.home, m.away, stripEmoji(m.league_name)].filter(Boolean);
+    const labels = ["تحليل-تكتيكي", "مقالات", "KOROVA أصلي", m.home, m.away, stripEmoji(m.league_name)].filter(Boolean);
     const slug = slugFromTitle(title);
     const r = await api(tok, "/posts?isDraft=false", {
       method: "POST",

@@ -1,3 +1,4 @@
+import { fixtureIdentityIssue } from './korova-fixture-identity.mjs';
 import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { renderTacticalArticle } from './korova-tactics-render.mjs';
@@ -59,7 +60,8 @@ export async function publishTacticalMatch({matchId,env=process.env,fetchImpl=fe
  const worker=(workerUrl||env.KOROVA_WORKER_URL||'https://korovasa.hakimziour762.workers.dev').replace(/\/$/,'');
  const detailsUrl=`${worker}/?type=details&matchId=${encodeURIComponent(matchId)}`;
  const payload=await readMatchWorker(detailsUrl,fetchImpl,'MATCH_FETCH_FAILED');const match=payload.match||payload.data?.match||payload;
- if(String(match.id??match.matchId??match.event_key??'')!==String(matchId))throw fail('MATCH_ID_MISMATCH','Worker returned a different or unlabelled match id.');
+ const issue=fixtureIdentityIssue(match,matchId);
+ if(issue)throw fail(issue,`Worker fixture identity failed (${matchId}): ${issue}`);
  // Check Blogger credentials before paying for a model completion; no Blogger write happens until all analysis succeeds.
  const bId=blogId||env.BLOGGER_BLOG_ID||DEFAULT_BLOG_ID;const token=batchState?.token??await getAccessToken(env,fetchImpl);
  let sourceLookup;try{sourceLookup=await findSourcesImpl(match,{apiKey:env.TAVILY_API_KEY,fetchImpl});}catch(error){sourceLookup={status:'search_failed',provider:'Tavily Search',results:[],error:String(error.message||error).slice(0,180)};}

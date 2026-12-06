@@ -128,7 +128,7 @@ export async function publishBeyondFootball({ prefix, env = process.env, fetchIm
     return result;
   }
 
-  const labels = [...new Set([SERIES_LABEL, ...(input.seo?.labels || [])].map(label => String(label).trim()).filter(Boolean))].slice(0, 8);
+  const labels = [...new Set([SERIES_LABEL, ...(input.seo?.labels || [])].map(label => String(label).trim()).filter(label => label && (label === SERIES_LABEL || !/^(?:تحليل مباريات|تحليل[- ]تكتيكي|تقرير[- ]مباراة|أسرار[- ]التكتيك|ما وراء كرة القدم|الأرقام تحكي)$/.test(label))))].slice(0, 8);
   const angle = input.editorial?.angle;
   const angleMarker = /^(?:bench|efficiency|wasted|territory|low_quality)$/.test(angle || '')
     ? `<!-- KOROVA_BEYOND_ANGLE:${angle}; -->\n` : '';

@@ -311,7 +311,7 @@ function narrative(analysis) {
     railText = `xG للفائز ${focal}، مقابل ${fmt(valueFor(s.xg, loser))} للطرف الآخر؛ النتيجة والفعالية لا تساويان دائمًا حجم الفرص.`;
     conclusion = `هذه النتيجة لا تلغي ما صنعه ${sideName(m, loser)}، ولا تعني أن تكرار المباراة يضمن السيناريو نفسه. ما تثبته الأرقام هو أن ${focal} ترجم فرصًا أقل تقييمًا إلى أهداف أكثر في هذا اللقاء تحديدًا.`;
   } else if (angle === 'wasted') {
-    title = `${m.home} × ${m.away}: ${fmt(valueFor(s.xg, focalSide))} xG و${fmt(valueFor(s.shots, focalSide))} تسديدة… لماذا انتهت ${score}؟`;
+    title = `${m.home} × ${m.away}: ${fmt(valueFor(s.xg, focalSide))} xG و${fmt(valueFor(s.shots, focalSide))} تسديدة لـ${sideName(m, focalSide)}… لماذا انتهت ${score}؟`;
     question = `لماذا لم تتحول أفضلية ${focal} في صناعة المحاولات إلى فوز؟`;
     lead = `${focal} سدد ${fmt(valueFor(s.shots, focalSide))} مرة وبلغ ${fmt(valueFor(s.xg, focalSide))} xG، لكن ذلك لم يمنحه الفوز. المباراة تفتح سؤالًا أدق من الاستحواذ: ماذا حدث بين صناعة الفرصة وتسجيلها؟`;
     quick = `${focal} تفوق في حجم المحاولات، بينما كانت النتيجة ${score}. نقرأ التسديدات على المرمى والفرص المحققة والضائعة، من دون تحويل xG إلى حكم على ما «كان يجب» أن يحدث.`;

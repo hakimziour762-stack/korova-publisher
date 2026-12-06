@@ -162,3 +162,11 @@ test('quick report does not derive an xG comparison when either side has missing
  const m=fixture();m.statistics=[row('Total shots',19,7),row('Expected goals (xG)','—',1.1)];
  assert.doesNotMatch(renderTacticalArticle(m).content,/ما الذي تبرزه الأرقام/);
 });
+
+test('blocks a country mistranslated as a domestic club, while allowing a national fixture and Monaco',async()=>{
+  const {fixtureIdentityIssue}=await import('./korova-fixture-identity.mjs');
+  assert.equal(fixtureIdentityIssue({id:'12',home:'مصر',away:'رين',league_name:'🇫🇷 الدوري الفرنسي'},'12'),'COUNTRY_IN_CLUB_COMPETITION');
+  assert.equal(fixtureIdentityIssue({id:'12',home:'مصر',away:'زامبيا',league_name:'كأس أمم إفريقيا'},'12'),'');
+  assert.equal(fixtureIdentityIssue({id:'12',home:'موناكو',away:'رين',league_name:'Ligue 1'},'12'),'');
+  assert.equal(fixtureIdentityIssue({id:'13'},'12'),'MATCH_ID_MISMATCH');
+});

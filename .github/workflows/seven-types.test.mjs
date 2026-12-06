@@ -6,7 +6,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { runBeyondFootballAuto as runNumbers } from './seven-types-numbers-auto.mjs';
 import {
-  CONTENT_TYPES, AUTOMATED_TYPE_IDS, DAILY_TYPE_IDS, CURATED_TOPICS, postTypeIds,
+  CONTENT_TYPES, AUTOMATED_TYPE_IDS, DAILY_TYPE_IDS, CURATED_TOPICS, postTypeIds, isMatchGoalAccountingWrong,
   parseRss, selectNewsCandidate, classifyTransferReport, articleText, buildTypeArticle,
   contentKeys, runSevenTypes, validateGroundedText, listAllBloggerPosts,
 } from './seven-types.mjs';
@@ -32,8 +32,10 @@ function archiveFetcher() {
   const fifaUrls = [
     'https://inside.fifa.com/news/zidane-the-players-believe-in-my-message',
     'https://inside.fifa.com/news/iniesta-inspired-dimas-out-to-defend-pride',
+    'https://inside.fifa.com/news/zidane-human-rights-fan-visit-world-cup',
     'https://inside.fifa.com/news/zidane-legend-career-record',
-    'https://inside.fifa.com/news/iniesta-history-greatest-moments',
+    'https://inside.fifa.com/news/iniesta-career-record-greatest-moments',
+    'https://inside.fifa.com/tournaments/mens/worldcup/qatar2022/news/countdown-to-the-historic-final',
     'https://inside.fifa.com/tournaments/mens/worldcup/qatar2022/news/classic-final-comeback-story',
   ];
   const pages = new Map([
@@ -62,8 +64,8 @@ test('all seven types are explicit, and six builders no longer depend on legacy 
   assert.equal(DAILY_TYPE_IDS.length, 7);
   assert.equal(CONTENT_TYPES.find(x => x.id === 'numbers_tell').owner, 'seven-types-numbers-auto');
   assert.equal(CONTENT_TYPES.find(x => x.id === 'algerian_memory').owner, 'seven-types');
-  assert.deepEqual(postTypeIds({ labels: ['قصص كروية غريبة'] }), ['unforgettable_stories']);
-  assert.deepEqual(postTypeIds({ labels: ['شبيبة القبائل'] }), ['algerian_memory']);
+  assert.deepEqual(postTypeIds({ labels: ['قصص كروية غريبة'] }), []);
+  assert.deepEqual(postTypeIds({ labels: ['شبيبة القبائل'] }), []);
   assert.deepEqual(postTypeIds({ labels: ['ما وراء كرة القدم'] }), []);
   const source = await fs.readFile(new URL('./seven-types.mjs', import.meta.url), 'utf8');
   assert.doesNotMatch(source, /wikipedia\.org|history-articles\.mjs|history-daily\.mjs/i);
@@ -112,7 +114,7 @@ test('all four curated series continue into unique official-archive materials af
     assert.ok(article.key.startsWith(`${typeId}:archive-`));
     assert.equal(article.title, titles[typeId]);
     assert.equal(article.sources.length, typeId === 'historical_comparisons' ? 2 : 1);
-    if (typeId === 'historical_comparisons') assert.deepEqual(article.sources.map(source => source.url), ['https://inside.fifa.com/news/zidane-legend-career-record', 'https://inside.fifa.com/news/iniesta-history-greatest-moments']);
+    if (typeId === 'historical_comparisons') assert.deepEqual(article.sources.map(source => source.url), ['https://inside.fifa.com/news/zidane-legend-career-record', 'https://inside.fifa.com/news/iniesta-career-record-greatest-moments']);
     if (typeId === 'algerian_memory') assert.match(article.sources[0].url, /algeria-historic-champions-recall/);
     assert.ok(article.sources.every(source => !/wikipedia/i.test(source.url)));
   }
@@ -376,4 +378,22 @@ test('the archive history even outside Seven Types blocks repeating Algeria 2019
     return {typeId:'algerian_memory',key:'algerian_memory:new',title:'الجزائر وكأس أمم إفريقيا',text:'test only',html:'<p>test</p>',editorialKey:'algeria-afcon:2019'};
   },writeFileImpl:async()=>assert.fail('duplicate was written')});
   assert.equal(result.results[0].reason,'no_eligible_content');
+});
+
+test('transfer selection rejects play-off bids and travel around a football video game', () => {
+  const news = title => ({title,published:'2026-11-02T10:00:00Z',url:'https://www.theguardian.com/football/'+encodeURIComponent(title)});
+  assert.equal(selectNewsCandidate([news('Wales bid to make history in World Cup play-offs')], 'transfer_analysis', NOW),null);
+  assert.equal(selectNewsCandidate([news('Football Life 26 signing: a six-stop video game trip')], 'transfer_analysis', NOW),null);
+  assert.equal(selectNewsCandidate([news('Club linked with transfer bid for forward')], 'transfer_analysis', NOW)?.title,'Club linked with transfer bid for forward');
+});
+test('do not count ordinary tags as published Seven Types slots or accept mixed labels over the article marker', () => {
+  assert.deepEqual(postTypeIds({labels:['شبيبة القبائل','قصص كروية غريبة']}),[]);
+  assert.deepEqual(postTypeIds({labels:['ذاكرة الكرة الجزائرية']}),['algerian_memory']);
+  assert.deepEqual(postTypeIds({content:'<!-- KOROVA_CONTENT_TYPE:historical_comparisons; -->',labels:['أسرار التكتيك']}),['historical_comparisons']);
+});
+test('2022 final separates Messi and Mbappe match goals from shootout kicks', () => {
+  const seed={id:'messi-mbappe-2022-fifa'};
+  assert.equal(isMatchGoalAccountingWrong(seed,'النهائي بالأرقام: هاتريك مبابي وثلاثية ميسي'),true);
+  assert.equal(isMatchGoalAccountingWrong(seed,'سجل مبابي ٤ أهداف'),true);
+  assert.equal(isMatchGoalAccountingWrong(seed,'ميسي سجل هدفين ومبابي ثلاثة في اللعب وسجل كل منهما ركلة ترجيح'),false);
 });
