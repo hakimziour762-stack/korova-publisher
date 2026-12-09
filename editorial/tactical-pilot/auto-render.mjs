@@ -1,5 +1,5 @@
 import { endingIssue, matchEffects } from './auto-ending.mjs';
-import { axes } from './auto-evidence.mjs';
+import { axes, teamCoverageIssue } from './auto-evidence.mjs';
 import { normalizedRedCards, normalizedVarEvents } from '../../korova-tactics-engine.mjs';
 import { renderTacticalReferenceFrame } from '../../scripts/korova-tactical-publish.mjs';
 
@@ -30,7 +30,7 @@ function decisions(match){
 // Only the new evidence-based text is inserted; the old writer is never called.
 export function renderAutomaticTactical(match,{sourceLookup={},tacticalAnalysis:a}={}){
  const id=String(match?.id??match?.event_key??'');
- if(!/^\d{1,16}$/.test(id)||!Object.hasOwn(axes,a?.axis??'')||!text(a?.thesis)||a?.sections?.length!==3||endingIssue(a))throw new Error('Invalid tactical render input');
+ if(!/^\d{1,16}$/.test(id)||!Object.hasOwn(axes,a?.axis??'')||!text(a?.thesis)||teamCoverageIssue(a?.sections,match)||endingIssue(a))throw new Error('Invalid tactical render input');
  const sources=new Map((sourceLookup.results??[]).filter(s=>s.type==='analysis'&&s.contentAvailable===true&&safeLink(s.url)).map(s=>[s.url,s]));
  const blocks=a.sections.map((s,i)=>{
   const cited=(s.source_urls??[]).map(url=>sources.get(url)).filter(Boolean);

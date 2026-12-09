@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { autoPublish } from './auto-publish.mjs';
+import { teamCoverageIssue } from './auto-evidence.mjs';
 import { endingIssue, matchEffects } from './auto-ending.mjs';
 import { renderAutomaticTactical } from './auto-render.mjs';
 import { verifyMatchArticle } from '../../korova-match-guard.mjs';
@@ -11,9 +12,9 @@ const listing={...fixture,status_text:'FT awarded'}; // Worker list conversion; 
 const url='https://www.coachesvoice.com/cv/example-fixture/';
 const quotes=['the midfield stepped up when the first press was bypassed','the winger covered the wide lane behind the advancing full back','the back line dropped when the opponent played beyond the first wave'];
 const source={url,type:'analysis',publisher:'Coaches’ Voice',contentAvailable:true,matchBasis:'date',body:quotes.join('. ')+ ' '.repeat(850)};
-const article={axis:'press',title_angle:'إغلاق مسار التمريرة الأولى عند خروج الخصم',thesis:'تربط القراءة بين توجيه التمريرة الأولى وموقع لاعب الوسط خلف المهاجم عند فقدان المبادرة، من دون تعميم السلوك المرصود على المباراة كاملة.',limitations:['النص يصف حالات محددة ولا يقدم قياسا زمنيا متصلا لكل مراحل المواجهة.'],sections:quotes.map((evidence_quote,i)=>({heading:['مسار التمريرة الأولى','ما وراء الجناح','حدود التقدم'][i],body:[
- 'يعرض المصدر حالة تقدم لاعب الوسط بعد تجاوز خط الضغط الأول. الفكرة هنا ليست عدد الضغوط، بل المساحة التي أصبحت متاحة أمام مستقبل التمريرة بعد تحرك خط الوسط.',
- 'في حالة أخرى، يصف النص عودة الجناح لتغطية الجهة خلف الظهير المتقدم. يغير ذلك موقع التمريرة التالية المتاحة، لكنه لا يكفي لوصف النظام الدفاعي خلال المواجهة كلها.',
+const article={axis:'press',title_angle:'إغلاق مسار التمريرة الأولى عند خروج الخصم',thesis:'تربط القراءة بين توجيه التمريرة الأولى وموقع لاعب الوسط خلف المهاجم عند فقدان المبادرة، من دون تعميم السلوك المرصود على المباراة كاملة.',limitations:['النص يصف حالات محددة ولا يقدم قياسا زمنيا متصلا لكل مراحل المواجهة.'],sections:quotes.map((evidence_quote,i)=>({side:['home','away','interaction'][i],heading:['مسار التمريرة الأولى','ما وراء الجناح','حدود التقدم'][i],body:[
+ 'يعرض المصدر حالة تقدم لاعب وسط نيوكاسل يونايتد بعد تجاوز خط الضغط الأول. الفكرة هنا ليست عدد الضغوط، بل المساحة التي أصبحت متاحة أمام مستقبل التمريرة بعد تحرك خط الوسط.',
+ 'مع مانشستر يونايتد، يصف النص عودة الجناح لتغطية الجهة خلف الظهير المتقدم. يغير ذلك موقع التمريرة التالية المتاحة، لكنه لا يكفي لوصف النظام الدفاعي خلال المواجهة كلها.',
  'يذكر النص تراجع خط الدفاع عندما تجاوز الخصم الموجة الأولى. يحد ذلك من تعميم فرضية التقدم، إذ توضح هذه الحالة أن الاستجابة ارتبطت أيضا بمسار خروج الكرة.'
  ][i],source_urls:[url],evidence_quote}))};
 article.ending={
@@ -133,4 +134,19 @@ test('result effects vary with winner, comeback, competition format and reliable
  assert.doesNotMatch(matchEffects({...g,stage_name:'ربع النهائي'}).home,/نقاط|تأهل|إقصاء/);
  assert.doesNotMatch(matchEffects({...g,goalscorers:[goal('away',34,'1 - 0'),...g.goalscorers.slice(1)]}).home,/استعاد التقدم|قلب التأخر/);
  const away=matchEffects({...g,home_score:0,away_score:2,goalscorers:[]});assert.match(away.away,/بفارق أكثر من هدف.*ثلاث نقاط/);
+});
+test('a one-sided tactical piece cannot become a published article',async()=>{
+ for(const mutate of [a=>{a.sections[1].side='home';},a=>{a.sections[1].body=a.sections[1].body.replace('مانشستر يونايتد','الفريق المنافس');}]){
+  const a=structuredClone(article);mutate(a);const r=rig({analysis:a});
+  assert.match((await r.run('apply')).errors[0].code,/^TEAM_COVERAGE_/);assert.equal(r.writes(),0);
+ }
+});
+test('a substantiated fourth section and a fuller reading of both teams can publish',async()=>{
+ const a=structuredClone(article);const q='from the wide channel the full back pressed after the turnover';
+ a.sections[0].body+='\nالفقرة الإضافية تشرح لماذا ترك هذا التحرك مساحة بعد خط الضغط، من دون ادعاء أن التقدم كان قاعدة ثابتة في كل هجمة.';
+ a.sections.push({side:'extra',heading:'رد إضافي عند فقد الكرة',body:'في المثال الإضافي انطلق الظهير للضغط انطلاقًا من القناة الجانبية عقب فقد الكرة. هذه حالة مختلفة عن الضغط الأول، وهي تشرح رد الفعل بعد الفقد من دون تعميمه على سائر الأحداث.',evidence_quote:q,source_urls:[url]});
+ a.ending.takeaway.section=4;
+ assert.equal(teamCoverageIssue(a.sections,fixture),'');
+ const r=rig({analysis:a,src:[{...source,body:source.body+' '+q}]});assert.equal((await r.run('apply')).published,true);
+ assert.match(r.payload().content,/رد إضافي عند فقد الكرة/);
 });

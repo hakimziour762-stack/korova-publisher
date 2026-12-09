@@ -107,7 +107,7 @@ export async function autoPublish({env={},mode='preview',clock=Date.now,fetchImp
    if(!results.length){skip('NO_EXACT_TACTICAL_SOURCE');continue;}
    const sources={...found,results};
    const analysis=await writer(m,sources,{env,fetchImpl:modelRequest,automatic:true});
-   const issue=evidenceIssue(analysis,new Map(results.map(s=>[s.url,s])));
+   const issue=evidenceIssue(analysis,new Map(results.map(s=>[s.url,s])),m);
    if(issue){skip(issue);continue;}
    const finalIssue=endingIssue(analysis);
    if(finalIssue){skip(finalIssue);continue;}

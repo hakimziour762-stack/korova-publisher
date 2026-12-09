@@ -52,7 +52,7 @@ function validateAnalysis(value, allowedUrls, automatic = false) {
     const sourceUrls = Array.isArray(section?.source_urls) ? [...new Set(section.source_urls.map(clean).filter(url => allowedUrls.has(url)))] : [];
     if (!heading || body.length < 80) throw Object.assign(new Error('NVIDIA returned an incomplete tactical section.'), { code: 'NVIDIA_ANALYSIS_INCOMPLETE' });
     if (hasNumericStatClaim(body)) throw Object.assign(new Error('NVIDIA section repeats a numeric match statistic; refusing to publish an unchecked figure.'), { code: 'NVIDIA_NUMERIC_STAT_UNSAFE' });
-    return { heading, body, source_urls: sourceUrls, ...(automatic ? { evidence_quote: clean(section?.evidence_quote).slice(0, 220) } : {}) };
+    return { heading, body, source_urls: sourceUrls, ...(automatic ? { side: clean(section?.side), evidence_quote: clean(section?.evidence_quote).slice(0, 220) } : {}) };
   });
   const caveats = Array.isArray(value?.limitations) ? value.limitations.map(clean).filter(Boolean).slice(0, 6).map(s => s.slice(0, 700)) : [];
   return {
@@ -107,7 +107,7 @@ export async function analyzeMatchWithNvidia(match, sourceLookup = {}, { env = p
       messages: [{ role: 'system', content: system }, { role: 'user', content: JSON.stringify(input) }],
       temperature: 0.25,
       top_p: 0.85,
-      max_tokens: 2600,
+      max_tokens: automatic ? 4200 : 2600,
       stream: false,
     }),
     signal: AbortSignal.timeout(60000),

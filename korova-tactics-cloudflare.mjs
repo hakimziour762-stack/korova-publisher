@@ -58,7 +58,7 @@ function validateAnalysis(value, allowedUrls, automatic = false) {
     const source_urls = Array.isArray(section?.source_urls) ? [...new Set(section.source_urls.map(clean).filter(url => allowedUrls.has(url)))] : [];
     if (!heading || body.length < 80) throw Object.assign(new Error(`Cloudflare section ${index + 1} is incomplete (heading=${Boolean(heading)}, bodyChars=${body.length}; minimum 80).`), { code: 'CLOUDFLARE_ANALYSIS_INCOMPLETE' });
     if (hasNumericStatClaim(body)) throw Object.assign(new Error(`Cloudflare section ${index + 1} repeats a numeric match statistic; keep exact figures in the verified table.`), { code: 'CLOUDFLARE_NUMERIC_STAT_UNSAFE' });
-    return { heading, body, source_urls, ...(automatic ? { evidence_quote: clean(section?.evidence_quote).slice(0, 220) } : {}) };
+    return { heading, body, source_urls, ...(automatic ? { side: clean(section?.side), evidence_quote: clean(section?.evidence_quote).slice(0, 220) } : {}) };
   });
   const limitations = Array.isArray(value?.limitations) ? value.limitations.map(clean).filter(Boolean).slice(0, 6).map(s => s.slice(0, 700)) : [];
   return { ...(automatic ? { axis: clean(value?.axis), title_angle: clean(value?.title_angle), ending: readEnding(value?.ending) } : {}), thesis: clean(value?.thesis).slice(0, 800), sections: normalized, limitations };
@@ -114,10 +114,10 @@ export async function analyzeMatchWithCloudflare(match, sourceLookup = {}, { env
     properties: {
       ...(automatic ? { axis: { type: 'string' }, title_angle: { type: 'string' }, ending: endingSchema } : {}),
       thesis: { type: 'string' },
-      sections: { type: 'array', minItems: 3, items: { type: 'object', properties: {
+      sections: { type: 'array', minItems: 3, ...(automatic ? { maxItems: 4 } : {}), items: { type: 'object', properties: {
         heading: { type: 'string', minLength: 2 }, body: { type: 'string', minLength: 120 }, source_urls: { type: 'array', items: { type: 'string' } },
-        ...(automatic ? { evidence_quote: { type: 'string' } } : {}),
-      }, required: ['heading', 'body', 'source_urls', ...(automatic ? ['evidence_quote'] : [])], additionalProperties: false } },
+        ...(automatic ? { side: { type: 'string', enum: ['home', 'away', 'interaction', 'extra'] }, evidence_quote: { type: 'string' } } : {}),
+      }, required: ['heading', 'body', 'source_urls', ...(automatic ? ['side', 'evidence_quote'] : [])], additionalProperties: false } },
       limitations: { type: 'array', items: { type: 'string' } },
     },
     required: ['thesis', 'sections', 'limitations', ...(automatic ? ['axis', 'title_angle', 'ending'] : [])], additionalProperties: false,
@@ -131,7 +131,7 @@ export async function analyzeMatchWithCloudflare(match, sourceLookup = {}, { env
     const response = await fetchImpl(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${apiToken}` },
-      body: JSON.stringify({ messages, response_format: responseFormat, temperature: 0.1, top_p: 0.85, max_tokens: 3600, stream: false }),
+      body: JSON.stringify({ messages, response_format: responseFormat, temperature: 0.1, top_p: 0.85, max_tokens: automatic ? 4600 : 3600, stream: false }),
       signal: AbortSignal.timeout(60000),
     });
     const raw = await response.text();
