@@ -1,11 +1,12 @@
 import { pathToFileURL } from 'node:url';
 import { editorialDay } from './gate.mjs';
+import { endingIssue } from './auto-ending.mjs';
 import { angleOverlap, evidenceIssue } from './auto-evidence.mjs';
 import { DEFAULT_BLOG_ID, getAccessToken } from '../../korova-tactics-publish.mjs';
 import { domainInfo, findMatchSpecificSources } from '../../korova-tactics-sources.mjs';
 import { analyzeMatchWithCloudflare } from '../../korova-tactics-cloudflare.mjs';
 import { analyzeMatchWithNvidia } from '../../korova-tactics-nim.mjs';
-import { renderTacticalArticle } from '../../korova-tactics-render.mjs';
+import { renderAutomaticTactical } from './auto-render.mjs';
 import { verifyMatchArticle } from '../../korova-match-guard.mjs';
 import { fixtureIdentityIssue } from '../../korova-fixture-identity.mjs';
 
@@ -70,7 +71,7 @@ function exactSources(result){return (result?.results??[]).filter(s=>{
 }).slice(0,5);}
 const providerFor=env=>{const v=String(env.AI_PROVIDER||'cloudflare').trim().toLowerCase();if(v==='cloudflare')return analyzeMatchWithCloudflare;if(v==='nvidia')return analyzeMatchWithNvidia;fail('AI_PROVIDER_INVALID');};
 const stop=(reason,extra={})=>({published:false,reason,...extra});
-export async function autoPublish({env={},mode='preview',clock=Date.now,fetchImpl=fetch,lookup=findMatchSpecificSources,analyze,render=renderTacticalArticle,guard=verifyMatchArticle}={}){
+export async function autoPublish({env={},mode='preview',clock=Date.now,fetchImpl=fetch,lookup=findMatchSpecificSources,analyze,render=renderAutomaticTactical,guard=verifyMatchArticle}={}){
  if(!['preview','apply'].includes(mode))fail('BAD_MODE');
  if(mode==='apply'&&env.KOROVA_TACTICAL_AUTO_PAUSE==='1')return stop('PAUSED');
  const request=timed(fetchImpl,16_000), modelRequest=timed(fetchImpl,50_000);
@@ -108,6 +109,8 @@ export async function autoPublish({env={},mode='preview',clock=Date.now,fetchImp
    const analysis=await writer(m,sources,{env,fetchImpl:modelRequest,automatic:true});
    const issue=evidenceIssue(analysis,new Map(results.map(s=>[s.url,s])));
    if(issue){skip(issue);continue;}
+   const finalIssue=endingIssue(analysis);
+   if(finalIssue){skip(finalIssue);continue;}
    if(recentAngle(posts,analysis)){skip('RECENT_SAME_ANGLE');continue;}
    const article=render(m,{sourceLookup:sources,tacticalAnalysis:analysis});
    if(article.articleType!=='tactical'||!article.content?.includes(`<!-- korova-match:${matchId} -->`)||guard({match:m,html:article.content}).checks?.some(x=>x.severity==='fail'&&!x.pass)){skip('MATCH_ARTICLE_GUARD');continue;}

@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { autoPublish } from './auto-publish.mjs';
+import { endingIssue, matchEffects } from './auto-ending.mjs';
+import { renderAutomaticTactical } from './auto-render.mjs';
+import { verifyMatchArticle } from '../../korova-match-guard.mjs';
 
 const day='2026-12-02', now=Date.parse(`${day}T22:25:00+01:00`);
 const fixture={id:'5795543',date:day,time:`${day}T20:00`,home:'نيوكاسل يونايتد',away:'مانشستر يونايتد',league_name:'الدوري الإنجليزي الممتاز',home_score:0,away_score:0,status:'finished',status_text:'FT',goalscorers:[],statistics:[]};
@@ -13,6 +16,11 @@ const article={axis:'press',title_angle:'إغلاق مسار التمريرة ا
  'في حالة أخرى، يصف النص عودة الجناح لتغطية الجهة خلف الظهير المتقدم. يغير ذلك موقع التمريرة التالية المتاحة، لكنه لا يكفي لوصف النظام الدفاعي خلال المواجهة كلها.',
  'يذكر النص تراجع خط الدفاع عندما تجاوز الخصم الموجة الأولى. يحد ذلك من تعميم فرضية التقدم، إذ توضح هذه الحالة أن الاستجابة ارتبطت أيضا بمسار خروج الكرة.'
  ][i],source_urls:[url],evidence_quote}))};
+article.ending={
+ takeaway:{text:'فتحت التمريرة الأولى نافذة للتقدم، لكن تراجع الخط الخلفي في المثال الآخر يوضح أن فتح تلك النافذة لم يكن متاحًا بالطريقة نفسها في كل مرة.',section:3},
+ home:{text:'استفاد الفريق المضيف من تقدم لاعب الوسط في المثال الأول، لكنه احتاج إلى مراعاة الفراغ خلفه حين تجاوز المنافس خط الضغط.',section:1},
+ away:{text:'أتاح تراجع الجناح للفريق الضيف إغلاق الممر خلف الظهير في المثال الموثق، من دون أن يعني ذلك أنه استعاد التحكم في كل الفترات.',section:2}
+};
 const creds={GOOGLE_CLIENT_ID:'id',GOOGLE_CLIENT_SECRET:'testsecret',GOOGLE_REFRESH_TOKEN:'refresh'};
 const publicURL='https://korovasa.blogspot.com/2026/12/test.html';
 const obj=x=>new Response(JSON.stringify(x),{headers:{'content-type':'application/json'}});
@@ -39,7 +47,7 @@ test('manual preview has no Google requests; renders a match-specific tactical a
 });
 test('apply uses the real renderer and fact guard, posts one, then verifies LIVE and public HTTP',async()=>{
  const r=rig();const out=await r.run('apply');assert.equal(out.published,true,JSON.stringify(out));assert.equal(out.url,publicURL);assert.equal(r.writes(),1);
- assert.match(r.payload().content,/KOROVA_TACTICAL_AUTOMATIC:v1; axis:press/);assert.match(r.payload().content,/مادة الاستدلال/);
+ assert.match(r.payload().content,/KOROVA_TACTICAL_AUTOMATIC:v1; axis:press/);assert.match(r.payload().content,/الدليل:/);assert.match(r.payload().content,/KOROVA_TACTICAL_LAYOUT:reference-v1/);
  assert.equal(r.payload().title,`${fixture.home} × ${fixture.away} | ${article.title_angle}`);
 });
 test('old fixture or live match is not read or written',async()=>{
@@ -77,4 +85,52 @@ test('a readback that is not LIVE is not success',async()=>{
 });
 test('paused auto does not access any external service',async()=>{
  const r=rig({env:{...creds,KOROVA_TACTICAL_AUTO_PAUSE:'1'}});assert.equal((await r.run('apply')).reason,'PAUSED');assert.equal(r.calls.length,0);
+});
+test('distinct tactical layout leads with thesis, then evidence sections, then optional match log',()=>{
+ const {content}=renderAutomaticTactical(fixture,{sourceLookup:{results:[source]},tacticalAnalysis:article});
+ assert.match(content,/KOROVA_TACTICAL_LAYOUT:reference-v1/);
+ assert.match(content,/class="ktn-news ktn-tactical-article"/);
+ assert.match(content,/<svg font-family="'Cairo',Tahoma,Arial,sans-serif"/);
+ assert.match(content,/ktn-tactical-article[^>]+font-family:'Cairo',Tahoma,Arial,sans-serif/);
+ assert.equal((content.match(/<svg/g)||[]).length,1,'Do not invent a formation board when no valid lineup exists');
+ assert.ok(content.indexOf('الفكرة التكتيكية')<content.indexOf(article.sections[0].heading));
+ assert.ok(content.indexOf(article.sections[2].heading)<content.indexOf('حدود القراءة'));
+ assert.equal((content.match(/الدليل:/g)??[]).length,3);
+ assert.doesNotMatch(content,/<(?:table)|ktn-match-report|ماذا تقول الأرقام/);
+});
+test('tactical layout keeps required incidents without pulling a stats-heavy renderer',()=>{
+ const game={...fixture,home_score:1,goalscorers:[{home_scorer:'محمد نور',time:'23'}],cards:[{away_fault:'يوسف علي',time:'74',card:'red card'}],var_events:[{home_scorer:'سليم عمر',time:'8',kind:'missed_pen',info:'ركلة جزاء ضائعة'},{away_scorer:'عثمان كريم',time:'79',kind:'offside',info:'offside'}]};
+ const {content}=renderAutomaticTactical(game,{sourceLookup:{results:[source]},tacticalAnalysis:article});
+ const fail=verifyMatchArticle({match:game,html:content}).checks.filter(c=>c.severity==='fail'&&!c.pass);
+ assert.deepEqual(fail,[]);
+ assert.match(content,/القرارات المسجّلة في المباراة/);
+});
+test('tactical layout escapes editorial HTML and rejects unsafe citation schemes',()=>{
+ const a=structuredClone(article);a.sections[0].heading='<img src=x onerror=alert(1)>';
+ const rendered=renderAutomaticTactical(fixture,{sourceLookup:{results:[source]},tacticalAnalysis:a});
+ assert.doesNotMatch(rendered.content,/<img/);assert.match(rendered.content,/&lt;img/);
+ const bad='javascript:alert(1)';a.sections[0].source_urls=[bad];
+ assert.throws(()=>renderAutomaticTactical(fixture,{sourceLookup:{results:[source,{...source,url:bad}]},tacticalAnalysis:a}),/Missing tactical citation/);
+});
+test('summary and team effects are source-linked, distinct and visually at the end',()=>{
+ const {content}=renderAutomaticTactical(fixture,{sourceLookup:{results:[source]},tacticalAnalysis:article});
+ assert.ok(content.indexOf('خلاصة المباراة وأثرها')>content.indexOf('حدود القراءة'));
+ assert.ok(content.includes(article.ending.home.text)&&content.includes(article.ending.away.text));
+ assert.match(content,/href="#kt-5795543-2"/);
+ assert.match(content,/تعادل بلا أهداف/);
+});
+test('the final block rejects unsupported rank, repeated takeaways and invalid section links',async()=>{
+ for(const set of [a=>{a.ending.home.section=4;},a=>{a.ending.away.text=a.ending.home.text;},a=>{a.ending.home.text='صعد الفريق إلى الصدارة بعد النقاط من هذا اللقاء، وهي نتيجة لا تربطها الفقرة بأي مصدر رسمي قابل للتحقق.';}]){
+  const a=structuredClone(article);set(a);assert.notEqual(endingIssue(a),'');
+  const r=rig({analysis:a});assert.match((await r.run('apply')).errors[0].code,/^ENDING_/);assert.equal(r.writes(),0);
+ }
+});
+const goal=(side,time,score)=>({[`${side}_scorer`]:'لاعب',time:String(time),score});
+test('result effects vary with winner, comeback, competition format and reliable goal order',()=>{
+ const g={...fixture,home_score:2,away_score:1,stage_name:'مرحلة الدوري',goalscorers:[goal('home',34,'1 - 0'),goal('away',73,'1 - 1'),goal('home',78,'2 - 1')]};
+ const late=matchEffects(g);assert.match(late.home,/استعاد التقدم.*ثلاث نقاط/);assert.match(late.away,/بالتعادل.*بلا نقاط/);
+ const comeback=matchEffects({...g,goalscorers:[goal('away',34,'0 - 1'),goal('home',73,'1 - 1'),goal('home',78,'2 - 1')]});assert.match(comeback.home,/قلب التأخر/);
+ assert.doesNotMatch(matchEffects({...g,stage_name:'ربع النهائي'}).home,/نقاط|تأهل|إقصاء/);
+ assert.doesNotMatch(matchEffects({...g,goalscorers:[goal('away',34,'1 - 0'),...g.goalscorers.slice(1)]}).home,/استعاد التقدم|قلب التأخر/);
+ const away=matchEffects({...g,home_score:0,away_score:2,goalscorers:[]});assert.match(away.away,/بفارق أكثر من هدف.*ثلاث نقاط/);
 });

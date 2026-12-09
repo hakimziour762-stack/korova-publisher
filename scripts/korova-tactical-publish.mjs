@@ -9,6 +9,7 @@
  * أسرار GH: GOOGLE_CLIENT_ID · GOOGLE_CLIENT_SECRET · GOOGLE_REFRESH_TOKEN
  * متغيرات: NEWS_BLOG_ID · KOROVA_MATCH_WORKER (اختياري) · MAX_POSTS
  */
+import { pathToFileURL } from 'node:url';
 import { fixtureIdentityIssue } from '../korova-fixture-identity.mjs';
 
 const args = process.argv.slice(2);
@@ -671,7 +672,7 @@ function scorecardSvg(opts) {
   const hs = esc(String(opts.hs ?? "0"));
   const as = esc(String(opts.as ?? "0"));
   const comp = esc(opts.comp || "");
-  const potm = esc(opts.potm || home + " vs " + away);
+  const potm = esc(opts.potm || (opts.editorial ? "—" : home + " vs " + away));
   let meta = "";
   if (opts.venue) meta += "🏟️ " + esc(opts.venue);
   if (opts.referee) meta += (meta ? " | " : "") + "⚖️ " + esc(opts.referee);
@@ -706,8 +707,9 @@ function scorecardSvg(opts) {
     '<rect x="50" y="25" width="980" height="42" rx="8" fill="#111c28"/><text x="540" y="52" text-anchor="middle" font-size="14" font-weight="800" fill="#f1f5f9">' +
     meta +
     "</text>" +
-    '<rect x="50" y="78" width="980" height="42" rx="8" fill="#0e1823"/><text x="540" y="105" text-anchor="middle" font-size="14" font-weight="800" fill="#38bdf8">🌟 رجل المباراة: 🔥 ' +
-    potm +
+    '<rect x="50" y="78" width="980" height="42" rx="8" fill="#0e1823"/><text x="540" y="105" text-anchor="middle" font-size="14" font-weight="800" fill="#38bdf8">' +
+    (opts.editorial ? (opts.potm ? '🌟 أفضل لاعب بحسب مزوّد البيانات: ' : 'بطاقة الوقائع والتشكيل') : '🌟 رجل المباراة: 🔥 ') +
+    (opts.editorial && !opts.potm ? '' : potm) +
     "</text>" +
     '<rect x="140" y="130" width="800" height="38" rx="8" fill="#162332" stroke="#e7aa20"/><text x="540" y="155" text-anchor="middle" font-size="13" font-weight="900" fill="#e7aa20">📖 التقرير والتحليل التكتيكي المفصل لمجريات وأطوار اللقاء ⬇️</text></g>' +
     '<rect x="0" y="622" width="1200" height="8" fill="url(#' +
@@ -1729,7 +1731,15 @@ function analysisText(m, details, stats, events, potm, rows) {
   return [p1, p2, p3, p4, p5, p6].join("\n\n");
 }
 
-function buildHtml(m, details) {
+// Set the same face as the Blogger theme without loading another copy in each post.
+const siteFont = "'Cairo',Tahoma,Arial,sans-serif";
+function withTacticalSiteFont(svg) {
+  return svg.replace('<svg ', `<svg font-family="${siteFont}" `)
+    .replaceAll('font-family="sans-serif"', `font-family="${siteFont}"`);
+}
+
+function buildHtml(m, details, { editorialBody } = {}) {
+  const editorial = typeof editorialBody === "string";
   const home = m.home;
   const away = m.away;
   const hs = String(m.home_score ?? "");
@@ -1774,11 +1784,13 @@ function buildHtml(m, details) {
     );
   });
 
+  const shapeOk = (shape) => /^[1-6](?:-[1-6]){1,4}$/.test(shape) && shape.split('-').reduce((sum,n)=>sum+Number(n),0)===10;
+  const lineupOk = (players) => players.length === 11 && players.every(p=>p.player && /^\d{1,3}$/.test(p.player_number)) && new Set(players.map(p=>p.player_number)).size===11;
   const pitchHtml =
-    hPlayers.length || aPlayers.length
+    (editorial ? shapeOk(hf) && shapeOk(af) && lineupOk(hPlayers) && lineupOk(aPlayers) : hPlayers.length || aPlayers.length)
       ? '<div style="margin:24px 0">' +
         '<h4 style="margin:0 0 10px;font-size:16.5px;color:#e7aa20 !important;font-weight:800">📋 التشكيل والتمركز الأساسي لكلا الفريقين</h4>' +
-        boardSvg({
+        (editorial ? withTacticalSiteFont : (svg) => svg)(boardSvg({
           id: matchId,
           home,
           away,
@@ -1786,16 +1798,17 @@ function buildHtml(m, details) {
           af: af || "4-2-3-1",
           homePlayers: hPlayers,
           awayPlayers: aPlayers,
-        }) +
+        })) +
+        (editorial ? '<p style="margin:-12px 0 0;font-size:12px;color:#94a3b8">رسم تقريبي للتشكيل الأساسي حسب مزوّد البيانات، وليس تمركزًا مقاسًا أثناء اللعب.</p>' : '') +
         "</div>"
       : "";
 
   const parts = [];
   parts.push("<!-- korova-match:" + esc(String(matchId)) + " -->");
-  parts.push('<div class="ktn-news ktn-tactical-article" dir="rtl" style="font-size:16.5px;line-height:1.95;color:#e1e4e8 !important;margin-top:14px">');
+  parts.push('<div class="ktn-news ktn-tactical-article" dir="rtl" style="font-size:16.5px;line-height:1.95;color:#e1e4e8 !important;margin-top:14px' + (editorial ? `;font-family:${siteFont}` : '') + '">');
   parts.push(
     '<div style="margin:0 0 20px;max-width:100%;overflow-x:auto">' +
-      scorecardSvg({
+      (editorial ? withTacticalSiteFont : (svg) => svg)(scorecardSvg({
         id: matchId,
         home,
         away,
@@ -1806,7 +1819,8 @@ function buildHtml(m, details) {
         venue,
         referee,
         potm,
-      }) +
+        editorial,
+      })) +
       "</div>"
   );
   parts.push(
@@ -1839,7 +1853,7 @@ function buildHtml(m, details) {
       "</div>"
   );
   if (pitchHtml) parts.push(pitchHtml);
-  parts.push('<div class="ktn-tactical-body" style="margin-top:20px;color:#e2e8f0 !important">' + mdToHtml(analysisText(m, details, stats, events, potm, rows)) + "</div>");
+  parts.push('<div class="ktn-tactical-body" style="margin-top:20px;color:#e2e8f0 !important">' + (editorial ? editorialBody : mdToHtml(analysisText(m, details, stats, events, potm, rows))) + "</div>");
   parts.push(
     '<div style="background:#0a1017;border:1px solid #1a2736;border-radius:12px;padding:18px;margin:32px 0 20px">' +
       '<div style="font-weight:800;color:#38bdf8;font-size:15px;margin-bottom:12px;border-bottom:1px solid #1e293b;padding-bottom:6px">📌 قد يعجبك أيضاً في كوروفا سبور:</div>' +
@@ -2003,4 +2017,12 @@ async function main() {
   console.log(JSON.stringify({ apply: APPLY, published, candidates: cand.length }));
 }
 
-main().catch((e) => fail(String(e && e.message ? e.message : e)));
+// Pure presentation hook: the new publisher supplies its own validated article.
+export function renderTacticalReferenceFrame(match, editorialBody) {
+  if (typeof editorialBody !== 'string' || !editorialBody.trim()) throw new Error('Editorial body is required');
+  return buildHtml(match, match, { editorialBody });
+}
+
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  main().catch((e) => fail(String(e && e.message ? e.message : e)));
+}
