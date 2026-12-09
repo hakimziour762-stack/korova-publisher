@@ -1,4 +1,6 @@
-# Reviewed tactical publication — setup and rollback
+# Archived reviewed publication design
+
+**Not the active deployment procedure.** The protected reviewed workflow now only previews. For the autonomous production workflow see [AUTOMATIC.md](AUTOMATIC.md). The steps below document the former, manually approved design.
 
 The patch is installed dormant. It introduces exactly one allowed output category `تحليل-تكتيكي` and never edits Blogger posts with the new writer. The queue is empty. Do not add the real-match test fixture to the production queue.
 

@@ -97,23 +97,24 @@ function mentions(text,aliases){
   const tokens=clean(text).split(' ').filter(Boolean);
   return aliases.some(alias=>{const phrase=alias.split(' ').filter(Boolean);if(!phrase.length)return false;for(let i=0;i<=tokens.length-phrase.length;i++){const first=tokens[i]===phrase[0]||(phrase[0].startsWith('ال')&&tokens[i]===`و${phrase[0]}`);if(first&&phrase.slice(1).every((word,j)=>tokens[i+j+1]===word))return true;}return false;});
 }
-function exactMatchBasis(item,match,title){
+function exactMatchBasis(item,match,title,automatic=false){
   // Exact fixture date in headline/URL is strongest. Score is NEVER sufficient:
   // it caused an unrelated 2022 Liverpool–United 4-0 article to pass for a 2026 fixture.
   const rawIdentity=`${title} ${item?.url??''}`;const t=clean(rawIdentity);const date=String(match?.date??'').slice(0,10);let dateHit=false;
-  if(date){const parts=date.split('-');dateHit=t.includes(clean(date))||t.includes(clean(parts.join(' ')));if(parts.length===3){const [y,mo,d]=parts.map(Number);const dt=new Date(Date.UTC(y,mo-1,d));const fullEn=clean(new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}).format(dt));const shortEn=clean(new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(dt));const dayMonth=clean(new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',timeZone:'UTC'}).format(dt));const monLong=new Intl.DateTimeFormat('en-US',{month:'long',timeZone:'UTC'}).format(dt);const mon3=new Intl.DateTimeFormat('en-US',{month:'short',timeZone:'UTC'}).format(dt);const dd=String(d).padStart(2,'0');dateHit=dateHit||t.includes(fullEn)||t.includes(shortEn)||t.includes(dayMonth)||t.includes(clean(`${y} ${mon3} ${d}`))||t.includes(clean(`${y} ${mon3} ${dd}`))||t.includes(clean(`${y} ${monLong} ${d}`))||t.includes(clean(`${d} ${mon3} ${y}`))||t.includes(clean(`${dd} ${mon3} ${y}`))||t.includes(clean(`${d} ${monLong} ${y}`));}}
+  if(date){const parts=date.split('-');dateHit=t.includes(clean(date))||t.includes(clean(parts.join(' ')));if(parts.length===3){const [y,mo,d]=parts.map(Number);const dt=new Date(Date.UTC(y,mo-1,d));const fullEn=clean(new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}).format(dt));const shortEn=clean(new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(dt));const dayMonth=clean(new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',timeZone:'UTC'}).format(dt));const monLong=new Intl.DateTimeFormat('en-US',{month:'long',timeZone:'UTC'}).format(dt);const mon3=new Intl.DateTimeFormat('en-US',{month:'short',timeZone:'UTC'}).format(dt);const dd=String(d).padStart(2,'0');dateHit=dateHit||t.includes(fullEn)||t.includes(shortEn)||(!automatic&&t.includes(dayMonth))||t.includes(clean(`${y} ${mon3} ${d}`))||t.includes(clean(`${y} ${mon3} ${dd}`))||t.includes(clean(`${y} ${monLong} ${d}`))||t.includes(clean(`${d} ${mon3} ${y}`))||t.includes(clean(`${dd} ${mon3} ${y}`))||t.includes(clean(`${d} ${monLong} ${y}`));}}
   if(dateHit)return 'date';
   // Otherwise require a real publication timestamp close to the fixture AND a fixture/report-style title.
   const padded=` ${t} `;const headlineContext=[' match ',' report ',' fixture ',' highlights ',' recap ',' vs ',' v ',' game ',' live ',' liveblog ',' box score ',' statistics ',' tactical ',' analysis ',' breakdown ','مباراة','مواجهة','تقرير','تحليل','ملخص','مباشر','إحصاءات'].some(term=>padded.includes(term));
   const publishedRaw=item?.published_date??item?.publishedDate??'';const published=new Date(publishedRaw);const matchDay=new Date(`${date}T00:00:00Z`);
-  if(headlineContext&&Number.isFinite(published.getTime())&&Number.isFinite(matchDay.getTime())){const diff=(published-matchDay)/86400000;if(diff>=-1&&diff<=3)return 'publication-date';}
+  if(headlineContext&&Number.isFinite(published.getTime())&&Number.isFinite(matchDay.getTime())){const diff=(published-matchDay)/86400000;if(automatic ? diff>=0&&diff<1 : diff>=-1&&diff<=3)return 'publication-date';}
   return '';
 }
 function canonicalUrl(raw){
   try{const u=new URL(raw);u.hash='';for(const key of [...u.searchParams.keys()])if(/^utm_/i.test(key)||['fbclid','gclid','ref','eafs_enabled'].includes(key.toLowerCase()))u.searchParams.delete(key);u.pathname=u.pathname.replace(/\/$/,'')||'/';return u.toString();}catch{return String(raw||'');}
 }
-function resultType(source,item,title,url,full){
+function resultType(source,item,title,url,full,automatic=false){
   const t=clean(`${title} ${url}`);
+  if(automatic&&source.type==='official'&&['FIFA','FIFA Training Centre','UEFA','CAF','Premier League'].includes(source.name)&&full.length>=800&&/technical report|tactical analysis|tactical insight|in the zone|coaching analysis|analyse tactique|análisis táctico/.test(t)&&(/press|build up|transition|defensive block|overload|half space/.test(clean(full))))return 'analysis';
   if(source.name==='The Guardian'){
     // A Guardian page is normally press coverage. Promote only a substantial,
     // match-specific report with multiple tactical signals in extracted text.
@@ -174,7 +175,7 @@ function sourcePriority(result){
   if(result.type==='data')return 4;
   return 5;
 }
-function collectResults(items,match,diagnostics,seen,allowedPublisher=null){
+function collectResults(items,match,diagnostics,seen,allowedPublisher=null,automatic=false){
   const homeAliases=aliasesFor(match,'home'),awayAliases=aliasesFor(match,'away'),results=[];
   const scoreTokens=match?.home_score!=null&&match?.away_score!=null?[clean(`${match.home_score}-${match.away_score}`),clean(`${match.away_score}-${match.home_score}`)]:[];
   for(const item of items){
@@ -188,7 +189,8 @@ function collectResults(items,match,diagnostics,seen,allowedPublisher=null){
     const scoreIdentity=clean(`${title} ${item.url||''}`);
     const homeHit=mentions(identityText,homeAliases),awayHit=mentions(identityText,awayAliases);
     if(!homeHit&&!awayHit)continue;
-    const basis=exactMatchBasis(item,match,title);
+    const basis=exactMatchBasis(item,match,title,automatic);
+    if(automatic&&(!homeHit||!awayHit))continue;
     if(homeHit&&awayHit){
       if(!basis)continue;
       diagnostics.teamsMatched++;diagnostics.matchMatched++;
@@ -200,11 +202,11 @@ function collectResults(items,match,diagnostics,seen,allowedPublisher=null){
       diagnostics.teamsMatched++;diagnostics.matchMatched++;
     }
     const url=String(item.url||''),canonical=canonicalUrl(url);if(!/^https:\/\//i.test(url)||seen.has(canonical))continue;seen.add(canonical);
-    results.push({title:title||info.source.name,url,publisher:info.source.name,domain:info.host,type:resultType(info.source,item,title,url,extracted),date:escSnippet(item.published_date||item.page_age||item.age||''),snippet:description,body:body.slice(0,7000),contentAvailable:extracted.length>=800,matchBasis:basis,provider:'Tavily Search'});
+    results.push({title:title||info.source.name,url,publisher:info.source.name,domain:info.host,type:resultType(info.source,item,title,url,extracted,automatic),date:escSnippet(item.published_date||item.page_age||item.age||''),snippet:description,body:body.slice(0,7000),contentAvailable:extracted.length>=800,matchBasis:basis,provider:'Tavily Search'});
   }
   return results;
 }
-export async function findMatchSpecificSources(match,{apiKey=process.env.TAVILY_API_KEY,fetchImpl=fetch,maxResults=5}={}){
+export async function findMatchSpecificSources(match,{apiKey=process.env.TAVILY_API_KEY,fetchImpl=fetch,maxResults=5,automatic=false}={}){
   if(!match||typeof match!=='object')return {status:'invalid_match',provider:'Tavily Search',results:[]};
   if(!apiKey)return {status:'missing_key',provider:'Tavily Search',results:[]};
   const queries=buildMatchQueries(match);if(!queries.length)return {status:'no_query',provider:'Tavily Search',results:[]};
@@ -217,7 +219,7 @@ export async function findMatchSpecificSources(match,{apiKey=process.env.TAVILY_
   for(let i=0;i<preferredNames.length;i++){
     attempted++;
     const onlyPreferred=name=>name===preferredNames[i];
-    try{results.push(...collectResults(await request(queries[i],{apiKey,fetchImpl,domains:domainsForQuery(i)}),match,diagnostics,seen,onlyPreferred));}
+    try{results.push(...collectResults(await request(queries[i],{apiKey,fetchImpl,domains:domainsForQuery(i)}),match,diagnostics,seen,onlyPreferred,automatic));}
     catch{requestErrors++;}
   }
   const preferredUseful=results.some(r=>r.type==='analysis'&&r.contentAvailable&&preferredNames.includes(r.publisher));
@@ -225,7 +227,7 @@ export async function findMatchSpecificSources(match,{apiKey=process.env.TAVILY_
   if(!preferredUseful){
     attempted++;
     strategy='مصادر بديلة موثوقة بعد عدم توفر نص تكتيكي كافٍ من Coaches’ Voice أو The Guardian أو The Athletic';
-    try{results.push(...collectResults(await request(queries[3],{apiKey,fetchImpl,domains:domainsForQuery(3)}),match,diagnostics,seen));}
+    try{results.push(...collectResults(await request(queries[3],{apiKey,fetchImpl,domains:domainsForQuery(3)}),match,diagnostics,seen,null,automatic));}
     catch{requestErrors++;}
   }
   results.sort((a,b)=>sourcePriority(a)-sourcePriority(b)||a.publisher.localeCompare(b.publisher));

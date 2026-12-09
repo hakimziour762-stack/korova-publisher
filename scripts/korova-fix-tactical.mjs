@@ -329,7 +329,7 @@ async function main() {
   console.log(APPLY ? "🔧 apply — تصحيح مقالات التحليل التكتيكي" : "👀 preview — بلا تعديل");
   const posts = await listTacticalFeed();
   console.log("📚 وسم تحليل-تكتيكي:", posts.length);
-  const todo = posts.filter((p) => p.id && needsFix(p.html));
+  const todo = posts.filter((p) => p.id && !p.html.includes("KOROVA_TACTICAL_AUTOMATIC:v1") && needsFix(p.html));
   console.log("🩹 يحتاج تصحيح:", todo.length);
   if (!todo.length) {
     console.log("✅ والو.");

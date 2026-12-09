@@ -1,0 +1,61 @@
+name: KOROVA Tactical — Same-day Auto Publish
+
+on:
+  schedule:
+    - cron: '5,25,45 * * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tactical-same-day-auto.yml']
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'preview (no Blogger) / apply (live, up to one)'
+        type: choice
+        options: [preview, apply]
+        default: preview
+
+permissions:
+  contents: read
+
+concurrency:
+  group: korova-tactics-same-day-auto
+  cancel-in-progress: false
+
+jobs:
+  publish-one:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test publication and evidence guards
+        run: node --test editorial/tactical-pilot/auto-publish.test.mjs
+      - name: Select, write and verify a same-day analysis
+        env:
+          RUN_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'apply' }}
+          KOROVA_TACTICAL_AUTO_PAUSE: ${{ vars.KOROVA_TACTICAL_AUTO_PAUSE }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          AI_PROVIDER: ${{ vars.AI_PROVIDER || 'cloudflare' }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_MODEL: ${{ vars.CLOUDFLARE_MODEL || secrets.CLOUDFLARE_MODEL }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          NVIDIA_API_URL: ${{ vars.NVIDIA_API_URL || secrets.NVIDIA_API_URL || vars.NVIDIA_BASE_URL || secrets.NVIDIA_BASE_URL }}
+          NVIDIA_MODEL: ${{ vars.NVIDIA_MODEL || secrets.NVIDIA_MODEL || vars.NVIDIA_AI_MODEL || secrets.NVIDIA_AI_MODEL }}
+        run: |
+          set -o pipefail
+          node editorial/tactical-pilot/auto-publish.mjs "$RUN_MODE" 2>&1 | tee "$RUNNER_TEMP/korova-tactical.json"
+      - name: Report result
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/korova-tactical.json" ]; then
+            { echo '### Tactical publication'; echo '```json'; cat "$RUNNER_TEMP/korova-tactical.json"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
