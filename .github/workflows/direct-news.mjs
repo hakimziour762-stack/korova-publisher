@@ -350,16 +350,31 @@ export function renderArticleHtml(article, item, sourceUrl) {
   return '<article dir="rtl" class="korova-direct-news">' + marker + '\n' + figure + '\n' + blocks + '\n' + source + '</article>';
 }
 
+class BloggerOAuthError extends Error {
+  constructor(code, status = null) {
+    super('تعذر تجديد Blogger OAuth: ' + code + (status ? ' (HTTP ' + status + ')' : ''));
+    this.code = code;
+    this.status = status;
+  }
+}
+const SAFE_OAUTH_CODES = new Set(['invalid_grant', 'invalid_client', 'unauthorized_client', 'invalid_request', 'invalid_scope', 'access_denied', 'temporarily_unavailable', 'server_error', 'rate_limit_exceeded']);
 async function bloggerAccessToken(env, fetchImpl) {
   const body = new URLSearchParams({ client_id: String(env.GOOGLE_CLIENT_ID || ''), client_secret: String(env.GOOGLE_CLIENT_SECRET || ''), refresh_token: String(env.GOOGLE_REFRESH_TOKEN || ''), grant_type: 'refresh_token' });
-  if (!body.get('client_id') || !body.get('client_secret') || !body.get('refresh_token')) throw new Error('أسرار Blogger OAuth غير مكتملة في GitHub');
-  const res = await fetchWithTimeout(fetchImpl, 'https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body }, 20000);
-  const data = await res.json();
-  if (!res.ok || !data.access_token) throw new Error('تعذر تجديد Blogger OAuth');
+  if (!['client_id', 'client_secret', 'refresh_token'].every(key => body.get(key).trim())) throw new BloggerOAuthError('missing_credentials');
+  let res;
+  try {
+    res = await fetchWithTimeout(fetchImpl, 'https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body }, 20000);
+  } catch (error) {
+    throw new BloggerOAuthError(/AbortError|TimeoutError/.test(String(error?.name)) ? 'timeout' : 'network_error');
+  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok || typeof data?.access_token !== 'string' || !data.access_token) {
+    const code = SAFE_OAUTH_CODES.has(data?.error) ? data.error : (res.ok ? 'invalid_token_response' : 'token_request_rejected');
+    throw new BloggerOAuthError(code, res.status);
+  }
   return data.access_token;
 }
-async function publishBlogger(env, article, fetchImpl) {
-  const token = await bloggerAccessToken(env, fetchImpl);
+async function publishBlogger(env, article, token, fetchImpl) {
   const blogId = String(env.NEWS_BLOG_ID || '5853455550669758392');
   const res = await fetchWithTimeout(fetchImpl, 'https://www.googleapis.com/blogger/v3/blogs/' + encodeURIComponent(blogId) + '/posts?isDraft=false', {
     method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
@@ -419,7 +434,7 @@ export async function runDirectNews(env = process.env, options = {}) {
   const fresh = candidates.filter(x => !state.sources.has(x.link) && !state.titles.has(normalizeTitle(x.title)));
   if (!fresh.length) return { ok: true, skipped: 'no-fresh-news', candidates: candidates.length, feeds, imageRepair };
   const maxCandidates = num(env, 'NEWS_MAX_CANDIDATES', 10, 1, 10), errors = [];
-  let publishAttempted = false;
+  let publishAttempted = false, oauthFailure = null;
   for (const item of fresh.slice(0, maxCandidates)) {
     try {
       const page = await fetchText(fetchImpl, item.link, 16000);
@@ -439,16 +454,18 @@ export async function runDirectNews(env = process.env, options = {}) {
         if (options.previewPath) await writeFile(options.previewPath, '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + escapeHtml(article.title) + '</title></head><body>' + article.html + '</body></html>');
         return { ok: true, preview: true, title: article.title, words: article.words, provider: article.provider, source: finalItem.sourceName, feeds };
       }
+      const token = await bloggerAccessToken(env, fetchImpl);
       publishAttempted = true;
-      const posted = await publishBlogger(env, { ...article, html: article.html }, fetchImpl);
+      const posted = await publishBlogger(env, { ...article, html: article.html }, token, fetchImpl);
       return { ok: true, published: true, title: article.title, words: article.words, provider: article.provider, source: finalItem.sourceName, image: finalItem.image, url: posted.url, id: posted.id, imageRepair, feeds };
     } catch (e) {
       errors.push({ title: item.title.slice(0, 90), error: cleanText(e.message || e).slice(0, 300) });
+      if (e instanceof BloggerOAuthError) { oauthFailure = { code: e.code, http: e.status }; break; }
       // Once a POST was attempted, never try a second article: the first post may exist despite a lost response.
       if (publishAttempted) break;
     }
   }
-  return { ok: false, published: false, reason: publishAttempted ? 'تعذر تأكيد نشر Blogger؛ توقفت الدورة لمنع التكرار' : 'لا يوجد خبر جديد صالح في هذه الدورة', candidates: candidates.length, fresh: fresh.length, feeds, imageRepair, publishAttempted, errors: errors.slice(0, 8) };
+  return { ok: false, published: false, reason: oauthFailure ? 'فشل توثيق Google قبل إرسال أي طلب نشر إلى Blogger' : publishAttempted ? 'تعذر تأكيد نشر Blogger؛ توقفت الدورة لمنع التكرار' : 'لا يوجد خبر جديد صالح في هذه الدورة', ...(oauthFailure ? { oauth: oauthFailure } : {}), candidates: candidates.length, fresh: fresh.length, feeds, imageRepair, publishAttempted, errors: errors.slice(0, 8) };
 }
 
 async function main() {

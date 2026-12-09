@@ -278,3 +278,34 @@ test('hourly schedule at minute 12 keeps dedup safeguards', async () => {
   assert.match(workflow, /cancel-in-progress: false/);
   assert.doesNotMatch(workflow, /NEWS_REQUIRE_LEGACY_PAUSE|KH_NEWS_OP_KEY|type=pause/);
 });
+
+
+test('expired refresh token stops before Blogger post and reports only safe OAuth details', async () => {
+  const mocked = mockNewsFetch();
+  let oauthCalls = 0;
+  const fetchImpl = (url, init) => {
+    if (String(url) === 'https://oauth2.googleapis.com/token') {
+      oauthCalls++;
+      return Promise.resolve(new Response(JSON.stringify({ error: 'invalid_grant', error_description: 'sensitive-test-sentinel' }), { status: 400 }));
+    }
+    return mocked.fetchImpl(url, init);
+  };
+  const result = await runDirectNews({ NEWS_PUBLISH_LIVE: '1', NEWS_AI_ORDER: 'nvidia', NVIDIA_API_KEY: 'test', GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 'secret', GOOGLE_REFRESH_TOKEN: 'refresh' }, { fetchImpl });
+  assert.equal(oauthCalls, 1);
+  assert.equal(result.ok, false);
+  assert.equal(result.published, false);
+  assert.equal(result.publishAttempted, false);
+  assert.deepEqual(result.oauth, { code: 'invalid_grant', http: 400 });
+  assert(!JSON.stringify(result).includes('sensitive-test-sentinel'));
+  assert(!mocked.calls.some(call => call.url.includes('/blogger/v3/blogs/') && call.options.method === 'POST'));
+});
+
+test('unrecognized OAuth body is not logged and a transient upstream status remains diagnosable', async () => {
+  const mocked = mockNewsFetch();
+  const fetchImpl = (url, init) => String(url) === 'https://oauth2.googleapis.com/token'
+    ? Promise.resolve(new Response('masked upstream body', { status: 503 })) : mocked.fetchImpl(url, init);
+  const result = await runDirectNews({ NEWS_PUBLISH_LIVE: '1', NEWS_AI_ORDER: 'nvidia', NVIDIA_API_KEY: 'test', GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 'secret', GOOGLE_REFRESH_TOKEN: 'refresh' }, { fetchImpl });
+  assert.equal(result.publishAttempted, false);
+  assert.deepEqual(result.oauth, { code: 'token_request_rejected', http: 503 });
+  assert(!JSON.stringify(result).includes('masked upstream body'));
+});
