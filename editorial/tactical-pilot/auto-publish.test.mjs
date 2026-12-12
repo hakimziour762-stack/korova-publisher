@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { autoPublish } from './auto-publish.mjs';
+import { autoPublish, autoPublishNightly } from './auto-publish.mjs';
 import { teamCoverageIssue } from './auto-evidence.mjs';
 import { endingIssue, matchEffects } from './auto-ending.mjs';
 import { renderAutomaticTactical } from './auto-render.mjs';
@@ -149,4 +149,36 @@ test('a substantiated fourth section and a fuller reading of both teams can publ
  assert.equal(teamCoverageIssue(a.sections,fixture),'');
  const r=rig({analysis:a,src:[{...source,body:source.body+' '+q}]});assert.equal((await r.run('apply')).published,true);
  assert.match(r.payload().content,/رد إضافي عند فقد الكرة/);
+});
+
+const nightAt=(h)=>Date.parse(`${day}T${h}:00+01:00`);
+function nightRig(start, results){
+ let time=start;const sleeps=[],checks=[];
+ const run=async({mode,clock})=>{assert.equal(mode,'apply');checks.push(clock());return results[checks.length-1];};
+ const task=(env={})=>autoPublishNightly({env,clock:()=>time,sleep:async ms=>{assert.ok(ms>=0);sleeps.push(ms);time+=ms;},run});
+ return {task,sleeps,checks};
+}
+test('night launch queued at 22:55 waits to 23:00 Algeria and retries only after a safe skip',async()=>{
+ const r=nightRig(nightAt('22:55'),[{published:false,reason:'NO_SAME_DAY_FINALS'},{published:true}]);
+ assert.deepEqual(await r.task(),{published:true,priorCheck:{reason:'NO_SAME_DAY_FINALS',day,errors:[]}});
+ assert.deepEqual(r.checks,[nightAt('23:00'),nightAt('23:20')]);assert.deepEqual(r.sleeps,[5*60_000,20*60_000]);
+});
+test('late arrival inside the window checks immediately; success or an uncertain write is never retried',async()=>{
+ for(const result of [{published:true},{published:false,attempted:true,reason:'WRITE_SENT_UNCONFIRMED'}]){
+  const r=nightRig(nightAt('23:22'),[result]);assert.deepEqual(await r.task(),result);assert.deepEqual(r.checks,[nightAt('23:22')]);assert.deepEqual(r.sleeps,[]);
+ }
+});
+test('night run rejects mornings, after 23:35, and delayed starts after Algeria midnight',async()=>{
+ for(const start of [nightAt('04:45'),nightAt('23:36'),Date.parse('2026-12-03T00:03:00+01:00')]){
+  const r=nightRig(start,[]);assert.equal((await r.task()).reason,'SCHEDULE_OUTSIDE_ALGERIA_WINDOW');assert.deepEqual(r.checks,[]);
+ }
+});
+test('night run preserves no-write diagnostics and does not retry beyond the start cutoff',async()=>{
+ const result={published:false,day,reason:'NO_VERIFIED_NEW_ANALYSIS',errors:[{matchId:'1234',code:'NO_EXACT_TACTICAL_SOURCE'}]};
+ const r=nightRig(nightAt('23:31'),[result]);assert.deepEqual(await r.task(),result);assert.equal(r.checks.length,1);
+ const paused=nightRig(nightAt('22:55'),[]);assert.equal((await paused.task({KOROVA_TACTICAL_AUTO_PAUSE:'1'})).reason,'PAUSED');assert.deepEqual(paused.sleeps,[]);
+});
+
+test('uncaught upstream error never silently gets a second scheduled attempt',async()=>{
+ let calls=0;await assert.rejects(autoPublishNightly({clock:()=>nightAt('23:00'),run:async()=>{calls++;throw Error('upstream unconfirmed');},sleep:async()=>assert.fail('no retry after unclassified failure')}), /upstream unconfirmed/);assert.equal(calls,1);
 });

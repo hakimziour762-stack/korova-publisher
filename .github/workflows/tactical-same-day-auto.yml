@@ -2,10 +2,8 @@ name: KOROVA Tactical — Same-day Auto Publish
 
 on:
   schedule:
-    - cron: '5,25,45 * * * *'
-  push:
-    branches: [main]
-    paths: ['.github/workflows/tactical-same-day-auto.yml']
+    # Queue at 22:55 Algeria (UTC+1); the script starts checking at 23:00 Algeria.
+    - cron: '55 21 * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -25,7 +23,7 @@ jobs:
   publish-one:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,7 +35,7 @@ jobs:
         run: node --test editorial/tactical-pilot/auto-publish.test.mjs
       - name: Select, write and verify a same-day analysis
         env:
-          RUN_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'apply' }}
+          RUN_MODE: ${{ github.event_name == 'schedule' && 'nightly' || inputs.mode || 'preview' }}
           KOROVA_TACTICAL_AUTO_PAUSE: ${{ vars.KOROVA_TACTICAL_AUTO_PAUSE }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}

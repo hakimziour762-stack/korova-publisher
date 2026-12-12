@@ -1,4 +1,5 @@
 import { pathToFileURL } from 'node:url';
+import { setTimeout as sleepMs } from 'node:timers/promises';
 import { editorialDay } from './gate.mjs';
 import { endingIssue } from './auto-ending.mjs';
 import { angleOverlap, evidenceIssue } from './auto-evidence.mjs';
@@ -138,8 +139,29 @@ export async function autoPublish({env={},mode='preview',clock=Date.now,fetchImp
  }
  return stop('NO_VERIFIED_NEW_ANALYSIS',{day,errors});
 }
+// One scheduled run with a bounded follow-up; never re-send after a write or an ambiguous response.
+const nightRetryReasons = new Set(['NO_SAME_DAY_FINALS','NO_VERIFIED_NEW_ANALYSIS']);
+export async function autoPublishNightly({env={},clock=Date.now,sleep=sleepMs,run=autoPublish}={}){
+ const started=clock(), day=editorialDay(started);
+ if(env.KOROVA_TACTICAL_AUTO_PAUSE==='1')return stop('PAUSED',{day});
+ const at=Date.parse(`${day}T23:00:00+01:00`);
+ const last=at+35*60_000;
+ const windowOpen=()=>{const t=clock();return editorialDay(t)===day&&t>=at&&t<=last;};
+ if(started<at-10*60_000||started>last)return stop('SCHEDULE_OUTSIDE_ALGERIA_WINDOW',{day});
+ if(started<at)await sleep(at-started);
+ if(!windowOpen())return stop('SCHEDULE_OUTSIDE_ALGERIA_WINDOW',{day});
+ const first=await run({env,clock,mode:'apply'});
+ if(first.published||first.attempted||!nightRetryReasons.has(first.reason))return first;
+ const next=Math.max(at+20*60_000,clock()+6*60_000);
+ if(next>last)return first;
+ await sleep(Math.max(0,next-clock()));
+ if(!windowOpen())return first;
+ const second=await run({env,clock,mode:'apply'});
+ return {...second,priorCheck:{reason:first.reason,day:first.day??day,errors:first.errors??[]}};
+}
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
- autoPublish({mode:process.argv[2],env:process.env}).then(result=>{
+ const mode=process.argv[2];
+ (mode==='nightly'?autoPublishNightly({env:process.env}):autoPublish({mode,env:process.env})).then(result=>{
   console.log(JSON.stringify(result));if(result.attempted&&!result.published)process.exitCode=1;
  }).catch(e=>{console.error(JSON.stringify({published:false,reason:safeCode(e?.code)}));process.exitCode=1;});
 }
