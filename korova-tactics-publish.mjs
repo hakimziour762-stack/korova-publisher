@@ -71,7 +71,7 @@ export async function publishTacticalMatch({matchId,env=process.env,fetchImpl=fe
  const resultProvider=useAi?(analyzeImpl?'custom':String(env.AI_PROVIDER||'cloudflare').trim().toLowerCase()):'deterministic';
  const resultModel=useAi?configuredModel(env):'KOROVA TACTICS ENGINE';
  const rendered=renderTacticalArticle(match,{sourceLookup,tacticalAnalysis});
- const guardReport=verifyMatchArticle({match,html:rendered.content});
+ const guardReport=verifyMatchArticle({match,html:rendered.content,profile:rendered.articleType==='quick-report'?'quick-brief':'full'});
  const guardEnabled=String(env.KOROVA_MATCH_GUARD||'on').trim().toLowerCase()!=='off';
  const guardStrict=String(env.KOROVA_MATCH_GUARD_STRICT||'').trim().toLowerCase()==='1'||/^true$/i.test(String(env.KOROVA_MATCH_GUARD_STRICT||''));
  if(guardEnabled){const blocking=(guardReport.checks||[]).filter(c=>!c.pass&&(c.severity==='fail'||(guardStrict&&c.severity==='warn')));if(blocking.length){const summary=blocking.map(c=>`- **${c.id}:** ${c.detail}`).join('\n');if(summaryPath)await fs.writeFile(summaryPath,JSON.stringify({ok:false,published:false,reason:'GUARD_FAILED',matchId:String(matchId),failed:blocking.map(c=>c.id),summary:blocking.map(c=>`${c.id}: ${c.detail}`)},null,2));return {ok:false,published:false,reason:'GUARD_FAILED',matchId:String(matchId),failed:blocking.map(c=>c.id),checks:guardReport.checks};}}

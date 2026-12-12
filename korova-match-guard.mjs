@@ -18,11 +18,12 @@ const has = (haystack, needle) => { const n = String(needle ?? '').trim(); retur
 const windowAroundAll = (plain, needle, before = 90, after = 140) => { const h = String(plain), n = String(needle); if (!h.includes(n)) return null; const out = []; let i = 0; while ((i = h.indexOf(n, i)) !== -1) { out.push(h.slice(Math.max(0, i - before), i + after)); i += n.length; } return out.join('\n …\n'); };
 const subEscapeRe = value => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-export function verifyMatchArticle({ match, html }) {
+export function verifyMatchArticle({ match, html, profile }) {
   const m = match?.match && typeof match.match === 'object' ? match.match : match;
   if (!m || typeof m !== 'object') throw new TypeError('A match object is required');
   const raw = String(html ?? '');
   const plain = normText(raw);
+  const brief = profile === 'quick-brief' || (!profile && raw.includes('<!-- KOROVA_QUICK_REPORT:brief-v1 -->'));
   const checks = [];
   const add = (id, label, pass, severity, detail) => checks.push({ id, label, pass: !!pass, severity, detail });
 
@@ -38,11 +39,11 @@ export function verifyMatchArticle({ match, html }) {
 
   // 3) ركلات الجزاء الضائعة (var_events kind=missed_pen) — أكثر ما يغيب عن التقارير
   const varEvents = normalizedVarEvents(m);
-  const missedPens = varEvents.filter(v => /missed|جزاء/.test(`${v.kind} ${v.info} ${v.assistText}`));
+  const missedPens = varEvents.filter(v => brief ? /missed|ضائع|ضايع|أهدر/i.test(`${v.kind} ${v.info} ${v.assistText} ${v.explicitLabel}`) : /missed|جزاء/.test(`${v.kind} ${v.info} ${v.assistText}`));
   const missedMissing = missedPens.filter(v => {
-    if (!v.player) return !/جزاء|penalty|pen/i.test(plain);
+    if (!v.player) return brief ? !/جزاء ضائعة/i.test(plain) : !/جزاء|penalty|pen/i.test(plain);
     const win = windowAroundAll(plain, v.player);
-    return !win || !/جزاء|penalty|pen/i.test(win);
+    return !win || !(brief ? win.includes(`ركلة جزاء ضائعة — ${v.player}`) : /جزاء|penalty|pen/i.test(win));
   });
   add('missed_penalties', 'ركلات الجزاء الضائعة مذكورة بالاسم', missedMissing.length === 0, 'fail', missedMissing.length ? `ضائعة لم تُوثق: ${missedMissing.map(v => `${v.player || '؟'} ${v.time || ''}`).join('، ')}` : (missedPens.length ? `${missedPens.length} ركلة جزاء ضائعة موثقة` : 'لا توجد ركلات جزاء ضائعة في السجل'));
 
@@ -60,6 +61,11 @@ export function verifyMatchArticle({ match, html }) {
   const reds = (Array.isArray(m.cards) ? m.cards : []).filter(c => /red|حمر|حمراء|ريد/i.test(String(c?.card ?? c?.type ?? c?.card_type ?? '')));
   const redMissing = reds.filter(c => { const p = String(c.home_fault || c.away_fault || c.player || '').trim(); return p && !has(plain, p); });
   add('red_cards', 'البطاقات الحمراء بالأسم', redMissing.length === 0, 'fail', redMissing.length ? `لم تُذكر: ${redMissing.map(c => c.home_fault || c.away_fault || c.player).join('، ')}` : (reds.length ? `${reds.length} بطاقة حمراء موثقة` : 'لا توجد بطاقات حمراء'));
+
+  if (brief) {
+    const failed=checks.filter(c=>!c.pass).length;
+    return {ok:failed===0,matchId:String(m.id??m.event_key??''),checks,failed,warnings:0};
+  }
 
   // 6) البطاقات الصفراء (تحذير — ليس حاجز نشر)
   const yellows = (Array.isArray(m.cards) ? m.cards : []).filter(c => !/red|حمر|حمراء|ريد/i.test(String(c?.card ?? c?.type ?? c?.card_type ?? '')) && /yellow|صفر|انذار|إنذار/i.test(String(c?.card ?? c?.type ?? c?.card_type ?? '')));

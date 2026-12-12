@@ -68,7 +68,8 @@ function normalizedVarEvents(m) {
     const assistText = text(v?.home_assist || v?.away_assist);
     const kind = text(v?.kind).toLowerCase();
     const info = text(v?.info);
-    let label = assistText || text(v?.event || v?.type || v?.decision || v?.description) || '';
+    const explicitLabel = assistText || text(v?.event || v?.type || v?.decision || v?.description) || '';
+    let label = explicitLabel;
     if (!label) {
       if (/missed.?pen/.test(kind) || /جزاء/.test(info)) label = 'ضربة جزاء ضائعة';
       else if (/red/.test(kind) || /طرد/.test(info)) label = 'بطاقة حمراء بعد مراجعة تقنية الفيديو';
@@ -77,7 +78,7 @@ function normalizedVarEvents(m) {
       else label = 'حدث مراجعة تقنية فيديو مسجل';
     }
     const time = text(v?.time ?? v?.minute).replace(/['’’`]/g, '');
-    return { time, minute: minuteValue(time), side, player, label, kind, info, assistText };
+    return { time, minute: minuteValue(time), side, player, label, kind, info, assistText, explicitLabel };
   }).sort((a, b) => (a.minute ?? 999) - (b.minute ?? 999));
 }
 const STADIUM_AR = { 'ملعب دو سبورت ليسبوا ي بينفيكا دا لوز': 'ملعب دا لوز' };
