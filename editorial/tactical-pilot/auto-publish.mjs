@@ -73,6 +73,25 @@ function exactSources(result){return (result?.results??[]).filter(s=>{
 }).slice(0,5);}
 const providerFor=env=>{const v=String(env.AI_PROVIDER||'cloudflare').trim().toLowerCase();if(v==='cloudflare')return analyzeMatchWithCloudflare;if(v==='nvidia')return analyzeMatchWithNvidia;fail('AI_PROVIDER_INVALID');};
 const stop=(reason,extra={})=>({published:false,reason,...extra});
+const NIGHT_FIXTURE_LIMIT=8;
+const MANUAL_FIXTURE_LIMIT=12;
+// Interleave competitions: no same-league cluster should consume the whole search budget.
+export function interleaveTacticalFixtures(rows){
+ const groups=new Map();
+ for(const row of rows){const name=key(row.league_name);if(!groups.has(name))groups.set(name,[]);groups.get(name).push(row);}
+ const priority=league=>/دوريابطالاوروبا|championsleague|كاسالعالم|worldcup/.test(league)?0:
+  /الدوريالانجليزيالممتاز|الدوريالاسباني|الدوريالايطالي|الدوريالفرنسي|الدوريالالماني|premierleague|laliga|seriea|bundesliga|ligue1/.test(league)?1:2;
+ const buckets=[...groups].sort((a,b)=>priority(a[0])-priority(b[0]));
+ const ordered=[];
+ for(let i=0;buckets.some(([,items])=>i<items.length);i++)for(const [,items] of buckets)if(items[i])ordered.push(items[i]);
+ return ordered;
+}
+function lookupStats(found){
+ if(!found?.diagnostics)return {};
+ const n=x=>Number.isSafeInteger(x)&&x>=0?Math.min(x,1000):0;
+ const d=found.diagnostics;
+ return {search:{requests:n(found.queries),requestErrors:n(found.errors),returned:n(d.returned),exactMatches:n(d.matchMatched),fullTactical:n(found.results?.filter?.(s=>s.type==='analysis'&&s.contentAvailable===true).length)}};
+}
 export async function autoPublish({env={},mode='preview',clock=Date.now,fetchImpl=fetch,lookup=findMatchSpecificSources,analyze,render=renderAutomaticTactical,guard=verifyMatchArticle,claim,nightOffset,searchUntil=Infinity}={}){
  if(!['preview','apply'].includes(mode))fail('BAD_MODE');
  if(mode==='apply'&&env.KOROVA_TACTICAL_AUTO_PAUSE==='1')return stop('PAUSED');
@@ -91,24 +110,23 @@ export async function autoPublish({env={},mode='preview',clock=Date.now,fetchImp
   headers={authorization:`Bearer ${token}`,'content-type':'application/json'};
   posts=await publishedState(request,headers);
  }
- const remaining=rows.filter(m=>!exists(posts,m,day));
+ const remaining=interleaveTacticalFixtures(rows.filter(m=>!exists(posts,m,day)));
  if(!remaining.length)return stop('ALREADY_PUBLISHED',{day});
- // Rotate the remaining queue in groups of three so a source-poor fixture does not monopolize future cycles.
- const delta=Math.floor((now-Date.parse(`${day}T00:00:00+01:00`))/1_200_000);
- const batch=nightOffset==null?3:6;
- const start=nightOffset==null?(delta*3)%remaining.length:nightOffset%remaining.length;
+ // A bounded manual search can reach candidates beyond the first few matches.
+ const batch=nightOffset==null?MANUAL_FIXTURE_LIMIT:NIGHT_FIXTURE_LIMIT;
+ const start=(nightOffset??0)%remaining.length;
  const errors=[];
  for(const row of [...remaining.slice(start),...remaining.slice(0,start)].slice(0,batch)){
   if(clock()>=searchUntil)break;
-  const matchId=idOf(row), skip=code=>errors.push({matchId,code});
+  const matchId=idOf(row), skip=(code,extra={})=>errors.push({matchId,code,...extra});
   if(!clockAllows(clock(),day))return stop('MATCH_DAY_EXPIRED_BEFORE_WRITE',{day,errors});
   let title,content;
   try{
    const d=await json(request,matchURL('details','matchId',matchId));const m=d?.match;
    if(d?.success!==true||!exactDetails(row,m,day,clock())){skip('FIXTURE_FACTS_MISMATCH');continue;}
    const found=await lookup(m,{apiKey:env.TAVILY_API_KEY,fetchImpl:request,automatic:true});const results=exactSources(found);
-   if(found.status==='search_failed'){skip('SOURCE_SEARCH_FAILED');continue;}
-   if(!results.length){skip('NO_EXACT_TACTICAL_SOURCE');continue;}
+   if(found.status==='search_failed'){skip('SOURCE_SEARCH_FAILED',lookupStats(found));continue;}
+   if(!results.length){skip('NO_EXACT_TACTICAL_SOURCE',lookupStats(found));continue;}
    const sources={...found,results};
    const analysis=await writer(m,sources,{env,fetchImpl:modelRequest,automatic:true});
    const issue=evidenceIssue(analysis,new Map(results.map(s=>[s.url,s])),m);
@@ -159,14 +177,14 @@ export async function autoPublishNightly({env={},clock=Date.now,sleep=sleepMs,ru
  if(started<at-25*60_000||started>last)return stop('SCHEDULE_OUTSIDE_ALGERIA_WINDOW',{day});
  if(started<at)await sleep(at-started);
  if(!windowOpen())return stop('SCHEDULE_OUTSIDE_ALGERIA_WINDOW',{day});
- const first=await run({env,clock,mode:'apply',claim,nightOffset:backup?6:0,searchUntil:at+48*60_000});
+ const first=await run({env,clock,mode:'apply',claim,nightOffset:backup?NIGHT_FIXTURE_LIMIT:0,searchUntil:at+48*60_000});
  if(backup)return first;
  if(first.published||first.attempted||!nightRetryReasons.has(first.reason))return first;
  const next=Math.max(at+20*60_000,clock()+6*60_000);
  if(next>last)return first;
  await sleep(Math.max(0,next-clock()));
  if(!windowOpen())return first;
- const second=await run({env,clock,mode:'apply',claim,nightOffset:6,searchUntil:at+48*60_000});
+ const second=await run({env,clock,mode:'apply',claim,nightOffset:NIGHT_FIXTURE_LIMIT,searchUntil:at+48*60_000});
  return {...second,priorCheck:{reason:first.reason,day:first.day??day,errors:first.errors??[]}};
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){

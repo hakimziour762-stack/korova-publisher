@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { autoPublish, autoPublishNightly } from './auto-publish.mjs';
+import { autoPublish, autoPublishNightly, interleaveTacticalFixtures } from './auto-publish.mjs';
 import { claimTacticalDay } from './auto-night-claim.mjs';
 import { findMatchSpecificSources } from '../../korova-tactics-sources.mjs';
 import { teamCoverageIssue } from './auto-evidence.mjs';
@@ -218,7 +218,7 @@ test('22:35 Algeria runner waits until 23:00; backup starts immediately and scan
  assert.equal((await early.task()).published,true);assert.deepEqual(early.checks,[nightAt('23:00')]);
  let calls=0;
  const result=await autoPublishNightly({clock:()=>nightAt('23:17'),backup:true,sleep:async()=>assert.fail('backup must not sleep'),run:async opts=>{
-  calls++;assert.equal(opts.nightOffset,6);return {published:false,reason:'NO_SAME_DAY_FINALS'};
+  calls++;assert.equal(opts.nightOffset,8);return {published:false,reason:'NO_SAME_DAY_FINALS'};
  }});
  assert.equal(calls,1);assert.equal(result.reason,'NO_SAME_DAY_FINALS');
 });
@@ -247,4 +247,43 @@ test('Git ref claim succeeds once, verifies collision, and fails closed without 
  assert.equal(await claimTacticalDay(day,{env,fetchImpl}),true);assert.equal(await claimTacticalDay(day,{env,fetchImpl}),false);
  await assert.rejects(claimTacticalDay(day,{env,fetchImpl:async()=>new Response('{}',{status:403})}),{code:'TACTICAL_DAY_LOCK_HTTP_403'});
  await assert.rejects(claimTacticalDay(day,{env,fetchImpl:async()=>new Response('{}',{status:422})}),{code:'TACTICAL_DAY_LOCK_COLLISION_UNCONFIRMED'});
+});
+
+test('competition diversity keeps four fixtures from one league from blocking other leagues',()=>{
+ const rows=[
+  ...['10','11','12','13'].map(id=>({id,league_name:'الدوري المصري'})),
+  {id:'14',league_name:'الدوري الإيطالي'},{id:'15',league_name:'الدوري البرتغالي'},
+  {id:'16',league_name:'دوري أبطال أوروبا'},
+ ];
+ const queue=interleaveTacticalFixtures(rows);
+ assert.deepEqual(queue.map(m=>m.id),['16','14','10','15','11','12','13']);
+});
+
+test('manual analysis finds a verified fourth fixture without writing to Blogger in preview',async()=>{
+ const rows=['1111','2222','3333',fixture.id].map(id=>({...fixture,id}));
+ const checks=[];
+ const outcome=await autoPublish({mode:'preview',clock:()=>now,
+  fetchImpl:async(input,init={})=>{
+   assert.equal(init.method??'GET','GET');const u=new URL(input);assert.equal(u.hostname,'api.korova.dpdns.org');
+   return u.searchParams.get('type')==='matches'?obj({success:true,date:day,matches:rows}):obj({success:true,match:rows.find(m=>m.id===u.searchParams.get('matchId'))});
+  },lookup:async m=>{checks.push(m.id);return {results:m.id===fixture.id?[source]:[]};},analyze:async()=>structuredClone(article),
+ });
+ assert.deepEqual(checks,rows.map(m=>m.id));assert.equal(outcome.reason,'PREVIEW_READY');assert.equal(outcome.matchId,fixture.id);
+});
+
+test('regional Italian search promotes a matched technical report, not a match recap or old analysis',async()=>{
+ const m={...fixture,home:'أتالانتا',away:'جنوى',league_name:'الدوري الإيطالي',country_name:'إيطاليا'};
+ const calls=[];const html='Atalanta Genoa. Analisi della costruzione con pressione alta e transizione difensiva. '.repeat(15);
+ const result=await findMatchSpecificSources(m,{automatic:true,apiKey:'mock',fetchImpl:async(_url,{body})=>{
+  const q=JSON.parse(body);calls.push(q);
+  if(!q.query.includes('analisi tattica'))return obj({results:[]});
+  assert.ok(q.include_domains.includes('legaseriea.it'));
+  return obj({results:[
+   {url:'https://www.legaseriea.it/it/atalanta-genoa-tactics',title:`Atalanta Genoa analisi tattica ${day}`,raw_content:html},
+   {url:'https://www.legaseriea.it/it/atalanta-genoa-recap',title:`Atalanta Genoa match report ${day}`,raw_content:html},
+   {url:'https://www.legaseriea.it/it/atalanta-genoa-older',title:'Atalanta Genoa analisi tattica 2024-03-23',raw_content:html},
+  ]});
+ }});
+ assert.equal(calls.length,5);assert.match(calls.at(-1).query,/atalanta genoa/i);
+ assert.deepEqual(result.results.map(r=>r.type),['analysis','official']);
 });

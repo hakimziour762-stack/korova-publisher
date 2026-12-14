@@ -58,7 +58,7 @@ const ALIASES = new Map([
   ['يوفنتوس',['Juventus']],['إنتر ميلان',['Inter Milan','Inter']],['ميلان',['AC Milan','Milan']],['نابولي',['Napoli']],['روما',['Roma','AS Roma']],['لاتسيو',['Lazio']],['أتالانتا',['Atalanta']],['فيورنتينا',['Fiorentina']],['بولونيا',['Bologna']],['تورينو',['Torino']],['أودينيزي',['Udinese']],['جنوى',['Genoa']],['كالياري',['Cagliari']],['هيلاس فيرونا',['Hellas Verona','Verona']],['إمبولي',['Empoli']],['ليتشي',['Lecce']],['مونزا',['Monza']],['بارما',['Parma']],['كومو',['Como']],['ساسولو',['Sassuolo']],['بيزا',['Pisa']],
   ['باريس سان جيرمان',['Paris Saint-Germain','PSG']],['مارسيليا',['Marseille','Olympique Marseille']],['ليون',['Lyon','Olympique Lyon']],['موناكو',['Monaco','AS Monaco']],['ليل',['Lille','LOSC']],['نيس',['Nice','OGC Nice']],['رين',['Rennes','Stade Rennais']],['لانس',['Lens','RC Lens']],['ستاد ريمس',['Reims','Stade de Reims']],['تولوز',['Toulouse']],['نانت',['Nantes']],['أنجيه',['Angers']],['أوكسير',['Auxerre']],['ستراسبورغ',['Strasbourg']],['لوهافر',['Le Havre']],['بريست',['Brest']],['سانت إتيان',['Saint-Etienne','Saint Etienne','ASSE']],['مونبلييه',['Montpellier']],['باريس إف سي',['Paris FC']],
   ['الترجي التونسي',['Esperance','Esperance de Tunis','Etoile de Tunis','ETT']],['النجم الساحلي',['Etoile Sahel','Etoile du Sahel']],['الملعب التونسي',['Stade Tunisien']],['النادي البنزرتي',['CA Bizertin','Bizertin','Club Atletique Bizertin']],['النادي الأفريقي',['Club Africain']],['الصفاقسي',['CS Sfaxien','Sfax']],['الملعب القابسي',['Stade Gabesien']],['اتحاد بن قردان',['US Ben Guerdane','Ben Guerdane']],['شبيبة القيروان',['JS Kairouan','Kairouan']],
-  ['الأهلي',['Al Ahly','Al-Ahly']],['الزمالك',['Zamalek']],['بيراميدز',['Pyramids','Pyramids FC']],['الإسماعيلي',['Ismaily']],['المصري',['Al Masry','Masry']],
+  ['الأهلي',['Al Ahly','Al-Ahly']],['الأهلي المصري',['Al Ahly','Al Ahly SC']],['البنك الأهلي',['National Bank of Egypt','National Bank SC']],['بترول أسيوط',['Petro Asyut','Petroleum Assiut','Asyut Petroleum']],['سموحة',['Smouha','Smouha SC']],['سبورتينغ براغا',['Sporting Braga','SC Braga','Braga']],['إسبانيول',['Espanyol','RCD Espanyol']],['الزمالك',['Zamalek']],['بيراميدز',['Pyramids','Pyramids FC']],['الإسماعيلي',['Ismaily']],['المصري',['Al Masry','Masry']],
   ['الوداد الرياضي',['Wydad','Wydad Casablanca']],['الرجاء الرياضي',['Raja Casablanca','Raja']],['الجيش الملكي',['AS FAR','FAR Rabat']],['نهضة بركان',['RS Berkane','Berkane']],['اتحاد طنجة',['IR Tanger','Tanger']],['حسنية أكادير',['Hassania Agadir']],['الفتح الرباطي',['FUS Rabat']],
   ['اتحاد العاصمة',['USM Alger','USM Algeres']],['اتحاد الجزائر',['USM Alger']],['شبيبة القبائل',['JS Kabylie','Kabylie']],['مولودية الجزائر',['MC Alger','Mouloudia Alger']],['شباب بلوزداد',['CR Belouizdad','Belouizdad']],['مولودية وهران',['MC Oran','Oran']],['شباب قسنطينة',['CS Constantine','Constantine']],['نصر حسين داي',['NA Hussein Dey','Hussein Dey']],['بارادو',['Paradou AC','Paradou']],['جمعية الشلف',['ASO Chlef','Chlef']],
   ['الاتحاد',['Al Ittihad','Ittihad','Al-Ittihad']],['النصر',['Al Nassr','Nassr']],['الهلال',['Al Hilal','Hilal']],['الشباب',['Al Shabab','Shabab']],['أهلي جدة',['Al Ahli','Ahli Jeddah','Al-Ahli Saudi']],['السد',['Al Sadd','Sadd']],['الدحيل',['Al Duhail','Duhail']],
@@ -104,7 +104,7 @@ function exactMatchBasis(item,match,title,automatic=false){
   if(date){const parts=date.split('-');dateHit=t.includes(clean(date))||t.includes(clean(parts.join(' ')));if(parts.length===3){const [y,mo,d]=parts.map(Number);const dt=new Date(Date.UTC(y,mo-1,d));const fullEn=clean(new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'}).format(dt));const shortEn=clean(new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(dt));const dayMonth=clean(new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',timeZone:'UTC'}).format(dt));const monLong=new Intl.DateTimeFormat('en-US',{month:'long',timeZone:'UTC'}).format(dt);const mon3=new Intl.DateTimeFormat('en-US',{month:'short',timeZone:'UTC'}).format(dt);const dd=String(d).padStart(2,'0');dateHit=dateHit||t.includes(fullEn)||t.includes(shortEn)||(!automatic&&t.includes(dayMonth))||t.includes(clean(`${y} ${mon3} ${d}`))||t.includes(clean(`${y} ${mon3} ${dd}`))||t.includes(clean(`${y} ${monLong} ${d}`))||t.includes(clean(`${d} ${mon3} ${y}`))||t.includes(clean(`${dd} ${mon3} ${y}`))||t.includes(clean(`${d} ${monLong} ${y}`));}}
   if(dateHit)return 'date';
   // Otherwise require a real publication timestamp close to the fixture AND a fixture/report-style title.
-  const padded=` ${t} `;const headlineContext=[' match ',' report ',' fixture ',' highlights ',' recap ',' vs ',' v ',' game ',' live ',' liveblog ',' box score ',' statistics ',' tactical ',' analysis ',' breakdown ','مباراة','مواجهة','تقرير','تحليل','ملخص','مباشر','إحصاءات'].some(term=>padded.includes(term));
+  const padded=` ${t} `;const headlineContext=[' match ',' report ',' fixture ',' highlights ',' recap ',' vs ',' v ',' game ',' live ',' liveblog ',' box score ',' statistics ',' tactical ',' analysis ',' breakdown ','مباراة','مواجهة','تقرير','تحليل','ملخص','مباشر','إحصاءات'].some(term=>padded.includes(term))||(automatic&&/analyse tactique|analisi tattica|analisis tactico|analise tatica|taktikanalyse/.test(t));
   const publishedRaw=item?.published_date??item?.publishedDate??'';const published=new Date(publishedRaw);const matchDay=new Date(`${date}T00:00:00Z`);
   if(headlineContext&&Number.isFinite(published.getTime())&&Number.isFinite(matchDay.getTime())){const diff=(published-matchDay)/86400000;if(automatic ? new Date(published.getTime()+3600000).toISOString().slice(0,10)===date : diff>=-1&&diff<=3)return 'publication-date';}
   return '';
@@ -114,7 +114,7 @@ function canonicalUrl(raw){
 }
 function resultType(source,item,title,url,full,automatic=false){
   const t=clean(`${title} ${url}`);
-  if(automatic&&source.type==='official'&&['FIFA','FIFA Training Centre','UEFA','CAF','CONMEBOL','AFC','Premier League','LaLiga','Serie A','Bundesliga','Ligue 1'].includes(source.name)&&full.length>=800&&/technical report|tactical analysis|tactical insight|in the zone|coaching analysis|analyse tactique|analisis tactico|تحليل تكتيكي|تقرير فني/.test(t)&&(/press|build up|transition|defensive block|overload|half space|bloc defensif|relance|pression|presion|salida de balon|الضغط|البناء|التحول|الكتلة الدفاعية/.test(clean(full))))return 'analysis';
+  if(automatic&&source.type==='official'&&['FIFA','FIFA Training Centre','UEFA','CAF','CONMEBOL','AFC','Premier League','LaLiga','Serie A','Bundesliga','Ligue 1'].includes(source.name)&&full.length>=800&&/technical report|tactical analysis|tactical insight|in the zone|coaching analysis|analyse tactique|analisis tactico|analisi tattica|analise tatica|taktikanalyse|تحليل تكتيكي|تقرير فني/.test(t)&&(/press|build up|transition|defensive block|overload|half space|bloc defensif|relance|pression|presion|salida de balon|costruzione|spielaufbau|construcao|الضغط|البناء|التحول|الكتلة الدفاعية/.test(clean(full))))return 'analysis';
   if(source.name==='The Guardian'){
     // A Guardian page is normally press coverage. Promote only a substantial,
     // match-specific report with multiple tactical signals in extracted text.
@@ -168,6 +168,20 @@ export function buildAutomaticMatchQueries(match){
   const score=match?.home_score!=null&&match?.away_score!=null?`${match.home_score}-${match.away_score}`:'';
   const terms=[display('home'),display('away'),date,score].filter(Boolean).join(' ');
   return [`${terms} Guardian match report tactical analysis`,`${terms} Coaches Voice tactical analysis`,`${terms} The Athletic tactical analysis match breakdown`,`${terms} tactical analysis technical report official analyse tactique تحليل تكتيكي`];
+}
+function regionalTacticalQuery(match){
+  const context=clean(`${match.league_name??match.league??''} ${match.country_name??''}`.replace(/[إأآ]/g,'ا'));
+  const latin=side=>aliasesFor(match,side).find(x=>/[a-z]/i.test(x))||String(match[side]??'').trim();
+  const arabic=/(?:مصر|جزائر|الجزائري|المصري|تونس|المغرب|السعودي|افريقيا|أفريقيا|كاف|\bcaf\b|\begypt\b|\balgeria\b)/i.test(context);
+  const country=/(?:الايطالي|ايطاليا|serie a|italy)/.test(context)?['analisi tattica pressione costruzione','legaseriea.it','figc.it']:
+    /(?:الاسباني|اسبانيا|la liga|laliga|spain)/.test(context)?['análisis táctico presión salida de balón','laliga.com','rfef.es']:
+    /(?:الفرنسي|فرنسا|ligue 1|france)/.test(context)?['analyse tactique pressing relance','ligue1.com','fff.fr']:
+    /(?:الالماني|المانيا|bundesliga|germany)/.test(context)?['Taktikanalyse Pressing Spielaufbau','bundesliga.com','dfb.de']:
+    /(?:البرتغالي|البرتغال|portugal|liga portugal)/.test(context)?['análise tática pressão construção','uefa.com']:
+    ['tactical analysis coaching breakdown','uefa.com','premierleague.com','fifatrainingcentre.com'];
+  const [focus,...hosts]=arabic?['تحليل تكتيكي تقرير فني الضغط وبناء اللعب','cafonline.com','fifa.com','faf.dz','lfp.dz']:country;
+  const teams=arabic?[match.home,match.away]:[latin('home'),latin('away')];
+  return {query:[...teams,match.date,focus].filter(Boolean).join(' '),domains:[...new Set([...hosts,'theanalyst.com','totalfootballanalysis.com','spielverlagerung.com'])]};
 }
 function domainsForQuery(index){
   if(index===0)return ['theguardian.com'];
@@ -239,8 +253,17 @@ export async function findMatchSpecificSources(match,{apiKey=process.env.TAVILY_
     try{results.push(...collectResults(await request(queries[3],{apiKey,fetchImpl,domains:domainsForQuery(3)}),match,diagnostics,seen,null,automatic));}
     catch{requestErrors++;}
   }
-  results.sort((a,b)=>sourcePriority(a)-sourcePriority(b)||a.publisher.localeCompare(b.publisher));
+  if(automatic&&!results.some(r=>r.type==='analysis'&&r.contentAvailable)){
+    attempted++;
+    const regional=regionalTacticalQuery(match);
+    try{results.push(...collectResults(await request(regional.query,{apiKey,fetchImpl,domains:regional.domains}),match,diagnostics,new Set(),null,true));}
+    catch{requestErrors++;}
+  }
+  const usable=r=>Number(r.type==='analysis'&&r.contentAvailable);
+  results.sort((a,b)=>(automatic?usable(b)-usable(a):0)||sourcePriority(a)-sourcePriority(b)||a.publisher.localeCompare(b.publisher));
+  const emitted=new Set();
+  const distinct=automatic?results.filter(x=>{const key=canonicalUrl(x.url);if(emitted.has(key))return false;emitted.add(key);return true;}):results;
   const status=results.length?'ok':requestErrors===attempted?'search_failed':'no_match_sources';
-  return {status,provider:'Tavily Search',queries:attempted,results:results.slice(0,Math.max(1,Math.min(10,maxResults))),errors:requestErrors,diagnostics,strategy,preferredMaterialAvailable:preferredUseful};
+  return {status,provider:'Tavily Search',queries:attempted,results:distinct.slice(0,Math.max(1,Math.min(10,maxResults))),errors:requestErrors,diagnostics,strategy,preferredMaterialAvailable:preferredUseful};
 }
 export { SOURCES as TRUSTED_MATCH_SOURCES, domainInfo };
