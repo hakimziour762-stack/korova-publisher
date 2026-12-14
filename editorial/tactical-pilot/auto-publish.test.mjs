@@ -287,3 +287,76 @@ test('regional Italian search promotes a matched technical report, not a match r
  assert.equal(calls.length,5);assert.match(calls.at(-1).query,/atalanta genoa/i);
  assert.deepEqual(result.results.map(r=>r.type),['analysis','official']);
 });
+
+test('a Tavily zero-match result can recover from a vetted Guardian RSS report without accepting previews or conflicting scores',async()=>{
+ const guardian='https://www.theguardian.com/football/2026/dec/02/newcastle-man-united-match-report';
+ const match={...fixture,home_score:2,away_score:0};
+ const title='Newcastle United beat Manchester United';
+ const rss=`<rss><channel><item><title>${title}</title><link>${guardian}</link><pubDate>${day}T21:55:00Z</pubDate><category>Newcastle United</category><category>Manchester United</category></item></channel></rss>`;
+ const paragraphs=Array.from({length:12},()=>'<p>Newcastle United remained compact without the ball as Manchester United pushed the midfield higher under pressure.</p>').join('');
+ const html=(description)=>`<meta property="og:url" content="${guardian}"><meta property="og:description" content="${description}"><meta property="article:published_time" content="${day}T21:55:00Z"><article><div id="maincontent">${paragraphs}</div></article>`;
+ const directCache=new Map();let feeds=0;
+ const call=(description,now=`${day}T22:50:00Z`)=>findMatchSpecificSources(match,{apiKey:'fixture',automatic:true,directCache,directNow:Date.parse(now),fetchImpl:async (u,opts)=>{
+  const url=new URL(u);
+  if(url.hostname==='api.tavily.com')return obj({results:[]});
+  assert.equal(opts.method,undefined);assert.equal(opts.redirect,'error');assert.equal(url.hostname,'www.theguardian.com');
+  if(url.pathname==='/football/rss'){feeds++;return new Response(rss,{headers:{'content-type':'text/xml'}});}
+  assert.equal(url.href,guardian);return new Response(html(description),{headers:{'content-type':'text/html'}});
+ }});
+ assert.equal((await call('Newcastle United earned a 2-0 win over Manchester United',`${day}T21:30:00Z`)).direct,'no_indexed_match');
+ assert.equal((await call('Manchester United earned a 2-0 win over Newcastle United')).direct,'article_not_verified');
+ assert.equal((await call('Newcastle United earned a 3-0 win over Manchester United')).direct,'article_not_verified');
+ const ok=await call('Newcastle United earned a 2-0 win over Manchester United');
+ assert.equal(ok.status,'ok');assert.equal(ok.direct,'verified');assert.equal(ok.results[0].url,guardian);assert.equal(ok.results[0].type,'analysis');assert.equal(feeds,1);
+});
+
+test('regional searches across Italy, Spain and Portugal still require the exact finished fixture and tactical content',async()=>{
+ const cases=[
+  ['يوفنتوس','مونزا','الدوري الإيطالي','Juventus','Monza','sport.sky.it',`https://sport.sky.it/calcio/serie-a/2026/12/02/juventus-monza-analisi`,'costruzione, pressing, blocco e ripartenza'],
+  ['إسبانيول','سيلتا فيغو','الدوري الإسباني','Espanyol','Celta Vigo','elpais.com',`https://elpais.com/deportes/futbol/${day}/espanyol-celta-analisis.html`,'salida de balón, presión, bloque y transición'],
+  ['بنفيكا','سبورتينغ براغا','الدوري البرتغالي','Benfica','Sporting Braga','abola.pt',`https://www.abola.pt/noticias/benfica-braga-analise-${day}`,'construção, pressão, bloco e transição'],
+ ];
+ for(const [home,away,league_name,h,v,domain,url,vocab] of cases){
+  const m={...fixture,home,away,league_name,home_score:2,away_score:1};
+  const q=async (wrong=false,preview=false)=>findMatchSpecificSources(m,{apiKey:'stub',automatic:true,fetchImpl:async (_u,{body})=>{
+   if(!JSON.parse(body).include_domains.includes(domain))return obj({results:[]});
+   const description=`${h} ${v} ${wrong?'1-2':'2-1'}`;
+   return obj({results:[{title:`${description} ${preview?'previa':'análisis'} ${day}`,url,raw_content:Array.from({length:16},(_,i)=>`${i%2?h:v} ${vocab}, movimentos e estrutura em vários momentos de jogo, exemplo ${i}.`).join(' ')}]});
+  }});
+  assert.equal((await q()).results[0]?.type,'analysis',league_name);
+  assert.equal((await q(true)).results[0]?.type,'media');
+  assert.equal((await q(false,true)).results[0]?.type,'media');
+ }
+});
+
+test('direct Serie A source requires the final badge, canonical URL, date and ordered score; no live or pre-match prose',async()=>{
+ const match={...fixture,home:'يوفنتوس',away:'مونزا',league_name:'🇮🇹 الدوري الإيطالي',home_score:2,away_score:1};
+ const pub=`${day}T21:20:00Z`, slug=`https://sport.sky.it/calcio/serie-a/partite/2026/giornata-15/juventus-monza/risultato-gol`;
+ const summary='La Juventus attacca ma il Monza difende basso, chiudendo lo spazio centrale e proteggendo il secondo palo. '.repeat(4);
+ const posts=['12\' - La Juventus apre la manovra per trovare un compagno tra i difensori del Monza.','54\' - Il Monza difende il centro e cerca la ripartenza sulla destra alle spalle del terzino.','79\' - La Juventus trova una imbucata dalla fascia quando la difesa ospite si allarga.','82\' - La manovra del Monza rallenta perché la Juventus si schiera a protezione della propria metà campo.','0\' - TEST_PREVIEW esclusa, Juventus e Monza tra gli spazi prima del calcio di inizio.','91\' - Ammonizione per proteste senza altro contesto tecnico.'];
+ const run=(change={})=>findMatchSpecificSources(match,{apiKey:'stub',automatic:true,directNow:Date.parse(`${day}T22:25:00Z`),fetchImpl:async(u)=>{
+  const address=String(u);
+  if(address.startsWith('https://api.tavily.com/'))return obj({results:[]});
+  if(address.endsWith('/rss/sport.xml'))return new Response(`<rss><item><link>${slug}</link><title>Juventus-Monza 2-1, risultato finale</title><pubDate>${change.rssDate||'mer, 02 dic 2026 21:20:00 GMT'}</pubDate></item></rss>`,{headers:{'content-type':'text/xml'}});
+  if(address===slug)return new Response(`<meta property="og:url" content="${change.canonical||slug}"><meta property="og:description" content="Juventus-Monza 2-1, risultato finale"><span class="ftbl__match-status__label">${change.status||'Fine'}</span><span class="ftbl__match-data__label-datelong">Giornata 15 - mercoledì ${change.date||'2 dicembre 2026'}</span><span class="ftbl__match-countdown__result">${change.score||'2 - 1'}</span><div class="c-article-abstract wrap"><p>${summary}</p></div>${posts.map((x,i)=>`<div class="lvbg-post"><div class="lvbg-post__body"><p>${x} ${i<4?'La lettura riguarda solo la fase specifica di questo confronto.':''}</p></div></div>`).join('')}`,{headers:{'content-type':'text/html'}});
+  return new Response('',{status:404});
+ }});
+ const ok=await run();assert.equal(ok.skyDirect,'verified');assert.equal(ok.results[0].date,pub.slice(0,-1)+'.000Z');assert.match(ok.results[0].body,/ripartenza/);assert.doesNotMatch(ok.results[0].body,/TEST_PREVIEW|Ammonizione/);
+ for(const change of [{status:'In corso'},{score:'1 - 2'},{date:'1 dicembre 2026'},{canonical:slug+'/altro'},{rssDate:'mer, 02 dic 2026 19:15:00 GMT'}])assert.equal((await run(change)).results.length,0);
+});
+
+test('Italpress direct report is available only to automatic tactics and requires matching publication metadata',async()=>{
+ const match={...fixture,home:'أتالانتا',away:'جنوى',league_name:'الدوري الإيطالي',home_score:2,away_score:0};
+ const slug='https://www.italpress.com/latalanta-vince-contro-il-genoa-2-0/';
+ const report=["L’Atalanta alza il proprio baricentro per preparare la ricezione alle spalle del centrocampo avversario.","Il Genoa protegge la mediana con un blocco stretto che chiude i passaggi verso la punta.","L’assetto tattico del Genoa obbliga i padroni di casa a cambiare lato prima di trovare la profondità.","Dalla rimessa laterale la squadra trova uno spazio sulla fascia e sposta il gioco prima della conclusione."].join(' ');
+ const run=(published='2026-12-02T21:20:00Z',automatic=true)=>findMatchSpecificSources(match,{apiKey:'stub',automatic,directNow:Date.parse(`${day}T22:25:00Z`),fetchImpl:async(u)=>{
+  const address=String(u);
+  if(address.startsWith('https://api.tavily.com/'))return obj({results:[]});
+  if(address==='https://www.italpress.com/feed/')return new Response(`<rss><item><title>Atalanta vince 2-0 contro il Genoa</title><link>${slug}</link><pubDate>Wed, 02 Dec 2026 21:20:00 GMT</pubDate></item></rss>`,{headers:{'content-type':'text/xml'}});
+  if(address===slug)return new Response(`<meta property="article:published_time" content="${published}"><meta property="og:type" content="article"><meta property="og:url" content="${slug}"><meta property="og:description" content="Atalanta vince 2-0 contro il Genoa"><article><div class="td-post-content"><!-- content --><p>${report.repeat(4)}</p></div></article>`,{headers:{'content-type':'text/html'}});
+  return new Response('',{status:404});
+ }});
+ const ok=await run();assert.equal(ok.italpressDirect,'verified');assert.equal(ok.results[0].url,slug);
+ assert.equal((await run('2026-12-01T21:20:00Z')).results.length,0);
+ assert.equal((await run(undefined,false)).results.length,0);
+});

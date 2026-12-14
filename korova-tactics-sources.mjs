@@ -1,5 +1,7 @@
 /* Match-specific source discovery via Tavily Search API.
    Existing trusted publishers stay in place; official club domains are additive. */
+import { guardianExactReport } from './korova-guardian-tactical.mjs';
+import { skyItaliaExactReport, italpressExactReport } from './korova-sky-italia-tactical.mjs';
 const SOURCES = [
   { name:'FIFA', type:'official', hosts:['fifa.com'] },
   { name:'FIFA Training Centre', type:'official', hosts:['fifatrainingcentre.com'] },
@@ -50,6 +52,14 @@ const SOURCES = [
   { name:'RFI', type:'media', hosts:['rfi.fr'] },
   { name:'APS', type:'media', hosts:['aps.dz'] }
 ];
+// Additional editorial publishers for the same-day tactical path only. A match
+// recap from these publishers is not automatically a tactical source.
+const REGIONAL_TACTICAL = [
+ {name:'Italpress',type:'media',hosts:['italpress.com']},
+ {name:'El País',type:'media',hosts:['elpais.com']},
+ {name:'Sky Sport Italia',type:'media',hosts:['sport.sky.it']},
+ {name:'A Bola',type:'media',hosts:['abola.pt']},
+];
 const ALIASES = new Map([
   ['ليفربول',['Liverpool','Liverpool FC']],['مانشستر يونايتد',['Manchester United','Man United','Man Utd','United']],['مانشستر سيتي',['Manchester City','Man City']],['أرسنال',['Arsenal']],['تشيلسي',['Chelsea']],['توتنهام هوتسبير',['Tottenham','Tottenham Hotspur','Spurs']],['نيوكاسل يونايتد',['Newcastle United','Newcastle']],
   ['أستون فيلا',['Aston Villa','Villa']],['بورنموث',['Bournemouth']],['برينتفورد',['Brentford']],['برايتون',['Brighton','Brighton & Hove Albion']],['بيرنلي',['Burnley']],['كريستال بالاس',['Crystal Palace','Palace']],['إيفرتون',['Everton']],['فولهام',['Fulham']],['ليدز يونايتد',['Leeds United','Leeds']],['نوتنغهام فورست',['Nottingham Forest','Nottm Forest','Forest']],['سندرلاند',['Sunderland']],['وست هام يونايتد',['West Ham','West Ham United']],['وولفرهامبتون واندررز',['Wolves','Wolverhampton','Wolverhampton Wanderers']],['إيبسويتش تاون',['Ipswich Town','Ipswich']],
@@ -69,10 +79,11 @@ const ALIASES = new Map([
   ['هال سيتي',['Hull City','Hull']],['فنار باغجه',['Fenerbahce','Fenerbahçe']],['ليستر سيتي',['Leicester City','Leicester']],['ساوثهامبتون',['Southampton']],['واتفورد',['Watford']],['نوريتش سيتي',['Norwich City','Norwich']],['ميدلزبره',['Middlesbrough']],['وست بروميتش ألبيون',['West Bromwich Albion','West Brom']],['شيفيلد يونايتد',['Sheffield United']],['شيفيلد وينزداي',['Sheffield Wednesday']],['بلاكبيرن روفرز',['Blackburn Rovers','Blackburn']],['سوانزي سيتي',['Swansea City','Swansea']],['كارديف سيتي',['Cardiff City','Cardiff']],['ديربي كاونتي',['Derby County','Derby']],['بريستون نورث إند',['Preston North End','Preston']],['كوينز بارك رينجرز',['Queens Park Rangers','QPR']],['ميلوول',['Millwall']],['هدرسفيلد تاون',['Huddersfield Town','Huddersfield']],['لوتون تاون',['Luton Town','Luton']],['ستوك سيتي',['Stoke City','Stoke']],['بلاكبول',['Blackpool']],['تشارلتون أثلتيك',['Charlton Athletic','Charlton']],['إكزتر سيتي',['Exeter City','Exeter']],['أكسفورد يونايتد',['Oxford United']],['بريستول سيتي',['Bristol City']],['وست هام',['West Ham','West Ham United']],['توتنهام',['Tottenham','Spurs']],['أولمبيك ليون',['Olympique Lyon','Lyon']],['أولمبيك مرسيليا',['Olympique Marseille','Marseille']],['الجيش الملكي المغربي',['AS FAR','FAR Rabat']],['نيوكاسل',['Newcastle United','Newcastle']]
 ]);
 const clean = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-function domainInfo(raw) {
-  try { const host=new URL(raw).hostname.toLowerCase().replace(/^www\./,''); const source=SOURCES.find(s=>s.hosts.some(h=>host===h||host.endsWith('.'+h)));return source?{host,source}:null; } catch { return null; }
+const AUTO_ALIASES = new Map([['كوفنتري سيتي',['Coventry City','Coventry']],['سلتا فيغو',['Celta Vigo','Celta']],['يوفنتوس',['Juve']]]);
+function domainInfo(raw,automatic=false) {
+  try { const host=new URL(raw).hostname.toLowerCase().replace(/^www\./,''); const source=(automatic?[...SOURCES,...REGIONAL_TACTICAL]:SOURCES).find(s=>s.hosts.some(h=>host===h||host.endsWith('.'+h)));return source?{host,source}:null; } catch { return null; }
 }
-function aliasesFor(match,side) {
+function aliasesFor(match,side,automatic=false) {
   const team=String(match?.[side]??'').trim();
   // Tolerate worker name decorations: strip a leading "نادي"/"منتخب" and trailing
   // words like "إف سي"/"كرة القدم" so "ماميلودي سونداونس إف سي" still hits a
@@ -82,7 +93,7 @@ function aliasesFor(match,side) {
   if(core&&core!==team)trimmed.push(core);
   const words=core.split(/\s+/).filter(Boolean);
   for(let drop=1;drop<=2&&words.length-drop>=2;drop++)trimmed.push(words.slice(0,words.length-drop).join(' '));
-  const candidates=[...trimmed,match?.[`${side}_en`],match?.[`${side}_name_en`],match?.[`${side}_team_name_en`],...trimmed.flatMap(x=>ALIASES.get(x)||[])].filter(Boolean).map(String);
+  const candidates=[...trimmed,match?.[`${side}_en`],match?.[`${side}_name_en`],match?.[`${side}_team_name_en`],...trimmed.flatMap(x=>[...(ALIASES.get(x)||[]),...(automatic?AUTO_ALIASES.get(x)||[]:[])])].filter(Boolean).map(String);
   // Expand both Arabic->English and English->Arabic aliases so short provider labels
   // (e.g. Man Utd) still match the full club name used in a report.
   const normalized=new Set(candidates.map(clean));
@@ -119,7 +130,7 @@ function resultType(source,item,title,url,full,automatic=false){
     // A Guardian page is normally press coverage. Promote only a substantial,
     // match-specific report with multiple tactical signals in extracted text.
     const text=clean(full);
-         const signals=[/press|pressing|pressure|pressed/.test(text),/formation|shape|back five|five man defence|five man defense/.test(text),/defen[cs]|backtracking|covering defender|centre back|center back/.test(text),/midfield|channel|space|wide|width|build up|transition|counter attack/.test(text),/tactic|tactical|overload|marking|line of/.test(text)];
+         const signals=[/press|pressing|pressure|pressed/.test(text),(/formation|shape|back five|five man defence|five man defense/.test(text)||automatic&&/compact|drop(?:ped)? (?:ever )?deeper/.test(text)),/defen[cs]|backtracking|covering defender|centre back|center back/.test(text),/midfield|channel|space|wide|width|build up|transition|counter attack/.test(text),/tactic|tactical|overload|marking|line of/.test(text)];
     if(full.length>=800&&signals.filter(Boolean).length>=2)return 'analysis';
     return 'media';
   }
@@ -163,7 +174,7 @@ export function buildMatchQueries(match){
 // The nightly route must query the publisher whose domain is actually selected.
 // Keep the other callers' request sequence unchanged.
 export function buildAutomaticMatchQueries(match){
-  const display=side=>aliasesFor(match,side).find(x=>/[a-z]/i.test(x))||String(match?.[side]??'').trim();
+  const display=side=>aliasesFor(match,side,true).find(x=>/[a-z]/i.test(x))||String(match?.[side]??'').trim();
   const date=String(match?.date??'').slice(0,10);
   const score=match?.home_score!=null&&match?.away_score!=null?`${match.home_score}-${match.away_score}`:'';
   const terms=[display('home'),display('away'),date,score].filter(Boolean).join(' ');
@@ -171,13 +182,13 @@ export function buildAutomaticMatchQueries(match){
 }
 function regionalTacticalQuery(match){
   const context=clean(`${match.league_name??match.league??''} ${match.country_name??''}`.replace(/[إأآ]/g,'ا'));
-  const latin=side=>aliasesFor(match,side).find(x=>/[a-z]/i.test(x))||String(match[side]??'').trim();
+  const latin=side=>aliasesFor(match,side,true).find(x=>/[a-z]/i.test(x))||String(match[side]??'').trim();
   const arabic=/(?:مصر|جزائر|الجزائري|المصري|تونس|المغرب|السعودي|افريقيا|أفريقيا|كاف|\bcaf\b|\begypt\b|\balgeria\b)/i.test(context);
-  const country=/(?:الايطالي|ايطاليا|serie a|italy)/.test(context)?['analisi tattica pressione costruzione','legaseriea.it','figc.it']:
-    /(?:الاسباني|اسبانيا|la liga|laliga|spain)/.test(context)?['análisis táctico presión salida de balón','laliga.com','rfef.es']:
+  const country=/(?:الايطالي|ايطاليا|serie a|italy)/.test(context)?['analisi tattica pressione costruzione','legaseriea.it','figc.it','sport.sky.it','italpress.com']:
+    /(?:الاسباني|اسبانيا|la liga|laliga|spain)/.test(context)?['análisis táctico presión salida de balón','laliga.com','rfef.es','elpais.com','marca.com','as.com']:
     /(?:الفرنسي|فرنسا|ligue 1|france)/.test(context)?['analyse tactique pressing relance','ligue1.com','fff.fr']:
     /(?:الالماني|المانيا|bundesliga|germany)/.test(context)?['Taktikanalyse Pressing Spielaufbau','bundesliga.com','dfb.de']:
-    /(?:البرتغالي|البرتغال|portugal|liga portugal)/.test(context)?['análise tática pressão construção','uefa.com']:
+    /(?:البرتغالي|البرتغال|portugal|liga portugal)/.test(context)?['análise tática pressão construção','uefa.com','abola.pt']:
     ['tactical analysis coaching breakdown','uefa.com','premierleague.com','fifatrainingcentre.com'];
   const [focus,...hosts]=arabic?['تحليل تكتيكي تقرير فني الضغط وبناء اللعب','cafonline.com','fifa.com','faf.dz','lfp.dz']:country;
   const teams=arabic?[match.home,match.away]:[latin('home'),latin('away')];
@@ -198,12 +209,45 @@ function sourcePriority(result){
   if(result.type==='data')return 4;
   return 5;
 }
+function regionalAnalysis(match,item,title,description,url,body,home,away){
+  const headline=`${title} ${description}`;
+  const stamp=item?.published_date??item?.publishedDate;
+  if(stamp){
+    const pub=Date.parse(stamp),kick=Date.parse(`${match.time??''}+01:00`);
+    if(!Number.isFinite(pub)||!Number.isFinite(kick)||pub<kick+75*60000||new Date(pub+3600000).toISOString().slice(0,10)!==match.date)return false;
+  }
+  if(!mentions(title,home)||!mentions(title,away)||body.length<1100)return false;
+  if(/liveblog|live-blog|\b(?:em direto|en directo|ao vivo|minuto a minuto|in diretta|pagelle|antevisao|previa|pronostico|provabili)\b/i.test(clean(`${title} ${url}`))||/\/(?:video|partite|live)\//i.test(url))return false;
+  const h=Number(match.home_score),a=Number(match.away_score);
+  if(![h,a].every(x=>Number.isInteger(x)&&x>=0&&x<=50))return false;
+  const scores=[...headline.matchAll(/(?<!\d)(\d{1,2})\s*[-–]\s*(\d{1,2})(?!\d)/g)];
+  const trimAliases=xs=>xs.filter(x=>!/^(?:city|united|real|sporting|club|fc|sc|athletic)$/.test(x));
+  const hh=trimAliases(home).filter(x=>!away.includes(x)),aa=trimAliases(away).filter(x=>!home.includes(x));
+  const order=(prefix,first,second)=>{
+    const text=` ${clean(prefix)} `;
+    const left=first.map(x=>text.indexOf(` ${x} `)).filter(i=>i>=0);
+    const right=second.map(x=>text.indexOf(` ${x} `)).filter(i=>i>=0);
+    return left.length&&right.length&&Math.min(...left)<Math.min(...right);
+  };
+  const ordered=score=>{const x=Number(score[1]),y=Number(score[2]);
+    if(h===a)return x===h&&y===a;
+    // For a non-draw, team order and the score must agree in the same headline.
+    const prefix=headline.slice(0,score.index);
+    return x===h&&y===a&&order(prefix,hh,aa)||x===a&&y===h&&order(prefix,aa,hh);
+  };
+  if(!scores.some(ordered))return false;
+  const paragraphs=[...new Set(body.split(/(?<=[.!?])\s+/u).map(clean))].filter(x=>x.length>=40);
+  const signals=[/presion|pression|pressao|pressing/,/salida de balon|construccion|costruzione|construcao|sa[ií]da de bola|impostazione/,/bloque|blocco|bloco|compact/,/transicion|transizione|transicao|ripartenza|contra ataque/,/entre lineas|tra le linee|entre linhas|profundidad|profondita|profundidade/,/laterales|laterais|fascia|banda|carril/,/cobertura|marcaje|marcatura|marcacao/];
+  return signals.filter(re=>re.test(clean(body))).length>=3&&paragraphs.filter(p=>signals.some(re=>re.test(p))).length>=3&&[home,away].every(side=>paragraphs.some(p=>mentions(p,side)&&signals.some(re=>re.test(p))));
+}
 function collectResults(items,match,diagnostics,seen,allowedPublisher=null,automatic=false){
-  const homeAliases=aliasesFor(match,'home'),awayAliases=aliasesFor(match,'away'),results=[];
+  const homeAliases=aliasesFor(match,'home',automatic),awayAliases=aliasesFor(match,'away',automatic),results=[];
   const scoreTokens=match?.home_score!=null&&match?.away_score!=null?[clean(`${match.home_score}-${match.away_score}`),clean(`${match.away_score}-${match.home_score}`)]:[];
   for(const item of items){
     diagnostics.returned++;
-    const info=domainInfo(item.url);if(!info||(allowedPublisher&&!allowedPublisher(info.source.name)))continue;diagnostics.trusted++;
+    const info=domainInfo(item.url,automatic);if(!info||(allowedPublisher&&!allowedPublisher(info.source.name)))continue;
+    const regional=REGIONAL_TACTICAL.includes(info.source);
+    diagnostics.trusted++;
     const title=escSnippet(item.title),description=escSnippet(item.description||item.content||'');
     const extracted=plainText(item.raw_content||'');
     const body=extracted||description;
@@ -225,11 +269,13 @@ function collectResults(items,match,diagnostics,seen,allowedPublisher=null,autom
       diagnostics.teamsMatched++;diagnostics.matchMatched++;
     }
     const url=String(item.url||''),canonical=canonicalUrl(url);if(!/^https:\/\//i.test(url)||seen.has(canonical))continue;seen.add(canonical);
-    results.push({title:title||info.source.name,url,publisher:info.source.name,domain:info.host,type:resultType(info.source,item,title,url,extracted,automatic),date:escSnippet(item.published_date||item.page_age||item.age||''),snippet:description,body:body.slice(0,7000),contentAvailable:extracted.length>=800,matchBasis:basis,provider:'Tavily Search'});
+    let type=regional?'media':resultType(info.source,item,title,url,extracted,automatic);
+    if(regional&&regionalAnalysis(match,item,title,description,url,extracted,homeAliases,awayAliases))type='analysis';
+    results.push({title:title||info.source.name,url,publisher:info.source.name,domain:info.host,type,date:escSnippet(item.published_date||item.page_age||item.age||''),snippet:description,body:body.slice(0,7000),contentAvailable:extracted.length>=800,matchBasis:basis,provider:'Tavily Search'});
   }
   return results;
 }
-export async function findMatchSpecificSources(match,{apiKey=process.env.TAVILY_API_KEY,fetchImpl=fetch,maxResults=5,automatic=false}={}){
+export async function findMatchSpecificSources(match,{apiKey=process.env.TAVILY_API_KEY,fetchImpl=fetch,maxResults=5,automatic=false,directNow,directCache}={}){
   if(!match||typeof match!=='object')return {status:'invalid_match',provider:'Tavily Search',results:[]};
   if(!apiKey)return {status:'missing_key',provider:'Tavily Search',results:[]};
   const queries=automatic?buildAutomaticMatchQueries(match):buildMatchQueries(match);if(!queries.length)return {status:'no_query',provider:'Tavily Search',results:[]};
@@ -263,7 +309,40 @@ export async function findMatchSpecificSources(match,{apiKey=process.env.TAVILY_
   results.sort((a,b)=>(automatic?usable(b)-usable(a):0)||sourcePriority(a)-sourcePriority(b)||a.publisher.localeCompare(b.publisher));
   const emitted=new Set();
   const distinct=automatic?results.filter(x=>{const key=canonicalUrl(x.url);if(emitted.has(key))return false;emitted.add(key);return true;}):results;
-  const status=results.length?'ok':requestErrors===attempted?'search_failed':'no_match_sources';
-  return {status,provider:'Tavily Search',queries:attempted,results:distinct.slice(0,Math.max(1,Math.min(10,maxResults))),errors:requestErrors,diagnostics,strategy,preferredMaterialAvailable:preferredUseful};
+  let direct,skyDirect,italpressDirect;
+  if(automatic&&Number.isFinite(directNow)&&!distinct.some(r=>r.type==='analysis'&&r.contentAvailable)){
+    const rawHome=aliasesFor(match,'home',true),rawAway=aliasesFor(match,'away',true);
+    const common=new Set(['united','city','club','sporting','real','athletic','fc','sc','نادي','فريق','اتحاد']);
+    const h=rawHome.filter(x=>!common.has(x)&&!rawAway.includes(x));
+    const a=rawAway.filter(x=>!common.has(x)&&!rawHome.includes(x));
+    const sign=Math.sign(Number(match.home_score)-Number(match.away_score));
+    const addDirect=report=>{
+      for(const item of report.results){const pos=distinct.findIndex(r=>canonicalUrl(r.url)===canonicalUrl(item.url));if(pos!==-1)distinct.splice(pos,1);distinct.unshift(item);}
+    };
+    const isSerieA=/(?:serie a|الايطالي)/.test(clean(String(match.league_name??'').replace(/[أإآ]/g,'ا')));
+    const italianOptions={fetchImpl,now:directNow,cache:directCache||new Map(),matchesBoth:s=>mentions(s,h)&&mentions(s,a),matchesSide:(s,side)=>mentions(s,side==='home'?h:a)};
+    const report=isSerieA?await skyItaliaExactReport(match,italianOptions):await guardianExactReport(match,{fetchImpl,now:directNow,cache:directCache||new Map(),
+      matchesBoth:s=>mentions(s,h)&&mentions(s,a),
+      matchesWinner:s=>{
+        if(!sign)return /\b(?:draw|drawn|drew|held)\b/i.test(s);
+        const winner=sign>0?h:a,loser=sign>0?a:h;
+        const summary=s.split(/\b(?:win|victory|beat|defeat|overcame|prevail(?:ed)?)\b/i);
+        if(summary.length<2)return false;
+        const before=summary[0],after=summary.slice(1).join(' ');
+        if(mentions(before,winner)&&!mentions(before,loser)&&mentions(after,loser))return true;
+        // British sports headlines also say "[opponent] ... secured Arsenal's 4-1 victory".
+        // The possessive immediately before this score must identify the winning club.
+        const owner=before.match(/([\p{L}\p{M} .-]{1,100})['’]s\s+(?:[a-z-]+\s+){0,3}\d+\s*[-–]\s*\d+\s*$/iu)?.[1]||'';
+        const words=clean(owner).split(' ');
+        return winner.some(x=>words.slice(-x.split(' ').length).join(' ')===x)&&mentions(s,loser);
+      },
+      isTactical:(title,url,text)=>resultType(SOURCES.find(x=>x.name==='The Guardian'),{},title,url,text,true)==='analysis',
+    });
+    if(isSerieA)skyDirect=report.status;else direct=report.status;
+    addDirect(report);
+    if(isSerieA&&!report.results.length){const wire=await italpressExactReport(match,italianOptions);italpressDirect=wire.status;addDirect(wire);}
+  }
+  const status=distinct.length?'ok':requestErrors===attempted?'search_failed':'no_match_sources';
+  return {status,provider:'Tavily Search',queries:attempted,results:distinct.slice(0,Math.max(1,Math.min(10,maxResults))),errors:requestErrors,diagnostics,...(direct?{direct}:{}),...(skyDirect?{skyDirect}:{}),...(italpressDirect?{italpressDirect}:{}),strategy,preferredMaterialAvailable:preferredUseful};
 }
 export { SOURCES as TRUSTED_MATCH_SOURCES, domainInfo };

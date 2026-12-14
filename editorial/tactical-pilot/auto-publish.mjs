@@ -67,7 +67,7 @@ function recentAngle(posts,article){
  });
 }
 function exactSources(result){return (result?.results??[]).filter(s=>{
- try{const u=new URL(s.url);return u.protocol==='https:'&&!u.username&&!u.password&&!!domainInfo(s.url)&&s.type==='analysis'&&s.contentAvailable===true&&
+ try{const u=new URL(s.url);return u.protocol==='https:'&&!u.username&&!u.password&&!!domainInfo(s.url,true)&&s.type==='analysis'&&s.contentAvailable===true&&
   ['date','publication-date'].includes(s.matchBasis)&&typeof s.body==='string'&&s.body.length>=800;}
  catch{return false;}
 }).slice(0,5);}
@@ -90,7 +90,7 @@ function lookupStats(found){
  if(!found?.diagnostics)return {};
  const n=x=>Number.isSafeInteger(x)&&x>=0?Math.min(x,1000):0;
  const d=found.diagnostics;
- return {search:{requests:n(found.queries),requestErrors:n(found.errors),returned:n(d.returned),exactMatches:n(d.matchMatched),fullTactical:n(found.results?.filter?.(s=>s.type==='analysis'&&s.contentAvailable===true).length)}};
+ return {search:{requests:n(found.queries),requestErrors:n(found.errors),returned:n(d.returned),exactMatches:n(d.matchMatched),fullTactical:n(found.results?.filter?.(s=>s.type==='analysis'&&s.contentAvailable===true).length),...(found.direct?{guardianDirect:safeCode(String(found.direct).toUpperCase())}:{}),...(found.skyDirect?{skyItaliaDirect:safeCode(String(found.skyDirect).toUpperCase())}:{}),...(found.italpressDirect?{italpressDirect:safeCode(String(found.italpressDirect).toUpperCase())}:{})}};
 }
 export async function autoPublish({env={},mode='preview',clock=Date.now,fetchImpl=fetch,lookup=findMatchSpecificSources,analyze,render=renderAutomaticTactical,guard=verifyMatchArticle,claim,nightOffset,searchUntil=Infinity}={}){
  if(!['preview','apply'].includes(mode))fail('BAD_MODE');
@@ -115,7 +115,7 @@ export async function autoPublish({env={},mode='preview',clock=Date.now,fetchImp
  // A bounded manual search can reach candidates beyond the first few matches.
  const batch=nightOffset==null?MANUAL_FIXTURE_LIMIT:NIGHT_FIXTURE_LIMIT;
  const start=(nightOffset??0)%remaining.length;
- const errors=[];
+ const errors=[],directCache=new Map();
  for(const row of [...remaining.slice(start),...remaining.slice(0,start)].slice(0,batch)){
   if(clock()>=searchUntil)break;
   const matchId=idOf(row), skip=(code,extra={})=>errors.push({matchId,code,...extra});
@@ -124,7 +124,7 @@ export async function autoPublish({env={},mode='preview',clock=Date.now,fetchImp
   try{
    const d=await json(request,matchURL('details','matchId',matchId));const m=d?.match;
    if(d?.success!==true||!exactDetails(row,m,day,clock())){skip('FIXTURE_FACTS_MISMATCH');continue;}
-   const found=await lookup(m,{apiKey:env.TAVILY_API_KEY,fetchImpl:request,automatic:true});const results=exactSources(found);
+   const found=await lookup(m,{apiKey:env.TAVILY_API_KEY,fetchImpl:request,automatic:true,directNow:clock(),directCache});const results=exactSources(found);
    if(found.status==='search_failed'){skip('SOURCE_SEARCH_FAILED',lookupStats(found));continue;}
    if(!results.length){skip('NO_EXACT_TACTICAL_SOURCE',lookupStats(found));continue;}
    const sources={...found,results};
