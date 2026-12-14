@@ -10,6 +10,7 @@ import { analyzeMatchWithNvidia } from '../../korova-tactics-nim.mjs';
 import { renderAutomaticTactical } from './auto-render.mjs';
 import { verifyMatchArticle } from '../../korova-match-guard.mjs';
 import { fixtureIdentityIssue } from '../../korova-fixture-identity.mjs';
+import { claimTacticalDay } from './auto-night-claim.mjs';
 
 const WORKER='https://api.korova.dpdns.org/';
 const BLOGGER=`https://www.googleapis.com/blogger/v3/blogs/${DEFAULT_BLOG_ID}/posts`;
@@ -72,7 +73,7 @@ function exactSources(result){return (result?.results??[]).filter(s=>{
 }).slice(0,5);}
 const providerFor=env=>{const v=String(env.AI_PROVIDER||'cloudflare').trim().toLowerCase();if(v==='cloudflare')return analyzeMatchWithCloudflare;if(v==='nvidia')return analyzeMatchWithNvidia;fail('AI_PROVIDER_INVALID');};
 const stop=(reason,extra={})=>({published:false,reason,...extra});
-export async function autoPublish({env={},mode='preview',clock=Date.now,fetchImpl=fetch,lookup=findMatchSpecificSources,analyze,render=renderAutomaticTactical,guard=verifyMatchArticle}={}){
+export async function autoPublish({env={},mode='preview',clock=Date.now,fetchImpl=fetch,lookup=findMatchSpecificSources,analyze,render=renderAutomaticTactical,guard=verifyMatchArticle,claim,nightOffset,searchUntil=Infinity}={}){
  if(!['preview','apply'].includes(mode))fail('BAD_MODE');
  if(mode==='apply'&&env.KOROVA_TACTICAL_AUTO_PAUSE==='1')return stop('PAUSED');
  const request=timed(fetchImpl,16_000), modelRequest=timed(fetchImpl,50_000);
@@ -94,9 +95,11 @@ export async function autoPublish({env={},mode='preview',clock=Date.now,fetchImp
  if(!remaining.length)return stop('ALREADY_PUBLISHED',{day});
  // Rotate the remaining queue in groups of three so a source-poor fixture does not monopolize future cycles.
  const delta=Math.floor((now-Date.parse(`${day}T00:00:00+01:00`))/1_200_000);
- const start=(delta*3)%remaining.length;
+ const batch=nightOffset==null?3:6;
+ const start=nightOffset==null?(delta*3)%remaining.length:nightOffset%remaining.length;
  const errors=[];
- for(const row of [...remaining.slice(start),...remaining.slice(0,start)].slice(0,3)){
+ for(const row of [...remaining.slice(start),...remaining.slice(0,start)].slice(0,batch)){
+  if(clock()>=searchUntil)break;
   const matchId=idOf(row), skip=code=>errors.push({matchId,code});
   if(!clockAllows(clock(),day))return stop('MATCH_DAY_EXPIRED_BEFORE_WRITE',{day,errors});
   let title,content;
@@ -117,13 +120,18 @@ export async function autoPublish({env={},mode='preview',clock=Date.now,fetchImp
    if(article.articleType!=='tactical'||!article.content?.includes(`<!-- korova-match:${matchId} -->`)||guard({match:m,html:article.content}).checks?.some(x=>x.severity==='fail'&&!x.pass)){skip('MATCH_ARTICLE_GUARD');continue;}
    title=`${m.home} × ${m.away} | ${analysis.title_angle.trim()}`;
    content=`<!-- ${marker}; axis:${analysis.axis}; -->\n${article.content}`;
-  }catch(e){skip(safeCode(e?.code));continue;}
+  }catch(e){skip(safeCode(e?.code??e?.message));continue;}
   if(mode==='preview')return stop('PREVIEW_READY',{day,matchId,title});
   // Re-scan close to the write: another publisher or an editor may have just added the match.
   const justBefore=await publishedState(request,headers);
   if(exists(justBefore,row,day)){skip('TACTICAL_POST_EXISTS');continue;}
   if(recentAngle(justBefore,{title_angle:title.split(' | ').at(-1),axis:content.match(/axis:([a-z]+)/)?.[1]})){skip('RECENT_SAME_ANGLE');continue;}
   if(!clockAllows(clock(),day))return stop('MATCH_DAY_EXPIRED_BEFORE_WRITE',{day,matchId});
+  if(claim){
+   const held=await claim(day);
+   if(!held)return stop('TACTICAL_DAY_ALREADY_CLAIMED',{day,matchId});
+   if(!clockAllows(clock(),day))return stop('MATCH_DAY_EXPIRED_BEFORE_WRITE',{day,matchId});
+  }
   let created,saved;
   try{
    // Exactly one create. Do not retry or try another candidate after an ambiguous response.
@@ -137,31 +145,35 @@ export async function autoPublish({env={},mode='preview',clock=Date.now,fetchImp
    return {published:true,matchId,title,url:publicURL.origin+publicURL.pathname};
   }catch(e){return stop('WRITE_SENT_UNCONFIRMED',{attempted:true,day,matchId,code:safeCode(e?.code)});}
  }
- return stop('NO_VERIFIED_NEW_ANALYSIS',{day,errors});
+ const sourceUnavailable=errors.length>0&&errors.every(x=>x.code==='SOURCE_SEARCH_FAILED');
+ return stop(sourceUnavailable?'TACTICAL_SOURCE_SERVICE_FAILED':'NO_VERIFIED_NEW_ANALYSIS',{day,errors});
 }
 // One scheduled run with a bounded follow-up; never re-send after a write or an ambiguous response.
 const nightRetryReasons = new Set(['NO_SAME_DAY_FINALS','NO_VERIFIED_NEW_ANALYSIS']);
-export async function autoPublishNightly({env={},clock=Date.now,sleep=sleepMs,run=autoPublish}={}){
+export async function autoPublishNightly({env={},clock=Date.now,sleep=sleepMs,run=autoPublish,claim,backup=false}={}){
  const started=clock(), day=editorialDay(started);
  if(env.KOROVA_TACTICAL_AUTO_PAUSE==='1')return stop('PAUSED',{day});
  const at=Date.parse(`${day}T23:00:00+01:00`);
  const last=at+35*60_000;
  const windowOpen=()=>{const t=clock();return editorialDay(t)===day&&t>=at&&t<=last;};
- if(started<at-10*60_000||started>last)return stop('SCHEDULE_OUTSIDE_ALGERIA_WINDOW',{day});
+ if(started<at-25*60_000||started>last)return stop('SCHEDULE_OUTSIDE_ALGERIA_WINDOW',{day});
  if(started<at)await sleep(at-started);
  if(!windowOpen())return stop('SCHEDULE_OUTSIDE_ALGERIA_WINDOW',{day});
- const first=await run({env,clock,mode:'apply'});
+ const first=await run({env,clock,mode:'apply',claim,nightOffset:backup?6:0,searchUntil:at+48*60_000});
+ if(backup)return first;
  if(first.published||first.attempted||!nightRetryReasons.has(first.reason))return first;
  const next=Math.max(at+20*60_000,clock()+6*60_000);
  if(next>last)return first;
  await sleep(Math.max(0,next-clock()));
  if(!windowOpen())return first;
- const second=await run({env,clock,mode:'apply'});
+ const second=await run({env,clock,mode:'apply',claim,nightOffset:6,searchUntil:at+48*60_000});
  return {...second,priorCheck:{reason:first.reason,day:first.day??day,errors:first.errors??[]}};
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
- const mode=process.argv[2];
- (mode==='nightly'?autoPublishNightly({env:process.env}):autoPublish({mode,env:process.env})).then(result=>{
-  console.log(JSON.stringify(result));if(result.attempted&&!result.published)process.exitCode=1;
- }).catch(e=>{console.error(JSON.stringify({published:false,reason:safeCode(e?.code)}));process.exitCode=1;});
+ const mode=process.argv[2],env=process.env;
+ const claim=day=>claimTacticalDay(day,{env});
+ const run=mode==='nightly'?autoPublishNightly({env,claim,backup:env.KOROVA_TACTICAL_BACKUP==='1'}):autoPublish({mode,env,claim});
+ run.then(result=>{
+  console.log(JSON.stringify(result));if(!result.published&&(result.attempted||result.reason==='TACTICAL_SOURCE_SERVICE_FAILED'))process.exitCode=1;
+ }).catch(e=>{console.error(JSON.stringify({published:false,reason:safeCode(e?.code??e?.message)}));process.exitCode=1;});
 }

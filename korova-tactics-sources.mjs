@@ -106,7 +106,7 @@ function exactMatchBasis(item,match,title,automatic=false){
   // Otherwise require a real publication timestamp close to the fixture AND a fixture/report-style title.
   const padded=` ${t} `;const headlineContext=[' match ',' report ',' fixture ',' highlights ',' recap ',' vs ',' v ',' game ',' live ',' liveblog ',' box score ',' statistics ',' tactical ',' analysis ',' breakdown ','مباراة','مواجهة','تقرير','تحليل','ملخص','مباشر','إحصاءات'].some(term=>padded.includes(term));
   const publishedRaw=item?.published_date??item?.publishedDate??'';const published=new Date(publishedRaw);const matchDay=new Date(`${date}T00:00:00Z`);
-  if(headlineContext&&Number.isFinite(published.getTime())&&Number.isFinite(matchDay.getTime())){const diff=(published-matchDay)/86400000;if(automatic ? diff>=0&&diff<1 : diff>=-1&&diff<=3)return 'publication-date';}
+  if(headlineContext&&Number.isFinite(published.getTime())&&Number.isFinite(matchDay.getTime())){const diff=(published-matchDay)/86400000;if(automatic ? new Date(published.getTime()+3600000).toISOString().slice(0,10)===date : diff>=-1&&diff<=3)return 'publication-date';}
   return '';
 }
 function canonicalUrl(raw){
@@ -114,7 +114,7 @@ function canonicalUrl(raw){
 }
 function resultType(source,item,title,url,full,automatic=false){
   const t=clean(`${title} ${url}`);
-  if(automatic&&source.type==='official'&&['FIFA','FIFA Training Centre','UEFA','CAF','Premier League'].includes(source.name)&&full.length>=800&&/technical report|tactical analysis|tactical insight|in the zone|coaching analysis|analyse tactique|análisis táctico/.test(t)&&(/press|build up|transition|defensive block|overload|half space/.test(clean(full))))return 'analysis';
+  if(automatic&&source.type==='official'&&['FIFA','FIFA Training Centre','UEFA','CAF','CONMEBOL','AFC','Premier League','LaLiga','Serie A','Bundesliga','Ligue 1'].includes(source.name)&&full.length>=800&&/technical report|tactical analysis|tactical insight|in the zone|coaching analysis|analyse tactique|analisis tactico|تحليل تكتيكي|تقرير فني/.test(t)&&(/press|build up|transition|defensive block|overload|half space|bloc defensif|relance|pression|presion|salida de balon|الضغط|البناء|التحول|الكتلة الدفاعية/.test(clean(full))))return 'analysis';
   if(source.name==='The Guardian'){
     // A Guardian page is normally press coverage. Promote only a substantial,
     // match-specific report with multiple tactical signals in extracted text.
@@ -159,6 +159,15 @@ export function buildMatchQueries(match){
   ];
   if(red)queries[0]=`${queries[0]} بطاقة حمراء طرد`;
   return [...new Set(queries.map(q=>q.replace(/\s+/g,' ').trim()).filter(Boolean))];
+}
+// The nightly route must query the publisher whose domain is actually selected.
+// Keep the other callers' request sequence unchanged.
+export function buildAutomaticMatchQueries(match){
+  const display=side=>aliasesFor(match,side).find(x=>/[a-z]/i.test(x))||String(match?.[side]??'').trim();
+  const date=String(match?.date??'').slice(0,10);
+  const score=match?.home_score!=null&&match?.away_score!=null?`${match.home_score}-${match.away_score}`:'';
+  const terms=[display('home'),display('away'),date,score].filter(Boolean).join(' ');
+  return [`${terms} Guardian match report tactical analysis`,`${terms} Coaches Voice tactical analysis`,`${terms} The Athletic tactical analysis match breakdown`,`${terms} tactical analysis technical report official analyse tactique تحليل تكتيكي`];
 }
 function domainsForQuery(index){
   if(index===0)return ['theguardian.com'];
@@ -209,7 +218,7 @@ function collectResults(items,match,diagnostics,seen,allowedPublisher=null,autom
 export async function findMatchSpecificSources(match,{apiKey=process.env.TAVILY_API_KEY,fetchImpl=fetch,maxResults=5,automatic=false}={}){
   if(!match||typeof match!=='object')return {status:'invalid_match',provider:'Tavily Search',results:[]};
   if(!apiKey)return {status:'missing_key',provider:'Tavily Search',results:[]};
-  const queries=buildMatchQueries(match);if(!queries.length)return {status:'no_query',provider:'Tavily Search',results:[]};
+  const queries=automatic?buildAutomaticMatchQueries(match):buildMatchQueries(match);if(!queries.length)return {status:'no_query',provider:'Tavily Search',results:[]};
   const seen=new Set(),results=[];let requestErrors=0,attempted=0;
   const diagnostics={returned:0,trusted:0,teamsMatched:0,matchMatched:0};
   // Prefer full match-specific material from Coaches’ Voice, The Guardian, or

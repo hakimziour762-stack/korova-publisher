@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { autoPublish, autoPublishNightly } from './auto-publish.mjs';
+import { claimTacticalDay } from './auto-night-claim.mjs';
+import { findMatchSpecificSources } from '../../korova-tactics-sources.mjs';
 import { teamCoverageIssue } from './auto-evidence.mjs';
 import { endingIssue, matchEffects } from './auto-ending.mjs';
 import { renderAutomaticTactical } from './auto-render.mjs';
@@ -25,7 +27,7 @@ article.ending={
 const creds={GOOGLE_CLIENT_ID:'id',GOOGLE_CLIENT_SECRET:'testsecret',GOOGLE_REFRESH_TOKEN:'refresh'};
 const publicURL='https://korovasa.blogspot.com/2026/12/test.html';
 const obj=x=>new Response(JSON.stringify(x),{headers:{'content-type':'application/json'}});
-function rig({rows=[listing],details=fixture,posts=[],analysis=article,src=[source],uncertain=false,badRead=false,lateList,clock=()=>now,env=creds}={}){
+function rig({rows=[listing],details=fixture,posts=[],analysis=article,src=[source],uncertain=false,badRead=false,lateList,claim,clock=()=>now,env=creds}={}){
  const calls=[];let payload,lists=0;
  const fetchImpl=async(input,init={})=>{
   const u=new URL(input),method=init.method??'GET';calls.push({u,method});
@@ -40,7 +42,7 @@ function rig({rows=[listing],details=fixture,posts=[],analysis=article,src=[sour
   assert.equal(method,'POST');assert.equal(u.searchParams.get('isDraft'),'false');payload=JSON.parse(init.body);
   if(uncertain)throw new Error('socket closed after request');return obj({id:'123'});
  };
- const opts={env,clock,fetchImpl,lookup:async()=>({results:src}),analyze:async(...args)=>{assert.equal(args[2].automatic,true);return structuredClone(analysis);}};
+ const opts={env,clock,fetchImpl,claim,lookup:async()=>({results:src}),analyze:async(...args)=>{assert.equal(args[2].automatic,true);return structuredClone(analysis);}};
  return {run:mode=>autoPublish({...opts,mode}),calls,payload:()=>payload,writes:()=>calls.filter(x=>x.method==='POST'&&x.u.hostname==='www.googleapis.com').length};
 }
 test('manual preview has no Google requests; renders a match-specific tactical article',async()=>{
@@ -181,4 +183,68 @@ test('night run preserves no-write diagnostics and does not retry beyond the sta
 
 test('uncaught upstream error never silently gets a second scheduled attempt',async()=>{
  let calls=0;await assert.rejects(autoPublishNightly({clock:()=>nightAt('23:00'),run:async()=>{calls++;throw Error('upstream unconfirmed');},sleep:async()=>assert.fail('no retry after unclassified failure')}), /upstream unconfirmed/);assert.equal(calls,1);
+});
+
+test('same-day source requests pair each publisher name with its own allowed domains',async()=>{
+ const queries=[];
+ const lookup=await findMatchSpecificSources(fixture,{automatic:true,apiKey:'test',fetchImpl:async(_u,init)=>{
+  const q=JSON.parse(init.body);queries.push(q);
+  if(q.include_domains[0]!=='coachesvoice.com')return obj({results:[]});
+  return obj({results:[{title:`Newcastle United vs Manchester United — tactical analysis ${day}`,
+   url:'https://www.coachesvoice.com/cv/test-fixture',raw_content:'Newcastle United shaped the press against Manchester United. The midfield covered the space behind the high press. '.repeat(15)}]});
+ }});
+ assert.match(queries[0].query,/Guardian/);assert.deepEqual(queries[0].include_domains,['theguardian.com']);
+ assert.match(queries[1].query,/Coaches Voice/);assert.deepEqual(queries[1].include_domains,['coachesvoice.com']);
+ assert.match(queries[2].query,/The Athletic/);assert.equal(queries.length,3);
+ for(const query of queries)assert.equal(query.query.split(day).length,2);
+ assert.equal(lookup.results[0].type,'analysis');
+});
+
+test('official fallback accepts same Algeria day substantive analysis but not general match news',async()=>{
+ const look=()=>findMatchSpecificSources(fixture,{automatic:true,apiKey:'test',fetchImpl:async(_u,init)=>{
+  const q=JSON.parse(init.body);if(!q.include_domains.includes('ligue1.com'))return obj({results:[]});
+  const raw='Newcastle United vs Manchester United. Le bloc defensif et la relance sous pression étaient au cœur de cette séquence. '.repeat(12);
+  return obj({results:[
+   {title:'Newcastle United vs Manchester United: analyse tactique',url:'https://ligue1.com/tactical',raw_content:raw,published_date:'2026-12-01T23:20:00Z'},
+   {title:'Newcastle United vs Manchester United: match report',url:'https://ligue1.com/match-report',raw_content:raw,published_date:'2026-12-01T23:20:00Z'},
+   {title:'Newcastle United vs Manchester United: analyse tactique',url:'https://ligue1.com/next-day',raw_content:raw,published_date:'2026-12-02T23:10:00Z'},
+  ]});
+ }});
+ const r=await look();assert.deepEqual(r.results.map(x=>[x.url,x.type]),[['https://ligue1.com/tactical','analysis'],['https://ligue1.com/match-report','official']]);
+});
+
+test('22:35 Algeria runner waits until 23:00; backup starts immediately and scans the next group',async()=>{
+ const early=nightRig(nightAt('22:35'),[{published:true}]);
+ assert.equal((await early.task()).published,true);assert.deepEqual(early.checks,[nightAt('23:00')]);
+ let calls=0;
+ const result=await autoPublishNightly({clock:()=>nightAt('23:17'),backup:true,sleep:async()=>assert.fail('backup must not sleep'),run:async opts=>{
+  calls++;assert.equal(opts.nightOffset,6);return {published:false,reason:'NO_SAME_DAY_FINALS'};
+ }});
+ assert.equal(calls,1);assert.equal(result.reason,'NO_SAME_DAY_FINALS');
+});
+
+test('an ambiguous Blogger POST keeps the daily claim: a second workflow does not write',async()=>{
+ let locked=false;const claim=async()=>{if(locked)return false;locked=true;return true;};
+ const first=rig({claim,uncertain:true}),backup=rig({claim});
+ assert.equal((await first.run('apply')).reason,'WRITE_SENT_UNCONFIRMED');
+ assert.equal((await backup.run('apply')).reason,'TACTICAL_DAY_ALREADY_CLAIMED');
+ assert.equal(first.writes(),1);assert.equal(backup.writes(),0);
+ const unavailable=rig({claim:async()=>{throw new Error('lock unavailable');}});
+ await assert.rejects(unavailable.run('apply'),/lock unavailable/);assert.equal(unavailable.writes(),0);
+});
+
+test('Git ref claim succeeds once, verifies collision, and fails closed without permissions',async()=>{
+ const sha='a'.repeat(40),env={KOROVA_TACTICAL_GITHUB_TOKEN:'test',GITHUB_REPOSITORY:'org/repo',GITHUB_SHA:sha};
+ let posts=0;const ref=`refs/tags/korova-tactical-attempt/${day}`;
+ const fetchImpl=async(url,opts)=>{
+  if(opts.method==='POST'){
+   assert.equal(url,'https://api.github.com/repos/org/repo/git/refs');assert.deepEqual(JSON.parse(opts.body),{ref,sha});
+   return posts++===0?new Response(JSON.stringify({ref,object:{sha}}),{status:201}):new Response('{}',{status:422});
+  }
+  assert.equal(url,`https://api.github.com/repos/org/repo/git/ref/tags/korova-tactical-attempt/${day}`);
+  return obj({ref});
+ };
+ assert.equal(await claimTacticalDay(day,{env,fetchImpl}),true);assert.equal(await claimTacticalDay(day,{env,fetchImpl}),false);
+ await assert.rejects(claimTacticalDay(day,{env,fetchImpl:async()=>new Response('{}',{status:403})}),{code:'TACTICAL_DAY_LOCK_HTTP_403'});
+ await assert.rejects(claimTacticalDay(day,{env,fetchImpl:async()=>new Response('{}',{status:422})}),{code:'TACTICAL_DAY_LOCK_COLLISION_UNCONFIRMED'});
 });
