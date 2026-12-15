@@ -295,7 +295,7 @@ const stat = (type_en, home, away) => ({ type: type_en, type_en, home: String(ho
 
 function strongNumbersFixture(id, home = 'يوفنتوس', away = 'نابولي') {
   return {
-    id: String(id), event_key: String(id), date: '2026-11-01', time: '2026-11-01T20:00', status: 'finished', status_ar: 'انتهت',
+    id: String(id), event_key: String(id), date: '2026-11-01', time: '2026-11-01T20:00', status: 'finished', status_text: 'FT', status_ar: 'انتهت',
     home, away, home_score: 2, away_score: 0, home_logo: `https://images.fotmob.com/${id}h.png`, away_logo: `https://images.fotmob.com/${id}a.png`,
     league_name: '🇮🇹 الدوري الإيطالي', round: '10', home_formation: '4-4-2', away_formation: '4-3-3',
     statistics: [stat('Ball possession', 49, 51), stat('Expected goals (xG)', 0.79, 0.52), stat('Total shots', 18, 8), stat('Shots on target', 4, 1), stat('Touches in opposition box', 36, 11), stat('Big chances', 0, 0), stat('Big chances missed', 0, 0), stat('Shots inside box', 9, 6), stat('Shots outside box', 9, 2), stat('Corners', 13, 4), stat('Accurate passes', '372 (84%)', '420 (87%)')],
@@ -480,4 +480,61 @@ test('irrelevant profile text cannot become evidence; another verified pair can 
     return `<article><p>${(`${subject} was a World Cup striker and the official archive records international goals. `).repeat(14)}</p></article>`;
   },generateText:async ({user})=>{assert.match(user,/كلوزه وغيرد مولر/);return `${aiText()}\nكلوزه وغيرد مولر طرفا المقارنة في هذا الاختبار.`;},writeFileImpl:async()=>{}});
  assert.equal(result.results[0].reason,'preview');assert.equal(calls.length,3);
+});
+
+test('dated academy article reaches Talents through the club index, with original body only', async () => {
+  const url='https://www.liverpoolfc.com/news/loan-watch-a-young-forward';
+  const stamp='2026-11-01T21:30:00Z', title='Loan watch: young forward on his first-team progress';
+  const card=`<article data-testid="article-card"><a aria-label="${title}" data-testid="article-card__link" href="/news/loan-watch-a-young-forward"></a><time datetime="2026-11-01"></time></article>`;
+  const schema=`<script type="application/ld+json">${JSON.stringify({'@type':'NewsArticle',headline:title,datePublished:stamp,url:url.replace('/news/','/en/news/'),publisher:{name:'Liverpool FC'}})}</script>`;
+  const paragraphs=Array.from({length:6},()=>`<p class="rte-content_rteContent__paragraph__x">${'The 19-year-old forward speaks about his development on loan and describes training with the first team and learning to take up new positions as a forward. '.repeat(2)}</p>`).join('');
+  const opts={now:NOW, fetchText:async a=>a===url?schema+paragraphs:a.includes('/listing/')?card:'<rss></rss>',generateText:async()=>`TITLE: قراءة في تطوّر مهاجم شاب خلال فترة الإعارة\n${aiText()}`};
+  const out=await buildTypeArticle('future_talents',opts);
+  assert.equal(out.sources[0].role,'مصدر رسمي للنادي');assert.equal(out.sources[0].url,url);
+  await assert.rejects(buildTypeArticle('future_talents',{...opts,fetchText:async a=>a===url?schema.replace(stamp,'2026-10-01T21:30:00Z')+paragraphs:opts.fetchText(a)}),/no fresh matching report/);
+});
+
+test('transfer discovery rejects roundups and keeps attributed new-deal reporting distinct from an official deal',()=>{
+ const base={published:NOW.toISOString(),description:'The transfer report concerns a player and his contract extension.'};
+ for (const [url,title] of [['https://www.skysports.com/football/live-blog/123','Transfer Centre LIVE!'],['https://www.skysports.com/football/news/123/some-paper-talk','Papers: club joins race to sign forward']])assert.equal(selectNewsCandidate([{...base,title,url}],'transfer_analysis',NOW),null);
+ const report={...base,title:'Chelsea hand Pedro Neto new deal',url:'https://www.theguardian.com/football/2026/nov/02/player-deal'};
+ assert.equal(selectNewsCandidate([report],'transfer_analysis',NOW),report);
+ assert.equal(classifyTransferReport(report),'تقرير إعلامي');
+});
+
+test('Stories rejects marketing archive entries even when they share the World Cup tag',async()=>{
+ const promo='https://inside.fifa.com/news/world-cup-sustainability-benchmarks-record-global-engagement';
+ const sport='https://inside.fifa.com/news/world-cup-classic-story-comeback';
+ const used=new Set(CURATED_TOPICS.unforgettable_stories.map(t=>`unforgettable_stories:${t.id}`));
+ const article=await buildTypeArticle('unforgettable_stories',{now:NOW,fetchText:async u=>{
+  if(u.endsWith('sitemapindex'))return '<sitemapindex><loc>https://inside.fifa.com/sitemaps/articles/0</loc></sitemapindex>';
+  if(u.endsWith('/articles/0'))return `<urlset><loc>${promo}</loc><loc>${sport}</loc></urlset>`;
+  if(u.includes('cafonline.com/umbraco'))return JSON.stringify({items:[],totalPagesCount:1});
+  assert.equal(u,sport);return `<article><p>${sourceText}</p></article>`;
+ },generateText:async()=>`TITLE: قصة العودة في كأس العالم من نص الملعب\n${aiText()}`},used);
+ assert.equal(article.sources[0].url,sport);
+});
+
+test('Numbers can survive one missing slate but cannot publish a mismatched result',async()=>{
+ const match=strongNumbersFixture(73);
+ const run=(wrong=false)=>runNumbers({env:{},now:new Date('2026-11-01T22:00:00Z'),preview:true,summaryPath:null,
+  waitImpl:async()=>{},publishImpl:async()=>assert.fail('no writes'),fetchImpl:async input=>{
+   const u=new URL(input);assert.equal(u.hostname,'api.korova.dpdns.org');
+   if(u.searchParams.get('type')==='matches')return u.searchParams.get('date')==='2026-11-01'?Response.json({matches:[match]}):new Response('',{status:503});
+   return Response.json({match:wrong?{...match,away_score:1}:match});
+  }});
+ const verified=await run(); assert.equal(verified.reason,'preview');assert.match(verified.html,/api\.korova\.dpdns\.org/);
+ const rejected=await run(true); assert.equal(rejected.reason,'match_data_unavailable');assert.ok(rejected.rejected.some(x=>x.reason==='FIXTURE_FACTS_MISMATCH'));
+});
+
+test('a promoted story cannot repeat a source already published from the archive',async()=>{
+ const seed=CURATED_TOPICS.unforgettable_stories.find(x=>x.id==='senegal-france-2002-diouf');
+ const used=new Set(CURATED_TOPICS.unforgettable_stories.filter(x=>x!==seed).map(x=>`unforgettable_stories:${x.id}`));
+ const url=seed.sources[0].url;used.add(`unforgettable_stories:archive-${keyHash(url)}`);
+ await assert.rejects(buildTypeArticle('unforgettable_stories',{now:NOW,fetchText:async u=>{
+   if(u.endsWith('sitemapindex'))return '<sitemapindex><loc>https://inside.fifa.com/sitemaps/articles/0</loc></sitemapindex>';
+   if(u.endsWith('/articles/0'))return `<urlset><loc>${url}</loc></urlset>`;
+   if(u.includes('cafonline.com/umbraco'))return JSON.stringify({items:[],totalPagesCount:1});
+   assert.fail('known topic should not be read again');
+ },generateText:async()=>assert.fail('known topic should not be regenerated')},used),e=>e.code==='ARCHIVE_EXHAUSTED');
 });

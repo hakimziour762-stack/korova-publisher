@@ -5,7 +5,7 @@
   "currentSeason": "2026-2027",
   "minBodyCharacters": 800,
   "maxSourceRetrievalAgeDays": 7,
-  "workerHost": "korovasa.hakimziour762.workers.dev",
+  "workerHost": "api.korova.dpdns.org",
   "categories": {
     "tactics": { "historical": false, "maxDataAgeDays": 31 },
     "historical_comparison": { "historical": true },
@@ -22,7 +22,7 @@
   "sources": {
     "worker": {
       "approved": true,
-      "hosts": ["korovasa.hakimziour762.workers.dev"]
+      "hosts": ["api.korova.dpdns.org", "korovasa.hakimziour762.workers.dev"]
     },
     "fifa": {
       "approved": true,

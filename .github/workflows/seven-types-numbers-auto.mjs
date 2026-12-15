@@ -1,15 +1,32 @@
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { analyzeMatch, renderMatchArticle } from './seven-types-numbers-render.mjs';
+import { analyzeMatch, renderMatchArticle, WORKER_DETAILS } from './seven-types-numbers-render.mjs';
 import { listBeyondFootballPosts, publishBeyondFootball } from './seven-types-numbers-publish.mjs';
 
-const WORKER = 'https://korovasa.hakimziour762.workers.dev/';
+const WORKER = `${new URL(WORKER_DETAILS).origin}/`;
 const STRONG_ANGLES = new Set(['bench', 'efficiency', 'wasted', 'territory', 'low_quality']);
 const ANGLE_WEIGHT = { bench: 28, efficiency: 27, wasted: 24, territory: 20, low_quality: 15 };
 
 function idOf(match) { return String(match?.id || match?.event_key || '').trim(); }
 function finished(match) { return match?.status === 'finished' || match?.status_ar === 'انتهت' || match?.status_text === 'FT'; }
+const readyScore = x => /^(?:\d|[1-4]\d|50)$/.test(String(x));
+function detailsAgree(row, detail) {
+  return finished(detail)&&/^(?:ft|full time|انتهت المباراة|انتهت)$/i.test(String(detail.status_text??''))&&
+    !detail.aet&&!detail.penalty_score&&readyScore(detail.home_score)&&readyScore(detail.away_score)&&
+    ['home','away','home_score','away_score','date'].every(key=>String(row[key]??'').trim()===String(detail[key]??'').trim());
+}
+function interleaveLeagues(candidates, limit) {
+  const groups=new Map();
+  for(const candidate of candidates){
+    const league=String(candidate.match.league_key||candidate.match.league_name||'unknown');
+    if(!groups.has(league))groups.set(league,[]);
+    groups.get(league).push(candidate);
+  }
+  const out=[];
+  for(let i=0;out.length<limit&&[...groups.values()].some(xs=>xs[i]);i++)for(const xs of groups.values())if(xs[i]&&out.length<limit)out.push(xs[i]);
+  return out;
+}
 export function dayKey(value) {
   const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Lagos', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(value));
   const get = type => parts.find(part => part.type === type)?.value || '';
@@ -27,7 +44,7 @@ function matchTime(match) {
   else if (/^\d{2}:\d{2}/.test(raw) && match.date) value = `${match.date}T${raw.slice(0, 5)}`;
   else if (match.date) value = `${match.date}T12:00`;
   if (!value) return null;
-  if (!/(Z|[+-]\d{2}:?\d{2})$/.test(value)) value += /T\d{2}:\d{2}$/.test(value) ? ':00Z' : 'Z';
+  if (!/(Z|[+-]\d{2}:?\d{2})$/.test(value)) value += '+01:00';
   const date = new Date(value);
   return Number.isFinite(date.getTime()) ? date : null;
 }
@@ -120,15 +137,17 @@ export async function runBeyondFootballAuto(options = {}) {
   }
 
   const dates = [today, shiftDay(today, -1)];
-  const lists = await Promise.all(dates.map(date => fetchJson(fetchImpl, `${WORKER}?type=matches&date=${date}`, wait)));
-  if (lists.some(list => !list || list.success === false || !Array.isArray(list.matches))) throw new Error('INVALID_NUMBERS_MATCH_LIST');
+  const listReads = await Promise.allSettled(dates.map(date => fetchJson(fetchImpl, `${WORKER}?type=matches&date=${date}`, wait)));
+  const lists = listReads.flatMap(read=>read.status==='fulfilled'&&read.value?.success!==false&&Array.isArray(read.value?.matches)?[read.value]:[]);
+  const unavailableLists = dates.length-lists.length;
+  if (!lists.length) throw new Error('INVALID_NUMBERS_MATCH_LIST');
   const seen = new Set();
   const candidates = [];
   for (const data of lists) {
     for (const match of data.matches || []) {
       const id = idOf(match);
       const time = matchTime(match);
-      if (!id || seen.has(id) || publishedIds.has(id) || !finished(match) || !time) continue;
+      if (!id || seen.has(id) || publishedIds.has(id) || !finished(match) || !readyScore(match.home_score) || !readyScore(match.away_score) || !time) continue;
       const age = now - time;
       if (age < 0 || age > 60 * 3600000) continue;
       seen.add(id);
@@ -136,14 +155,15 @@ export async function runBeyondFootballAuto(options = {}) {
     }
   }
   candidates.sort((a, b) => b.base - a.base || b.time - a.time);
-  const shortlisted = candidates.slice(0, maxCandidates);
+  const shortlisted = interleaveLeagues(candidates, maxCandidates);
   const eligible = [];
   const rejected = [];
-  let blockedReads = 0;
+  let blockedReads = unavailableLists;
   for (const candidate of shortlisted) {
     try {
       const detail = await fetchJson(fetchImpl, `${WORKER}?type=details&matchId=${encodeURIComponent(candidate.id)}`, wait);
       if (detail?.success === false || !detail?.match || idOf(detail.match) !== candidate.id) { blockedReads++; rejected.push({ id: candidate.id, reason: 'NO_DETAILS' }); continue; }
+      if (!detailsAgree(candidate.match,detail.match)) { blockedReads++; rejected.push({id:candidate.id,reason:'FIXTURE_FACTS_MISMATCH'});continue; }
       const analysis = analyzeMatch(detail.match);
       if (!analysis.eligible) { rejected.push({ id: candidate.id, reason: analysis.code }); continue; }
       if (!STRONG_ANGLES.has(analysis.angle)) { rejected.push({ id: candidate.id, reason: 'WEAK_ANGLE', angle: analysis.angle }); continue; }
@@ -164,7 +184,7 @@ export async function runBeyondFootballAuto(options = {}) {
 
   const retrievedAt = now.toISOString();
   const rendered = await render(selected.detail.match, { retrievedAt, now });
-  if (preview) return { ok: true, published: 0, reason: 'preview', title: rendered.input.title, html: rendered.preview };
+  if (preview) return { ok: true, published: 0, reason: 'preview', title: rendered.input.title, html: rendered.preview, matchId:selected.id, angle:selected.analysis.angle };
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'korova-beyond-auto-'));
   const prefix = path.join(directory, 'draft');
   await Promise.all([

@@ -6,6 +6,7 @@
 import { writeFile } from 'node:fs/promises';
 import { algeriaAfconKey, comparisonKey, comparisonTitleKey, editorialMarker } from "./editorial-topic-keys.mjs";
 import { comparisonPool, comparisonPoolLabels, comparisonPoolPairs, comparisonSourceFits } from './seven-comparison-pool.mjs';
+import { MEDIA_FEEDS, CLUB_INDEX, newsUrl, clubIndexEntries, clubCandidateTitle, rejectNewsShape, parseOfficialClubArticle } from './seven-news-sources.mjs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
@@ -37,6 +38,7 @@ export const CURATED_TOPICS = {
       { title: 'FIFA Training Centre — Pressing and switching play', url: `${FTC}/en/practice/talent-coach-programme/press-and-regain/3v3-plus-3-possession-game-pressing-and-switching-play.php` },
       { title: 'FIFA Training Centre — Roger Schmidt, part 2', url: `${FTC}/en/practice/training-perspectives/on-the-training-ground-with/roger-schmidt/part-2.php` },
     ] },
+    { id:'corners-zonal-vs-player', title:'دفاع الركنيات: متى تحمي المساحة ومتى تتبع اللاعب؟', topic:'مقارنة تنظيم الرقابة الفردية ودفاع المنطقة في الركنيات وفق تحليل FIFA، مع بيان حدود كل اختيار', sources:[{title:'FIFA Training Centre — Defending corners: zonal or player-to-player?',url:`${FTC}/en/game/game-analysis/set-plays/corners/defending-corners-zonal-or-player-to-player.php`}] },
   ],
   historical_comparisons: [
     { id: 'zidane-iniesta-fifa', title: 'زيدان وإنييستا في المونديال: مقارنة بالأدوار واللحظات الحاسمة', topic: 'زيدان وإنييستا في كأس العالم وفق سجلات FIFA', sources: [
@@ -65,6 +67,7 @@ export const CURATED_TOPICS = {
       { title: 'FIFA — AUF celebrates its anniversary and the Maracanazo', url: 'https://inside.fifa.com/en/news/auf-celebrates-120th-anniversary-3069452' },
       { title: 'FIFA — Uruguay and the World Cup story', url: 'https://inside.fifa.com/news/world-first-for-uruguay-2053846' },
     ] },
+    { id:'senegal-france-2002-diouf', title:'السنغال وفرنسا: كيف انقلب افتتاح المونديال على حامل اللقب؟', topic:'مباراة السنغال وفرنسا في افتتاح كأس العالم 2002 وفق شهادة الحاج ضيوف المنشورة في FIFA؛ فرّق بين شهادته ووقائع المواجهة', sources:[{title:'FIFA — Diouf recalls Senegal-France 2002',url:'https://inside.fifa.com/news/diouf-interview-senegal-france-2002-fifa-world-cup'}] },
   ],
   algerian_memory: [
     { id: 'algeria-1982', title: 'الجزائر وألمانيا 1982: قصة انتصار غيّر ذاكرة المونديال', topic: 'فوز الجزائر على ألمانيا الغربية في أول مشاركة وسياق التأهل', sources: [
@@ -79,14 +82,14 @@ export const CURATED_TOPICS = {
       { title: 'CAF — A year ago, Algeria ruled the continent', url: `${CAF}/caf-africa-cup-of-nations/news/a-year-ago-algeria-ruled-the-continent` },
       { title: 'CAF — Africa Cup of Nations winners and records', url: `${CAF}/afcon2025/news/all-you-need-to-know-about-the-totalenergies-caf-africa-cup-of-nations-morocco-2025/` },
     ] },
+    { id:'algeria-first-worldcup-qualification', title:'ليلة التأهل الأول: طريق الجزائر إلى مونديال إسبانيا', topic:'مشوار التصفيات قبل كأس العالم 1982 ودور لخضر بلومي أمام نيجيريا، لا إعادة سرد مباراة ألمانيا في النهائيات', sources:[{title:'FIFA — Belloumi recalls Algeria’s first World Cup qualification',url:'https://inside.fifa.com/news/belloumi-algeria-have-a-great-footballing-history-2847178'}] },
   ],
 };
-const FEEDS = ['https://www.theguardian.com/football/rss', 'https://feeds.bbci.co.uk/sport/football/rss.xml'];
-const TRANSFER_RX = /\b(?:transfer|signs?|signing|signed|joins?|joined|bid|offer|loan|clause|move|linked|interest|window|fee|agent|free agent)\b/i;
+const TRANSFER_RX = /\b(?:transfer|new deal|new contract|signs?|signing|signed|joins?|joined|bid|offer|loan|clause|move|linked|interest|window|fee|agent|free agent)\b/i;
 const TALENT_RX = /wonderkid|teenager|teenage|youngsters?|starlet|prospect|academy|under[- ]?21|u[- ]?21|breakthrough|young talents?/i;
 // Reject keyword collisions before the model can invent an editorial angle.
 const TRANSFER_WRONG_CONTEXT = /football manager|football life|video game|efootball|fantasy football|(?:playoffs?|play[- ]offs?|qualifiers?)\b|promot(?:ion|ed) bid|joining (?:the )?(?:squad|camp)|rights bid/i;
-const TRANSFER_CONCRETE = /\b(?:transfer(?:s|red)?|signs?|signing|signed|loan(?:ed)?|release clause|new contract|contract extension|free agent)\b|\b(?:joins?|joined)\s+(?:[A-Z]|(?:the )?club)|\b(?:bid|offer|talks?|linked)\b.{0,65}\b(?:sign(?:ing)?|striker|midfielder|defender|forward|goalkeeper|winger|player|left.back|right.back)\b/i;
+const TRANSFER_CONCRETE = /\b(?:transfer(?:s|red)?|signs?|signing|signed|loan(?:ed)?|release clause|new contract|new deal|contract extension|free agent)\b|\b(?:joins?|joined)\s+(?:[A-Z]|(?:the )?club)|\b(?:bid|offer|talks?|linked)\b.{0,65}\b(?:sign(?:ing)?|striker|midfielder|defender|forward|goalkeeper|winger|player|left.back|right.back)\b/i;
 const HISTORY_PREVIEW = /(?:countdown|days? to go|months? to go|look(?:s|ing)? ahead|in search of|will (?:host|face|play)|approach(?:es|ing)|(?:pre.?view|prepare[s]? for)|everything you need to know)/i;
 const COMPARISON_OFF_PITCH = /muscular dystrophy|walk the talk|fan (?:meet|visit)|human rights|charity|humanitarian|disability|campaign ambassador|meet and greet/i;
 function comparisonLens(entry) {
@@ -117,6 +120,9 @@ const ARCHIVE_TYPES = new Set(['tactical_secrets', 'historical_comparisons', 'un
 const TRAINING_INDEXES = [
   `${FTC}/en/`,
   `${FTC}/en/game/the-game.php`,
+  `${FTC}/en/game/game-analysis/landing-page-corners.php`,
+  `${FTC}/en/game/game-analysis/landing-page-core-principles.php`,
+  `${FTC}/en/game/game-analysis/set-plays/set-play-routines/set-play-routines-home.php`,
   `${FTC}/en/game/tournament-observations.php`,
   `${FTC}/en/practice/elite.php`,
   `${FTC}/en/practice/talent_development.php`,
@@ -157,6 +163,7 @@ function existingEditorialTopics(posts) {
 }
 const TACTICAL_RX = /press|possession|build|transition|attack|defen[cs]e|midfield|compact|counter|passing|receiving|movement|space|width|depth|line|block|goal.kick|set.play|corner|scanning|switch|intercept|tackle|position|formation|outplaying|combination|playmaker|number.9/i;
 const STORY_CUE_RX = /history|historic|classic|remember|recall|retro|story|greatest|best|legend|icon|anniversary|years?.ago|on.this.day|throwback|magic|miracle|shock|upset|comeback|heartbreak|glory|heroes|memorable|unforgettable|debut|first|final|title|champion/i;
+const NON_SPORT_ARCHIVE_RX = /sustainability|benchmarks?|global engagement|broadcast reach|social impact|inclusive|inclusion|brand campaign|legacy programme|commercial|host delegation|host city|infrastructure|human rights|fundraising|sponsors?|women[’']?s|womens|fu17wwc|fwcwwc/i;
 const STORY_CONTEXT_RX = /worldcup|world.cup|africa.cup|afcon|champions.league|olympic/i;
 const ALGERIAN_RX = /algeria|algerian|madjer|belloumi|belmadi|mahrez|slimani|bougherra|halilhodzic/i;
 const ARCHIVE_EXCLUDE_RX = /where.to.watch|tickets?|broadcast|volunteer|referee|draw|squad|fixture|schedule|stadium|fan.park|festival|trophy.tour|newsletter|sign.up|privacy|terms.of.service|landing.page|home\.php|index\.php/i;
@@ -278,11 +285,12 @@ export function selectNewsCandidate(entries, typeId, now = new Date(), usedKeys 
   const rule = NEWS_RULES[typeId]; if (!rule) return null;
   const timestamp = now instanceof Date ? now.getTime() : new Date(now).getTime();
   return (entries || []).filter(item => {
-    const age = timestamp - Date.parse(item.published);
-    if (age < 0 || age > rule.maxAgeMs || !rule.regex.test(item.title) || NEWS_EXCLUDE[typeId].test(item.title)) return false;
-    if (typeId === 'transfer_analysis' && (TRANSFER_WRONG_CONTEXT.test(`${item.title} ${item.url}`) || !TRANSFER_CONCRETE.test(`${item.title} ${item.description || ''}`))) return false;
-    if (!/^https:\/\/(?:www\.theguardian\.com|www\.bbc\.com|www\.bbc\.co\.uk)\//i.test(item.url)) return false;
-    return !usedKeys.has(`${typeId}:${hash(item.url)}`);
+    const age = timestamp - Date.parse(item.published), url=newsUrl(item.url);
+    if (!url || !Number.isFinite(age) || age < 0 || age > rule.maxAgeMs || rejectNewsShape.test(item.title) || /\/(?:live|live-blog)\/|paper-talk/i.test(url)) return false;
+    if (usedKeys.has(`${typeId}:${hash(item.url)}`) || usedKeys.has(`${typeId}:${hash(url)}`)) return false;
+    if (item.clubIndex) return item.clubIndex===typeId&&url.startsWith('https://www.liverpoolfc.com/news/')&&clubCandidateTitle(item.title,typeId);
+    if (url.startsWith('https://www.liverpoolfc.com/') || !rule.regex.test(item.title) || NEWS_EXCLUDE[typeId].test(item.title)) return false;
+    return typeId !== 'transfer_analysis' || (!TRANSFER_WRONG_CONTEXT.test(`${item.title} ${item.url}`) && TRANSFER_CONCRETE.test(`${item.title} ${item.description || ''}`));
   }).sort((a, b) => Date.parse(b.published) - Date.parse(a.published))[0] || null;
 }
 export function articleText(html) {
@@ -296,7 +304,18 @@ export async function officialSource(reference, options = {}) {
   const url = new URL(reference.url);
   if (!OFFICIAL_HOSTS.test(url.hostname) || url.protocol !== 'https:') throw new Error(`UNAPPROVED_SOURCE:${url.hostname}`);
   const html = await textFetcher(options)(reference.url);
-  const text = articleText(html);
+  let text = articleText(html);
+  if (url.hostname==='www.fifatrainingcentre.com'&&/<div\b[^>]*class="article-content"/i.test(html)) {
+    const clean=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
+    const start=clean.search(/<div\b[^>]*class="article-content"/i);
+    const region=clean.slice(start);
+    let depth=0,end=0;
+    for(const match of region.matchAll(/<\/?div\b[^>]*>/gi)) {
+      depth+=match[0][1]==='/'?-1:1;
+      if(depth===0){end=match.index+match[0].length;break;}
+    }
+    text=end?articleText(`<article>${region.slice(0,end)}</article>`):'';
+  }
   if (wordCount(text) < 120) throw new Error(`OFFICIAL_SOURCE_TOO_SHORT:${reference.title}`);
   const heading = cleanText(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || '');
   return { title: heading || reference.title, url: reference.url, text, role: 'مصدر رسمي أو تقني' };
@@ -443,14 +462,14 @@ function archiveTopics(typeId, entries, options) {
   const now = options.now instanceof Date ? options.now : new Date();
   let candidates = entries.filter(entry => {
     const text = archiveText(entry);
-    if (typeId === 'tactical_secrets') return /fifatrainingcentre\.com/.test(entry.url) && /\/(?:game|practice)\//.test(new URL(entry.url).pathname) && TACTICAL_RX.test(text) && !ARCHIVE_EXCLUDE_RX.test(text);
-    if (!historicalEnough(entry, now) || ARCHIVE_EXCLUDE_RX.test(text) || HISTORY_PREVIEW.test(text)) return false;
+    if (typeId === 'tactical_secrets') return /fifatrainingcentre\.com/.test(entry.url) && /\/(?:game|practice)\//.test(new URL(entry.url).pathname) && TACTICAL_RX.test(text) && !ARCHIVE_EXCLUDE_RX.test(text) && !NON_SPORT_ARCHIVE_RX.test(text);
+    if (!historicalEnough(entry, now) || ARCHIVE_EXCLUDE_RX.test(text) || HISTORY_PREVIEW.test(text) || NON_SPORT_ARCHIVE_RX.test(text)) return false;
     if (typeId === 'algerian_memory') {
       if (!ALGERIAN_RX.test(text) || /beach.soccer|futsal/i.test(text)) return false;
       const nationalContext = /algeria|algerian/i.test(text);
-      return nationalContext || /history|historic|legend|career|greatest|tribute|anniversary|1982|1990|2014|2019/i.test(text);
+      return (nationalContext || /history|historic|legend|career|greatest|tribute|anniversary/i.test(text)) && /match|qualif|defeat|win|won|title|goal|career|champion|classic|final|historic|history/i.test(text);
     }
-    return STORY_CONTEXT_RX.test(text);
+    return STORY_CONTEXT_RX.test(text) && STORY_CUE_RX.test(text);
   });
   candidates = candidates.map(entry => { const text = archiveText(entry); let score = STORY_CUE_RX.test(text) ? 2 : 0; if (/record|greatest|classic|historic|legend|tribute|anniversary|comeback|miracle|title|champion/i.test(text)) score += 3; if (typeId === 'algerian_memory' && /algeria|algerian/i.test(text) && /history|historic|title|champion|1982|1990|2014|2019/i.test(text)) score += 4; return { entry, score }; }).sort((a, b) => b.score - a.score).map(x => x.entry);
   return candidates.map(entry => {
@@ -458,13 +477,18 @@ function archiveTopics(typeId, entries, options) {
     return { id: `archive-${hash(entry.url)}`, title: `${prefix}: ${entry.title}`, topic: `${prefix} انطلاقًا من المادة الرسمية: ${entry.title}`, dynamicTitle: true, sources: [{ title: entry.title, url: entry.url }] };
   });
 }
+function seenSingleSourceTopic(typeId, topic, usedKeys) {
+  if (topic.sources.length !== 1) return false;
+  const url = topic.sources[0].url;
+  return usedKeys.has(`${typeId}:archive-${hash(url)}`) || (CURATED_TOPICS[typeId] || []).some(seed => seed.sources.length===1&&seed.sources[0].url===url&&usedKeys.has(`${typeId}:${seed.id}`));
+}
 async function buildFromOfficialArchive(typeId, options, usedKeys, usedTitles, errors, archiveStats) {
   const archive = await loadArchiveEntries(typeId, options); errors.push(...archive.errors);
   const topics = archiveTopics(typeId, archive.entries, options);
   archiveStats.candidates = topics.length;
   for (const topic of topics) {
     const key = `${typeId}:${topic.id}`;
-    if (usedKeys.has(key) || options.usedEditorialTopics?.has(seedTopicKey(typeId, topic))) { archiveStats.duplicates++; continue; }
+    if (usedKeys.has(key) || seenSingleSourceTopic(typeId,topic,usedKeys) || options.usedEditorialTopics?.has(seedTopicKey(typeId, topic))) { archiveStats.duplicates++; continue; }
     try {
       const sources = [];
       for (const reference of topic.sources) sources.push(await officialSource(reference, options));
@@ -550,7 +574,7 @@ async function buildCurated(typeId, options, usedKeys, usedTitles) {
   const errors = [];
   for (const topic of CURATED_TOPICS[typeId] || []) {
     const key = `${typeId}:${topic.id}`;
-    if (usedKeys.has(key) || usedTitles.has(titleKey(topic.title)) || options.usedEditorialTopics?.has(seedTopicKey(typeId, topic))) continue;
+    if (usedKeys.has(key) || seenSingleSourceTopic(typeId,topic,usedKeys) || usedTitles.has(titleKey(topic.title)) || options.usedEditorialTopics?.has(seedTopicKey(typeId, topic))) continue;
     try {
       const sources = [];
       for (const reference of topic.sources) sources.push(await officialSource(reference, options));
@@ -575,23 +599,48 @@ async function buildCurated(typeId, options, usedKeys, usedTitles) {
 
 async function buildNews(typeId, options, usedKeys, usedTitles) {
   const fetcher = textFetcher(options), entries = [], errors = [];
-  for (const feed of FEEDS) { try { entries.push(...parseRss(await fetcher(feed), feed)); } catch (error) { errors.push(`${new URL(feed).hostname}: ${String(error.message || error).slice(0, 100)}`); } }
-  const candidates = [], remaining = new Set(entries);
-  while (remaining.size) { const candidate = selectNewsCandidate([...remaining], typeId, options.now || new Date(), usedKeys); if (!candidate) break; remaining.delete(candidate); candidates.push(candidate); }
+  const discovery = await Promise.allSettled([...MEDIA_FEEDS.map(feed=>cachedArchive(options,`news:${feed}`,async()=>{
+    const xml=await fetcher(feed);
+    if(!/<(?:rss|rdf:RDF)\b/i.test(xml))throw new Error(`NEWS_FEED_UNREADABLE:${new URL(feed).hostname}`);
+    return parseRss(xml,feed);
+  })),(async()=>{
+    const items=clubIndexEntries(await fetcher(CLUB_INDEX[typeId]),typeId);
+    if(!items.length)throw new Error('CLUB_INDEX_UNREADABLE');
+    return items;
+  })()]);
+  discovery.forEach(result=>{if(result.status==='fulfilled')entries.push(...result.value);else if(quotaError(result.reason))throw result.reason;else errors.push(String(result.reason?.message||result.reason).slice(0,105));});
+  const candidates=[], seen=new Set(), remaining = new Set(entries);
+  while (remaining.size) {
+    const candidate=selectNewsCandidate([...remaining],typeId,options.now||new Date(),usedKeys);
+    if(!candidate)break;
+    remaining.delete(candidate);
+    const url=newsUrl(candidate.url);
+    if(!seen.has(url)){seen.add(url);candidates.push({...candidate,url});}
+  }
+  const prefix=typeId==='transfer_analysis'?'كواليس الانتقالات':'مواهب المستقبل';
+  const now=options.now||new Date(), ageLimit=NEWS_RULES[typeId].maxAgeMs;
+  const detailErrors=[];
   for (const candidate of candidates) {
-    const prefix = typeId === 'transfer_analysis' ? 'كواليس الانتقالات' : 'مواهب المستقبل', title = `${prefix}: ${candidate.title}`.slice(0, 110);
+    const title=`${prefix}: ${candidate.title}`.slice(0,110);
     if (usedTitles.has(titleKey(title))) continue;
     try {
-      const text = articleText(await fetcher(candidate.url));
-      if (wordCount(text) < NEWS_RULES[typeId].minSourceWords) throw new Error('SOURCE_TOO_SHORT');
-      const source = { title: candidate.title, url: candidate.url, text, role: 'تقرير إعلامي' };
-      const article = await buildGrounded(typeId, { id: hash(candidate.url), title, topic: candidate.title, dynamicTitle: true, status: typeId === 'transfer_analysis' ? classifyTransferReport(candidate) : 'تقرير إعلامي', description: `${prefix} بقراءة تحليلية مبنية على تقرير حديث مع رابط المصدر.` }, [source], options);
-      if (usedTitles.has(titleKey(article.title))) throw new Error('GENERATED_TITLE_ALREADY_USED');
-      return article;
-    } catch (error) { if (quotaError(error)) throw error; errors.push(`${candidate.title.slice(0, 55)}: ${String(error.message || error).slice(0, 100)}`); }
+      const html=await fetcher(candidate.url);
+      const official=candidate.clubIndex ? parseOfficialClubArticle(html,candidate,typeId,now,ageLimit,articleText) : null;
+      if(candidate.clubIndex&&!official) continue;
+      const text=official?.text || articleText(html);
+      if (wordCount(text) < (official&&typeId==='future_talents'?160:NEWS_RULES[typeId].minSourceWords)) continue;
+      const reportTitle=official?.title || candidate.title;
+      const source={title:reportTitle,url:candidate.url,text,role:official?.role||'تقرير إعلامي'};
+      const status=typeId==='transfer_analysis'?(official?'رسمي':classifyTransferReport(candidate)):(official?'تقرير رسمي للنادي':'تقرير إعلامي');
+      const article=await buildGrounded(typeId,{id:hash(candidate.url),title,topic:reportTitle,dynamicTitle:true,status,description:`${prefix}: قراءة تستند إلى النص المنشور وتفصل الوقائع عن الاستنتاج.`},[source],options);
+      if (!usedTitles.has(titleKey(article.title))) return article;
+    } catch (error) { if (quotaError(error)) throw error; detailErrors.push(String(error.message || error).slice(0, 105)); }
   }
-  throw new Error(`NO_ELIGIBLE_CONTENT:${errors.join(' | ') || 'no fresh matching report'}`);
+  const hasReadableMedia=discovery.slice(0,MEDIA_FEEDS.length).some(x=>x.status==='fulfilled');
+  if(detailErrors.length||(!hasReadableMedia&&errors.length))throw new Error(`NEWS_DISCOVERY_OR_BUILD_FAILED:${[...detailErrors,...errors].join(' | ')}`);
+  throw new Error('NO_ELIGIBLE_CONTENT:no fresh matching report');
 }
+
 export async function buildTypeArticle(typeId, options = {}, usedKeys = new Set(), usedTitles = new Set()) {
   if (!AUTOMATED_TYPE_IDS.includes(typeId)) throw new Error(`TYPE_NOT_HANDLED_HERE:${typeId}`);
   return CURATED_TOPICS[typeId] ? buildCurated(typeId, options, usedKeys, usedTitles) : buildNews(typeId, options, usedKeys, usedTitles);
@@ -674,7 +723,7 @@ export async function runSevenTypes(options = {}) {
       }
       try {
         const runNumbers = options.runNumbersImpl || (await import('./seven-types-numbers-auto.mjs')).runBeyondFootballAuto;
-        const output = await runNumbers({ env, now, preview: !publish, summaryPath: null });
+        const output = await runNumbers({ env, now, preview: !publish, summaryPath: null, ...(!publish?{posts}:{}) });
         if (!output || output.ok === false) throw new Error(output?.reason || 'INVALID_NUMBERS_RESULT');
         if (!publish && output.reason === 'preview') {
           if (!output.html) throw new Error('INVALID_NUMBERS_PREVIEW');

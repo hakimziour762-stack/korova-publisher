@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { beyondFootballConfig, validateBeyondFootballArticle } from './seven-types-numbers-guard.mjs';
 
-export const WORKER_DETAILS = 'https://korovasa.hakimziour762.workers.dev/?type=details&matchId=';
+export const WORKER_DETAILS = 'https://api.korova.dpdns.org/?type=details&matchId=';
 const CORE_STATS = [
   'Ball possession',
   'Expected goals (xG)',

@@ -192,12 +192,12 @@ export function validateBeyondFootballArticle(article, options = {}) {
       add(errors, 'WORKER_MATCH_ONLY', 'match.provider and match.statsProvider must both be worker.');
     }
     const matchUrl = httpsUrl(match.url);
-    if (!matchUrl || matchUrl.hostname !== config.workerHost || matchUrl.searchParams.get('type') !== 'details' || matchUrl.searchParams.get('matchId') !== matchId) {
+    if (!matchUrl || !(config.sources.worker.hosts.includes(matchUrl.hostname)) || matchUrl.searchParams.get('type') !== 'details' || matchUrl.searchParams.get('matchId') !== matchId) {
       add(errors, 'MATCH_URL_MISMATCH', 'match.url must be the site Worker details URL for the same matchId.');
     }
     const workerSource = sources.some(source => {
       const url = httpsUrl(source?.url);
-      return source?.type === 'worker' && url && url.hostname === config.workerHost && url.searchParams.get('type') === 'details' && url.searchParams.get('matchId') === matchId;
+      return source?.type === 'worker' && url && url.hostname === matchUrl?.hostname && config.sources.worker.hosts.includes(url.hostname) && url.searchParams.get('type') === 'details' && url.searchParams.get('matchId') === matchId;
     });
     if (!workerSource) add(errors, 'WORKER_SOURCE_MISSING', 'sources must include the Worker details URL for the same matchId.');
     const fetchedAt = dateOf(match.fetchedAt);
