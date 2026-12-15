@@ -1,3 +1,4 @@
+import { comparisonPool } from './seven-comparison-pool.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -403,6 +404,7 @@ const unusedComparisonSitemap = [
   'https://inside.fifa.com/news/iniesta-history-record',
 ];
 const priorComparisons = CURATED_TOPICS.historical_comparisons.map(x=>({ title:x.title, content:`<!-- KOROVA_CONTENT_KEY:historical_comparisons:${x.id}; -->` }));
+const priorPool = comparisonPool.map(x=>({title:x.title, labels:['المقارنات التاريخية'], content:`<!-- KOROVA_EDITORIAL_TOPIC:${x.editorialKey}; -->`}));
 function comparisonMock({partial=false,broken=false,short=false}={}) {
   return async url => {
     if (url.endsWith('/sitemapindex')) return `<sitemapindex><loc>https://inside.fifa.com/sitemaps/articles/0</loc>${partial?'<loc>https://inside.fifa.com/sitemaps/articles/1</loc>':''}</sitemapindex>`;
@@ -419,7 +421,7 @@ function comparisonMock({partial=false,broken=false,short=false}={}) {
 test('replays the #51 shape: three successful posts and three duplicate archive matches are not a failed run', async () => {
   const publishTypes=['tactical_secrets','unforgettable_stories','algerian_memory'];
   const writes=[];
-  const result=await runSevenTypes({ publish:true, env:{}, now:NOW, posts:priorComparisons,
+  const result=await runSevenTypes({ publish:true, env:{}, now:NOW, posts:[...priorComparisons,...priorPool],
     fetchText:comparisonMock(),generateText:async()=>assert.fail('Dedup must stop before the writer'),
     buildArticleImpl:async(type,options,usedKeys,usedTitles)=>{
       if(type==='historical_comparisons')return buildTypeArticle(type,options,usedKeys,usedTitles);
@@ -434,8 +436,48 @@ test('replays the #51 shape: three successful posts and three duplicate archive 
 
 test('unreadable FIFA pages and rejected candidate bodies are real failures, not archive exhaustion', async () => {
   for(const [scenario,error] of [[{broken:true},/FIFA_ARTICLE_ARCHIVE_EMPTY_OR_UNREADABLE/],[{partial:true},/FIFA_ARTICLE_SITEMAP_INCOMPLETE/],[{short:true},/OFFICIAL_SOURCE_TOO_SHORT/]]){
-    const result=await runSevenTypes({typeId:'historical_comparisons',now:NOW,env:{},posts:scenario.short?priorComparisons.filter(p=>!p.content.includes('zidane-iniesta')):priorComparisons,
+    const result=await runSevenTypes({typeId:'historical_comparisons',now:NOW,env:{},posts:[...priorPool,...(scenario.short?priorComparisons.filter(p=>!p.content.includes('zidane-iniesta')):priorComparisons)],
       fetchText:comparisonMock(scenario),generateText:async()=>assert.fail('No usable body'),writeFileImpl:async()=>assert.fail('No preview')});
     assert.equal(result.ok,false);assert.equal(result.published,0);assert.equal(result.results[0].reason,'build_or_source_failed');assert.match(result.errors.join(' '),error);
   }
+});
+
+
+test('historical comparisons replenish the #51 archive, rotate subjects, and skip previously used pairs before fetching', async () => {
+  assert.equal(comparisonPool.length,9);
+  assert.equal(new Set(comparisonPool.map(s=>s.editorialKey)).size,9);
+  const calls=[], writes=[];
+  const posts=[...priorComparisons, {title:'كاسياس وبوفون: مقارنة قديمة بعنوان آخر',labels:['المقارنات التاريخية']}];
+  const run=()=>runSevenTypes({typeId:'historical_comparisons',now:NOW,env:{},posts,publish:true,
+    fetchText:async url=>{
+      calls.push(url);
+      const ref=comparisonPool.flatMap(s=>s.sources).find(s=>s.url===url);
+      assert.ok(ref, 'new profiles should be tried before sitemap');
+      return `<article><p>${(`${ref.subject==='muller'?'gerd muller':ref.subject} played in the World Cup as a goalkeeper or striker and the archive records tournament goals and career landmarks. `).repeat(12)}</p></article>`;
+    },generateText:async ({user})=>{
+      const seed=comparisonPool.find(seed=>user.includes(seed.title));
+      assert.ok(seed);
+      return `${aiText()}\n${seed.subjects.join(' و')} هما طرفا المقارنة، ويظل تفسير الفوارق مقيداً بما نعرفه من الملفين الرسميين.`;
+    },blogger:{publish:async article=>{writes.push(article);return {url:'https://blog.test/post'};}}
+  });
+  assert.equal((await run()).published,1);
+  assert.equal(writes[0].editorialKey,'comparison:klose+muller');
+  assert.equal(calls.length,2);
+  posts.push({title:'عنوان مختلف بعد نشر المقارنة',content:`<!-- KOROVA_EDITORIAL_TOPIC:${writes[0].editorialKey}; -->`});
+  assert.equal((await run()).published,1);
+  assert.equal(writes[1].editorialKey,'comparison:buffon+neuer');
+  assert.equal(calls.length,4);
+});
+
+test('irrelevant profile text cannot become evidence; another verified pair can still publish', async () => {
+ const calls=[];
+ const result=await runSevenTypes({typeId:'historical_comparisons',now:NOW,env:{},posts:priorComparisons,
+  fetchText:async url=>{
+    calls.push(url);
+    const ref=comparisonPool.flatMap(s=>s.sources).find(s=>s.url===url);
+    assert.ok(ref);
+    const subject=ref.subject==='buffon'?'unrelated':ref.subject==='muller'?'gerd muller':ref.subject;
+    return `<article><p>${(`${subject} was a World Cup striker and the official archive records international goals. `).repeat(14)}</p></article>`;
+  },generateText:async ({user})=>{assert.match(user,/كلوزه وغيرد مولر/);return `${aiText()}\nكلوزه وغيرد مولر طرفا المقارنة في هذا الاختبار.`;},writeFileImpl:async()=>{}});
+ assert.equal(result.results[0].reason,'preview');assert.equal(calls.length,3);
 });

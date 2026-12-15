@@ -5,6 +5,7 @@
  */
 import { writeFile } from 'node:fs/promises';
 import { algeriaAfconKey, comparisonKey, comparisonTitleKey, editorialMarker } from "./editorial-topic-keys.mjs";
+import { comparisonPool, comparisonPoolLabels, comparisonPoolPairs, comparisonSourceFits } from './seven-comparison-pool.mjs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
@@ -147,7 +148,7 @@ function existingEditorialTopics(posts) {
     const content = String(post.content || '');
     const marker = content.match(/KOROVA_CONTENT_KEY:historical_comparisons:([a-z0-9-]+);/)?.[1];
     const comparison = previous.startsWith('comparison:') ? previous : COMPARISON_CURATED_KEYS.get(marker) ||
-      ((marker || post.labels?.includes('المقارنات التاريخية')) ? comparisonTitleKey(post.title, COMPARISON_PAIRS, ENTITY_LABELS) : '');
+      ((marker || post.labels?.includes('المقارنات التاريخية')) ? comparisonTitleKey(post.title, [...COMPARISON_PAIRS, ...comparisonPoolPairs], { ...ENTITY_LABELS, ...comparisonPoolLabels }) : '');
     const afcon = previous.startsWith('algeria-afcon:') ? previous : algeriaAfconKey(post.title);
     if (comparison) result.add(comparison);
     if (afcon) result.add(afcon);
@@ -512,6 +513,9 @@ async function buildGrounded(typeId, seed, sources, options) {
       feedback = reason = 'عنوان انتقال غير مؤكد: قدّم حالة التقرير ولا تصفه رسميًا.'; continue;
     }
     if (isMatchGoalAccountingWrong(seed, `${title}\n${text}`)) { feedback = reason = 'أهداف اللعب منفصلة عن ركلات الترجيح: ميسي هدفان ومبابي ثلاثة في النهائي.'; continue; }
+    if (seed.subjects && !seed.subjects.every(subject => norm(text).includes(norm(subject)))) {
+      feedback = reason = 'اذكر الطرفين في المتن واشرح المقارنة بينهما بالمعيار نفسه'; continue;
+    }
     const check = validateGroundedText(text, packet);
     const editorialKey = base.editorialKey || seedTopicKey(typeId, { title });
     if (editorialKey && options.usedEditorialTopics?.has(editorialKey)) { reason = 'EDITORIAL_TOPIC_ALREADY_USED'; continue; }
@@ -519,6 +523,28 @@ async function buildGrounded(typeId, seed, sources, options) {
     reason = check.reason; feedback = reason;
   }
   throw new Error(`WRITER_REJECTED:${reason}`);
+}
+// Read each public profile at most once per comparison round, including failures.
+// A broken profile cannot block other pairs, nor can a changed title reopen a pair.
+async function buildComparisonPool(options, usedKeys, usedTitles, errors) {
+  const cache = new Map();
+  for (const seed of comparisonPool) {
+    if (usedKeys.has(`historical_comparisons:${seed.id}`) || usedTitles.has(titleKey(seed.title)) || options.usedEditorialTopics?.has(seed.editorialKey)) continue;
+    try {
+      const sources = [];
+      for (const reference of seed.sources) {
+        if (!cache.has(reference.url)) cache.set(reference.url, officialSource(reference, options));
+        const source = await cache.get(reference.url);
+        if (!comparisonSourceFits(source, reference, seed)) throw new Error(`COMPARISON_PROFILE_MISMATCH:${reference.subject}`);
+        sources.push(source);
+      }
+      return await buildGrounded('historical_comparisons', seed, sources, options);
+    } catch (error) {
+      if (quotaError(error)) throw error;
+      errors.push(`${seed.id}: ${String(error.message || error).slice(0, 130)}`);
+    }
+  }
+  return null;
 }
 async function buildCurated(typeId, options, usedKeys, usedTitles) {
   const errors = [];
@@ -530,6 +556,10 @@ async function buildCurated(typeId, options, usedKeys, usedTitles) {
       for (const reference of topic.sources) sources.push(await officialSource(reference, options));
       return await buildGrounded(typeId, topic, sources, options);
     } catch (error) { if (quotaError(error)) throw error; errors.push(`${topic.id}: ${String(error.message || error).slice(0, 150)}`); }
+  }
+  if (typeId === 'historical_comparisons') {
+    const comparison = await buildComparisonPool(options, usedKeys, usedTitles, errors);
+    if (comparison) return comparison;
   }
   if (ARCHIVE_TYPES.has(typeId)) {
     const archive = { candidates: 0, duplicates: 0 };
