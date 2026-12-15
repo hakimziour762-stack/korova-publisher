@@ -397,3 +397,45 @@ test('2022 final separates Messi and Mbappe match goals from shootout kicks', ()
   assert.equal(isMatchGoalAccountingWrong(seed,'سجل مبابي ٤ أهداف'),true);
   assert.equal(isMatchGoalAccountingWrong(seed,'ميسي سجل هدفين ومبابي ثلاثة في اللعب وسجل كل منهما ركلة ترجيح'),false);
 });
+
+const unusedComparisonSitemap = [
+  ...Array.from({length:3},(_,i)=>`https://inside.fifa.com/news/zidane-career-record-${i+1}`),
+  'https://inside.fifa.com/news/iniesta-history-record',
+];
+const priorComparisons = CURATED_TOPICS.historical_comparisons.map(x=>({ title:x.title, content:`<!-- KOROVA_CONTENT_KEY:historical_comparisons:${x.id}; -->` }));
+function comparisonMock({partial=false,broken=false,short=false}={}) {
+  return async url => {
+    if (url.endsWith('/sitemapindex')) return `<sitemapindex><loc>https://inside.fifa.com/sitemaps/articles/0</loc>${partial?'<loc>https://inside.fifa.com/sitemaps/articles/1</loc>':''}</sitemapindex>`;
+    if (url.endsWith('/articles/1')) return '<html>upstream error</html>';
+    if (url.endsWith('/articles/0')) {
+      if(broken) throw new Error('HTTP_503');
+      return `<urlset>${unusedComparisonSitemap.map(u=>`<loc>${u}</loc>`).join('')}</urlset>`;
+    }
+    if(short) return '<article><p>Only a title.</p></article>';
+    throw new Error(`Unexpected article read: ${url}`);
+  };
+}
+
+test('replays the #51 shape: three successful posts and three duplicate archive matches are not a failed run', async () => {
+  const publishTypes=['tactical_secrets','unforgettable_stories','algerian_memory'];
+  const writes=[];
+  const result=await runSevenTypes({ publish:true, env:{}, now:NOW, posts:priorComparisons,
+    fetchText:comparisonMock(),generateText:async()=>assert.fail('Dedup must stop before the writer'),
+    buildArticleImpl:async(type,options,usedKeys,usedTitles)=>{
+      if(type==='historical_comparisons')return buildTypeArticle(type,options,usedKeys,usedTitles);
+      if(publishTypes.includes(type))return builtArticle(type);
+      throw new Error('NO_ELIGIBLE_CONTENT:no fresh matching report');
+    },blogger:{publish:async article=>{writes.push(article.typeId);return {url:`https://blog.test/${article.typeId}`};}}
+  });
+  assert.equal(result.ok,true);assert.equal(result.published,3);assert.deepEqual(result.errors,[]);assert.deepEqual(writes,publishTypes);
+  const comparison=result.results.find(x=>x.typeId==='historical_comparisons');
+  assert.equal(comparison.reason,'no_eligible_content');assert.deepEqual(comparison.archive,{candidates:3,duplicates:3});
+});
+
+test('unreadable FIFA pages and rejected candidate bodies are real failures, not archive exhaustion', async () => {
+  for(const [scenario,error] of [[{broken:true},/FIFA_ARTICLE_ARCHIVE_EMPTY_OR_UNREADABLE/],[{partial:true},/FIFA_ARTICLE_SITEMAP_INCOMPLETE/],[{short:true},/OFFICIAL_SOURCE_TOO_SHORT/]]){
+    const result=await runSevenTypes({typeId:'historical_comparisons',now:NOW,env:{},posts:scenario.short?priorComparisons.filter(p=>!p.content.includes('zidane-iniesta')):priorComparisons,
+      fetchText:comparisonMock(scenario),generateText:async()=>assert.fail('No usable body'),writeFileImpl:async()=>assert.fail('No preview')});
+    assert.equal(result.ok,false);assert.equal(result.published,0);assert.equal(result.results[0].reason,'build_or_source_failed');assert.match(result.errors.join(' '),error);
+  }
+});

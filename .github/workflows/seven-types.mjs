@@ -343,14 +343,23 @@ async function loadFifaArchive(options) {
   const index = await fetcher(FIFA_SITEMAP_INDEX);
   const maps = [...String(index).matchAll(/<loc>(.*?)<\/loc>/gi)].map(x => decodeXml(x[1])).filter(url => /\/sitemaps\/articles\/\d+$/.test(url));
   if (!maps.length) throw new Error('FIFA_ARTICLE_SITEMAPS_MISSING');
-  const pages = await mapLimit(maps, 3, async url => { try { return await fetcher(url); } catch { return ''; } });
+  const pages = await mapLimit(maps, 3, async url => {
+    try {
+      const xml = await fetcher(url);
+      if (!/<urlset\b/i.test(xml) || !/<\/urlset>/i.test(xml)) return null;
+      return xml;
+    } catch (error) { if (quotaError(error)) throw error; return null; }
+  });
   const entries = [];
-  for (const xml of pages) for (const match of String(xml).matchAll(/<loc>(.*?)<\/loc>/gi)) {
+  for (const xml of pages.filter(Boolean)) for (const match of String(xml).matchAll(/<loc>(.*?)<\/loc>/gi)) {
     const url = decodeXml(match[1]);
     if (/^https:\/\/inside\.fifa\.com\//i.test(url) && !/\/(?:ar|es|fr|de|pt|it|ja|ko|id)\//i.test(url)) entries.push(archiveEntry(url));
   }
-  return dedupeEntries(entries);
+  if (!entries.length) throw new Error('FIFA_ARTICLE_ARCHIVE_EMPTY_OR_UNREADABLE');
+  const unreadable = pages.filter(x => x === null).length;
+  return { entries: dedupeEntries(entries), errors: unreadable ? [`fifa: FIFA_ARTICLE_SITEMAP_INCOMPLETE:${unreadable}/${pages.length}`] : [] };
 }
+
 async function loadCafArchive(options) {
   const fetcher = textFetcher(options);
   const getPage = async page => {
@@ -369,7 +378,15 @@ async function loadArchiveEntries(typeId, options) {
   if (typeId === 'unforgettable_stories' || typeId === 'algerian_memory') jobs.push(['caf', () => loadCafArchive(options)]);
   const settled = await Promise.allSettled(jobs.map(([key, loader]) => cachedArchive(options, key, loader)));
   const entries = [], errors = [];
-  settled.forEach((result, index) => { if (result.status === 'fulfilled') entries.push(...result.value); else errors.push(`${jobs[index][0]}: ${String(result.reason?.message || result.reason).slice(0, 120)}`); });
+  settled.forEach((result, index) => {
+    if (result.status === 'fulfilled') {
+      if (Array.isArray(result.value)) entries.push(...result.value);
+      else { entries.push(...result.value.entries); errors.push(...result.value.errors); }
+    } else {
+      if (quotaError(result.reason)) throw result.reason;
+      errors.push(`${jobs[index][0]}: ${String(result.reason?.message || result.reason).slice(0, 120)}`);
+    }
+  });
   return { entries: dedupeEntries(entries), errors };
 }
 function entityMatcher(entity) { return new RegExp(`(?:^|\\s)${entity}(?:\\s|$)`, 'i'); }
@@ -440,21 +457,22 @@ function archiveTopics(typeId, entries, options) {
     return { id: `archive-${hash(entry.url)}`, title: `${prefix}: ${entry.title}`, topic: `${prefix} انطلاقًا من المادة الرسمية: ${entry.title}`, dynamicTitle: true, sources: [{ title: entry.title, url: entry.url }] };
   });
 }
-async function buildFromOfficialArchive(typeId, options, usedKeys, usedTitles, errors) {
+async function buildFromOfficialArchive(typeId, options, usedKeys, usedTitles, errors, archiveStats) {
   const archive = await loadArchiveEntries(typeId, options); errors.push(...archive.errors);
   const topics = archiveTopics(typeId, archive.entries, options);
+  archiveStats.candidates = topics.length;
   for (const topic of topics) {
     const key = `${typeId}:${topic.id}`;
-    if (usedKeys.has(key) || options.usedEditorialTopics?.has(seedTopicKey(typeId, topic))) continue;
+    if (usedKeys.has(key) || options.usedEditorialTopics?.has(seedTopicKey(typeId, topic))) { archiveStats.duplicates++; continue; }
     try {
       const sources = [];
       for (const reference of topic.sources) sources.push(await officialSource(reference, options));
       const article = await buildGrounded(typeId, topic, sources, options);
-      if (usedTitles.has(titleKey(article.title))) throw new Error('GENERATED_TITLE_ALREADY_USED');
+      if (usedTitles.has(titleKey(article.title))) { archiveStats.duplicates++; continue; }
       return article;
     } catch (error) { if (quotaError(error)) throw error; errors.push(`${topic.id}: ${String(error.message || error).slice(0, 120)}`); }
   }
-  throw new Error(`ARCHIVE_NO_ELIGIBLE_CONTENT:${topics.length} candidates`);
+  return null;
 }
 function groundedPrompt(type, article, sources, feedback = '') {
   const packet = sources.map((source, index) => `المصدر ${index + 1} (${source.role}): ${source.title}\n${source.text}`).join('\n\n');
@@ -514,11 +532,17 @@ async function buildCurated(typeId, options, usedKeys, usedTitles) {
     } catch (error) { if (quotaError(error)) throw error; errors.push(`${topic.id}: ${String(error.message || error).slice(0, 150)}`); }
   }
   if (ARCHIVE_TYPES.has(typeId)) {
-    try { return await buildFromOfficialArchive(typeId, options, usedKeys, usedTitles, errors); }
-    catch (error) { if (quotaError(error)) throw error; errors.push(String(error.message || error).slice(0, 160)); }
+    const archive = { candidates: 0, duplicates: 0 };
+    const article = await buildFromOfficialArchive(typeId, options, usedKeys, usedTitles, errors, archive);
+    if (article) return article;
+    // Nothing new after a successful archive read is an editorial skip, not a
+    // provider or writer failure. Never infer this from a nested error message.
+    if (!errors.length) throw Object.assign(new Error('No fresh eligible archive topic'), { code: 'ARCHIVE_EXHAUSTED', archive });
+    throw Object.assign(new Error(`ARCHIVE_BUILD_FAILED:${errors.join(' | ')}`), { code: 'ARCHIVE_BUILD_FAILED', archive });
   }
   throw new Error(`NO_ELIGIBLE_CONTENT:${errors.join(' | ') || 'all curated and archive topics used'}`);
 }
+
 async function buildNews(typeId, options, usedKeys, usedTitles) {
   const fetcher = textFetcher(options), entries = [], errors = [];
   for (const feed of FEEDS) { try { entries.push(...parseRss(await fetcher(feed), feed)); } catch (error) { errors.push(`${new URL(feed).hostname}: ${String(error.message || error).slice(0, 100)}`); } }
@@ -596,7 +620,7 @@ async function writeSummary(path, result) {
   else if (result.reason === 'completed') {
     lines.push(`اكتملت الدورة: **${result.published} مقالات جديدة**؛ الحد اليومي لكل صنف مستقل.`);
     const status = { published: 'نُشر', preview: 'معاينة بلا نشر', already_covered: 'منشور اليوم', numbers_live_disabled: 'نشر الأرقام تحكي غير مفعّل', no_eligible_content: 'لا موضوع مؤهل', no_eligible_match: 'لا مباراة مؤهلة', daily_limit: 'الحد اليومي', already_published: 'سبق النشر', numbers_failed: 'تعذّر تشغيل الأرقام تحكي', build_or_source_failed: 'تعذّر التحقق من المادة أو توليدها' };
-    for (const item of result.results) lines.push(`- **${item.label}:** ${status[item.reason] || item.reason}${item.url ? ` — [فتح المقال](${item.url})` : ''}`);
+    for (const item of result.results) lines.push(`- **${item.label}:** ${status[item.reason] || item.reason}${item.url ? ` — [فتح المقال](${item.url})` : ''}${item.archive ? ` — مرشحو الأرشيف: ${item.archive.candidates}؛ المكرر: ${item.archive.duplicates}` : ''}`);
   }
   else lines.push('لا يوجد موضوع صالح جديد لهذا الصنف.');
   const { appendFile } = await import('node:fs/promises'); await appendFile(path, lines.join('\n') + '\n');
@@ -647,9 +671,9 @@ export async function runSevenTypes(options = {}) {
     } catch (error) {
       if (quotaError(error)) throw error;
       const message = String(error.message || error).slice(0, 180);
-      const skipped = /^NO_ELIGIBLE_CONTENT:(?:no fresh matching report|all curated and archive topics used|editorial topic already used)$/.test(message);
+      const skipped = error?.code === 'ARCHIVE_EXHAUSTED' || /^NO_ELIGIBLE_CONTENT:(?:no fresh matching report|all curated and archive topics used|editorial topic already used)$/.test(message);
       if (!skipped) errors.push(`${typeId}: ${message}`);
-      results.push({ ok: skipped, published: 0, reason: skipped ? 'no_eligible_content' : 'build_or_source_failed', typeId, label: type.label });
+      results.push({ ok: skipped, published: 0, reason: skipped ? 'no_eligible_content' : 'build_or_source_failed', typeId, label: type.label, ...(error?.archive ? { archive: error.archive } : {}) });
       continue;
     }
     if (publish) {
