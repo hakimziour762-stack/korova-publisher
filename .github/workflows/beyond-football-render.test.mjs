@@ -131,3 +131,20 @@ test('red-card context uses correct Arabic goal count and does not claim causati
   assert.match(output.article, /لا يثبت أنها سببه الوحيد/);
   assert.match(output.article, /النتيجة قبل الطرد: الفريق الأيمن 1 — 0 الفريق الأيسر/);
 });
+
+test('counts unique substitute players in bench title when one player records two contributions', async () => {
+  const match = matchFixture();
+  match.goalscorers = [
+    { time: '76', home_scorer: 'البديل الهداف', home_assist: 'البديل الصانع', away_scorer: '', away_assist: '', score: '1 - 0' },
+    { time: '80', home_scorer: 'البديل الهداف', home_assist: 'البديل الثالث', away_scorer: '', away_assist: '', score: '2 - 0' }
+  ];
+  match.substitutes = [
+    { time: '58', home_scorer: { in: 'البديل الهداف', out: 'خارج 1' }, away_scorer: '' },
+    { time: '58', home_scorer: { in: 'البديل الصانع', out: 'خارج 2' }, away_scorer: '' },
+    { time: '58', home_scorer: { in: 'البديل الثالث', out: 'خارج 3' }, away_scorer: '' }
+  ];
+  const output = await render(match);
+  assert.equal(output.input.analysis?.contributions?.length ?? analyzeMatch(match).contributions.length, 4);
+  assert.match(output.input.title, /ثلاثة بدلاء/);
+  assert.doesNotMatch(output.input.title, /أربعة بدلاء/);
+});

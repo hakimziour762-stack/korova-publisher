@@ -116,8 +116,44 @@ function varAr(s) {
     .replace(/goal\s*cancelled/gi, "هدف ملغى");
 }
 
+function hasPreviewShell(html) {
+  const t = String(html || "");
+  return /<!doctype|<html\b|<head\b/i.test(t) || t.includes("معاينة غير منشورة") || /<script\b/i.test(t) || t.includes("data:font/woff");
+}
+
+function unwrapPreviewDoc(html) {
+  const raw = String(html || "");
+  if (!hasPreviewShell(raw)) return { html: raw, title: "" };
+  const h1Match = raw.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
+  const extractedTitle = h1Match ? h1Match[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : "";
+  let out = raw;
+  const startMarkers = ["<!-- KOROVA_TACTICS_ENGINE:v1 -->", "<!-- KOROVA_TACTICAL_LAYOUT:", '<div class="ktn-news'];
+  let start = -1;
+  for (const mk of startMarkers) {
+    const idx = out.indexOf(mk);
+    if (idx >= 0) { start = idx; break; }
+  }
+  if (start >= 0) out = out.slice(start);
+  else {
+    const bodyM = out.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i);
+    if (bodyM) out = bodyM[1];
+  }
+  const endMain = out.search(/<\/main\s*>/i);
+  if (endMain > 0) out = out.slice(0, endMain);
+  out = out
+    .replace(/<script\b[\s\S]*?<\/script>/gi, "")
+    .replace(/<div\b[^>]*class="[^"]*preview[^"]*"[^>]*>[\s\S]*?معاينة غير منشورة[\s\S]*?<\/div>/gi, "")
+    .replace(/<!--\s*Cairo font license[\s\S]*?-->/gi, "")
+    .trim();
+  const opens = (out.match(/<div\b/gi) || []).length;
+  const closes = (out.match(/<\/div\s*>/gi) || []).length;
+  if (opens > closes) out += "</div>".repeat(opens - closes);
+  return { html: out, title: extractedTitle };
+}
+
 function needsFix(html) {
   const t = String(html || "");
+  if (hasPreviewShell(t)) return true;
   if (/لا توجد بيانات.{0,80}تبديل/.test(t)) return true;
   if (/ييللاو\s*كارد|ريد\s*كارد|Yellow Card Cancelled|Red Card Cancelled/i.test(t)) return true;
   if (/##\s*1\.\s*♟️/.test(t) && /ماذا بعد/.test(t)) return true;
@@ -329,7 +365,9 @@ async function main() {
   console.log(APPLY ? "🔧 apply — تصحيح مقالات التحليل التكتيكي" : "👀 preview — بلا تعديل");
   const posts = await listTacticalFeed();
   console.log("📚 وسم تحليل-تكتيكي:", posts.length);
-  const todo = posts.filter((p) => p.id && !p.html.includes("KOROVA_TACTICAL_AUTOMATIC:v1") && needsFix(p.html));
+  const todo = posts
+    .filter((p) => p.id && (hasPreviewShell(p.html) || (!p.html.includes("KOROVA_TACTICAL_AUTOMATIC:v1") && needsFix(p.html))))
+    .sort((a, b) => Number(hasPreviewShell(b.html)) - Number(hasPreviewShell(a.html)));
   console.log("🩹 يحتاج تصحيح:", todo.length);
   if (!todo.length) {
     console.log("✅ والو.");
@@ -348,27 +386,38 @@ async function main() {
       break;
     }
     try {
-      const match = await findMatch(post, cache);
+      let next = post.html;
+      let nextTitle = post.title;
       let subs = [];
       let pens = [];
-      if (match) {
-        const details = await detailsOf(match.id || match.event_key);
-        if (details) {
-          subs = subsFromDetails(details, match);
-          pens = missedPens(details);
+      let match = null;
+      if (hasPreviewShell(post.html)) {
+        const unwrapped = unwrapPreviewDoc(post.html);
+        next = unwrapped.html;
+        if (unwrapped.title && /تفوز على|يفوز على/.test(String(post.title || ""))) nextTitle = unwrapped.title;
+      } else {
+        match = await findMatch(post, cache);
+        if (match) {
+          const details = await detailsOf(match.id || match.event_key);
+          if (details) {
+            subs = subsFromDetails(details, match);
+            pens = missedPens(details);
+          }
         }
+        next = patchHtml(post.html, subs, pens);
       }
-      const next = patchHtml(post.html, subs, pens);
-      if (next === post.html) {
+      if (next === post.html && nextTitle === post.title) {
         skipped++;
         console.log("⏭️ بلا تغيير:", post.title);
         continue;
       }
       console.log(
         (APPLY ? "✍️ " : "📝 ") +
-          post.title +
-          (subs.length ? " · تبديلات " + subs.length : "") +
-          (match ? " · " + (match.home || "") + "–" + (match.away || "") : " · بلا مباراة")
+          nextTitle +
+          (hasPreviewShell(post.html)
+            ? " · تنظيف غلاف المعاينة (" + Math.round(post.html.length / 1024) + "KB → " + Math.round(next.length / 1024) + "KB)"
+            : (subs.length ? " · تبديلات " + subs.length : "") +
+              (match ? " · " + (match.home || "") + "–" + (match.away || "") : " · بلا مباراة"))
       );
       if (!APPLY) continue;
       const got = await api(tok, "/posts/" + encodeURIComponent(post.id));
@@ -383,7 +432,7 @@ async function main() {
         body: JSON.stringify({
           kind: "blogger#post",
           id: String(full.id || post.id),
-          title: full.title || post.title,
+          title: nextTitle !== post.title ? nextTitle : (full.title || post.title),
           content: next,
           labels: full.labels || post.labels || [],
         }),

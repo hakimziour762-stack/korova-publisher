@@ -9,7 +9,7 @@ import { runBeyondFootballAuto as runNumbers } from './seven-types-numbers-auto.
 import {
   CONTENT_TYPES, AUTOMATED_TYPE_IDS, DAILY_TYPE_IDS, CURATED_TOPICS, postTypeIds, isMatchGoalAccountingWrong,
   parseRss, selectNewsCandidate, classifyTransferReport, articleText, buildTypeArticle,
-  contentKeys, runSevenTypes, validateGroundedText, listAllBloggerPosts,
+  contentKeys, runSevenTypes, validateGroundedText, listAllBloggerPosts, extractOgImage,
 } from './seven-types.mjs';
 
 const NOW = new Date('2026-11-02T12:00:00Z');
@@ -537,4 +537,33 @@ test('a promoted story cannot repeat a source already published from the archive
    if(u.includes('cafonline.com/umbraco'))return JSON.stringify({items:[],totalPagesCount:1});
    assert.fail('known topic should not be read again');
  },generateText:async()=>assert.fail('known topic should not be regenerated')},used),e=>e.code==='ARCHIVE_EXHAUSTED');
+});
+
+test('extractOgImage resolves spaces to %20, ignores icons/http, and buildTypeArticle renders clean Arabic lead with cover', async () => {
+  const fifaHtml = '<html><head><meta property="og:image" content="https://www.fifatrainingcentre.com/media/images/2244 2.variant1200x630.jpg"/></head><body></body></html>';
+  assert.equal(extractOgImage(fifaHtml, 'https://www.fifatrainingcentre.com/en/game/x.php'), 'https://www.fifatrainingcentre.com/media/images/2244%202.variant1200x630.jpg');
+  assert.equal(extractOgImage('<meta content="https://example.com/favicon.ico" property="og:image">', 'https://example.com/a'), '');
+  assert.equal(extractOgImage('<meta property="og:image" content="http://insecure.example/a.jpg">', 'https://example.com/a'), '');
+  const used = new Set((CURATED_TOPICS.tactical_secrets || []).map(t => `tactical_secrets:${t.id}`));
+  const srcUrl = 'https://www.fifatrainingcentre.com/en/game/game-analysis/attacking-corners.php';
+  const body = 'The attacking corner sequence pulls defenders toward the far post and frees the edge of the penalty area for an unmarked midfielder. '.repeat(14);
+  const article = await buildTypeArticle('tactical_secrets', {
+    now: NOW,
+    fetchText: async u => {
+      if (u !== srcUrl) return `<html><body><a href="${srcUrl}">attacking corners</a></body></html>`;
+      return `<html><head><meta property="og:image" content="https://www.fifatrainingcentre.com/media/images/corner cover.jpg"/></head><body><div class="article-content"><h1>attacking corners</h1><p>${body}</p></div></body></html>`;
+    },
+    generateText: async () => `TITLE: كيف تحرر حافة المنطقة في الركنيات\n\n${aiText()}`
+  }, used);
+  assert.doesNotMatch(article.description, /attacking corners|أسرار التكتيك:\s*أسرار التكتيك/);
+  assert.match(article.html, /class="kbf-cover"[^>]*><img src="https:\/\/www\.fifatrainingcentre\.com\/media\/images\/corner%20cover\.jpg"/);
+  const noImg = await buildTypeArticle('tactical_secrets', {
+    now: NOW,
+    fetchText: async u => {
+      if (u !== srcUrl) return `<html><body><a href="${srcUrl}">attacking corners</a></body></html>`;
+      return `<html><body><div class="article-content"><h1>attacking corners</h1><p>${body}</p></div></body></html>`;
+    },
+    generateText: async () => `TITLE: كيف تحرر حافة المنطقة في الركنيات\n\n${aiText()}`
+  }, used);
+  assert.match(noImg.html, /kbf-cover-svg[\s\S]*<svg/);
 });

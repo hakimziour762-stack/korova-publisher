@@ -22,7 +22,12 @@ const kickoff=m=>{const t=String(m?.time??'');return /^\d{4}-\d\d-\d\dT\d\d:\d\d
 const key=s=>String(s??'').normalize('NFKD').replace(/\p{M}/gu,'').replace(/[إأآ]/g,'ا').replace(/[^\p{L}\p{N}]/gu,'').toLowerCase();
 const safeCode=x=>typeof x==='string'&&/^[A-Z][A-Z_0-9]{1,70}$/.test(x)?x:'UNKNOWN_ERROR';
 function fail(code){throw Object.assign(new Error(code),{code});}
-function clockAllows(now,day){return editorialDay(now)===day&&editorialDay(now+60_000)===day;}
+function shiftDay(day,delta){const d=new Date(`${day}T12:00:00Z`);d.setUTCDate(d.getUTCDate()+delta);return d.toISOString().slice(0,10);}
+function clockAllows(now,day,allowNextMorning=false){
+ const cur=editorialDay(now),next=editorialDay(now+60_000);
+ if(cur===day&&next===day)return true;
+ return allowNextMorning&&cur===shiftDay(day,1)&&next===cur;
+}
 export function currentFinal(m,day,now,listing=false){
  return /^\d{1,16}$/.test(idOf(m))&&m?.date===day&&String(m.status).toLowerCase()==='finished'&&
  (/^(?:ft|full time|finished|انتهت المباراة|انتهت)$/i.test(String(m.status_text??'').trim())||
@@ -92,12 +97,12 @@ function lookupStats(found){
  const d=found.diagnostics;
  return {search:{requests:n(found.queries),requestErrors:n(found.errors),returned:n(d.returned),exactMatches:n(d.matchMatched),fullTactical:n(found.results?.filter?.(s=>s.type==='analysis'&&s.contentAvailable===true).length),...(found.direct?{guardianDirect:safeCode(String(found.direct).toUpperCase())}:{}),...(found.skyDirect?{skyItaliaDirect:safeCode(String(found.skyDirect).toUpperCase())}:{}),...(found.italpressDirect?{italpressDirect:safeCode(String(found.italpressDirect).toUpperCase())}:{})}};
 }
-export async function autoPublish({env={},mode='preview',clock=Date.now,fetchImpl=fetch,lookup=findMatchSpecificSources,analyze,render=renderAutomaticTactical,guard=verifyMatchArticle,claim,nightOffset,searchUntil=Infinity}={}){
+export async function autoPublish({env={},mode='preview',clock=Date.now,fetchImpl=fetch,lookup=findMatchSpecificSources,analyze,render=renderAutomaticTactical,guard=verifyMatchArticle,claim,nightOffset,searchUntil=Infinity,targetDay}={}){
  if(!['preview','apply'].includes(mode))fail('BAD_MODE');
  if(mode==='apply'&&env.KOROVA_TACTICAL_AUTO_PAUSE==='1')return stop('PAUSED');
  const request=timed(fetchImpl,16_000), modelRequest=timed(fetchImpl,50_000);
- const now=clock(),day=editorialDay(now);
- if(!clockAllows(now,day))return stop('MIDNIGHT_CUTOFF');
+ const now=clock(),today=editorialDay(now),day=targetDay||today,allowNextMorning=Boolean(targetDay&&targetDay!==today);
+ if(!clockAllows(now,day,allowNextMorning))return stop('MIDNIGHT_CUTOFF');
  const listing=await json(request,matchURL('matches','date',day));
  if(listing?.success!==true||listing.date!==day||!Array.isArray(listing.matches))fail('WORKER_LIST_UNCONFIRMED');
  const rows=[...new Map(listing.matches.filter(m=>currentFinal(m,day,now,true)).map(m=>[idOf(m),m])).values()].sort((a,b)=>kickoff(b)-kickoff(a)||idOf(a).localeCompare(idOf(b)));
@@ -119,7 +124,7 @@ export async function autoPublish({env={},mode='preview',clock=Date.now,fetchImp
  for(const row of [...remaining.slice(start),...remaining.slice(0,start)].slice(0,batch)){
   if(clock()>=searchUntil)break;
   const matchId=idOf(row), skip=(code,extra={})=>errors.push({matchId,code,...extra});
-  if(!clockAllows(clock(),day))return stop('MATCH_DAY_EXPIRED_BEFORE_WRITE',{day,errors});
+  if(!clockAllows(clock(),day,allowNextMorning))return stop('MATCH_DAY_EXPIRED_BEFORE_WRITE',{day,errors});
   let title,content;
   try{
    const d=await json(request,matchURL('details','matchId',matchId));const m=d?.match;
@@ -144,11 +149,11 @@ export async function autoPublish({env={},mode='preview',clock=Date.now,fetchImp
   const justBefore=await publishedState(request,headers);
   if(exists(justBefore,row,day)){skip('TACTICAL_POST_EXISTS');continue;}
   if(recentAngle(justBefore,{title_angle:title.split(' | ').at(-1),axis:content.match(/axis:([a-z]+)/)?.[1]})){skip('RECENT_SAME_ANGLE');continue;}
-  if(!clockAllows(clock(),day))return stop('MATCH_DAY_EXPIRED_BEFORE_WRITE',{day,matchId});
+  if(!clockAllows(clock(),day,allowNextMorning))return stop('MATCH_DAY_EXPIRED_BEFORE_WRITE',{day,matchId});
   if(claim){
    const held=await claim(day);
    if(!held)return stop('TACTICAL_DAY_ALREADY_CLAIMED',{day,matchId});
-   if(!clockAllows(clock(),day))return stop('MATCH_DAY_EXPIRED_BEFORE_WRITE',{day,matchId});
+   if(!clockAllows(clock(),day,allowNextMorning))return stop('MATCH_DAY_EXPIRED_BEFORE_WRITE',{day,matchId});
   }
   let created,saved;
   try{
@@ -169,23 +174,31 @@ export async function autoPublish({env={},mode='preview',clock=Date.now,fetchImp
 // One scheduled run with a bounded follow-up; never re-send after a write or an ambiguous response.
 const nightRetryReasons = new Set(['NO_SAME_DAY_FINALS','NO_VERIFIED_NEW_ANALYSIS']);
 export async function autoPublishNightly({env={},clock=Date.now,sleep=sleepMs,run=autoPublish,claim,backup=false}={}){
- const started=clock(), day=editorialDay(started);
- if(env.KOROVA_TACTICAL_AUTO_PAUSE==='1')return stop('PAUSED',{day});
- const at=Date.parse(`${day}T23:00:00+01:00`);
- const last=at+35*60_000;
- const windowOpen=()=>{const t=clock();return editorialDay(t)===day&&t>=at&&t<=last;};
- if(started<at-25*60_000||started>last)return stop('SCHEDULE_OUTSIDE_ALGERIA_WINDOW',{day});
+ const started=clock(), today=editorialDay(started);
+ if(env.KOROVA_TACTICAL_AUTO_PAUSE==='1')return stop('PAUSED',{day:today});
+ // Morning catch-up window (07:00-12:00 Algeria): pick up yesterday's matches whose full verified analysis arrived overnight.
+ const morningStart=Date.parse(`${today}T07:00:00+01:00`);
+ const morningEnd=Date.parse(`${today}T12:00:00+01:00`);
+ if(started>=morningStart&&started<=morningEnd){
+  const yesterday=shiftDay(today,-1);
+  return run({env,clock,mode:'apply',claim,targetDay:yesterday,nightOffset:backup?NIGHT_FIXTURE_LIMIT:0,searchUntil:started+45*60_000});
+ }
+ // Evening window (queued from 22:35, checks 23:00-23:55 Algeria) to absorb GitHub cron delays.
+ const at=Date.parse(`${today}T23:00:00+01:00`);
+ const last=at+55*60_000;
+ const windowOpen=()=>{const t=clock();return editorialDay(t)===today&&t>=at&&t<=last;};
+ if(started<at-25*60_000||started>last)return stop('SCHEDULE_OUTSIDE_ALGERIA_WINDOW',{day:today});
  if(started<at)await sleep(at-started);
- if(!windowOpen())return stop('SCHEDULE_OUTSIDE_ALGERIA_WINDOW',{day});
- const first=await run({env,clock,mode:'apply',claim,nightOffset:backup?NIGHT_FIXTURE_LIMIT:0,searchUntil:at+48*60_000});
+ if(!windowOpen())return stop('SCHEDULE_OUTSIDE_ALGERIA_WINDOW',{day:today});
+ const first=await run({env,clock,mode:'apply',claim,nightOffset:backup?NIGHT_FIXTURE_LIMIT:0,searchUntil:at+58*60_000});
  if(backup)return first;
  if(first.published||first.attempted||!nightRetryReasons.has(first.reason))return first;
  const next=Math.max(at+20*60_000,clock()+6*60_000);
  if(next>last)return first;
  await sleep(Math.max(0,next-clock()));
  if(!windowOpen())return first;
- const second=await run({env,clock,mode:'apply',claim,nightOffset:NIGHT_FIXTURE_LIMIT,searchUntil:at+48*60_000});
- return {...second,priorCheck:{reason:first.reason,day:first.day??day,errors:first.errors??[]}};
+ const second=await run({env,clock,mode:'apply',claim,nightOffset:NIGHT_FIXTURE_LIMIT,searchUntil:at+58*60_000});
+ return {...second,priorCheck:{reason:first.reason,day:first.day??today,errors:first.errors??[]}};
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const mode=process.argv[2],env=process.env;

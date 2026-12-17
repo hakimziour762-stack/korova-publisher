@@ -170,14 +170,19 @@ test('late arrival inside the window checks immediately; success or an uncertain
   const r=nightRig(nightAt('23:22'),[result]);assert.deepEqual(await r.task(),result);assert.deepEqual(r.checks,[nightAt('23:22')]);assert.deepEqual(r.sleeps,[]);
  }
 });
-test('night run rejects mornings, after 23:35, and delayed starts after Algeria midnight',async()=>{
- for(const start of [nightAt('04:45'),nightAt('23:36'),Date.parse('2026-12-03T00:03:00+01:00')]){
+test('night run rejects dead-of-night, afternoon, and after 23:55 starts, while allowing next-morning catch-up for yesterday',async()=>{
+ for(const start of [nightAt('04:45'),nightAt('14:30'),nightAt('23:56'),Date.parse('2026-12-03T00:03:00+01:00')]){
   const r=nightRig(start,[]);assert.equal((await r.task()).reason,'SCHEDULE_OUTSIDE_ALGERIA_WINDOW');assert.deepEqual(r.checks,[]);
  }
+ const seen=[];
+ const res=await autoPublishNightly({clock:()=>Date.parse('2026-12-03T08:15:00+01:00'),run:async opts=>{seen.push(opts);return {published:true};}});
+ assert.equal(res.published,true);
+ assert.equal(seen[0].targetDay,'2026-12-02');
+ assert.equal(seen[0].nightOffset,0);
 });
 test('night run preserves no-write diagnostics and does not retry beyond the start cutoff',async()=>{
  const result={published:false,day,reason:'NO_VERIFIED_NEW_ANALYSIS',errors:[{matchId:'1234',code:'NO_EXACT_TACTICAL_SOURCE'}]};
- const r=nightRig(nightAt('23:31'),[result]);assert.deepEqual(await r.task(),result);assert.equal(r.checks.length,1);
+ const r=nightRig(nightAt('23:51'),[result]);assert.deepEqual(await r.task(),result);assert.equal(r.checks.length,1);
  const paused=nightRig(nightAt('22:55'),[]);assert.equal((await paused.task({KOROVA_TACTICAL_AUTO_PAUSE:'1'})).reason,'PAUSED');assert.deepEqual(paused.sleeps,[]);
 });
 

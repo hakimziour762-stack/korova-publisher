@@ -133,6 +133,7 @@ function benchContributions(match, substitutions, goals) {
   return contributions;
 }
 function arabicBenchCount(count) {
+  if (count === 1) return 'بديل واحد';
   if (count === 2) return 'بديلان';
   if (count === 3) return 'ثلاثة بدلاء';
   if (count === 4) return 'أربعة بدلاء';
@@ -294,7 +295,8 @@ function narrative(analysis) {
   let conclusion;
 
   if (angle === 'bench') {
-    title = `${m.home} × ${m.away}: ${totalBigChances === 0 ? 'مباراة بلا فرص محققة، ' : ''}كيف صنع ${arabicBenchCount(contributions.length)} الفارق؟`;
+    const uniqueBenchPlayers = new Set(contributions.map(c => `${c.side}|${c.player}`)).size;
+    title = `${m.home} × ${m.away}: ${totalBigChances === 0 ? 'مباراة بلا فرص محققة، ' : ''}كيف صنع ${arabicBenchCount(uniqueBenchPlayers)} الفارق؟`;
     question = `كيف أثرت مساهمات البدلاء الموثقة في نتيجة مباراة ${m.home} و${m.away}؟`;
     lead = `النتيجة ${score} لا تروي وحدها شكل المباراة: ${totalShots} تسديدة، ${totalBigChances} فرص محققة، و${fmt(totalXg)} أهداف متوقعة للفريقين. وفي وسط هذه الأرقام ظهر أثر مباشر للبدلاء في المساهمات الحاسمة.`;
     quick = `${impactText}. هذه ليست ملاحظة عن «الطاقة» أو الانطباع؛ هي مساهمات تسجيل وصناعة مثبتة في سجل المباراة، مع فارق زمني واضح بين الدخول والتأثير.`;
@@ -311,7 +313,7 @@ function narrative(analysis) {
     railText = `xG للفائز ${focal}، مقابل ${fmt(valueFor(s.xg, loser))} للطرف الآخر؛ النتيجة والفعالية لا تساويان دائمًا حجم الفرص.`;
     conclusion = `هذه النتيجة لا تلغي ما صنعه ${sideName(m, loser)}، ولا تعني أن تكرار المباراة يضمن السيناريو نفسه. ما تثبته الأرقام هو أن ${focal} ترجم فرصًا أقل تقييمًا إلى أهداف أكثر في هذا اللقاء تحديدًا.`;
   } else if (angle === 'wasted') {
-    title = `${m.home} × ${m.away}: ${fmt(valueFor(s.xg, focalSide))} xG و${fmt(valueFor(s.shots, focalSide))} تسديدة… لماذا انتهت ${score}؟`;
+    title = `${m.home} × ${m.away}: ${fmt(valueFor(s.xg, focalSide))} xG و${fmt(valueFor(s.shots, focalSide))} تسديدة لـ${sideName(m, focalSide)}… لماذا انتهت ${score}؟`;
     question = `لماذا لم تتحول أفضلية ${focal} في صناعة المحاولات إلى فوز؟`;
     lead = `${focal} سدد ${fmt(valueFor(s.shots, focalSide))} مرة وبلغ ${fmt(valueFor(s.xg, focalSide))} xG، لكن ذلك لم يمنحه الفوز. المباراة تفتح سؤالًا أدق من الاستحواذ: ماذا حدث بين صناعة الفرصة وتسجيلها؟`;
     quick = `${focal} تفوق في حجم المحاولات، بينما كانت النتيجة ${score}. نقرأ التسديدات على المرمى والفرص المحققة والضائعة، من دون تحويل xG إلى حكم على ما «كان يجب» أن يحدث.`;

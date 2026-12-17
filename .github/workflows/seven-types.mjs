@@ -228,7 +228,7 @@ async function guardianApiFallback(url) {
   const isFeed = /\/rss/i.test(url);
   const endpoint = isFeed
     ? `https://content.guardianapis.com/football?order-by=newest&page-size=20&show-fields=headline,bodyText&api-key=${key}`
-    : `https://content.guardianapis.com/${encodeURI(url.replace(/^https?:\/\/www\.theguardian\.com\//i, '').replace(/[?#].*$/, ''))}?show-fields=headline,bodyText&api-key=${key}`;
+    : `https://content.guardianapis.com/${encodeURI(url.replace(/^https?:\/\/www\.theguardian\.com\//i, '').replace(/[?#].*$/, ''))}?show-fields=headline,bodyText,thumbnail&api-key=${key}`;
   const response = await fetch(endpoint, { headers: { 'User-Agent': 'KorovaContentTypes/2.0' }, signal: AbortSignal.timeout(35000) });
   if (!response.ok) throw new Error(`Guardian API HTTP ${response.status}`);
   const data = await response.json();
@@ -238,7 +238,8 @@ async function guardianApiFallback(url) {
   }
   const content = data?.response?.content;
   if (!content) throw new Error('Guardian API: content not found');
-  return `<article><h1>${X(content.webTitle)}</h1><p>${X(String(content.fields?.bodyText || '').replace(/\n{2,}/g, '</p><p>'))}</p></article>`;
+  const thumb = content.fields?.thumbnail ? `<meta property="og:image" content="${X(content.fields.thumbnail)}"/>` : '';
+  return `${thumb}<article><h1>${X(content.webTitle)}</h1><p>${X(String(content.fields?.bodyText || '').replace(/\n{2,}/g, '</p><p>'))}</p></article>`;
 }
 async function fetchText(url, fetchImpl = fetch) {
   try {
@@ -300,6 +301,27 @@ export function articleText(html) {
   const first = extract(preferred); if (wordCount(first) >= 120) return first.slice(0, 30000);
   return extract(source).slice(0, 30000);
 }
+export function extractOgImage(html, pageUrl) {
+  const src = String(html || '');
+  const patterns = [
+    /<meta\b[^>]*\b(?:property|name)\s*=\s*["'](?:og:image|og:image:secure_url|twitter:image|twitter:image:src)["'][^>]*\bcontent\s*=\s*["']([^"']+)["']/i,
+    /<meta\b[^>]*\bcontent\s*=\s*["']([^"']+)["'][^>]*\b(?:property|name)\s*=\s*["'](?:og:image|og:image:secure_url|twitter:image|twitter:image:src)["']/i,
+  ];
+  for (const rx of patterns) {
+    const m = src.match(rx);
+    if (!m) continue;
+    const raw = decodeXml(m[1]).trim();
+    if (!raw || raw.startsWith('data:')) continue;
+    try {
+      const resolved = new URL(raw, pageUrl);
+      if (resolved.protocol !== 'https:' || resolved.username || resolved.password) continue;
+      if (/(?:favicon|sprite|pixel|1x1|blank|placeholder|default[-_]?og|\/icons?\/)/i.test(resolved.pathname)) continue;
+      return resolved.href;
+    } catch { /* ignore invalid image URL */ }
+  }
+  return '';
+}
+
 export async function officialSource(reference, options = {}) {
   const url = new URL(reference.url);
   if (!OFFICIAL_HOSTS.test(url.hostname) || url.protocol !== 'https:') throw new Error(`UNAPPROVED_SOURCE:${url.hostname}`);
@@ -318,7 +340,8 @@ export async function officialSource(reference, options = {}) {
   }
   if (wordCount(text) < 120) throw new Error(`OFFICIAL_SOURCE_TOO_SHORT:${reference.title}`);
   const heading = cleanText(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || '');
-  return { title: heading || reference.title, url: reference.url, text, role: 'مصدر رسمي أو تقني' };
+  const image = extractOgImage(html, reference.url);
+  return { title: heading || reference.title, url: reference.url, text, role: 'مصدر رسمي أو تقني', ...(image ? { image } : {}) };
 }
 async function mapLimit(items, limit, worker) {
   const results = new Array(items.length); let next = 0;
@@ -474,7 +497,7 @@ function archiveTopics(typeId, entries, options) {
   candidates = candidates.map(entry => { const text = archiveText(entry); let score = STORY_CUE_RX.test(text) ? 2 : 0; if (/record|greatest|classic|historic|legend|tribute|anniversary|comeback|miracle|title|champion/i.test(text)) score += 3; if (typeId === 'algerian_memory' && /algeria|algerian/i.test(text) && /history|historic|title|champion|1982|1990|2014|2019/i.test(text)) score += 4; return { entry, score }; }).sort((a, b) => b.score - a.score).map(x => x.entry);
   return candidates.map(entry => {
     const prefix = typeId === 'tactical_secrets' ? 'أسرار التكتيك' : typeId === 'algerian_memory' ? 'ذاكرة الكرة الجزائرية' : 'قصة كروية موثقة';
-    return { id: `archive-${hash(entry.url)}`, title: `${prefix}: ${entry.title}`, topic: `${prefix} انطلاقًا من المادة الرسمية: ${entry.title}`, dynamicTitle: true, sources: [{ title: entry.title, url: entry.url }] };
+    return { id: `archive-${hash(entry.url)}`, title: `${prefix}: ${entry.title}`, topic: `انطلاقًا من المادة الرسمية: ${entry.title}`, dynamicTitle: true, sources: [{ title: entry.title, url: entry.url }] };
   });
 }
 function seenSingleSourceTopic(typeId, topic, usedKeys) {
@@ -506,6 +529,35 @@ function groundedPrompt(type, article, sources, feedback = '') {
     user: `السلسلة: ${type.series}\nالنوع: ${type.label}\nالعنوان المرجعي: ${article.title}\nالموضوع: ${article.topic}\nحالة المادة: ${article.status || 'وقائع موثقة'}\n\n${type.brief}\n\nاكتب مقالًا عربيًا أصليًا بالطول الذي تقتضيه الفكرة، دون حشو ودون هدف عددي للكلمات. استخدم مقدمة تحريرية، و4 إلى 7 عناوين فرعية مفيدة، وأدلة وأرقامًا عند توفرها، وخلاصة تضيف استنتاجًا حقيقيًا. ${article.dynamicTitle ? 'ابدأ بسطر TITLE: متبوعًا بعنوان عربي خاص وواضح، ثم ابدأ المقال.' : 'لا تكتب العنوان الرئيسي.'} استعمل ## و### وخمس فقرات مفيدة على الأقل، بلا روابط أو HTML أو شرح تعليمات. كل رقم يجب أن يظهر في المصدر، وكل تحليل يجب أن يبدو كاستنتاج لا كواقعة إضافية.\n\nالوقائع المسموح بها فقط:\n${packet}${feedback ? `\n\nرُفضت المسودة السابقة: ${feedback}. صحح السبب دون حشو.` : ''}`,
   };
 }
+function buildCleanDescription(type, seed, title, text) {
+  const rawSeed = String(seed.description || '').trim();
+  const hasEnglishSlug = /انطلاقًا من المادة الرسمية|(?:\b[a-z]{3,}\s+[a-z]{3,})/i.test(rawSeed);
+  if (rawSeed && !hasEnglishSlug) return rawSeed.slice(0, 180);
+  const cleanTopic = String(seed.topic || '').replace(new RegExp(`^${type.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[:：-]?\\s*`), '').trim();
+  if (cleanTopic && !/انطلاقًا من المادة الرسمية|(?:\b[a-z]{3,}\s+[a-z]{3,})/i.test(cleanTopic)) {
+    return `${type.label}: ${cleanTopic}، بمصادر واضحة وتحليل مستقل.`.slice(0, 175);
+  }
+  const cleanTitle = String(title || '').replace(new RegExp(`^${type.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[:：-]?\\s*`), '').trim();
+  if (cleanTitle && /[\u0600-\u06ff]/.test(cleanTitle)) {
+    return `${type.label}: ${cleanTitle} — قراءة تحليلية تستند إلى المصادر الرسمية وتفصل الوقائع عن الاستنتاج.`.slice(0, 175);
+  }
+  if (text) {
+    const firstPara = String(text).replace(/\r/g, '').split('\n')
+      .map(l => l.trim())
+      .find(l => l && !l.startsWith('#') && !/^TITLE:/i.test(l) && l.length >= 35);
+    if (firstPara) {
+      const plain = firstPara.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\s+/g, ' ').trim();
+      return plain.length <= 165 ? plain : `${plain.slice(0, 160).replace(/\s+\S*$/, '')}…`;
+    }
+  }
+  return `${type.label}: قراءة تحليلية تستند إلى المصادر الرسمية وتفصل الوقائع عن الاستنتاج.`.slice(0, 175);
+}
+function renderCover(type, article) {
+  if (article.image) {
+    return `<figure class="kbf-cover"><img src="${esc(article.image)}" alt="${esc(article.title)}" loading="eager" referrerpolicy="no-referrer"/></figure>`;
+  }
+  return `<figure class="kbf-cover kbf-cover-svg" aria-hidden="true"><svg viewBox="0 0 1200 340" xmlns="http://www.w3.org/2000/svg" role="img" style="display:block;width:100%;height:auto"><defs><linearGradient id="kg-${esc(type.id)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0d1b2a"/><stop offset="60%" stop-color="#10253a"/><stop offset="100%" stop-color="#09121d"/></linearGradient></defs><rect width="1200" height="340" fill="url(#kg-${esc(type.id)})"/><g stroke="${esc(type.accent)}" stroke-opacity="0.18" fill="none" stroke-width="2"><rect x="36" y="28" width="1128" height="284" rx="14"/><line x1="600" y1="28" x2="600" y2="312"/><circle cx="600" cy="170" r="68"/><circle cx="600" cy="170" r="4" fill="${esc(type.accent)}" fill-opacity="0.35"/><rect x="36" y="96" width="120" height="148"/><rect x="1044" y="96" width="120" height="148"/></g><rect x="0" y="0" width="8" height="340" fill="${esc(type.accent)}"/><text x="600" y="152" text-anchor="middle" fill="${esc(type.accent)}" font-size="22" font-weight="800" font-family="Cairo,Tahoma,Arial,sans-serif" letter-spacing="2">${esc(type.series)}</text><text x="600" y="202" text-anchor="middle" fill="#f1f5f9" font-size="38" font-weight="800" font-family="Cairo,Tahoma,Arial,sans-serif">${esc(type.label)}</text></svg></figure>`;
+}
 function renderArticle(article) {
   const type = typeOf(article.typeId), content = [];
   for (const raw of String(article.text || '').replace(/\r/g, '').split('\n')) {
@@ -516,7 +568,8 @@ function renderArticle(article) {
   }
   const sources = article.sources.map((source, index) => `<tr><td>${index + 1}</td><td>${esc(source.role || 'مصدر وقائع')}</td><td><a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.title)}</a></td></tr>`).join('');
   const status = article.status ? `<span class="kbf-status">${esc(article.status)}</span>` : '';
-  return `<style>@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');.kbf{direction:rtl;text-align:right;max-width:880px;margin:0 auto;padding:24px;background:#0b1118;color:#e5edf5;border-radius:18px;font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;font-weight:400;line-height:1.9;letter-spacing:0}.kbf *{box-sizing:border-box}.kbf .kbf-tag{display:inline-block;color:#0b1118;background:${type.accent};padding:5px 12px;border-radius:999px;font-weight:800;font-size:13px}.kbf .kbf-status{display:inline-block;margin-right:8px;padding:4px 10px;border:1px solid ${type.accent};color:${type.accent};border-radius:999px;font-size:12px;font-weight:600}.kbf h1{color:#fff;line-height:1.55;font-size:28px;font-weight:800}.kbf .kbf-lead{color:#b8c5d2;border-right:3px solid ${type.accent};padding-right:14px;font-weight:500}.kbf h2{color:${type.accent};font-size:23px;margin-top:28px;font-weight:800;line-height:1.6}.kbf h3{color:#9fc5ef;font-weight:700;line-height:1.6}.kbf p{font-size:17px}.kbf strong{font-weight:700}.kbf table{width:100%;border-collapse:collapse;font-size:13px}.kbf td{padding:7px;border-bottom:1px solid #2b3642;vertical-align:top}.kbf a{color:#8fc5ff;overflow-wrap:anywhere}.kbf .kbf-sources{margin-top:28px;padding-top:16px;border-top:1px solid #2b3642;color:#aebdca}@media(max-width:600px){.kbf{padding:16px}.kbf h1{font-size:23px}.kbf table{font-size:12px}}</style><article class="kbf" dir="rtl"><span class="kbf-tag">${esc(type.series)}</span>${status}<h1>${esc(article.title)}</h1><p class="kbf-lead">${esc(article.description)}</p>${content.join('')}<footer class="kbf-sources"><strong>المراجع والمصادر</strong><table><tbody>${sources}<tr><td>—</td><td>التحليل والصياغة</td><td>KOROVA، مع فصل الاستنتاج عن الواقعة</td></tr></tbody></table><p>تاريخ المراجعة: ${esc(article.reviewedAt)} · لا إضافة رقمية خارج المصادر.</p></footer></article>`;
+  const cover = renderCover(type, article);
+  return `<style>@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');.kbf{direction:rtl;text-align:right;max-width:880px;margin:0 auto;padding:24px;background:#0b1118;color:#e5edf5;border-radius:18px;font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;font-weight:400;line-height:1.9;letter-spacing:0}.kbf *{box-sizing:border-box}.kbf .kbf-tag{display:inline-block;color:#0b1118;background:${type.accent};padding:5px 12px;border-radius:999px;font-weight:800;font-size:13px}.kbf .kbf-status{display:inline-block;margin-right:8px;padding:4px 10px;border:1px solid ${type.accent};color:${type.accent};border-radius:999px;font-size:12px;font-weight:600}.kbf h1{color:#fff;line-height:1.55;font-size:28px;font-weight:800}.kbf .kbf-lead{color:#b8c5d2;border-right:3px solid ${type.accent};padding-right:14px;font-weight:500}.kbf .kbf-cover{margin:18px 0 22px;border-radius:14px;overflow:hidden;border:1px solid #233242;background:#09121d}.kbf .kbf-cover img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.kbf h2{color:${type.accent};font-size:23px;margin-top:28px;font-weight:800;line-height:1.6}.kbf h3{color:#9fc5ef;font-weight:700;line-height:1.6}.kbf p{font-size:17px}.kbf strong{font-weight:700}.kbf table{width:100%;border-collapse:collapse;font-size:13px}.kbf td{padding:7px;border-bottom:1px solid #2b3642;vertical-align:top}.kbf a{color:#8fc5ff;overflow-wrap:anywhere}.kbf .kbf-sources{margin-top:28px;padding-top:16px;border-top:1px solid #2b3642;color:#aebdca}@media(max-width:600px){.kbf{padding:16px}.kbf h1{font-size:23px}.kbf table{font-size:12px}}</style><article class="kbf" dir="rtl"><span class="kbf-tag">${esc(type.series)}</span>${status}<h1>${esc(article.title)}</h1><p class="kbf-lead">${esc(article.description)}</p>${cover}${content.join('')}<footer class="kbf-sources"><strong>المراجع والمصادر</strong><table><tbody>${sources}<tr><td>—</td><td>التحليل والصياغة</td><td>KOROVA، مع فصل الاستنتاج عن الواقعة</td></tr></tbody></table><p>تاريخ المراجعة: ${esc(article.reviewedAt)} · لا إضافة رقمية خارج المصادر.</p></footer></article>`;
 }
 async function buildGrounded(typeId, seed, sources, options) {
   const type = typeOf(typeId);
@@ -543,7 +596,12 @@ async function buildGrounded(typeId, seed, sources, options) {
     const check = validateGroundedText(text, packet);
     const editorialKey = base.editorialKey || seedTopicKey(typeId, { title });
     if (editorialKey && options.usedEditorialTopics?.has(editorialKey)) { reason = 'EDITORIAL_TOPIC_ALREADY_USED'; continue; }
-    if (check.ok) { const output = { ...base, title, text, editorialKey }; return { ...output, words: check.words, html: renderArticle(output) }; }
+    if (check.ok) {
+      const description = buildCleanDescription(type, seed, title, text);
+      const image = (sources.find(s => s && s.image)?.image) || '';
+      const output = { ...base, title, text, description, ...(image ? { image } : {}), editorialKey };
+      return { ...output, words: check.words, html: renderArticle(output) };
+    }
     reason = check.reason; feedback = reason;
   }
   throw new Error(`WRITER_REJECTED:${reason}`);
@@ -630,7 +688,8 @@ async function buildNews(typeId, options, usedKeys, usedTitles) {
       const text=official?.text || articleText(html);
       if (wordCount(text) < (official&&typeId==='future_talents'?160:NEWS_RULES[typeId].minSourceWords)) continue;
       const reportTitle=official?.title || candidate.title;
-      const source={title:reportTitle,url:candidate.url,text,role:official?.role||'تقرير إعلامي'};
+      const image=extractOgImage(html, candidate.url);
+      const source={title:reportTitle,url:candidate.url,text,role:official?.role||'تقرير إعلامي',...(image?{image}:{})};
       const status=typeId==='transfer_analysis'?(official?'رسمي':classifyTransferReport(candidate)):(official?'تقرير رسمي للنادي':'تقرير إعلامي');
       const article=await buildGrounded(typeId,{id:hash(candidate.url),title,topic:reportTitle,dynamicTitle:true,status,description:`${prefix}: قراءة تستند إلى النص المنشور وتفصل الوقائع عن الاستنتاج.`},[source],options);
       if (!usedTitles.has(titleKey(article.title))) return article;

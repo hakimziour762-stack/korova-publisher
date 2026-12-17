@@ -133,6 +133,7 @@ function benchContributions(match, substitutions, goals) {
   return contributions;
 }
 function arabicBenchCount(count) {
+  if (count === 1) return 'بديل واحد';
   if (count === 2) return 'بديلان';
   if (count === 3) return 'ثلاثة بدلاء';
   if (count === 4) return 'أربعة بدلاء';
@@ -294,7 +295,8 @@ function narrative(analysis) {
   let conclusion;
 
   if (angle === 'bench') {
-    title = `${m.home} × ${m.away}: ${totalBigChances === 0 ? 'مباراة بلا فرص محققة، ' : ''}كيف صنع ${arabicBenchCount(contributions.length)} الفارق؟`;
+    const uniqueBenchPlayers = new Set(contributions.map(c => `${c.side}|${c.player}`)).size;
+    title = `${m.home} × ${m.away}: ${totalBigChances === 0 ? 'مباراة بلا فرص محققة، ' : ''}كيف صنع ${arabicBenchCount(uniqueBenchPlayers)} الفارق؟`;
     question = `كيف أثرت مساهمات البدلاء الموثقة في نتيجة مباراة ${m.home} و${m.away}؟`;
     lead = `النتيجة ${score} لا تروي وحدها شكل المباراة: ${totalShots} تسديدة، ${totalBigChances} فرص محققة، و${fmt(totalXg)} أهداف متوقعة للفريقين. وفي وسط هذه الأرقام ظهر أثر مباشر للبدلاء في المساهمات الحاسمة.`;
     quick = `${impactText}. هذه ليست ملاحظة عن «الطاقة» أو الانطباع؛ هي مساهمات تسجيل وصناعة مثبتة في سجل المباراة، مع فارق زمني واضح بين الدخول والتأثير.`;
