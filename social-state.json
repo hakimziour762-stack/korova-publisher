@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "2980874060934867009": {
+          "at": "2026-12-17T16:17:18.139Z",
+          "status": "sent",
+          "messageId": 17019,
+          "postId": null
+        },
+        "5931633536053491855": {
+          "at": "2026-12-17T16:17:17.795Z",
+          "status": "sent",
+          "messageId": 17018,
+          "postId": null
+        },
         "4626612856362406979": {
           "at": "2026-12-17T09:16:14.737Z",
           "status": "sent",
@@ -1361,24 +1373,24 @@
           "status": "sent",
           "messageId": 4732,
           "postId": null
-        },
-        "5944557592850423766": {
-          "at": "2026-11-02T09:19:48.705Z",
-          "status": "sent",
-          "messageId": 4634,
-          "postId": null
-        },
-        "5958062589531827776": {
-          "at": "2026-11-02T09:19:48.124Z",
-          "status": "sent",
-          "messageId": 4633,
-          "postId": null
         }
       }
     },
     "facebook": {
       "initialized": true,
       "sent": {
+        "2980874060934867009": {
+          "at": "2026-12-17T16:17:31.472Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122147973063457191"
+        },
+        "5931633536053491855": {
+          "at": "2026-12-17T16:17:26.031Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122147973039457191"
+        },
         "4626612856362406979": {
           "at": "2026-12-17T09:16:30.727Z",
           "status": "sent",
@@ -2754,18 +2766,6 @@
           "status": "sent",
           "messageId": null,
           "postId": "1276725425525015_122135388423457191"
-        },
-        "5944557592850423766": {
-          "at": "2026-11-02T09:20:11.146Z",
-          "status": "sent",
-          "messageId": null,
-          "postId": "1276725425525015_122135235231457191"
-        },
-        "5958062589531827776": {
-          "at": "2026-11-02T09:20:01.048Z",
-          "status": "sent",
-          "messageId": null,
-          "postId": "1276725425525015_122135235165457191"
         }
       }
     }
@@ -3816,6 +3816,177 @@
         "away": "برادفورد سيتي",
         "status": "scheduled",
         "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401900847": {
+        "date": "2026-12-16",
+        "home": "الشباب",
+        "away": "نيوم",
+        "status": "finished",
+        "score": "4 - 2",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401900852": {
+        "date": "2026-12-16",
+        "home": "الفيحاء",
+        "away": "النصر",
+        "status": "finished",
+        "score": "2 - 4",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401900853": {
+        "date": "2026-12-16",
+        "home": "ال فاتيه",
+        "away": "الخلود",
+        "status": "finished",
+        "score": "1 - 2",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401912251": {
+        "date": "2026-12-16",
+        "home": "نابولي",
+        "away": "فيورنتينا",
+        "status": "finished",
+        "score": "1 - 1",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401931836": {
+        "date": "2026-12-16",
+        "home": "فيانينسي",
+        "away": "مافرا",
+        "status": "finished",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401931838": {
+        "date": "2026-12-16",
+        "home": "ماريتيمو",
+        "away": "لوسيتانيا",
+        "status": "finished",
+        "score": "4 - 1",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401931839": {
+        "date": "2026-12-16",
+        "home": "سبورتينغ لشبونة",
+        "away": "اتليتيكو كب",
+        "status": "finished",
+        "score": "7 - 1",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401932163": {
+        "date": "2026-12-16",
+        "home": "كريستال بالاس",
+        "away": "سندرلاند",
+        "status": "finished",
+        "score": "1 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401932187": {
+        "date": "2026-12-16",
+        "home": "ليفربول",
+        "away": "بورنموث",
+        "status": "finished",
+        "score": "4 - 2",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401932556": {
+        "date": "2026-12-16",
+        "home": "نادي هويك",
+        "away": "إي زد ألكمار",
+        "status": "finished",
+        "score": "1 - 3",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401932557": {
+        "date": "2026-12-16",
+        "home": "بي إس في آيندهوفن",
+        "away": "فيتيسس",
+        "status": "finished",
+        "score": "3 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401932626": {
+        "date": "2026-12-16",
+        "home": "غفف",
+        "away": "فينورد",
+        "status": "finished",
+        "score": "0 - 3",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401938067": {
+        "date": "2026-12-16",
+        "home": "رايو ماجاداهوندا",
+        "away": "أوساسونا",
+        "status": "finished",
+        "score": "2 - 1",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401938069": {
+        "date": "2026-12-16",
+        "home": "سانت اندريو",
+        "away": "فالنسيا",
+        "status": "finished",
+        "score": "1 - 2",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401938081": {
+        "date": "2026-12-16",
+        "home": "اروسا",
+        "away": "أتلتيكو مدريد",
+        "status": "finished",
+        "score": "0 - 5",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401938082": {
+        "date": "2026-12-16",
+        "home": "ريوس إف سي ريدديس",
+        "away": "ريال سوسيداد",
+        "status": "finished",
+        "score": "1 - 2",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401938084": {
+        "date": "2026-12-16",
+        "home": "ميرانديس",
+        "away": "ديبورتيفو",
+        "status": "finished",
+        "score": "1 - 2",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401938085": {
+        "date": "2026-12-16",
+        "home": "خيرنا",
+        "away": "ديبورتيفو ألافيس",
+        "status": "finished",
+        "score": "0 - 3",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401938088": {
+        "date": "2026-12-16",
+        "home": "قسطلونة",
+        "away": "الباسيت",
+        "status": "finished",
+        "score": "3 - 1",
         "eventKeys": [],
         "pending": []
       },
