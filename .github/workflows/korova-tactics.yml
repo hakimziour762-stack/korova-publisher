@@ -19,7 +19,7 @@ on:
         description: 'Maximum legacy posts to upgrade per run'
         required: false
         type: string
-        default: '5'
+        default: '12'
 
 permissions:
   contents: read
@@ -58,6 +58,7 @@ jobs:
           NVIDIA_API_URL: ${{ vars.NVIDIA_API_URL || secrets.NVIDIA_API_URL || vars.NVIDIA_BASE_URL || secrets.NVIDIA_BASE_URL }}
           NVIDIA_MODEL: ${{ vars.NVIDIA_MODEL || secrets.NVIDIA_MODEL || vars.NVIDIA_AI_MODEL || secrets.NVIDIA_AI_MODEL }}
           AUTO_MATCH_LIMIT: ${{ vars.AUTO_MATCH_LIMIT || '8' }}
+          KOROVA_MAJOR_ONLY: ${{ vars.KOROVA_MAJOR_ONLY || '1' }}
         run: node korova-tactics-publish.mjs --auto-finished --limit "$AUTO_MATCH_LIMIT"
       - name: Upgrade legacy tactical posts
         if: inputs.mode == 'upgrade_existing'

@@ -1,5 +1,6 @@
 import { analyzeTacticalMatch, fmt, teamPlayers, form, goals, coachEvents, statValue, normalizedVarEvents } from './korova-tactics-engine.mjs';
 import { domainInfo } from './korova-tactics-sources.mjs';
+import { renderRichMatchReport } from './korova-report-rich.mjs';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const e = esc;
 const stat = (m,n,side) => statValue(m,n,side);
@@ -321,57 +322,12 @@ function quickReadingLinks(sourceLookup){
  return links.size?`<p style="margin:8px 0 0"><small>مواد مرتبطة بالمواجهة: ${[...links].map(([url,name])=>`<a href="${e(url)}" rel="noopener" style="color:#7dd3fc">${e(name)}</a>`).join(' · ')}</small></p>`:'';
 }
 function renderQuickReport(a,id,score,sourceLookup){
- const m=a.match,{home,away}=a;
- const labels={home,away,'':'مسجلو الأهداف'};
- const bySide={home:new Map(),away:new Map(),'':new Map()};
+ const m=a.match;
  const path=quickScorePath(a);
  const shootout=String(m.penalty_score||m.penalty_result||'').match(/^\s*(\d+)\s*[-:–]\s*(\d+)\s*$/);
  const hasShootout=shootout&&Number(shootout[1])!==Number(shootout[2]);
  const story=quickStory(a,path,hasShootout);
- for(const goal of (path.length?path:a.context.goals)){
-  if(!goal.player)continue;
-  const names=bySide[goal.credited || (goal.ownGoal?'':goal.side)]||bySide[''];
-  const tags=names.get(goal.player)||new Set();
-  if(goal.ownGoal)tags.add('هدف عكسي');else if(goal.penalty)tags.add('من ركلة جزاء');
-  names.set(goal.player,tags);
- }
- const scorers=Object.entries(bySide).filter(([,names])=>names.size).map(([side,names])=>{
-  const list=[...names].map(([name,tags])=>`${e(name)}${tags.size?` (${[...tags].map(e).join('، ')})`:''}`).join('، ');
-  return `<b>${e(labels[side])}:</b> ${list}`;
- });
- const total=Number(m.home_score??m.homeScore)+Number(m.away_score??m.awayScore);
- const goalLine=story.named?'':scorers.length?`<p style="margin:8px 0"><strong>الأهداف:</strong> ${scorers.join('؛ ')}.</p>`:total>0?'<p style="margin:8px 0">أسماء مسجّلي الأهداف غير متاحة في السجل.</p>':'';
- const moments=a.context.redCards.map(x=>{
-  if(!x.player)return 'بطاقة حمراء مسجّلة من دون اسم';
-  const t=reportClock(x.time),first=path[0];
-  const before=first&&t&&(t.base<first.base||(t.base===first.base&&t.added<first.added));
-  const team=x.side==='home'?home:x.side==='away'?away:'';
-  return `طُرد ${x.player}${team?` من ${team}`:''}${before?' قبل افتتاح التسجيل':''}`;
- });
- for(const v of normalizedVarEvents(m)){
-  const detail=`${v.kind} ${v.info} ${v.assistText} ${v.explicitLabel}`;
-  const who=v.player?` — ${v.player}`:'';
-  const t=reportClock(v.time),when=t?` ${reportTime(t)|| (t.base<=45?'في الشوط الأول':'في الشوط الثاني')}`:'';
-  if(/missed|ضائع|ضايع|أهدر/i.test(detail)){moments.push(`ركلة جزاء ضائعة${who}${when}`);continue;}
-  if(/off.?side|تسلل/i.test(detail)){moments.push(`قرار تسلّل بعد مراجعة تقنية الفيديو${who}${when}`);continue;}
-  if(/cancel|disallow|ملغ|إلغاء/i.test(detail)){const subject=/هدف|goal/i.test(detail)?'هدف':/جزاء|penalt/i.test(detail)?'قرار ركلة جزاء':'';if(subject){moments.push(`إلغاء ${subject} بعد مراجعة تقنية الفيديو${who}${when}`);continue;}}
-  if(/red|حمر|طرد/i.test(detail)){moments.push(`بطاقة حمراء بعد مراجعة تقنية الفيديو${who}${when}`);continue;}
-  moments.push(`مراجعة تقنية الفيديو${/جزاء|penalt/i.test(detail)?' لركلة جزاء':''}${who}${when}`);
- }
- if(hasShootout)moments.unshift(`حسم ${Number(shootout[1])>Number(shootout[2])?home:away} المواجهة بركلات الترجيح`);
- const league=reportClean(m.league_name??m.league);
- const rawVenue=String(m.venue??m.stadium??'').trim();
- const venue=/^(?:ستاد|ملعب) دو 5 جويلليت 1962$/.test(rawVenue)?'ملعب الخامس من يوليو':/\d/.test(rawVenue)?'':rawVenue;
- const facts=[league,venue].filter(Boolean).join(' · ');
- const context=venue&&league?`أُقيمت المواجهة ضمن ${league} على ${venue}.`:'';
- const timeline=reportTimeline(a,path,story);
- const bench=reportBench(a,path,total===0&&!hasShootout&&Boolean(story.text));
- const extra=[bench,reportHighlight(a,path)].filter(Boolean).join(' ');
- const previous=!hasShootout&&Boolean(story.text)?reportPrevious(a):'';
- const incidents=moments.length?`<h3 style="font-size:1.03em;color:#7dd3fc;margin:16px 0 4px">أبرز الأحداث</h3>${reportParagraph([...new Set(moments)].join('. ')+'.')}`:'';
- const provider=/fotmob/i.test(String(m.source||''))?'FotMob':(m.source||'مزود غير محدد');
- const rawLink=/^\d{1,12}$/.test(id)?` · <a href="https://api.korova.dpdns.org/?type=details&amp;matchId=${id}" rel="noopener" style="color:#7dd3fc">السجل</a>`:'';
- return `<div style="background:#09121d;color:#e2e8f0;padding:18px;border-radius:12px;line-height:1.85" dir="rtl"><p style="margin:0 0 10px;font-size:1.2em"><strong>${e(home)} <bdi dir="ltr">${e(score)}</bdi> ${e(away)}</strong></p>${facts&&!(story.text&&context)?`<p style="margin:0 0 14px;color:#a9b8c9"><small>${e(facts)}</small></p>`:''}${story.text?reportParagraph(`${story.text}${context?` ${context}`:''}`):''}${timeline||goalLine}${incidents}${extra?reportParagraph(extra):''}${previous?reportParagraph(previous):''}<p style="margin:10px 0 0"><a href="https://korovasa.blogspot.com/p/matches.html?m=${e(encodeURIComponent(id))}" style="color:#7dd3fc">بطاقة المباراة الكاملة</a> · <small>مصدر بيانات المباراة: <b>${e(provider)}</b> عبر KOROVA Worker${rawLink}</small></p>${quickReadingLinks(sourceLookup)}</div>`;
+ return renderRichMatchReport({a,id,score,sourceLookup,path,story,hasShootout,shootout,reportClock,reportTime,reportStrike,reportRestart,reportBench,reportHighlight,reportPrevious,quickReadingLinks,pitchSvg,eventPeriod});
 }
 export function renderTacticalArticle(input, {sourceLookup={status:'not_run',results:[]},tacticalAnalysis=null}={}) {
  const a=analyzeTacticalMatch(input); const m=a.match; const id=String(m.id ?? m.matchId ?? m.event_key ?? '');
@@ -382,9 +338,9 @@ export function renderTacticalArticle(input, {sourceLookup={status:'not_run',res
  const isTactical=Boolean(scores.hasFullTacticalSource&&candidateTactical&&scores.depthScore>=6);
  const markers=`<!-- KOROVA_TACTICS_ENGINE:v1 --><!-- korova-match:${e(id)} --><!-- KOROVA_TACTICS_MATCH_ID:${e(id)};STATS_SOURCE:Worker%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9 -->`;
  if(!isTactical){
-  const title=`${a.home} ${score} ${a.away} | تقرير سريع للمباراة`;
-  const content=`${markers}<!-- KOROVA_QUICK_REPORT:brief-v1 --><div class="ktn-news ktn-match-report" dir="rtl" style="font-family:Cairo,Tahoma,Arial,sans-serif">${renderQuickReport(a,id,score,sourceLookup)}</div>`;
-  return {id,title,content,labels:['تقرير-مباراة'],description:`تقرير نتيجة مباراة ${a.home} و${a.away}.`,articleType:'quick-report',scores,analysis:a};
+  const title=`${a.home} ${score} ${a.away} | تقرير المباراة`;
+  const content=`${markers}<!-- KOROVA_QUICK_REPORT:rich-v2 --><div class="ktn-news ktn-match-report" dir="rtl" style="font-family:Cairo,Tahoma,Arial,sans-serif">${renderQuickReport(a,id,score,sourceLookup)}</div>`;
+  return {id,title,content,labels:['تقرير-مباراة'],description:`تقرير مباراة ${a.home} و${a.away} — النتيجة والأهداف والإحصائيات والتشكيل.`,articleType:'quick-report',scores,analysis:a};
  }
  const tacticalBody=candidateTactical;
  const contextLines=a.context.lines.map(x=>card(e(x))).join('');

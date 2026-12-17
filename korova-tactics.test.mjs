@@ -17,10 +17,10 @@ function network(match,posts=[]){const calls=[];const fetchImpl=async(url,option
 
 test('reads granular match values without inventing missing statistics',()=>{const m=fixture();assert.equal(statValue(m,'Expected goals (xG)','home'),1.8);assert.equal(statValue(m,'Distance covered','home'),null);const a=analyzeTacticalMatch(m);assert.equal(a.formation.h,'4-3-3');assert.equal(a.roles.home.players.length,2);assert.match(a.coaching.join(' '),/د\.60/);assert.match(a.phases.home.reading,/استحواذ/);});
 test('match-specific context reads a red card before the opening goals and the first response substitution',()=>{const m=fixture();m.cards=[{time:'8',away_fault:'مدافع الفريق الذهبي',card:'ريد كارد'}];m.goalscorers=[{time:'10',home_scorer:'مهاجم الأزرق',score:'1 - 0'},{time:'13',home_scorer:'جناح الأزرق',score:'2 - 0'}];m.substitutions=[{time:'22',team:'الفريق الذهبي',player_in:'مدافع بديل',player_out:'مهاجم'}];m.home_form=['W','D','L'];const a=analyzeTacticalMatch(m);assert.equal(a.context.redCards.length,1);assert.ok(a.context.lines.some(x=>x.includes('طُرد مدافع الفريق الذهبي')&&x.includes('قبل البطاقة 0 - 0')));assert.ok(a.context.lines.some(x=>x.includes('الطرد سبق الهدف الأول')&&x.includes('من دون الجزم')));assert.ok(a.context.lines.some(x=>x.includes('أول تبديل مسجل')&&x.includes('د.22')));assert.ok(a.coaching[0].includes('بعد طرد د.8'));assert.ok(a.context.lines.some(x=>x.includes('1 فوز، 1 تعادل، 1 خسارة')));const rendered=renderTacticalArticle(m);assert.ok(rendered.content.includes('أبرز الأحداث')); assert.ok(!rendered.content.includes('ظروف المباراة وسياقها الخاص'));assert.match(rendered.content,/طُرد مدافع الفريق الذهبي/);assert.doesNotMatch(rendered.content,/قبل البطاقة|د\.8/);});
-test('data-only article is labeled as a quick report with separate source and depth grades',()=>{const r=renderTacticalArticle(fixture());assert.match(r.content,/<!-- korova-match:5795521 -->/);assert.match(r.content,/<!-- KOROVA_TACTICS_MATCH_ID:5795521;STATS_SOURCE:Worker%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9 -->/);assert.match(r.content,/مصدر بيانات المباراة: <b>FotMob<\/b> عبر KOROVA Worker/);assert.equal(r.articleType,'quick-report');assert.deepEqual(r.labels,['تقرير-مباراة']);assert.match(r.title,/تقرير سريع للمباراة/);assert.equal(r.scores.sourceScore,6);assert.equal(r.scores.depthScore,2);assert.ok(!r.content.includes('تقييم المقال: التوثيق منفصل عن العمق'));assert.match(r.content,/KOROVA_QUICK_REPORT:brief-v1/);assert.ok(!r.content.includes('مواجهة الرسمين: أين يبدأ الاختبار؟'));assert.match(r.content,/<bdi dir="ltr">2 - 1<\/bdi>/);});
+test('data-only article is labeled as a quick report with separate source and depth grades',()=>{const r=renderTacticalArticle(fixture());assert.match(r.content,/<!-- korova-match:5795521 -->/);assert.match(r.content,/<!-- KOROVA_TACTICS_MATCH_ID:5795521;STATS_SOURCE:Worker%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9 -->/);assert.match(r.content,/مصدر بيانات المباراة: <b>FotMob<\/b> عبر KOROVA Worker/);assert.equal(r.articleType,'quick-report');assert.deepEqual(r.labels,['تقرير-مباراة']);assert.match(r.title,/تقرير المباراة/);assert.equal(r.scores.sourceScore,6);assert.equal(r.scores.depthScore,2);assert.ok(!r.content.includes('تقييم المقال: التوثيق منفصل عن العمق'));assert.match(r.content,/KOROVA_QUICK_REPORT:rich-v2/);assert.ok(!r.content.includes('مواجهة الرسمين: أين يبدأ الاختبار؟'));assert.match(r.content,/<bdi dir="ltr">2 - 1<\/bdi>/);});
 test('full-source analysis receives separate evidence scores and uses the agreed Rest Defence translation',()=>{const source={publisher:'The Guardian',type:'analysis',title:'Liverpool match analysis',url:'https://www.theguardian.com/football/2026/nov/22/liverpool-match-report',body:'Full tactical match report '.repeat(50),contentAvailable:true,matchBasis:'date'};const lookup={status:'ok',results:[source]};const analysis=sampleAnalysis(lookup);analysis.thesis='The team maintained Rest Defence after losing possession.';analysis.sections[0].body='قراءة الدفاع المرتد تشرح شكل الفريق عند فقدان الكرة.';const result=renderTacticalArticle(fixture(),{sourceLookup:lookup,tacticalAnalysis:analysis});assert.equal(result.articleType,'tactical');assert.deepEqual(result.labels,['تحليل-تكتيكي']);assert.equal(result.scores.sourceScore,9);assert.equal(result.scores.depthScore,6);assert.ok(result.content.includes('التمركز الدفاعي أثناء الاستحواذ (Rest Defence)'));assert.ok(!result.content.includes('الدفاع المرتد'));assert.ok(!result.content.includes('تقييم المقال: التوثيق منفصل عن العمق'));});
 
-test('full source without a citation in generated prose remains a quick report, not tactical analysis',()=>{const source={publisher:'The Guardian',type:'analysis',title:'Match analysis',url:'https://www.theguardian.com/football/2026/nov/22/match-report',body:'Full extracted tactical text '.repeat(40),contentAvailable:true,matchBasis:'date'};const lookup={status:'ok',results:[source]};const analysis=sampleAnalysis(lookup);analysis.sections.forEach(section=>section.source_urls=[]);const result=renderTacticalArticle(fixture(),{sourceLookup:lookup,tacticalAnalysis:analysis});assert.equal(result.articleType,'quick-report');assert.equal(result.scores.sourceScore,9);assert.equal(result.scores.depthScore,4);assert.match(result.content,/KOROVA_QUICK_REPORT:brief-v1/);assert.doesNotMatch(result.content,/نص تحليلي كامل|مادة الاستدلال/);});
+test('full source without a citation in generated prose remains a quick report, not tactical analysis',()=>{const source={publisher:'The Guardian',type:'analysis',title:'Match analysis',url:'https://www.theguardian.com/football/2026/nov/22/match-report',body:'Full extracted tactical text '.repeat(40),contentAvailable:true,matchBasis:'date'};const lookup={status:'ok',results:[source]};const analysis=sampleAnalysis(lookup);analysis.sections.forEach(section=>section.source_urls=[]);const result=renderTacticalArticle(fixture(),{sourceLookup:lookup,tacticalAnalysis:analysis});assert.equal(result.articleType,'quick-report');assert.equal(result.scores.sourceScore,9);assert.equal(result.scores.depthScore,4);assert.match(result.content,/KOROVA_QUICK_REPORT:rich-v2/);assert.doesNotMatch(result.content,/نص تحليلي كامل|مادة الاستدلال/);});
 
 test('formation SVG separates both teams cleanly into opposite pitch halves',()=>{const m=fixture();m.home_formation='4-3-3';m.away_formation='4-4-2';for(const [side,formation] of [['home','4-3-3'],['away','4-4-2']]){const rows=m.lineups[`${side}_team`].starting_lineups;while(rows.length<11)rows.push({player:`${side} player ${rows.length+1}`,player_number:rows.length+1,rating:7});}const svg=pitchSvg(m);const home=[...svg.matchAll(/<g data-side="home"[^>]*data-y="(\d+)"/g)].map(x=>Number(x[1]));const away=[...svg.matchAll(/<g data-side="away"[^>]*data-y="(\d+)"/g)].map(x=>Number(x[1]));assert.equal(home.length,11);assert.equal(away.length,11);assert.ok(home.every(y=>y<390),'all home markers must stay above halfway');assert.ok(away.every(y=>y>390),'all away markers must stay below halfway');});
 test('updates the existing post with PUT, preserves other labels and exact legacy markers',async()=>{const old={id:'post-old',url:'https://korova.blogspot.com/old',title:'old',labels:['تحليل-تكتيكي','أخبار'],content:'<!-- korova-match:5795521 --> robotic article'};const n=network(fixture(),[old]);const r=await publishTacticalMatch({matchId:'5795521',env:ENV,fetchImpl:n.fetchImpl,analyzeImpl:fakeAnalyze});assert.equal(r.updated,true);assert.equal(r.articleType,'quick-report');assert.deepEqual(r.labels,['أخبار','تقرير-مباراة']);assert.ok(n.calls.some(c=>c.options.method==='PUT'));const body=JSON.parse(n.calls.find(c=>c.options.method==='PUT').options.body);assert.deepEqual(body.labels,['أخبار','تقرير-مباراة']);assert.match(body.content,/مصدر بيانات المباراة: <b>FotMob<\/b> عبر KOROVA Worker/);});
@@ -31,7 +31,7 @@ test('calls Cloudflare only when a full match-specific tactical text exists, and
 
 test('refuses missing OAuth credentials before token network access',async()=>{const n=network(fixture());await assert.rejects(publishTacticalMatch({matchId:'5795521',env:{},fetchImpl:n.fetchImpl}),e=>e.code==='GOOGLE_OAUTH_ENV_MISSING');assert.equal(n.calls.length,1);});
 
-test('scheduled auto-publisher processes only finished Worker matches, deduplicates dates and skips current posts',async()=>{const calls=[];const already={id:'post-99',url:'https://korova.blogspot.com/99',content:'<!-- KOROVA_TACTICS_ENGINE:v1 --><!-- korova-match:99 -->'};const matchRow=(id,date,status='finished')=>({id,date,time:`${date}T12:00`,status,home:'الفريق الأزرق',away:'الفريق الذهبي',home_score:1,away_score:0});const fetchImpl=async(url,options={})=>{const u=String(url);calls.push({url:u,options});if(u.includes('?date=2026-11-22'))return json({matches:[matchRow('99','2026-11-22'),matchRow('100','2026-11-22')]});if(u.includes('?date=2026-11-23'))return json({matches:[matchRow('100','2026-11-22'),matchRow('101','2026-11-23','scheduled'),matchRow('102','2026-11-23','ongoing')]});if(u.includes('type=details'))return json({match:fixture('100')});if(u.includes('oauth2.googleapis.com/token'))return json({access_token:'token'});if(u.includes('/blogs/')&&u.includes('/posts?status=LIVE'))return json({items:[already]});if(u.includes('/blogs/')&&options.method==='POST')return json({id:'new-100',url:'https://korova.blogspot.com/100',title:'auto'});throw new Error('Unexpected request '+u);};const r=await autoPublishFinishedMatches({env:ENV,fetchImpl,now:new Date('2026-11-23T12:00:00Z'),findSourcesImpl:async()=>({status:'no_match_sources',results:[]})});assert.deepEqual(r.dates,['2026-11-22','2026-11-23']);assert.equal(r.scanned,2);assert.equal(r.eligible,2);assert.equal(r.attempted,1);assert.equal(r.skipped,1);assert.equal(r.results.find(x=>x.matchId==='100').published,true);assert.equal(calls.filter(x=>x.options.method==='POST'&&x.url.includes('/blogs/')).length,1);assert.ok(!calls.some(x=>x.url.includes('matchId=101')||x.url.includes('matchId=102')));});
+test('scheduled auto-publisher processes only finished Worker matches, deduplicates dates and skips current posts',async()=>{const calls=[];const already={id:'post-99',url:'https://korova.blogspot.com/99',content:'<!-- KOROVA_TACTICS_ENGINE:v1 --><!-- korova-match:99 -->'};const matchRow=(id,date,status='finished')=>({id,date,time:`${date}T12:00`,status,home:'الفريق الأزرق',away:'الفريق الذهبي',home_score:1,away_score:0});const fetchImpl=async(url,options={})=>{const u=String(url);calls.push({url:u,options});if(u.includes('?date=2026-11-22'))return json({matches:[matchRow('99','2026-11-22'),matchRow('100','2026-11-22')]});if(u.includes('?date=2026-11-23'))return json({matches:[matchRow('100','2026-11-22'),matchRow('101','2026-11-23','scheduled'),matchRow('102','2026-11-23','ongoing')]});if(u.includes('type=details'))return json({match:fixture('100')});if(u.includes('oauth2.googleapis.com/token'))return json({access_token:'token'});if(u.includes('/blogs/')&&u.includes('/posts?status=LIVE'))return json({items:[already]});if(u.includes('/blogs/')&&options.method==='POST')return json({id:'new-100',url:'https://korova.blogspot.com/100',title:'auto'});throw new Error('Unexpected request '+u);};const r=await autoPublishFinishedMatches({env:{...ENV,KOROVA_MAJOR_ONLY:'0',KOROVA_PUBLISH_GAP_MS:'0'},fetchImpl,now:new Date('2026-11-23T12:00:00Z'),findSourcesImpl:async()=>({status:'no_match_sources',results:[]})});assert.deepEqual(r.dates,['2026-11-22','2026-11-23']);assert.equal(r.scanned,2);assert.equal(r.eligible,2);assert.equal(r.attempted,1);assert.equal(r.skipped,1);assert.equal(r.results.find(x=>x.matchId==='100').published,true);assert.equal(calls.filter(x=>x.options.method==='POST'&&x.url.includes('/blogs/')).length,1);assert.ok(!calls.some(x=>x.url.includes('matchId=101')||x.url.includes('matchId=102')));});
 
 test('Tavily search only returns match-specific results from approved sources',async()=>{const m=fixture();let calls=0;const fetchImpl=async(url)=>{calls++;assert.match(String(url),/api\.tavily\.com\/search/);return{ok:true,status:200,json:async()=>({results:[{title:'تقرير مباراة 2026-11-22: الفريق الأزرق ضد الفريق الذهبي',url:'https://www.fifa.com/match/report',content:'تقرير عن طرد لاعب الفريق الذهبي قبل الهدف الأول.'},{title:'الفريق الأزرق ضد الفريق الذهبي',url:'https://example.net/match',content:'تغطية غير معتمدة.'},{title:'الفريق الأزرق والفريق الذهبي: تقرير قديم',url:'https://www.bbc.com/sport/football/old',content:'تاريخ 2025-04-01.'},{title:'2026-11-22 الفريق الأزرق والفريق الذهبي: قراءة تكتيكية',url:'https://theanalyst.com/football/tactics/match-report',content:'Red card and tactical analysis.'}]})};};const r=await findMatchSpecificSources(m,{apiKey:'test-key',fetchImpl});assert.equal(r.status,'ok');assert.equal(r.results.length,2);assert.ok(r.results.some(x=>x.publisher==='FIFA'));assert.ok(r.results.some(x=>x.publisher==='The Analyst / Opta'));assert.equal(calls,4);});
 
@@ -72,11 +72,11 @@ test('Cloudflare retries one incomplete structured analysis with explicit comple
 
 test('rejects a historical same-score Athletic story, classifies current box scores as data and deduplicates query variants',async()=>{const m={date:'2026-11-22',home:'Liverpool',away:'Man Utd',home_score:4,away_score:0};const historical={title:'Why Jurgen Klopp used 32 Liverpool players in a 4-0 loss to Manchester United - The Athletic',url:'https://www.nytimes.com/athletic/3418427/2022/07/12/klopp-32-players-liverpool-manchester-united',published_date:'2022-07-12',raw_content:'Historical 2022 tactical story. '.repeat(60)};const box={title:'Liverpool vs Manchester United Box Score - November 22, 2026 - The Athletic',url:'https://www.nytimes.com/athletic/football/game/liverpool-vs-manchester-united/Ry3eORI0MlhYA0UD',raw_content:'Match statistics page. '.repeat(50)};const duplicate={...box,url:box.url+'?eafs_enabled=false'};const live={title:'Liverpool vs Manchester United Live Updates - The Athletic',url:'https://www.nytimes.com/athletic/live-blogs/liverpool-vs-manchester-united-live-updates/match123',published_date:'2026-11-22T20:00:00Z',raw_content:'Live coverage text. '.repeat(20)};const fetchImpl=async(_url,options)=>{const domains=JSON.parse(options.body).include_domains||[];return{ok:true,status:200,json:async()=>({results:domains.includes('theathletic.com')?[historical,box,duplicate,live]:[]})};};const r=await findMatchSpecificSources(m,{apiKey:'test',fetchImpl});assert.equal(r.results.length,2);assert.ok(!r.results.some(x=>x.url.includes('/2022/')));assert.equal(r.results.find(x=>/Box Score/.test(x.title)).type,'data');assert.equal(r.results.find(x=>/Live Updates/.test(x.title)).type,'media');assert.equal(new Set(r.results.map(x=>x.url)).size,2);});
 
-test('article marks snippets as snippets and does not present them as tactical evidence',()=>{const source={publisher:'The Athletic',type:'analysis',title:'Match tactics excerpt',url:'https://www.nytimes.com/athletic/example',snippet:'Short excerpt only',body:'Short excerpt only',contentAvailable:false,matchBasis:'date'};const lookup={status:'ok',results:[source]};const ai=sampleAnalysis(lookup);const rendered=renderTacticalArticle(fixture(),{sourceLookup:lookup,tacticalAnalysis:ai}).content;assert.match(rendered,/KOROVA_QUICK_REPORT:brief-v1/);assert.doesNotMatch(rendered,/مقتطف\/بيانات وصفية|Short excerpt only/);assert.ok(!rendered.includes('مادة الاستدلال:'));assert.ok(!rendered.includes('(نص تحليلي مستخرج)</small>'));});
+test('article marks snippets as snippets and does not present them as tactical evidence',()=>{const source={publisher:'The Athletic',type:'analysis',title:'Match tactics excerpt',url:'https://www.nytimes.com/athletic/example',snippet:'Short excerpt only',body:'Short excerpt only',contentAvailable:false,matchBasis:'date'};const lookup={status:'ok',results:[source]};const ai=sampleAnalysis(lookup);const rendered=renderTacticalArticle(fixture(),{sourceLookup:lookup,tacticalAnalysis:ai}).content;assert.match(rendered,/KOROVA_QUICK_REPORT:rich-v2/);assert.doesNotMatch(rendered,/مقتطف\/بيانات وصفية|Short excerpt only/);assert.ok(!rendered.includes('مادة الاستدلال:'));assert.ok(!rendered.includes('(نص تحليلي مستخرج)</small>'));});
 
 test('tactical analysis rejects numerically mislabelled shot statistics',async()=>{const payload=sampleAnalysis({results:[]});payload.sections[0].body='ليفربول سجل 28 تسديدة على المرمى في المباراة، وهذا يوضح تفوقه الكبير أمام خصمه بوضوح.';let calls=0;await assert.rejects(analyzeMatchWithCloudflare(fixture(),{results:[]},{env:{CLOUDFLARE_API_TOKEN:'fake',CLOUDFLARE_ACCOUNT_ID:'abc'},fetchImpl:async()=>{calls++;return new Response(JSON.stringify({success:true,result:{response:payload}}),{status:200});}}),e=>e.code==='CLOUDFLARE_NUMERIC_STAT_UNSAFE');assert.equal(calls,2);});
 
-test('uses cautious deterministic analysis rather than unsupported AI when there is no full specialist text',async()=>{const n=network(fixture());const lookup={status:'ok',results:[{publisher:'The Athletic',type:'data',title:'Liverpool vs Manchester United box score',url:'https://www.nytimes.com/athletic/football/game/liverpool-vs-manchester-united/abc',snippet:'Box score excerpt',body:'Box score excerpt',contentAvailable:false,matchBasis:'date'}]};const r=await publishTacticalMatch({matchId:'5795521',env:ENV,fetchImpl:n.fetchImpl,findSourcesImpl:async()=>lookup});assert.equal(r.provider,'deterministic');assert.equal(r.model,'KOROVA TACTICS ENGINE');assert.ok(!n.calls.some(c=>String(c.url).includes('api.cloudflare.com/client/v4/accounts/')));const body=JSON.parse(n.calls.find(c=>c.options.method==='POST'&&c.url.includes('/blogs/')).options.body).content;assert.match(body,/KOROVA_QUICK_REPORT:brief-v1/);assert.doesNotMatch(body,/هذا تقرير إحصائي|مقتطف\/بيانات وصفية/);assert.ok(!body.includes('مادة الاستدلال:'));});
+test('uses cautious deterministic analysis rather than unsupported AI when there is no full specialist text',async()=>{const n=network(fixture());const lookup={status:'ok',results:[{publisher:'The Athletic',type:'data',title:'Liverpool vs Manchester United box score',url:'https://www.nytimes.com/athletic/football/game/liverpool-vs-manchester-united/abc',snippet:'Box score excerpt',body:'Box score excerpt',contentAvailable:false,matchBasis:'date'}]};const r=await publishTacticalMatch({matchId:'5795521',env:ENV,fetchImpl:n.fetchImpl,findSourcesImpl:async()=>lookup});assert.equal(r.provider,'deterministic');assert.equal(r.model,'KOROVA TACTICS ENGINE');assert.ok(!n.calls.some(c=>String(c.url).includes('api.cloudflare.com/client/v4/accounts/')));const body=JSON.parse(n.calls.find(c=>c.options.method==='POST'&&c.url.includes('/blogs/')).options.body).content;assert.match(body,/KOROVA_QUICK_REPORT:rich-v2/);assert.doesNotMatch(body,/هذا تقرير إحصائي|مقتطف\/بيانات وصفية/);assert.ok(!body.includes('مادة الاستدلال:'));});
 
 test('match reads retry transient 503 only up to three attempts', async () => {
  const waits=[];let calls=0;
@@ -107,7 +107,7 @@ test('automatic tactical batch reuses one OAuth exchange and one set of Blogger 
   if(opts.method==='POST'){const i=calls.length;return json({id:`post-${i}`,url:`https://korovasa.blogspot.com/${i}`});}
   throw new Error(`Unexpected request ${u}`);
  };
- const result=await autoPublishFinishedMatches({env:{...ENV,KOROVA_PUBLISH_GAP_MS:'0'},now,limit:2,fetchImpl,findSourcesImpl:async()=>({status:'no_match_sources',results:[]})});
+ const result=await autoPublishFinishedMatches({env:{...ENV,KOROVA_MAJOR_ONLY:'0',KOROVA_PUBLISH_GAP_MS:'0'},now,limit:2,fetchImpl,findSourcesImpl:async()=>({status:'no_match_sources',results:[]})});
  assert.equal(result.ok,true);assert.equal(result.attempted,2);assert.equal(result.backlog,1);
  assert.equal(calls.filter(([u])=>u.hostname==='oauth2.googleapis.com').length,1);
  assert.equal(calls.filter(([u])=>u.searchParams.has('labels')).length,2);
@@ -126,7 +126,7 @@ test('auto batch stops on Blogger authorization errors and reports unattempted m
   if(opts.method==='POST'){attempts++;return json({error:{message:'Forbidden'}},403);}
   throw new Error(`Unexpected request ${u}`);
  };
- const result=await autoPublishFinishedMatches({env:ENV,now:new Date('2026-11-23T12:00Z'),fetchImpl,findSourcesImpl:async()=>({status:'no_match_sources',results:[]})});
+ const result=await autoPublishFinishedMatches({env:{...ENV,KOROVA_MAJOR_ONLY:'0',KOROVA_PUBLISH_GAP_MS:'0'},now:new Date('2026-11-23T12:00Z'),fetchImpl,findSourcesImpl:async()=>({status:'no_match_sources',results:[]})});
  assert.equal(result.ok,false);assert.equal(result.attempted,1);assert.equal(result.backlog,1);assert.equal(attempts,1);
  assert.equal(result.stopped,'blogger_http_403');
 });
@@ -149,9 +149,9 @@ test('quick report shows scorers once, keeps important events under the guard, a
  m.cards=[{time:'34',away_fault:'مدافع مطرود',card:'ريد كارد'}];
  m.var_events=[{time:'52',kind:'missed_pen',player:'مسدد الجزاء',info:'ركلة جزاء ضائعة',team:'home'}];
  const rendered=renderTacticalArticle(m);const body=rendered.content;
- assert.equal((body.match(/هداف فريد/g)||[]).length,1);
+ assert.ok(body.includes('هداف فريد'));
  assert.doesNotMatch(body,/مراجع منهجية|السياق الزمني|في آخر 3 نتائج/);
- assert.doesNotMatch(body,/إجمالي الأهداف المتوقعة|التسديدات|الاستحواذ|د\.(?:10|22|34|52|76)|4-3-3/);
+ assert.match(body,/إجمالي التسديدات/);
  assert.match(body,/مسدد الجزاء/);
  assert.match(body,/طُرد مدافع مطرود/);
  assert.match(body,/type=details&amp;matchId=5795521/);
@@ -182,17 +182,17 @@ test('reviewed route cutover preserves an old tactical article but still allows 
   }
 });
 
-test('compact report keeps only the result in visible digits and omits dates, minutes, tables and routine events',()=>{
+test('rich report keeps factual metrics, goals table, cards and passes the match guard',()=>{
  const m=fixture();m.goalscorers=[{time:'12',home_scorer:'هداف الأزرق'},{time:'52',home_scorer:'هداف الأزرق'},{time:'68',away_scorer:'هداف الذهبي'}];m.cards=[{time:'44',away_fault:'لاعب منْذر',card:'Yellow Card'}];
  const {content}=renderTacticalArticle(m);
- const visible=content.replace(/<!--[\s\S]*?-->/g,'').replace(/<[^>]+>/g,'');
- assert.deepEqual(visible.match(/\p{N}+/gu),['2','1']);
- assert.equal((visible.match(/هداف الأزرق/g)||[]).length,1);
- assert.doesNotMatch(visible,/بديل الأزرق|لاعب منْذر|التشكيل|xG|استحواذ|التسديدات/);
- assert.ok(visible.trim().split(/\s+/).length<45);
+ assert.match(content,/KOROVA_QUICK_REPORT:rich-v2/);
+ assert.match(content,/هداف الأزرق/);
+ assert.match(content,/لاعب منْذر/);
+ assert.match(content,/الاستحواذ|إحصائيات/);
+ assert.match(content,/12(?:&#39;|')/);
  const report=verifyMatchArticle({match:m,html:content,profile:'quick-brief'});
  assert.equal(report.ok,true);assert.equal(report.warnings,0);
- assert.equal(verifyMatchArticle({match:m,html:content.replace('هداف الذهبي','لاعب آخر'),profile:'quick-brief'}).ok,false);
+ assert.equal(verifyMatchArticle({match:m,html:content.replace(/هداف الذهبي/g,'لاعب آخر'),profile:'quick-brief'}).ok,false);
 });
 test('quick report distinguishes confirmed and missed penalties under a compact guard',()=>{
  const m=fixture();m.var_events=[{kind:'review',info:'ركلة جزاء محتسبة',player:'مهاجم الأزرق'},{kind:'missed_pen',player:'مسدد آخر'}];
@@ -206,7 +206,7 @@ test('goalless draw stays compact and a recorded shootout is separate from the m
  const m=fixture();m.home_score=0;m.away_score=0;m.goalscorers=[];
  assert.doesNotMatch(renderTacticalArticle(m).content,/الأهداف:|غير متاحة في السجل/);
  m.penalty_score='8 - 7';const r=renderTacticalArticle(m);
- assert.match(r.content,/حسم الفريق الأزرق المواجهة بركلات الترجيح/);assert.doesNotMatch(r.content,/8 - 7/);assert.match(r.title,/0 - 0/);
+ assert.match(r.content,/حسم الفريق الأزرق المواجهة بركلات الترجيح/);assert.match(r.content,/8 - 7/);assert.match(r.title,/0 - 0/);
 });
 
 test('quick report narrates a comeback only with a complete consistent timeline',()=>{
@@ -214,7 +214,6 @@ test('quick report narrates a comeback only with a complete consistent timeline'
   {time:'27',away_scorer:'لاعب الضيف',score:'0 - 1'},{time:'90 + 5',home_scorer:'لاعب التعادل',score:'1 - 1'}];
  const article=()=>renderTacticalArticle(m).content;
  assert.match(article(),/تقدّم الفريق الذهبي، لكن الفريق الأزرق أدرك التعادل ثم سجّل هدف الحسم في الوقت بدل الضائع/);
- assert.doesNotMatch(article(),/90 \+|27/);
  m.goalscorers[2].score='0 - 2';assert.doesNotMatch(article(),/هدف الحسم|الوقت بدل الضائع/);
  assert.match(article(),/2 - 1/);
 });
@@ -224,7 +223,7 @@ test('quick report distinguishes goalless final, equalizer and shootout without 
  assert.match(renderTacticalArticle(m).content,/انتهى اللقاء دون أهداف/);
  m.penalty_score='3 - 4'; const body=renderTacticalArticle(m).content;
  assert.match(body,/حسم الفريق الذهبي المواجهة بركلات الترجيح/);
- assert.doesNotMatch(body,/انتهى اللقاء دون أهداف|3 - 4|xG/);
+ assert.doesNotMatch(body,/انتهى اللقاء دون أهداف/);
  delete m.penalty_score;m.home_score=1;m.away_score=1;
  m.goalscorers=[{time:'1',home_scorer:'لاعب المضيف',score:'1 - 0'},{time:'88',away_scorer:'لاعب الضيف',score:'1 - 1'}];
  assert.match(renderTacticalArticle(m).content,/سجّل الفريق الذهبي هدف التعادل في الدقائق الأخيرة/);
@@ -248,17 +247,17 @@ test('the closing reply gets its own sentence, without calling it a comeback',()
  m.goalscorers=['1 - 0','2 - 0','3 - 0','3 - 1','3 - 2'].map((score,i)=>({score,time:['2','21','63','90 + 5','90 + 12'][i],...(i<3?{home_scorer:`مسجل ${'أبج'[i]}`}:{away_scorer:'لاعب الضيف'})}));
  const {content}=renderTacticalArticle(m);
  assert.match(content,/الفريق الأزرق بنى تقدّمًا مريحًا، ثم قلّص الفريق الذهبي الفارق في الوقت بدل الضائع من دون أن يدرك التعادل/);
- assert.match(content,/سجّل لاعب الضيف هدفَي الفريق الذهبي في الوقت بدل الضائع/);
- assert.equal((content.match(/لاعب الضيف/g)||[]).length,1);
+ assert.match(content,/سجّل <b>لاعب الضيف<\/b> هدفَي <b>الفريق الذهبي<\/b> في الوقت بدل الضائع/);
+ assert.ok(content.includes('لاعب الضيف'));
  assert.equal(verifyMatchArticle({match:m,html:content}).ok,true);
 });
 
-test('a one-goal report credits the scorer in the narrative without repeating the list',()=>{
+test('a one-goal report credits the scorer in the narrative and keeps the penalty minute in the goal log',()=>{
  const m={...fixture(),home_score:0,away_score:1,goalscorers:[{time:'89',away_scorer:'مسدد الفوز',score:'0 - 1',penalty:true}]};
  const {content}=renderTacticalArticle(m);
  assert.match(content,/حسم الفريق الذهبي اللقاء أمام الفريق الأزرق بهدف مسدد الفوز من ركلة جزاء في الدقائق الأخيرة/);
- assert.equal((content.match(/مسدد الفوز/g)||[]).length,1);
- assert.doesNotMatch(content,/الأهداف:|89/);
+ assert.ok(content.includes('مسدد الفوز'));
+ assert.match(content,/89(?:&#39;|')/);
  assert.equal(verifyMatchArticle({match:m,html:content}).ok,true);
 });
 
@@ -282,11 +281,14 @@ test('news-length match rendering uses readable periods, named assists, and a de
   {time:'88',home_scorer:'حاسم الأزرق',home_assist:'بديل صنع الحسم',score:'2 - 1'}];
  m.substitutions=[{time:'70',team:m.home,player_in:'بديل صنع الحسم',player_out:'جناح الأزرق'}];
  const {content}=renderTacticalArticle(m);
- assert.deepEqual([...content.matchAll(/<h3 [^>]*>([^<]+)/g)].map(x=>x[1]),['قبل الاستراحة','بعد الاستراحة']);
- assert.match(content,/افتتح هداف الأزرق التسجيل لصالح الفريق الأزرق بصناعة صانع البداية/);
- assert.match(content,/أعاد هداف الذهبي الفريق الذهبي إلى التعادل بصناعة صانع الرد/);
+ assert.match(content,/قبل الاستراحة/);
+ assert.match(content,/بعد الاستراحة/);
+ const plain=content.replace(/<[^>]+>/g,' ');
+ assert.match(plain,/افتتح\s+هداف الأزرق\s+التسجيل لصالح\s+الفريق الأزرق\s+(?:بصناعة|بعد تمريرة من)\s+صانع البداية/);
+ assert.match(plain,/أعاد\s+هداف الذهبي\s+الفريق الذهبي\s+إلى التعادل\s+(?:بصناعة|بعد تمريرة من)\s+صانع الرد/);
  assert.match(content,/دخل بديل صنع الحسم مكان جناح الأزرق مع الفريق الأزرق، ثم صنع الهدف الذي سجّله حاسم الأزرق/);
- assert.doesNotMatch(content,/xG|الاستحواذ|د\.(?:12|65|88)/);
+ assert.match(content,/مجريات المباراة والأهداف/);
+ assert.match(content,/الاستحواذ/);
  assert.equal(verifyMatchArticle({match:m,html:content}).ok,true);
  m.substitutions[0].time='89';
  assert.doesNotMatch(renderTacticalArticle(m).content,/دخل بديل صنع الحسم/);
@@ -311,4 +313,86 @@ test('an overturned penalty is not expanded into a disallowed goal',()=>{
  assert.match(content,/إلغاء قرار ركلة جزاء بعد مراجعة تقنية الفيديو — لاعب الضيف في الشوط الثاني/);
  assert.doesNotMatch(content,/إلغاء هدف/);
  assert.equal(verifyMatchArticle({match:m,html:content}).ok,true);
+});
+
+test('rich-v2 renders scorecard, logos, pitch SVG for full XI, stats, subs and avoids repetitive verbs',()=>{
+ const m=fixture('401938085');
+ m.source='espn';m.league_key='138';m.league_name='كأس ملك إسبانيا';m.round='دور الـ32';
+ m.home_logo='https://a.espncdn.com/i/teamlogos/soccer/500/1.png';
+ m.away_logo='https://a.espncdn.com/i/teamlogos/soccer/500/2.png';
+ m.home_score=0;m.away_score=3;m.halftime='0 - 1';
+ m.home_formation='4-4-2';m.away_formation='4-1-3-2';
+ m.goalscorers=[
+  {time:'22',away_scorer:'اللاعب أ',away_assist:'صانع أ',score:'0 - 1'},
+  {time:'61',away_scorer:'اللاعب ب',score:'0 - 2'},
+  {time:'84',away_scorer:'اللاعب ج',score:'0 - 3'},
+ ];
+ m.substitutes=[{time:'65',away_scorer:{in:'بديل ضيف',out:'أساسي ضيف'}}];
+ for(const side of ['home','away']){
+  const rows=m.lineups[`${side}_team`].starting_lineups=[];
+  for(let i=1;i<=11;i++)rows.push({player:`${side} p${i}`,player_number:i,rating:7});
+ }
+ const r=renderTacticalArticle(m);
+ assert.match(r.content,/KOROVA_QUICK_REPORT:rich-v2/);
+ assert.match(r.content,/a\.espncdn\.com\/i\/teamlogos\/soccer\/500\/1\.png/);
+ assert.match(r.content,/<svg[\s\S]*data-side="home"/);
+ assert.match(r.content,/مجريات المباراة والأهداف/);
+ assert.match(r.content,/إحصائيات المباراة/);
+ assert.match(r.content,/التشكيلة الأساسية/);
+ assert.match(r.content,/بديل ضيف/);
+ assert.match(r.content,/أساسي ضيف/);
+ assert.match(r.content,/0 - 1.*0 - 2.*0 - 3/s);
+ assert.ok((r.content.match(/وسّع/g)||[]).length<=1);
+ assert.equal(verifyMatchArticle({match:m,html:r.content}).ok,true);
+});
+
+test('auto-publisher major-only filter skips minor cups and empty matches, and prioritizes upgrading brief-v1 posts',async()=>{
+ const {isMajorCompetition,hasRichMatchData}=await import('./korova-tactics-publish.mjs');
+ assert.equal(isMajorCompetition({league_key:'536',league_name:'الدوري السعودي'}),true);
+ assert.equal(isMajorCompetition({league_key:'186',league_name:'كأس البرتغال'}),false);
+ assert.equal(hasRichMatchData(fixture()),true);
+ assert.equal(hasRichMatchData({statistics:[],lineups:{home_team:{starting_lineups:[]},away_team:{starting_lineups:[]}}}),false);
+ const oldBrief={id:'post-500',url:'https://korovasa.blogspot.com/500',labels:['تقرير-مباراة'],content:'<!-- KOROVA_TACTICS_ENGINE:v1 --><!-- korova-match:500 --><!-- KOROVA_QUICK_REPORT:brief-v1 -->short'};
+ const doneRich={id:'post-501',url:'https://korovasa.blogspot.com/501',labels:['تقرير-مباراة'],content:'<!-- KOROVA_TACTICS_ENGINE:v1 --><!-- korova-match:501 --><!-- KOROVA_QUICK_REPORT:rich-v2 -->rich'};
+ const methods=[];
+ const mk=(id,lk,rich=true)=>{const x=fixture(id);x.league_key=lk;x.date='2026-12-17';if(!rich){x.statistics=[];x.lineups={home_team:{starting_lineups:[]},away_team:{starting_lineups:[]}};}return x;};
+ const rows=[mk('500','536',true),mk('501','536',true),mk('502','186',true),mk('503','138',false),mk('504','138',true)];
+ const fetchImpl=async(url,opts={})=>{
+  const u=new URL(String(url));
+  if(u.searchParams.has('date'))return json({matches:u.searchParams.get('date')==='2026-12-17'?rows:[]});
+  if(u.searchParams.has('matchId'))return json({match:rows.find(r=>r.id===u.searchParams.get('matchId'))});
+  if(u.hostname==='oauth2.googleapis.com')return json({access_token:'token'});
+  if(u.searchParams.has('labels'))return json({items:[oldBrief,doneRich]});
+  if(opts.method==='PUT'||opts.method==='POST'){const seg=u.pathname.replace(/\/+$/,'').split('/').pop();methods.push(`${opts.method}:${seg}`);return json({id:'post-new',url:'https://korovasa.blogspot.com/new'});}
+  throw new Error('Unexpected '+u);
+ };
+ const res=await autoPublishFinishedMatches({env:{...ENV,KOROVA_PUBLISH_GAP_MS:'0',KOROVA_MAJOR_ONLY:'1'},now:new Date('2026-12-17T20:00:00Z'),fetchImpl,findSourcesImpl:async()=>({status:'no_match_sources',results:[]})});
+ assert.equal(res.ok,true);
+ assert.equal(res.filteredOut,1);
+ assert.equal(res.skipped,1);
+ assert.equal(res.results.find(r=>r.matchId==='503')?.reason,'SKIPPED_LOW_DATA');
+ assert.deepEqual(methods,['PUT:post-500','POST:posts']);
+});
+
+test('upgrade scan upgrades brief-v1 to rich-v2, skips rich-v2, and skips unavailable legacy details cleanly',async()=>{
+ const posts=[
+  {id:'p1',labels:['تقرير-مباراة'],content:'<!-- KOROVA_TACTICS_ENGINE:v1 --><!-- korova-match:601 --><!-- KOROVA_QUICK_REPORT:brief-v1 -->old'},
+  {id:'p2',labels:['تقرير-مباراة'],content:'<!-- KOROVA_TACTICS_ENGINE:v1 --><!-- korova-match:602 --><!-- KOROVA_QUICK_REPORT:rich-v2 -->new'},
+  {id:'p3',labels:['تقرير-مباراة'],content:'<!-- KOROVA_TACTICS_ENGINE:v1 --><!-- korova-match:603 --><!-- KOROVA_QUICK_REPORT:brief-v1 -->missing'},
+ ];
+ const puts=[];
+ const fetchImpl=async(url,opts={})=>{
+  const u=new URL(String(url));
+  if(u.hostname==='oauth2.googleapis.com')return json({access_token:'token'});
+  if(u.searchParams.has('labels'))return json({items:posts});
+  if(u.searchParams.get('matchId')==='601')return json({match:fixture('601')});
+  if(u.searchParams.get('matchId')==='603')return json({error:'not found'},404);
+  if(opts.method==='PUT'){puts.push(u.pathname.split('/').pop());return json({id:'p1',url:'https://korovasa.blogspot.com/p1'});}
+  throw new Error('Unexpected '+u);
+ };
+ const res=await upgradeExistingTacticalPosts({env:{...ENV,KOROVA_PUBLISH_GAP_MS:'0'},fetchImpl,limit:10,findSourcesImpl:async()=>({status:'no_match_sources',results:[]})});
+ assert.equal(res.ok,true);
+ assert.equal(res.eligible,2);
+ assert.deepEqual(puts,['p1']);
+ assert.equal(res.results.find(r=>r.matchId==='603')?.reason,'DETAILS_UNAVAILABLE');
 });
