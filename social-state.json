@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "3555340675861277207": {
+          "at": "2026-12-17T20:57:08.071Z",
+          "status": "sent",
+          "messageId": 17021,
+          "postId": null
+        },
+        "7655584449196076562": {
+          "at": "2026-12-17T20:57:07.660Z",
+          "status": "sent",
+          "messageId": 17020,
+          "postId": null
+        },
         "2980874060934867009": {
           "at": "2026-12-17T16:17:18.139Z",
           "status": "sent",
@@ -1361,24 +1373,24 @@
           "status": "sent",
           "messageId": 4836,
           "postId": null
-        },
-        "1819804935334567002": {
-          "at": "2026-11-02T19:38:12.695Z",
-          "status": "sent",
-          "messageId": 4733,
-          "postId": null
-        },
-        "669101984464029934": {
-          "at": "2026-11-02T19:38:12.250Z",
-          "status": "sent",
-          "messageId": 4732,
-          "postId": null
         }
       }
     },
     "facebook": {
       "initialized": true,
       "sent": {
+        "3555340675861277207": {
+          "at": "2026-12-17T20:57:23.798Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122148014007457191"
+        },
+        "7655584449196076562": {
+          "at": "2026-12-17T20:57:16.798Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122148013971457191"
+        },
         "2980874060934867009": {
           "at": "2026-12-17T16:17:31.472Z",
           "status": "sent",
@@ -2754,18 +2766,6 @@
           "status": "sent",
           "messageId": null,
           "postId": "1276725425525015_122135445681457191"
-        },
-        "1819804935334567002": {
-          "at": "2026-11-02T19:38:25.629Z",
-          "status": "sent",
-          "messageId": null,
-          "postId": "1276725425525015_122135388465457191"
-        },
-        "669101984464029934": {
-          "at": "2026-11-02T19:38:19.815Z",
-          "status": "sent",
-          "messageId": null,
-          "postId": "1276725425525015_122135388423457191"
         }
       }
     }
@@ -3828,6 +3828,24 @@
         "eventKeys": [],
         "pending": []
       },
+      "401900848": {
+        "date": "2026-12-17",
+        "home": "الرياض",
+        "away": "الاتحاد",
+        "status": "finished",
+        "score": "0 - 2",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401900850": {
+        "date": "2026-12-17",
+        "home": "الهلال",
+        "away": "أبها",
+        "status": "finished",
+        "score": "1 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
       "401900852": {
         "date": "2026-12-16",
         "home": "الفيحاء",
@@ -3855,6 +3873,283 @@
         "eventKeys": [],
         "pending": []
       },
+      "401915613": {
+        "date": "2026-12-17",
+        "home": "نادي يونيفيرسيتاتيا كرايوفا",
+        "away": "إف سي كوبينهافن",
+        "status": "live",
+        "score": "0 - 1",
+        "eventKeys": [
+          "a253f06c1cea172fce10",
+          "ee4a2e632d4ef1898c43",
+          "f89f46bd9d73749b4f9f"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 1",
+            "text": "🔴 بداية المباراة\n\nنادي يونيفيرسيتاتيا كرايوفا — إف سي كوبينهافن\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401915613"
+          }
+        ]
+      },
+      "401915614": {
+        "date": "2026-12-17",
+        "home": "سبورتينغ براغا",
+        "away": "يغناتيا",
+        "status": "live",
+        "score": "2 - 2",
+        "eventKeys": [
+          "6f5cc9f9b7d6e7aae21f",
+          "23474a21a58c674c6cd0",
+          "4f9a777905b7fd02eb8b",
+          "daa206c16543170f86e6",
+          "1b828ca38de578ee46fc",
+          "a9c4dbcc4ebc0450d983"
+        ],
+        "pending": []
+      },
+      "401915615": {
+        "date": "2026-12-17",
+        "home": "كسكا سوفيا",
+        "away": "نادي ثون",
+        "status": "live",
+        "score": "1 - 0",
+        "eventKeys": [
+          "c1ce7328efc4a6c49ad2"
+        ],
+        "pending": []
+      },
+      "401915616": {
+        "date": "2026-12-17",
+        "home": "باناثينايكوس",
+        "away": "برايتون",
+        "status": "live",
+        "score": "0 - 1",
+        "eventKeys": [
+          "c0bfcf5aeaf38a7d90e3"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 1",
+            "text": "🔴 بداية المباراة\n\nباناثينايكوس — برايتون\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401915616"
+          }
+        ]
+      },
+      "401915617": {
+        "date": "2026-12-17",
+        "home": "بافوس",
+        "away": "هيارت وف ميدلوثيان",
+        "status": "live",
+        "score": "0 - 1",
+        "eventKeys": [
+          "44a6fc8c3e113afff091",
+          "7c25b60ad7a69fadad69",
+          "7e3c3cc2396fd65e2c1f"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 1",
+            "text": "🔴 بداية المباراة\n\nبافوس — هيارت وف ميدلوثيان\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401915617"
+          }
+        ]
+      },
+      "401915618": {
+        "date": "2026-12-17",
+        "home": "نادي خنت",
+        "away": "نادي بران",
+        "status": "live",
+        "score": "1 - 0",
+        "eventKeys": [
+          "bbf57a3514e073b4a9ae",
+          "1f123de7d3ab51636096",
+          "1238b511b087a13df065",
+          "fc9f6965d2852a478065"
+        ],
+        "pending": [
+          {
+            "key": "start:1 - 0",
+            "text": "🔴 بداية المباراة\n\nنادي خنت — نادي بران\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401915618"
+          }
+        ]
+      },
+      "401915619": {
+        "date": "2026-12-17",
+        "home": "ينتير ديسكالديس",
+        "away": "اغف",
+        "status": "live",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401915620": {
+        "date": "2026-12-17",
+        "home": "كاونو زالجيريس",
+        "away": "نادي فرايبورغ",
+        "status": "live",
+        "score": "0 - 2",
+        "eventKeys": [
+          "86e1b6ee5de5a8e857a5",
+          "ffbeb96633788b9449da",
+          "05159c57ccc049f66390"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 2",
+            "text": "🔴 بداية المباراة\n\nكاونو زالجيريس — نادي فرايبورغ\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401915620"
+          }
+        ]
+      },
+      "401915621": {
+        "date": "2026-12-17",
+        "home": "جابلونيك",
+        "away": "يبيريا 1999",
+        "status": "live",
+        "score": "0 - 0",
+        "eventKeys": [
+          "adfcfebb296badf38435",
+          "f1e7d597e3bcafb46baa",
+          "c825efc109a735061447",
+          "5398100d2157a6fb06ed",
+          "9594ef273c57944adfe2",
+          "3cbc54b060d5b1f7e664"
+        ],
+        "pending": []
+      },
+      "401915622": {
+        "date": "2026-12-17",
+        "home": "ريد ستار بيلغراد",
+        "away": "نادي طرابزون سبور",
+        "status": "live",
+        "score": "0 - 1",
+        "eventKeys": [
+          "5b9e55cb4fe1c0b6bd79"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 1",
+            "text": "🔴 بداية المباراة\n\nريد ستار بيلغراد — نادي طرابزون سبور\n🏆 🇪🇺 دوري المؤتمر الأوروبي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401915622"
+          }
+        ]
+      },
+      "401915623": {
+        "date": "2026-12-17",
+        "home": "بوراك بانجا لوكا",
+        "away": "نادي ريغا",
+        "status": "live",
+        "score": "0 - 1",
+        "eventKeys": [
+          "a3a6b5c0e373511a5c89",
+          "badaad4a2ba98c4fa704",
+          "a877836139f00bb13644",
+          "419fb0128b3e7f4d9b35",
+          "6a0c35285b49a4005abb"
+        ],
+        "pending": []
+      },
+      "401915624": {
+        "date": "2026-12-17",
+        "home": "تفينتي أنشخيدة",
+        "away": "كايرات الماتي",
+        "status": "live",
+        "score": "1 - 0",
+        "eventKeys": [
+          "ff1806f7d00e683f3551",
+          "13a67df9a4cfc4edee55",
+          "d652241817d9cb234124",
+          "59fea1628965ffa2b12f"
+        ],
+        "pending": []
+      },
+      "401915625": {
+        "date": "2026-12-17",
+        "home": "نادي لوغانو",
+        "away": "سينت-ترويدينس",
+        "status": "live",
+        "score": "2 - 0",
+        "eventKeys": [
+          "0550ece9a14d863f1875"
+        ],
+        "pending": []
+      },
+      "401915626": {
+        "date": "2026-12-17",
+        "home": "أتالانتا",
+        "away": "نادي ميالبو",
+        "status": "live",
+        "score": "3 - 0",
+        "eventKeys": [
+          "cc6f86fa896e06901a8f",
+          "c689bcd8a95a2e941c08",
+          "3125925789a45a3594b2"
+        ],
+        "pending": []
+      },
+      "401915627": {
+        "date": "2026-12-17",
+        "home": "اس موناكو",
+        "away": "لينكولن ريد يمبس",
+        "status": "live",
+        "score": "5 - 0",
+        "eventKeys": [
+          "72b5098a49f9dc3bd1be",
+          "b659d20eb4819a09ec0a",
+          "c95eb95d7c39f4ea2668",
+          "0e1dbbd9451378d1820e",
+          "70210e0e0f0655744b31"
+        ],
+        "pending": []
+      },
+      "401915729": {
+        "date": "2026-12-17",
+        "home": "نادي نوردشيلاند",
+        "away": "كوبس كووبيو",
+        "status": "live",
+        "score": "2 - 0",
+        "eventKeys": [
+          "ddf5a80494f136cd576a",
+          "ef26ee99f9cd3ce980f0",
+          "8fcdd35d87d667ce02a1",
+          "ae7890d99ac2a0af6e52"
+        ],
+        "pending": []
+      },
+      "401915730": {
+        "date": "2026-12-17",
+        "home": "نادي ميتييلاند",
+        "away": "هاجدوك سبليت",
+        "status": "live",
+        "score": "0 - 0",
+        "eventKeys": [
+          "5765441bc63dc0cc8d49",
+          "4dd4b22b7f86211e3efe",
+          "e7a87cbb6e73ac492976"
+        ],
+        "pending": []
+      },
+      "401915731": {
+        "date": "2026-12-17",
+        "home": "اجاكس امستيردام",
+        "away": "خيتافي",
+        "status": "live",
+        "score": "1 - 0",
+        "eventKeys": [
+          "de2b8c3a7957dbe9a122",
+          "776358fd9e1e21843987",
+          "1b7ddf09cb4fb9d20b4f",
+          "92fde2684995b1976883",
+          "eddd8c2a560c47bc7cba",
+          "f77434d99e891a9a73d7"
+        ],
+        "pending": []
+      },
+      "401931828": {
+        "date": "2026-12-17",
+        "home": "ونياو لايريا",
+        "away": "نادي بورتو",
+        "status": "finished",
+        "score": "0 - 2",
+        "eventKeys": [],
+        "pending": []
+      },
       "401931836": {
         "date": "2026-12-16",
         "home": "فيانينسي",
@@ -3863,6 +4158,20 @@
         "score": "0 - 0",
         "eventKeys": [],
         "pending": []
+      },
+      "401931837": {
+        "date": "2026-12-17",
+        "home": "بنفيكا",
+        "away": "تونديلا",
+        "status": "live",
+        "score": "0 - 1",
+        "eventKeys": [],
+        "pending": [
+          {
+            "key": "start:0 - 1",
+            "text": "🔴 بداية المباراة\n\nبنفيكا — تونديلا\n🏆 🇵🇹 كأس البرتغال\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401931837"
+          }
+        ]
       },
       "401931838": {
         "date": "2026-12-16",
@@ -3890,6 +4199,22 @@
         "score": "1 - 0",
         "eventKeys": [],
         "pending": []
+      },
+      "401932186": {
+        "date": "2026-12-17",
+        "home": "فليتوود تاون",
+        "away": "إيفرتون",
+        "status": "live",
+        "score": "0 - 1",
+        "eventKeys": [
+          "dd2625f758c7b56df2ef"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 1",
+            "text": "🔴 بداية المباراة\n\nفليتوود تاون — إيفرتون\n🏆 🏴 كأس الرابطة الإنجليزية\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401932186"
+          }
+        ]
       },
       "401932187": {
         "date": "2026-12-16",
@@ -3927,6 +4252,15 @@
         "eventKeys": [],
         "pending": []
       },
+      "401932627": {
+        "date": "2026-12-17",
+        "home": "يكسسيلسيور 31",
+        "away": "آين سي اي مايس",
+        "status": "finished",
+        "score": "3 - 4",
+        "eventKeys": [],
+        "pending": []
+      },
       "401938067": {
         "date": "2026-12-16",
         "home": "رايو ماجاداهوندا",
@@ -3936,12 +4270,48 @@
         "eventKeys": [],
         "pending": []
       },
+      "401938068": {
+        "date": "2026-12-17",
+        "home": "قادس",
+        "away": "سبورتينغ جيجون",
+        "status": "finished",
+        "score": "2 - 4",
+        "eventKeys": [],
+        "pending": []
+      },
       "401938069": {
         "date": "2026-12-16",
         "home": "سانت اندريو",
         "away": "فالنسيا",
         "status": "finished",
         "score": "1 - 2",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401938070": {
+        "date": "2026-12-17",
+        "home": "غرناطة",
+        "away": "أتلتيك بلباو",
+        "status": "live",
+        "score": "0 - 3",
+        "eventKeys": [
+          "157a7c0f43c4b4344fb4",
+          "9217e29c856f0b2fc8fa",
+          "4637f560e4ae51cca5d6"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 3",
+            "text": "🔴 بداية المباراة\n\nغرناطة — أتلتيك بلباو\n🏆 🇪🇸 كأس ملك إسبانيا\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401938070"
+          }
+        ]
+      },
+      "401938073": {
+        "date": "2026-12-17",
+        "home": "نادي أندورا",
+        "away": "تنريفه",
+        "status": "finished",
+        "score": "1 - 1",
         "eventKeys": [],
         "pending": []
       },
@@ -3962,6 +4332,23 @@
         "score": "1 - 2",
         "eventKeys": [],
         "pending": []
+      },
+      "401938083": {
+        "date": "2026-12-17",
+        "home": "ريال افيلا",
+        "away": "باراكاس سينترال",
+        "status": "live",
+        "score": "0 - 1",
+        "eventKeys": [
+          "803599e709f290678d9f",
+          "1e458c7540bb022de8f7"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 1",
+            "text": "🔴 بداية المباراة\n\nريال افيلا — باراكاس سينترال\n🏆 🇪🇸 كأس ملك إسبانيا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401938083"
+          }
+        ]
       },
       "401938084": {
         "date": "2026-12-16",
@@ -4111,11 +4498,6 @@
       "status": "sent",
       "postId": "122138641971457191"
     },
-    "5749731": {
-      "at": "2026-11-02T19:39:00.600Z",
-      "status": "sent",
-      "postId": "122135388717457191"
-    },
     "5749741": {
       "at": "2026-11-07T13:30:12.358Z",
       "status": "sent",
@@ -4151,11 +4533,6 @@
       "status": "sent",
       "postId": "122147087055457191"
     },
-    "5795503": {
-      "at": "2026-11-02T19:39:07.641Z",
-      "status": "sent",
-      "postId": "122135388819457191"
-    },
     "5795523": {
       "at": "2026-11-21T16:46:59.861Z",
       "status": "sent",
@@ -4180,11 +4557,6 @@
       "at": "2026-12-13T18:52:11.678Z",
       "status": "sent",
       "postId": "122147086983457191"
-    },
-    "5802975": {
-      "at": "2026-11-02T19:38:54.113Z",
-      "status": "sent",
-      "postId": "122135388639457191"
     },
     "5802990": {
       "at": "2026-11-08T19:03:40.785Z",
