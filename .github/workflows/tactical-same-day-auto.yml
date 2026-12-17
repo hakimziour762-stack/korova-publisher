@@ -4,7 +4,8 @@ on:
   schedule:
     # Queue early to absorb runner delay. No editorial check starts before 23:00 Algeria.
     - cron: '35 21 * * *' # 22:35 Algeria
-    - cron: '17 22 * * *' # 23:17 Algeria, fallback if the first schedule was dropped
+    - cron: '11 22 * * *' # 23:11 Algeria, fallback #1 if the first schedule was dropped
+    - cron: '27 22 * * *' # 23:27 Algeria, fallback #2 inside the 23:00-23:35 Algeria window
   workflow_dispatch:
     inputs:
       mode:
@@ -38,7 +39,7 @@ jobs:
       - name: Select, write and verify a same-day analysis
         env:
           RUN_MODE: ${{ github.event_name == 'schedule' && 'nightly' || inputs.mode || 'preview' }}
-          KOROVA_TACTICAL_BACKUP: ${{ github.event.schedule == '17 22 * * *' && '1' || '0' }}
+          KOROVA_TACTICAL_BACKUP: ${{ (github.event.schedule == '11 22 * * *' || github.event.schedule == '27 22 * * *') && '1' || '0' }}
           KOROVA_TACTICAL_GITHUB_TOKEN: ${{ github.token }}
           KOROVA_TACTICAL_AUTO_PAUSE: ${{ vars.KOROVA_TACTICAL_AUTO_PAUSE }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}

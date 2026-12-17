@@ -30,8 +30,24 @@ async function responseJson(response, context) {
   return data;
 }
 async function api(fetchImpl, url, options, context) {
-  const response = await fetchImpl(url, { ...options, signal: AbortSignal.timeout(options?.timeoutMs || 25000) });
-  return responseJson(response, context);
+  const method = String(options?.method || 'GET').toUpperCase();
+  const maxAttempts = method === 'GET' ? 3 : 1; // Never retry POST/PUT blindly to avoid duplicates.
+  for (let attempt = 0; ; attempt += 1) {
+    let response;
+    try {
+      response = await fetchImpl(url, { ...options, signal: AbortSignal.timeout(options?.timeoutMs || 25000) });
+    } catch (error) {
+      if (attempt >= maxAttempts - 1) throw error;
+      await new Promise(resolve => setTimeout(resolve, 1000 * 2 ** attempt));
+      continue;
+    }
+    if (method === 'GET' && (response.status === 429 || response.status >= 500) && attempt < maxAttempts - 1) {
+      try { await response.body?.cancel(); } catch {}
+      await new Promise(resolve => setTimeout(resolve, 1000 * 2 ** attempt));
+      continue;
+    }
+    return responseJson(response, context);
+  }
 }
 async function accessToken(env, fetchImpl) {
   requiredEnv(env);

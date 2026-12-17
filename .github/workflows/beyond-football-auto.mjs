@@ -30,7 +30,7 @@ function recentAngles(posts, now) {
 const ANGLE_WEIGHT = { bench: 28, efficiency: 27, wasted: 24, territory: 20, low_quality: 15 };
 
 function idOf(match) { return String(match?.id || match?.event_key || '').trim(); }
-function finished(match) { return match?.status === 'finished' || match?.status_ar === 'انتهت' || match?.status_text === 'FT'; }
+function finished(match) { return match?.status === 'finished' || match?.status_ar === 'انتهت' || /^\s*(?:ft|full time|finished)(?:\s+awarded)?\s*$/i.test(String(match?.status_text || '')); }
 function removedFromSchedule(match) {
   const english = `${match?.status || ''} ${match?.status_text || ''}`;
   return /\b(?:canceled|cancelled|postponed|abandoned)\b/i.test(english) || /ملغا[ةه]|ملغ[اى]|مؤجل[ةه]?|تأجلت/.test(String(match?.status_ar || ''));
@@ -99,13 +99,29 @@ function compareCandidates(a, b) {
     b.largerTeam - a.largerTeam || b.otherTeam - a.otherTeam || b.time - a.time ||
     (b.score || 0) - (a.score || 0) || a.id.localeCompare(b.id, 'en', { numeric: true });
 }
-async function fetchJson(fetchImpl, url) {
-  const response = await fetchImpl(url, { cache: 'no-store', signal: AbortSignal.timeout(25000) });
-  const text = await response.text();
-  let data = {};
-  try { data = text ? JSON.parse(text) : {}; } catch { data = {}; }
-  if (!response.ok) throw new Error(`WORKER_HTTP_${response.status}: ${String(data.error || text).slice(0, 180)}`);
-  return data;
+const sleepMs = ms => new Promise(resolve => setTimeout(resolve, ms));
+async function fetchJson(fetchImpl, url, maxAttempts = 3) {
+  for (let attempt = 0; ; attempt += 1) {
+    let response;
+    try {
+      response = await fetchImpl(url, { cache: 'no-store', signal: AbortSignal.timeout(25000) });
+    } catch (error) {
+      if (attempt >= maxAttempts - 1) throw error;
+      await sleepMs(1000 * 2 ** attempt);
+      continue;
+    }
+    const text = await response.text();
+    let data = {};
+    try { data = text ? JSON.parse(text) : {}; } catch { data = {}; }
+    if (response.ok) return data;
+    if ((response.status === 429 || response.status >= 500) && attempt < maxAttempts - 1) {
+      const retryAfter = Number(response.headers?.get?.('retry-after'));
+      const wait = Number.isFinite(retryAfter) && retryAfter > 0 ? Math.min(retryAfter * 1000, 10000) : 1000 * 2 ** attempt;
+      await sleepMs(wait);
+      continue;
+    }
+    throw new Error(`WORKER_HTTP_${response.status}: ${String(data.error || text).slice(0, 180)}`);
+  }
 }
 function numberSetting(value, fallback, max) {
   const raw = String(value ?? '').trim();

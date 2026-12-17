@@ -13,7 +13,7 @@ const API='https://www.googleapis.com/blogger/v3';
 function fail(code,message){const x=new Error(message);x.code=code;return x;}
 async function jsonResponse(res,code){let data;try{data=await res.json();}catch{data={};}if(!res.ok)throw fail(code,`${res.status}: ${data?.error?.message||JSON.stringify(data).slice(0,350)}`);return data;}
 export async function getAccessToken(env=process.env,fetchImpl=fetch){const {GOOGLE_CLIENT_ID:id,GOOGLE_CLIENT_SECRET:secret,GOOGLE_REFRESH_TOKEN:refresh}=env;if(!id||!secret||!refresh)throw fail('GOOGLE_OAUTH_ENV_MISSING','Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GOOGLE_REFRESH_TOKEN.');const r=await fetchImpl('https://oauth2.googleapis.com/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:id,client_secret:secret,refresh_token:refresh,grant_type:'refresh_token'})});const d=await jsonResponse(r,'GOOGLE_TOKEN_FAILED');if(!d.access_token)throw fail('GOOGLE_TOKEN_MISSING','OAuth response did not include access_token.');return d.access_token;}
-async function listTacticalPosts(blogId,token,fetchImpl){const all=new Map();for(const label of ['تحليل-تكتيكي','تقرير-مباراة']){let pageToken='';for(let page=0;page<20;page++){const u=new URL(`${API}/blogs/${encodeURIComponent(blogId)}/posts`);u.searchParams.set('status','LIVE');u.searchParams.set('labels',label);u.searchParams.set('maxResults','100');u.searchParams.set('fetchBodies','true');if(pageToken)u.searchParams.set('pageToken',pageToken);const r=await fetchImpl(u,{headers:{authorization:`Bearer ${token}`}});const d=await jsonResponse(r,'BLOGGER_LIST_FAILED');for(const post of d.items||[])all.set(String(post.id),post);pageToken=d.nextPageToken||'';if(!pageToken)break;}}return [...all.values()];}
+async function listTacticalPosts(blogId,token,fetchImpl){const all=new Map();for(const label of ['تحليل-تكتيكي','تقرير-مباراة']){let pageToken='';for(let page=0;page<20;page++){const u=new URL(`${API}/blogs/${encodeURIComponent(blogId)}/posts`);u.searchParams.set('status','LIVE');u.searchParams.set('labels',label);u.searchParams.set('maxResults','100');u.searchParams.set('fetchBodies','true');if(pageToken)u.searchParams.set('pageToken',pageToken);const r=await postWithRetry(u,{method:'GET',headers:{authorization:`Bearer ${token}`}},fetchImpl,'BLOGGER_LIST_FAILED',4);const d=await jsonResponse(r,'BLOGGER_LIST_FAILED');for(const post of d.items||[])all.set(String(post.id),post);pageToken=d.nextPageToken||'';if(!pageToken)break;}}return [...all.values()];}
 function postIdFromContent(posts,id){const escaped=String(id).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const re=new RegExp(`(?:korova-match:${escaped}\\s*-->|KOROVA_TACTICS_MATCH_ID:${escaped};)`);return posts.find(p=>re.test(p.content||''))||null;}
 const RETRYABLE=/\b(429|500|502|503|504)\b/;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -44,7 +44,7 @@ export async function postWithRetry(url,init,fetchImpl,code,maxAttempts=6,onWait
 export async function readMatchWorker(url, fetchImpl, code, wait=sleep){
  for(let attempt=0;attempt<3;attempt++){
   let response;
-  try{response=await fetchImpl(url,{signal:AbortSignal.timeout(15000)});}
+  try{response=await fetchImpl(url,{signal:AbortSignal.timeout(20000)});}
   catch(err){if(attempt===2)throw fail(code,`Worker network error: ${err?.message||err}`);await wait(1000*2**attempt);continue;}
   if(!response.ok && RETRYABLE.test(String(response.status)) && attempt<2){
    const delay=Math.min(retryAfterMs(response,attempt),10000);

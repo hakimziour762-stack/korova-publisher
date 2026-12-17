@@ -25,8 +25,8 @@ function fail(code){throw Object.assign(new Error(code),{code});}
 function clockAllows(now,day){return editorialDay(now)===day&&editorialDay(now+60_000)===day;}
 export function currentFinal(m,day,now,listing=false){
  return /^\d{1,16}$/.test(idOf(m))&&m?.date===day&&String(m.status).toLowerCase()==='finished'&&
- (/^(?:ft|full time|انتهت المباراة|انتهت)$/i.test(String(m.status_text??'').trim())||
- (listing&&m.status_text==='FT awarded'))&&!m.aet&&!m.penalty_score&&
+ (/^(?:ft|full time|finished|انتهت المباراة|انتهت)$/i.test(String(m.status_text??'').trim())||
+ (listing&&/^(?:FT|Finished) awarded$/.test(String(m.status_text??''))))&&!m.aet&&!m.penalty_score&&
  [m.home,m.away,m.league_name].every(x=>typeof x==='string'&&x.trim())&&key(m.home)!==key(m.away)&&
  score(m.home_score)&&score(m.away_score)&&editorialDayIfLocal(m,day,now)&&!fixtureIdentityIssue(m,idOf(m));
 }
