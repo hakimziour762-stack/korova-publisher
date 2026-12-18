@@ -129,7 +129,7 @@ export async function autoPublish({env={},mode='preview',clock=Date.now,fetchImp
   try{
    const d=await json(request,matchURL('details','matchId',matchId));const m=d?.match;
    if(d?.success!==true||!exactDetails(row,m,day,clock())){skip('FIXTURE_FACTS_MISMATCH');continue;}
-   const found=await lookup(m,{apiKey:env.TAVILY_API_KEY,fetchImpl:request,automatic:true,directNow:clock(),directCache});const results=exactSources(found);
+   const found=await lookup(m,{apiKey:env.TAVILY_API_KEY,fetchImpl:request,automatic:true,allowNextDay:allowNextMorning,directNow:clock(),directCache});const results=exactSources(found);
    if(found.status==='search_failed'){skip('SOURCE_SEARCH_FAILED',lookupStats(found));continue;}
    if(!results.length){skip('NO_EXACT_TACTICAL_SOURCE',lookupStats(found));continue;}
    const sources={...found,results};
@@ -176,10 +176,11 @@ const nightRetryReasons = new Set(['NO_SAME_DAY_FINALS','NO_VERIFIED_NEW_ANALYSI
 export async function autoPublishNightly({env={},clock=Date.now,sleep=sleepMs,run=autoPublish,claim,backup=false}={}){
  const started=clock(), today=editorialDay(started);
  if(env.KOROVA_TACTICAL_AUTO_PAUSE==='1')return stop('PAUSED',{day:today});
- // Morning catch-up window (07:00-12:00 Algeria): pick up yesterday's matches whose full verified analysis arrived overnight.
- const morningStart=Date.parse(`${today}T07:00:00+01:00`);
- const morningEnd=Date.parse(`${today}T12:00:00+01:00`);
- if(started>=morningStart&&started<=morningEnd){
+ // Catch-up window (00:00-14:00 Algeria): absorbs GitHub Actions cron delays pushing
+ // evening runs past midnight (e.g. 01:00-04:00) AND picks up overnight verified analyses.
+ const catchupStart=Date.parse(`${today}T00:00:00+01:00`);
+ const catchupEnd=Date.parse(`${today}T14:00:00+01:00`);
+ if(started>=catchupStart&&started<=catchupEnd){
   const yesterday=shiftDay(today,-1);
   return run({env,clock,mode:'apply',claim,targetDay:yesterday,nightOffset:backup?NIGHT_FIXTURE_LIMIT:0,searchUntil:started+45*60_000});
  }

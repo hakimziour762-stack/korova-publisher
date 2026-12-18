@@ -4,6 +4,7 @@ const base='https://www.theguardian.com';
 const feed=`${base}/football/rss`;
 const months=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 const localDay=stamp=>new Date(stamp+3600000).toISOString().slice(0,10);
+const nextDayIso=day=>{const d=new Date(`${day}T12:00:00Z`);d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10);};
 function decode(value){
  return String(value??'').trim().replace(/^<!\[CDATA\[([\s\S]*?)\]\]>$/,'$1').replace(/&(?:amp|lt|gt|quot|apos|nbsp|rsquo|lsquo|ndash|mdash|prime|egrave|eacute|agrave|ograve|ugrave|igrave|#\d+|#x[a-f0-9]+);/gi,x=>{
   const keys={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ',rsquo:'’',lsquo:'‘',ndash:'–',mdash:'—',prime:'′',egrave:'è',eacute:'é',agrave:'à',ograve:'ò',ugrave:'ù',igrave:'ì'}, k=x.slice(1,-1).toLowerCase();
@@ -49,13 +50,14 @@ function articleBody(html){
  if(start<0)return '';
  return [...article.slice(start).matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map(([,p])=>plain(p)).filter(p=>p&&!/^(?:sign up to|kick off your evenings with|after newsletter promotion|before newsletter promotion)/i.test(p)).join('\n\n').slice(0,7000);
 }
-export async function guardianExactReport(match,{fetchImpl,now,cache,matchesBoth,matchesWinner,isTactical}){
+export async function guardianExactReport(match,{fetchImpl,now,allowNextDay=false,cache,matchesBoth,matchesWinner,isTactical}){
  const day=String(match?.date??''),kick=Date.parse(`${match?.time??''}+01:00`);
- if(!/^\d{4}-\d\d-\d\d$/.test(day)||!Number.isFinite(now)||!Number.isFinite(kick)||localDay(now)!==day)return {results:[],status:'not_applicable'};
+ const allowedDays=/^\d{4}-\d\d-\d\d$/.test(day)?new Set(allowNextDay?[day,nextDayIso(day)]:[day]):new Set();
+ if(!allowedDays.size||!Number.isFinite(now)||!Number.isFinite(kick)||!allowedDays.has(localDay(now)))return {results:[],status:'not_applicable'};
  if(!cache.has(feed))cache.set(feed,smallText(fetchImpl,feed,'application/rss+xml,application/xml,text/xml',700000).then(parseFeed).catch(()=>null));
  const rows=await cache.get(feed);
  if(!rows)return {results:[],status:'feed_unavailable'};
- const candidates=rows.filter(r=>checkURL(r.url,day)&&Number.isFinite(r.published)&&r.published>=kick+75*60000&&r.published<=now&&localDay(r.published)===day&&matchesBoth(`${r.title} ${r.url}`)&&matchesBoth(r.categories.join(' '))).slice(0,3);
+ const candidates=rows.filter(r=>[...allowedDays].some(d=>checkURL(r.url,d))&&Number.isFinite(r.published)&&r.published>=kick+75*60000&&r.published<=now&&allowedDays.has(localDay(r.published))&&matchesBoth(`${r.title} ${r.url}`)&&matchesBoth(r.categories.join(' '))).slice(0,3);
  const score=[Number(match.home_score),Number(match.away_score)].sort((a,b)=>b-a);
  if(!score.every(Number.isInteger)||score.some(n=>n<0||n>50))return {results:[],status:'score_invalid'};
  const scorePattern=new RegExp(`(?:^|[^\\d])${score[0]}\\s*[-–]\\s*${score[1]}(?:[^\\d]|$)`);
@@ -72,4 +74,4 @@ export async function guardianExactReport(match,{fetchImpl,now,cache,matchesBoth
  return {results:[],status:candidates.length?(unavailable===candidates.length?'article_unavailable':'article_not_verified'):'no_indexed_match'};
 }
 
-export { localDay, plain, tag, meta, smallText };
+export { localDay, nextDayIso, plain, tag, meta, smallText };

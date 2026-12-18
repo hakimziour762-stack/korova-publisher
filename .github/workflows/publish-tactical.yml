@@ -2,9 +2,9 @@ name: Publish tactical analysis
 
 on:
   schedule:
-    # Keep the article scan hourly; the heavier upgrade runs only every four hours.
+    # Legacy hourly writes are disabled via KOROVA_TACTICAL_REVIEW_REQUIRED='1';
+    # keep only the 4-hour schedule that runs the upgrade pass.
     - cron: '35 */4 * * *'
-    - cron: '35 1-3,5-7,9-11,13-15,17-19,21-23 * * *'
   workflow_dispatch:
     inputs:
       mode:

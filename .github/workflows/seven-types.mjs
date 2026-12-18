@@ -230,7 +230,7 @@ async function guardianApiFallback(url) {
     ? `https://content.guardianapis.com/football?order-by=newest&page-size=20&show-fields=headline,bodyText&api-key=${key}`
     : `https://content.guardianapis.com/${encodeURI(url.replace(/^https?:\/\/www\.theguardian\.com\//i, '').replace(/[?#].*$/, ''))}?show-fields=headline,bodyText,thumbnail&api-key=${key}`;
   const response = await fetch(endpoint, { headers: { 'User-Agent': 'KorovaContentTypes/2.0' }, signal: AbortSignal.timeout(35000) });
-  if (!response.ok) throw new Error(`Guardian API HTTP ${response.status}`);
+  if (!response.ok) throw new Error(`Guardian API HTTP ${response.status}${!process.env.GUARDIAN_API_KEY ? ' (GUARDIAN_API_KEY غير مضبوط)' : ''}`);
   const data = await response.json();
   if (isFeed) {
     const items = ((data?.response?.results) || []).map(r => `<item><title>${X(r.webTitle)}</title><link>${X(r.webUrl)}</link><pubDate>${new Date(r.webPublicationDate).toUTCString()}</pubDate><description>${X(String(r.fields?.bodyText || '').slice(0, 1500))}</description></item>`).join('');
@@ -258,14 +258,14 @@ export async function generateAiText({ system, user, env = process.env }) {
   if (provider === 'nvidia') {
     if (!env.NVIDIA_API_KEY) throw new Error('NVIDIA_API_KEY ناقص.');
     const model = env.CONTENT_AI_MODEL || env.HISTORY_AI_MODEL || 'nvidia/nemotron-3-ultra-550b-a55b';
-    const data = await fetchJson('https://integrate.api.nvidia.com/v1/chat/completions', { method: 'POST', headers: { Authorization: `Bearer ${env.NVIDIA_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model, messages: [{ role: 'system', content: system }, { role: 'user', content: user }], temperature: 0.45, max_tokens: 6500 }) });
+    const data = await fetchJson('https://integrate.api.nvidia.com/v1/chat/completions', { method: 'POST', timeoutMs: 110000, headers: { Authorization: `Bearer ${env.NVIDIA_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model, messages: [{ role: 'system', content: system }, { role: 'user', content: user }], temperature: 0.45, max_tokens: 6500 }) });
     const content = data?.choices?.[0]?.message?.content;
     return Array.isArray(content) ? content.map(x => x.text || '').join('\n') : String(content || '');
   }
   if (provider === 'gemini') {
     if (!env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY ناقص.');
     const model = String(env.CONTENT_AI_MODEL || env.HISTORY_AI_MODEL || 'gemini-3.8-flash').replace(/^models\//, '');
-    const data = await fetchJson(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'x-goog-api-key': env.GEMINI_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { temperature: 0.45, maxOutputTokens: 6500 } }) });
+    const data = await fetchJson(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', timeoutMs: 110000, headers: { 'x-goog-api-key': env.GEMINI_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { temperature: 0.45, maxOutputTokens: 6500 } }) });
     return (data?.candidates?.[0]?.content?.parts || []).map(x => x.text || '').join('\n');
   }
   throw new Error('CONTENT_AI_PROVIDER يجب أن يكون nvidia أو gemini.');
@@ -505,16 +505,21 @@ function seenSingleSourceTopic(typeId, topic, usedKeys) {
   const url = topic.sources[0].url;
   return usedKeys.has(`${typeId}:archive-${hash(url)}`) || (CURATED_TOPICS[typeId] || []).some(seed => seed.sources.length===1&&seed.sources[0].url===url&&usedKeys.has(`${typeId}:${seed.id}`));
 }
+const DEFAULT_MAX_AI_CANDIDATES = 3;
 async function buildFromOfficialArchive(typeId, options, usedKeys, usedTitles, errors, archiveStats) {
   const archive = await loadArchiveEntries(typeId, options); errors.push(...archive.errors);
   const topics = archiveTopics(typeId, archive.entries, options);
   archiveStats.candidates = topics.length;
+  const maxAi = Number.isInteger(options.maxAiCandidates) && options.maxAiCandidates > 0 ? options.maxAiCandidates : DEFAULT_MAX_AI_CANDIDATES;
+  let aiTried = 0;
   for (const topic of topics) {
+    if (aiTried >= maxAi) break;
     const key = `${typeId}:${topic.id}`;
     if (usedKeys.has(key) || seenSingleSourceTopic(typeId,topic,usedKeys) || options.usedEditorialTopics?.has(seedTopicKey(typeId, topic))) { archiveStats.duplicates++; continue; }
     try {
       const sources = [];
       for (const reference of topic.sources) sources.push(await officialSource(reference, options));
+      aiTried++;
       const article = await buildGrounded(typeId, topic, sources, options);
       if (usedTitles.has(titleKey(article.title))) { archiveStats.duplicates++; continue; }
       return article;
@@ -529,12 +534,14 @@ function groundedPrompt(type, article, sources, feedback = '') {
     user: `السلسلة: ${type.series}\nالنوع: ${type.label}\nالعنوان المرجعي: ${article.title}\nالموضوع: ${article.topic}\nحالة المادة: ${article.status || 'وقائع موثقة'}\n\n${type.brief}\n\nاكتب مقالًا عربيًا أصليًا بالطول الذي تقتضيه الفكرة، دون حشو ودون هدف عددي للكلمات. استخدم مقدمة تحريرية، و4 إلى 7 عناوين فرعية مفيدة، وأدلة وأرقامًا عند توفرها، وخلاصة تضيف استنتاجًا حقيقيًا. ${article.dynamicTitle ? 'ابدأ بسطر TITLE: متبوعًا بعنوان عربي خاص وواضح، ثم ابدأ المقال.' : 'لا تكتب العنوان الرئيسي.'} استعمل ## و### وخمس فقرات مفيدة على الأقل، بلا روابط أو HTML أو شرح تعليمات. كل رقم يجب أن يظهر في المصدر، وكل تحليل يجب أن يبدو كاستنتاج لا كواقعة إضافية.\n\nالوقائع المسموح بها فقط:\n${packet}${feedback ? `\n\nرُفضت المسودة السابقة: ${feedback}. صحح السبب دون حشو.` : ''}`,
   };
 }
+const PROMPT_LEAK_RX = /(?:^|[.،؛]\s*)(?:قارن\s|لا\s+تنسب|لا\s+تدّ?ع|لا\s+تضف|افصل\s+الأهداف|اذكر\s+الطرفين|تجنب\s|ابدأ\s+بحالة)/;
 function buildCleanDescription(type, seed, title, text) {
   const rawSeed = String(seed.description || '').trim();
   const hasEnglishSlug = /انطلاقًا من المادة الرسمية|(?:\b[a-z]{3,}\s+[a-z]{3,})/i.test(rawSeed);
-  if (rawSeed && !hasEnglishSlug) return rawSeed.slice(0, 180);
-  const cleanTopic = String(seed.topic || '').replace(new RegExp(`^${type.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[:：-]?\\s*`), '').trim();
-  if (cleanTopic && !/انطلاقًا من المادة الرسمية|(?:\b[a-z]{3,}\s+[a-z]{3,})/i.test(cleanTopic)) {
+  if (rawSeed && !hasEnglishSlug && !PROMPT_LEAK_RX.test(rawSeed)) return rawSeed.slice(0, 180);
+  const rawTopic = String(seed.topic || '').replace(new RegExp(`^${type.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[:：-]?\\s*`), '').trim();
+  const cleanTopic = PROMPT_LEAK_RX.test(rawTopic) ? rawTopic.split(/[.؟!\n]/)[0].trim() : rawTopic;
+  if (cleanTopic && !PROMPT_LEAK_RX.test(cleanTopic) && !/انطلاقًا من المادة الرسمية|(?:\b[a-z]{3,}\s+[a-z]{3,})/i.test(cleanTopic)) {
     return `${type.label}: ${cleanTopic}، بمصادر واضحة وتحليل مستقل.`.slice(0, 175);
   }
   const cleanTitle = String(title || '').replace(new RegExp(`^${type.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*[:：-]?\\s*`), '').trim();
@@ -610,7 +617,10 @@ async function buildGrounded(typeId, seed, sources, options) {
 // A broken profile cannot block other pairs, nor can a changed title reopen a pair.
 async function buildComparisonPool(options, usedKeys, usedTitles, errors) {
   const cache = new Map();
+  const maxAi = Number.isInteger(options.maxAiCandidates) && options.maxAiCandidates > 0 ? options.maxAiCandidates : DEFAULT_MAX_AI_CANDIDATES;
+  let aiTried = 0;
   for (const seed of comparisonPool) {
+    if (aiTried >= maxAi) break;
     if (usedKeys.has(`historical_comparisons:${seed.id}`) || usedTitles.has(titleKey(seed.title)) || options.usedEditorialTopics?.has(seed.editorialKey)) continue;
     try {
       const sources = [];
@@ -620,6 +630,7 @@ async function buildComparisonPool(options, usedKeys, usedTitles, errors) {
         if (!comparisonSourceFits(source, reference, seed)) throw new Error(`COMPARISON_PROFILE_MISMATCH:${reference.subject}`);
         sources.push(source);
       }
+      aiTried++;
       return await buildGrounded('historical_comparisons', seed, sources, options);
     } catch (error) {
       if (quotaError(error)) throw error;
@@ -678,7 +689,10 @@ async function buildNews(typeId, options, usedKeys, usedTitles) {
   const prefix=typeId==='transfer_analysis'?'كواليس الانتقالات':'مواهب المستقبل';
   const now=options.now||new Date(), ageLimit=NEWS_RULES[typeId].maxAgeMs;
   const detailErrors=[];
+  const maxAi = Number.isInteger(options.maxAiCandidates) && options.maxAiCandidates > 0 ? options.maxAiCandidates : DEFAULT_MAX_AI_CANDIDATES;
+  let aiTried = 0;
   for (const candidate of candidates) {
+    if (aiTried >= maxAi) break;
     const title=`${prefix}: ${candidate.title}`.slice(0,110);
     if (usedTitles.has(titleKey(title))) continue;
     try {
@@ -691,6 +705,7 @@ async function buildNews(typeId, options, usedKeys, usedTitles) {
       const image=extractOgImage(html, candidate.url);
       const source={title:reportTitle,url:candidate.url,text,role:official?.role||'تقرير إعلامي',...(image?{image}:{})};
       const status=typeId==='transfer_analysis'?(official?'رسمي':classifyTransferReport(candidate)):(official?'تقرير رسمي للنادي':'تقرير إعلامي');
+      aiTried++;
       const article=await buildGrounded(typeId,{id:hash(candidate.url),title,topic:reportTitle,dynamicTitle:true,status,description:`${prefix}: قراءة تستند إلى النص المنشور وتفصل الوقائع عن الاستنتاج.`},[source],options);
       if (!usedTitles.has(titleKey(article.title))) return article;
     } catch (error) { if (quotaError(error)) throw error; detailErrors.push(String(error.message || error).slice(0, 105)); }
@@ -759,6 +774,10 @@ async function writeSummary(path, result) {
     lines.push(`اكتملت الدورة: **${result.published} مقالات جديدة**؛ الحد اليومي لكل صنف مستقل.`);
     const status = { published: 'نُشر', preview: 'معاينة بلا نشر', already_covered: 'منشور اليوم', numbers_live_disabled: 'نشر الأرقام تحكي غير مفعّل', no_eligible_content: 'لا موضوع مؤهل', no_eligible_match: 'لا مباراة مؤهلة', daily_limit: 'الحد اليومي', already_published: 'سبق النشر', numbers_failed: 'تعذّر تشغيل الأرقام تحكي', build_or_source_failed: 'تعذّر التحقق من المادة أو توليدها' };
     for (const item of result.results) lines.push(`- **${item.label}:** ${status[item.reason] || item.reason}${item.url ? ` — [فتح المقال](${item.url})` : ''}${item.archive ? ` — مرشحو الأرشيف: ${item.archive.candidates}؛ المكرر: ${item.archive.duplicates}` : ''}`);
+    if (Array.isArray(result.errors) && result.errors.length) {
+      lines.push('', '### تفاصيل الأخطاء');
+      for (const err of result.errors) lines.push(`- \`${String(err).replace(/[`\r\n]+/g, ' ').slice(0, 260)}\``);
+    }
   }
   else lines.push('لا يوجد موضوع صالح جديد لهذا الصنف.');
   const { appendFile } = await import('node:fs/promises'); await appendFile(path, lines.join('\n') + '\n');

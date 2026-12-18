@@ -1,4 +1,4 @@
-import { localDay, plain, tag, meta, smallText } from './korova-guardian-tactical.mjs';
+import { localDay, nextDayIso, plain, tag, meta, smallText } from './korova-guardian-tactical.mjs';
 const base='https://sport.sky.it', feed=`${base}/rss/sport.xml`;
 const month={gen:'Jan',feb:'Feb',mar:'Mar',apr:'Apr',mag:'May',giu:'Jun',lug:'Jul',ago:'Aug',set:'Sep',ott:'Oct',nov:'Nov',dic:'Dec'};
 const months='gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre'.split(' ');
@@ -35,17 +35,18 @@ function extract(html){
  }
  return [...new Set([summary,...reports])];
 }
-export async function skyItaliaExactReport(match,{fetchImpl,now,cache,matchesBoth,matchesSide}){
+export async function skyItaliaExactReport(match,{fetchImpl,now,allowNextDay=false,cache,matchesBoth,matchesSide}){
  const day=String(match.date??''),kick=Date.parse(`${match.time??''}+01:00`);
  const [yr,mo,dt]=day.split('-'),expectedDate=`${Number(dt)} ${months[Number(mo)-1]} ${yr}`;
  const h=match.home_score,a=match.away_score;
- if(!/^\d{4}-\d\d-\d\d$/.test(day)||!Number.isFinite(now)||!Number.isFinite(kick)||localDay(now)!==day||![h,a].every(n=>n!=null&&/^\d{1,2}$/.test(String(n))&&n<=50))return {results:[],status:'not_applicable'};
+ const allowedDays=/^\d{4}-\d\d-\d\d$/.test(day)?new Set(allowNextDay?[day,nextDayIso(day)]:[day]):new Set();
+ if(!allowedDays.size||!Number.isFinite(now)||!Number.isFinite(kick)||!allowedDays.has(localDay(now))||![h,a].every(n=>n!=null&&/^\d{1,2}$/.test(String(n))&&n<=50))return {results:[],status:'not_applicable'};
  if(!cache.has(feed))cache.set(feed,smallText(fetchImpl,feed,'application/rss+xml,application/xml,text/xml',850000).then(parseRSS).catch(()=>null));
  const rows=await cache.get(feed);
  if(!rows)return {results:[],status:'feed_unavailable'};
  const order=new RegExp(`^(.{2,70})-(.{2,70})\\s+${h}\\s*[-–]\\s*${a}(?!\\d)`,'i');
  const headline=s=>{const m=s.match(order);return Boolean(m&&matchesSide(m[1],'home')&&!matchesSide(m[1],'away')&&matchesSide(m[2],'away')&&!matchesSide(m[2],'home'));};
- const candidates=rows.filter(r=>r.url&&Number.isFinite(r.pub)&&r.pub>=kick+75*60000&&r.pub<=now&&localDay(r.pub)===day&&matchesBoth(r.url)&&headline(r.title)).slice(0,2);
+ const candidates=rows.filter(r=>r.url&&Number.isFinite(r.pub)&&r.pub>=kick+75*60000&&r.pub<=now&&allowedDays.has(localDay(r.pub))&&matchesBoth(r.url)&&headline(r.title)).slice(0,2);
  let unavailable=0;
  for(const row of candidates){
   let html;try{html=stripComments(await smallText(fetchImpl,row.url,'text/html',1500000));}catch{unavailable++;continue;}
@@ -60,10 +61,11 @@ export async function skyItaliaExactReport(match,{fetchImpl,now,cache,matchesBot
 
 const italpressBase='https://www.italpress.com', italpressFeed=`${italpressBase}/feed/`;
 // Separate, dated wire-service reports: no match widget, ratings or live entries.
-export async function italpressExactReport(match,{fetchImpl,now,cache,matchesBoth,matchesSide}){
+export async function italpressExactReport(match,{fetchImpl,now,allowNextDay=false,cache,matchesBoth,matchesSide}){
  const day=String(match.date??''),kick=Date.parse(`${match.time??''}+01:00`);
  const h=Number(match.home_score),a=Number(match.away_score);
- if(!/^\d{4}-\d\d-\d\d$/.test(day)||!Number.isFinite(now)||!Number.isFinite(kick)||localDay(now)!==day||match.home_score==null||match.away_score==null||![h,a].every(n=>Number.isInteger(n)&&n>=0&&n<=50)||h===a)return {results:[],status:'not_applicable'};
+ const allowedDays=/^\d{4}-\d\d-\d\d$/.test(day)?new Set(allowNextDay?[day,nextDayIso(day)]:[day]):new Set();
+ if(!allowedDays.size||!Number.isFinite(now)||!Number.isFinite(kick)||!allowedDays.has(localDay(now))||match.home_score==null||match.away_score==null||![h,a].every(n=>Number.isInteger(n)&&n>=0&&n<=50)||h===a)return {results:[],status:'not_applicable'};
  const higher=Math.max(h,a),lower=Math.min(h,a),winner=h>a?'home':'away',loser=h>a?'away':'home';
  const score=new RegExp(`(?<!\\d)${higher}\\s*[-–]\\s*${lower}(?!\\d)`);
  const exactLine=title=>{
@@ -77,7 +79,7 @@ export async function italpressExactReport(match,{fetchImpl,now,cache,matchesBot
  const rows=await cache.get(italpressFeed);
  if(!rows)return {results:[],status:'feed_unavailable'};
  const safe=url=>{try{const u=new URL(url);return u.origin===italpressBase&&!u.username&&!u.password&&!u.search&&!u.hash&&/^\/[a-z0-9-]+\/$/.test(u.pathname)&&!/(?:pagelle|pronostico|diretta|video)/i.test(u.pathname);}catch{return false;}};
- const candidates=rows.filter(r=>safe(r.url)&&Number.isFinite(r.pub)&&r.pub>=kick+75*60000&&r.pub<=now&&localDay(r.pub)===day&&exactLine(r.title)).slice(0,2);
+ const candidates=rows.filter(r=>safe(r.url)&&Number.isFinite(r.pub)&&r.pub>=kick+75*60000&&r.pub<=now&&allowedDays.has(localDay(r.pub))&&exactLine(r.title)).slice(0,2);
  let unavailable=0;
  for(const row of candidates){
   let html;try{html=await smallText(fetchImpl,row.url,'text/html',1000000);}catch{unavailable++;continue;}

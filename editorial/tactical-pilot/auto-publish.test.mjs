@@ -170,15 +170,17 @@ test('late arrival inside the window checks immediately; success or an uncertain
   const r=nightRig(nightAt('23:22'),[result]);assert.deepEqual(await r.task(),result);assert.deepEqual(r.checks,[nightAt('23:22')]);assert.deepEqual(r.sleeps,[]);
  }
 });
-test('night run rejects dead-of-night, afternoon, and after 23:55 starts, while allowing next-morning catch-up for yesterday',async()=>{
- for(const start of [nightAt('04:45'),nightAt('14:30'),nightAt('23:56'),Date.parse('2026-12-03T00:03:00+01:00')]){
+test('night run rejects afternoon/evening-gap and after 23:55 starts, while allowing 00:00-14:00 catch-up for yesterday',async()=>{
+ for(const start of [nightAt('14:05'),nightAt('19:30'),nightAt('22:20'),nightAt('23:56')]){
   const r=nightRig(start,[]);assert.equal((await r.task()).reason,'SCHEDULE_OUTSIDE_ALGERIA_WINDOW');assert.deepEqual(r.checks,[]);
  }
- const seen=[];
- const res=await autoPublishNightly({clock:()=>Date.parse('2026-12-03T08:15:00+01:00'),run:async opts=>{seen.push(opts);return {published:true};}});
- assert.equal(res.published,true);
- assert.equal(seen[0].targetDay,'2026-12-02');
- assert.equal(seen[0].nightOffset,0);
+ for(const ts of ['2026-12-03T01:58:00+01:00','2026-12-03T08:15:00+01:00','2026-12-03T13:45:00+01:00']){
+  const seen=[];
+  const res=await autoPublishNightly({clock:()=>Date.parse(ts),run:async opts=>{seen.push(opts);return {published:true};}});
+  assert.equal(res.published,true);
+  assert.equal(seen[0].targetDay,'2026-12-02');
+  assert.equal(seen[0].nightOffset,0);
+ }
 });
 test('night run preserves no-write diagnostics and does not retry beyond the start cutoff',async()=>{
  const result={published:false,day,reason:'NO_VERIFIED_NEW_ANALYSIS',errors:[{matchId:'1234',code:'NO_EXACT_TACTICAL_SOURCE'}]};
@@ -364,4 +366,18 @@ test('Italpress direct report is available only to automatic tactics and require
  const ok=await run();assert.equal(ok.italpressDirect,'verified');assert.equal(ok.results[0].url,slug);
  assert.equal((await run('2026-12-01T21:20:00Z')).results.length,0);
  assert.equal((await run(undefined,false)).results.length,0);
+});
+
+test('allowNextDay accepts next-day overnight tactical analysis while rejecting two days later',async()=>{
+ const raw='Newcastle United vs Manchester United. Le bloc defensif et la relance sous pression étaient au cœur de cette séquence. '.repeat(12);
+ const run=(allowNextDay)=>findMatchSpecificSources(fixture,{automatic:true,allowNextDay,apiKey:'test',fetchImpl:async(_u,init)=>{
+  const q=JSON.parse(init.body);if(!q.include_domains.includes('ligue1.com'))return obj({results:[]});
+  return obj({results:[
+   {title:'Newcastle United vs Manchester United: analyse tactique',url:'https://ligue1.com/next-morning',raw_content:raw,published_date:'2026-12-03T06:30:00Z'},
+   {title:'Newcastle United vs Manchester United: analyse tactique',url:'https://ligue1.com/two-days-later',raw_content:raw,published_date:'2026-12-04T06:30:00Z'},
+  ]});
+ }});
+ assert.equal((await run(false)).results.length,0);
+ const allowed=await run(true);
+ assert.deepEqual(allowed.results.map(x=>x.url),['https://ligue1.com/next-morning']);
 });

@@ -567,3 +567,27 @@ test('extractOgImage resolves spaces to %20, ignores icons/http, and buildTypeAr
   }, used);
   assert.match(noImg.html, /kbf-cover-svg[\s\S]*<svg/);
 });
+
+test('comparison lead strips prompt instructions and news builder caps AI attempts per type', async () => {
+  const used = new Set((CURATED_TOPICS.historical_comparisons || []).map(t => `historical_comparisons:${t.id}`));
+  const bio = name => `${name} is a legendary goalkeeper with clean sheet and golden glove honors at the World Cup between the posts with decisive saves in knockout matches. `.repeat(16);
+  const comp = await buildTypeArticle('historical_comparisons', {
+    now: NOW,
+    fetchText: async u => `<html><body><h1>${u.includes('buffon') ? 'Gianluigi Buffon' : 'Iker Casillas'}</h1><article><p>${bio(u.includes('buffon') ? 'Gianluigi Buffon' : 'Iker Casillas')}</p></article></body></html>`,
+    generateText: async () => `${aiText()}\n\nمقارنة بين بوفون وكاسياس في كأس العالم.`
+  }, used);
+  assert.doesNotMatch(comp.description, /قارن الدور|لا تنسب|لا تدّ?ع/);
+  assert.match(comp.description, /حراسة المرمى في المونديال/);
+
+  const urls = [1, 2, 3, 4, 5].map(i => `https://www.skysports.com/football/news/11095/9990${i}/club-talks-to-sign-player-${i}`);
+  const rss = `<rss><channel>${urls.map((u, i) => `<item><title>Club in talks to sign striker target ${i}</title><link>${u}</link><pubDate>Mon, 02 Nov 2026 0${9 - i}:00:00 GMT</pubDate></item>`).join('')}</channel></rss>`;
+  const body = 'The club has opened talks to sign the forward ahead of the transfer window according to verified reports and club insiders. '.repeat(35);
+  let calls = 0;
+  await assert.rejects(buildTypeArticle('transfer_analysis', {
+    now: NOW,
+    fetchText: async u => String(u).includes('/rss') || String(u).includes('liverpoolfc') ? (String(u).includes('skysports.com/rss') ? rss : '<rss><channel></channel></rss>') : `<article><p>${body}</p></article>`,
+    generateText: async () => { calls++; return 'SHORT INVALID'; }
+  }), /NEWS_DISCOVERY_OR_BUILD_FAILED/);
+  // Default cap: 3 candidates * 3 attempts in buildGrounded = 9 AI calls (not 5 * 3 = 15)
+  assert.equal(calls, 9);
+});
