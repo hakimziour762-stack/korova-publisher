@@ -186,6 +186,24 @@ function numberSet(value) {
   }
   return new Set((text.match(/\d+(?:[.,]\d+)?/g) || []).map(n => n.replace(',', '.')));
 }
+const WORD_NUMBERS = Object.freeze({
+  zero: '0', one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9',
+  ten: '10', eleven: '11', twelve: '12', thirteen: '13', fourteen: '14', fifteen: '15', sixteen: '16',
+  seventeen: '17', eighteen: '18', nineteen: '19', twenty: '20', thirty: '30', forty: '40', fifty: '50',
+  sixty: '60', seventy: '70', eighty: '80', ninety: '90', hundred: '100', dozen: '12',
+  first: '1', second: '2', third: '3', fourth: '4', fifth: '5', sixth: '6', seventh: '7', eighth: '8',
+  ninth: '9', tenth: '10', eleventh: '11', twelfth: '12', once: '1', twice: '2', brace: '2',
+});
+function sourceNumberSet(value) {
+  const nums = numberSet(value);
+  const lower = String(value ?? '').toLowerCase();
+  for (const match of lower.matchAll(/\b([a-z]+)\b/g)) {
+    const mapped = WORD_NUMBERS[match[1]];
+    if (mapped) nums.add(mapped);
+  }
+  if (/\bhat[- ]trick\b/.test(lower)) nums.add('3');
+  return nums;
+}
 function words(value) { return norm(value).split(/\s+/).filter(Boolean); }
 function copiedPhrase(source, generated, length = 12) {
   const a = words(source), b = words(generated), phrases = new Set();
@@ -210,7 +228,8 @@ export function validateGroundedText(text, sourceRaw) {
   if (!value) return { ok: false, reason: 'النص فارغ' };
   if (/<[a-z][^>]*>|```|https?:\/\//i.test(value)) return { ok: false, reason: 'HTML أو رابط أو كتلة كود في النص' };
   if (headings < 3 || paragraphs < 5) return { ok: false, reason: 'البنية تحتاج ثلاثة عناوين وخمس فقرات مفيدة على الأقل' };
-  const unknown = [...numberSet(value)].filter(n => !numberSet(sourceRaw).has(n));
+  const allowed = sourceNumberSet(sourceRaw);
+  const unknown = [...numberSet(value)].filter(n => !allowed.has(n));
   if (unknown.length) return { ok: false, reason: `أرقام خارج المصدر: ${unknown.slice(0, 6).join('، ')}` };
   if (copiedPhrase(sourceRaw, value)) return { ok: false, reason: 'مقطع منسوخ من المصدر' };
   return { ok: true, words: wordCount(value), headings, paragraphs };
@@ -253,21 +272,42 @@ async function fetchText(url, fetchImpl = fetch) {
   }
 }
 function textFetcher(options = {}) { return options.fetchText || (url => fetchText(url, options.fetchImpl)); }
+async function callGemini({ system, user, env = process.env, timeoutMs = 110000 }) {
+  if (!env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY ناقص.');
+  const configured = String(env.CONTENT_AI_MODEL || env.HISTORY_AI_MODEL || '').replace(/^models\//, '').trim();
+  const model = /^gemini/i.test(configured) ? configured : 'gemini-3.8-flash';
+  const data = await fetchJson(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', timeoutMs, headers: { 'x-goog-api-key': env.GEMINI_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { temperature: 0.45, maxOutputTokens: 3600 } }) });
+  return (data?.candidates?.[0]?.content?.parts || []).map(x => x.text || '').join('\n');
+}
 export async function generateAiText({ system, user, env = process.env }) {
   const provider = String(env.CONTENT_AI_PROVIDER || env.HISTORY_AI_PROVIDER || (env.NVIDIA_API_KEY ? 'nvidia' : 'gemini')).toLowerCase();
   if (provider === 'nvidia') {
     if (!env.NVIDIA_API_KEY) throw new Error('NVIDIA_API_KEY ناقص.');
-    const model = env.CONTENT_AI_MODEL || env.HISTORY_AI_MODEL || 'nvidia/nemotron-3-ultra-550b-a55b';
-    const data = await fetchJson('https://integrate.api.nvidia.com/v1/chat/completions', { method: 'POST', timeoutMs: 110000, headers: { Authorization: `Bearer ${env.NVIDIA_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model, messages: [{ role: 'system', content: system }, { role: 'user', content: user }], temperature: 0.45, max_tokens: 6500 }) });
-    const content = data?.choices?.[0]?.message?.content;
-    return Array.isArray(content) ? content.map(x => x.text || '').join('\n') : String(content || '');
+    const primary = env.CONTENT_AI_MODEL || env.HISTORY_AI_MODEL || 'nvidia/nemotron-3-ultra-550b-a55b';
+    const callNvidia = async (model, maxTokens, timeoutMs) => {
+      const payload = { model, messages: [{ role: 'system', content: system }, { role: 'user', content: user }], temperature: 0.45, max_tokens: maxTokens, stream: false };
+      // Match rai-auto33-draft-bridge.js: disable verbose hidden reasoning so NIM responds within timeout.
+      if (/nemotron|qwen3|deepseek-r1/i.test(String(model))) payload.chat_template_kwargs = { enable_thinking: false };
+      const data = await fetchJson('https://integrate.api.nvidia.com/v1/chat/completions', { method: 'POST', timeoutMs, headers: { Authorization: `Bearer ${env.NVIDIA_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const content = data?.choices?.[0]?.message?.content;
+      return Array.isArray(content) ? content.map(x => x.text || '').join('\n') : String(content || '');
+    };
+    const isTransient = err => /timeout|aborted|502|503|504|524/i.test(String(err?.message || err)) || [502, 503, 504, 524].includes(err?.status);
+    try {
+      return await callNvidia(primary, 3600, 120000);
+    } catch (err) {
+      if (!isTransient(err)) throw err;
+      const fallbackModel = String(env.CONTENT_AI_FALLBACK_MODEL || 'nvidia/nemotron-3-super-120b-a12b').trim();
+      if (fallbackModel && fallbackModel !== primary) {
+        try { return await callNvidia(fallbackModel, 3200, 95000); } catch { /* try next fallback */ }
+      }
+      if (env.GEMINI_API_KEY) {
+        try { return await callGemini({ system, user, env, timeoutMs: 95000 }); } catch { /* preserve primary error */ }
+      }
+      throw err;
+    }
   }
-  if (provider === 'gemini') {
-    if (!env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY ناقص.');
-    const model = String(env.CONTENT_AI_MODEL || env.HISTORY_AI_MODEL || 'gemini-3.8-flash').replace(/^models\//, '');
-    const data = await fetchJson(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', timeoutMs: 110000, headers: { 'x-goog-api-key': env.GEMINI_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { temperature: 0.45, maxOutputTokens: 6500 } }) });
-    return (data?.candidates?.[0]?.content?.parts || []).map(x => x.text || '').join('\n');
-  }
+  if (provider === 'gemini') return callGemini({ system, user, env, timeoutMs: 120000 });
   throw new Error('CONTENT_AI_PROVIDER يجب أن يكون nvidia أو gemini.');
 }
 function decodeXml(value) {
@@ -298,8 +338,8 @@ export function articleText(html) {
   const source = String(html || '').replace(/<script\b[\s\S]*?<\/script>/gi, ' ').replace(/<style\b[\s\S]*?<\/style>/gi, ' ').replace(/<noscript\b[\s\S]*?<\/noscript>/gi, ' ');
   const extract = scope => [...scope.matchAll(/<(p|li)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map(m => cleanText(decodeXml(m[2]))).filter(text => text.length >= 40 && !/cookie|newsletter|sign up|subscribe|advertisement|all rights reserved|download the app|follow us on/i.test(text)).join('\n');
   const preferred = source.match(/<article\b[^>]*>[\s\S]*?<\/article>/i)?.[0] || source.match(/<main\b[^>]*>[\s\S]*?<\/main>/i)?.[0] || '';
-  const first = extract(preferred); if (wordCount(first) >= 120) return first.slice(0, 30000);
-  return extract(source).slice(0, 30000);
+  const first = extract(preferred); if (wordCount(first) >= 120) return first.slice(0, 12000);
+  return extract(source).slice(0, 12000);
 }
 export function extractOgImage(html, pageUrl) {
   const src = String(html || '');
@@ -531,7 +571,7 @@ function groundedPrompt(type, article, sources, feedback = '') {
   const packet = sources.map((source, index) => `المصدر ${index + 1} (${source.role}): ${source.title}\n${source.text}`).join('\n\n');
   return {
     system: 'أنت محرر ومحلل رياضي عربي في KOROVA. الوقائع من المصدر، والتحليل استنتاجك المنفصل، والصياغة أصلية. لا تختلق واقعة أو اسمًا أو رقمًا أو اقتباسًا أو حالة نفسية. لا تنسخ، ولا تكمل نقص المصدر بمعرفة عامة.',
-    user: `السلسلة: ${type.series}\nالنوع: ${type.label}\nالعنوان المرجعي: ${article.title}\nالموضوع: ${article.topic}\nحالة المادة: ${article.status || 'وقائع موثقة'}\n\n${type.brief}\n\nاكتب مقالًا عربيًا أصليًا بالطول الذي تقتضيه الفكرة، دون حشو ودون هدف عددي للكلمات. استخدم مقدمة تحريرية، و4 إلى 7 عناوين فرعية مفيدة، وأدلة وأرقامًا عند توفرها، وخلاصة تضيف استنتاجًا حقيقيًا. ${article.dynamicTitle ? 'ابدأ بسطر TITLE: متبوعًا بعنوان عربي خاص وواضح، ثم ابدأ المقال.' : 'لا تكتب العنوان الرئيسي.'} استعمل ## و### وخمس فقرات مفيدة على الأقل، بلا روابط أو HTML أو شرح تعليمات. كل رقم يجب أن يظهر في المصدر، وكل تحليل يجب أن يبدو كاستنتاج لا كواقعة إضافية.\n\nالوقائع المسموح بها فقط:\n${packet}${feedback ? `\n\nرُفضت المسودة السابقة: ${feedback}. صحح السبب دون حشو.` : ''}`,
+    user: `السلسلة: ${type.series}\nالنوع: ${type.label}\nالعنوان المرجعي: ${article.title}\nالموضوع: ${article.topic}\nحالة المادة: ${article.status || 'وقائع موثقة'}\n\n${type.brief}\n\nاكتب مقالًا عربيًا أصليًا بالطول الذي تقتضيه الفكرة، دون حشو ودون هدف عددي للكلمات. استخدم مقدمة تحريرية، و4 إلى 7 عناوين فرعية مفيدة، وأدلة وأرقامًا عند توفرها، وخلاصة تضيف استنتاجًا حقيقيًا. ${article.dynamicTitle ? 'ابدأ بسطر TITLE: متبوعًا بعنوان عربي خاص وواضح، ثم ابدأ المقال.' : 'لا تكتب العنوان الرئيسي.'} استعمل ## و### وخمس فقرات مفيدة على الأقل، بلا روابط أو HTML أو شرح تعليمات. كل رقم يجب أن يظهر في المصدر (لا تكتب أرقام المراكز/القمصان مثل «رقم 9» أو «رقم 10» ولا قوائم مرقّمة 1. 2. 3. إلا إذا ورد الرقم صراحة في المصدر)، وكل تحليل يجب أن يبدو كاستنتاج لا كواقعة إضافية.\n\nالوقائع المسموح بها فقط:\n${packet}${feedback ? `\n\nرُفضت المسودة السابقة: ${feedback}. صحح السبب دون حشو.` : ''}`,
   };
 }
 const PROMPT_LEAK_RX = /(?:^|[.،؛]\s*)(?:قارن\s|لا\s+تنسب|لا\s+تدّ?ع|لا\s+تضف|افصل\s+الأهداف|اذكر\s+الطرفين|تجنب\s|ابدأ\s+بحالة)/;
@@ -590,7 +630,8 @@ async function buildGrounded(typeId, seed, sources, options) {
     if (base.dynamicTitle) {
       const match = text.match(/^TITLE:\s*(.+)$/m); title = match?.[1]?.trim() || '';
       text = text.replace(/^TITLE:\s*.+(?:\r?\n|$)/m, '').trim();
-      const unsupportedTitleNumbers = [...numberSet(title)].filter(number => !numberSet(packet).has(number));
+      const allowedTitleNumbers = sourceNumberSet(packet);
+      const unsupportedTitleNumbers = [...numberSet(title)].filter(number => !allowedTitleNumbers.has(number));
       if (!match || title.length < 15 || title.length > 110 || !/[\u0600-\u06ff]/.test(title) || /[<>{}\[\]\\/]/.test(title) || unsupportedTitleNumbers.length) { reason = 'العنوان العربي المولد غير صالح أو يتضمن رقمًا خارج المصدر'; feedback = reason; continue; }
     }
     if (typeId === 'transfer_analysis' && base.status !== 'رسمي' && /رسميا|إعلان رسمي|بيان رسمي يعلن|أعلن النادي تعاقده/.test(title.normalize('NFKD').replace(/\p{M}/gu,''))) {
@@ -776,7 +817,7 @@ async function writeSummary(path, result) {
     for (const item of result.results) lines.push(`- **${item.label}:** ${status[item.reason] || item.reason}${item.url ? ` — [فتح المقال](${item.url})` : ''}${item.archive ? ` — مرشحو الأرشيف: ${item.archive.candidates}؛ المكرر: ${item.archive.duplicates}` : ''}`);
     if (Array.isArray(result.errors) && result.errors.length) {
       lines.push('', '### تفاصيل الأخطاء');
-      for (const err of result.errors) lines.push(`- \`${String(err).replace(/[`\r\n]+/g, ' ').slice(0, 260)}\``);
+      for (const err of result.errors) lines.push(`- \`${String(err).replace(/[`\r\n]+/g, ' ').slice(0, 380)}\``);
     }
   }
   else lines.push('لا يوجد موضوع صالح جديد لهذا الصنف.');
@@ -827,7 +868,7 @@ export async function runSevenTypes(options = {}) {
       if (article.editorialKey && usedEditorialTopics.has(article.editorialKey)) throw new Error('NO_ELIGIBLE_CONTENT:editorial topic already used');
     } catch (error) {
       if (quotaError(error)) throw error;
-      const message = String(error.message || error).slice(0, 180);
+      const message = String(error.message || error).slice(0, 360);
       const skipped = error?.code === 'ARCHIVE_EXHAUSTED' || /^NO_ELIGIBLE_CONTENT:(?:no fresh matching report|all curated and archive topics used|editorial topic already used)$/.test(message);
       if (!skipped) errors.push(`${typeId}: ${message}`);
       results.push({ ok: skipped, published: 0, reason: skipped ? 'no_eligible_content' : 'build_or_source_failed', typeId, label: type.label, ...(error?.archive ? { archive: error.archive } : {}) });

@@ -9,7 +9,7 @@ import { runBeyondFootballAuto as runNumbers } from './seven-types-numbers-auto.
 import {
   CONTENT_TYPES, AUTOMATED_TYPE_IDS, DAILY_TYPE_IDS, CURATED_TOPICS, postTypeIds, isMatchGoalAccountingWrong,
   parseRss, selectNewsCandidate, classifyTransferReport, articleText, buildTypeArticle,
-  contentKeys, runSevenTypes, validateGroundedText, listAllBloggerPosts, extractOgImage,
+  contentKeys, runSevenTypes, validateGroundedText, listAllBloggerPosts, extractOgImage, generateAiText,
 } from './seven-types.mjs';
 
 const NOW = new Date('2026-11-02T12:00:00Z');
@@ -590,4 +590,30 @@ test('comparison lead strips prompt instructions and news builder caps AI attemp
   }), /NEWS_DISCOVERY_OR_BUILD_FAILED/);
   // Default cap: 3 candidates * 3 attempts in buildGrounded = 9 AI calls (not 5 * 3 = 15)
   assert.equal(calls, 9);
+});
+
+test('validateGroundedText accepts spelled-out English numbers and generateAiText disables thinking with timeout fallback', async () => {
+  assert.equal(validateGroundedText(aiText() + '\nسجل الفريق 9 أهداف عبر مهاجم صريح.', sourceText + ' The club scored nine goals.').ok, true);
+  assert.equal(validateGroundedText(aiText() + '\nسجل ثلاثية 3 أهداف في النهائي.', sourceText + ' He scored a famous hat-trick in the final.').ok, true);
+  assert.equal(validateGroundedText(aiText() + '\nسجل الفريق 9 أهداف.', sourceText).ok, false);
+
+  const seen = [];
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    const body = JSON.parse(init.body);
+    seen.push({ url: String(url), model: body.model, thinking: body.chat_template_kwargs?.enable_thinking, maxTokens: body.max_tokens });
+    if (seen.length === 1) throw new Error('The operation was aborted due to timeout');
+    if (seen.length === 2) return new Response(JSON.stringify({ choices: [{ message: { content: 'رد من الموديل البديل' } }] }), { status: 200 });
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'رد من جيميني' }] } }] }), { status: 200 });
+  };
+  try {
+    const out = await generateAiText({ system: 's', user: 'u', env: { NVIDIA_API_KEY: 'k', CONTENT_AI_MODEL: 'nvidia/nemotron-3-ultra-550b-a55b' } });
+    assert.equal(out, 'رد من الموديل البديل');
+    assert.equal(seen[0].thinking, false);
+    assert.equal(seen[0].maxTokens, 3600);
+    assert.equal(seen[1].model, 'nvidia/nemotron-3-super-120b-a12b');
+    assert.equal(seen[1].thinking, false);
+  } finally {
+    globalThis.fetch = origFetch;
+  }
 });
