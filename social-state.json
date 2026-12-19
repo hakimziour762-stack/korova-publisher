@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "986682243722847481": {
+          "at": "2026-12-19T01:54:22.868Z",
+          "status": "sent",
+          "messageId": 17105,
+          "postId": null
+        },
+        "3773325906139834250": {
+          "at": "2026-12-19T01:54:22.297Z",
+          "status": "sent",
+          "messageId": 17104,
+          "postId": null
+        },
         "6597484988859441845": {
           "at": "2026-12-18T22:38:18.459Z",
           "status": "sent",
@@ -1398,6 +1410,18 @@
     "facebook": {
       "initialized": true,
       "sent": {
+        "986682243722847481": {
+          "at": "2026-12-19T01:54:34.112Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122148260439457191"
+        },
+        "3773325906139834250": {
+          "at": "2026-12-19T01:54:29.412Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122148260427457191"
+        },
         "6597484988859441845": {
           "at": "2026-12-18T22:38:33.984Z",
           "status": "sent",
@@ -2804,55 +2828,19 @@
   "matches": {
     "initialized": true,
     "items": {
-      "5989905": {
-        "date": "2026-12-15",
-        "home": "اتحاد الجزائر",
-        "away": "أولمبي الشلف",
+      "401874813": {
+        "date": "2026-12-19",
+        "home": "روما",
+        "away": "يوفنتوس",
         "status": "scheduled",
         "score": "0 - 0",
         "eventKeys": [],
         "pending": []
       },
-      "5996786": {
-        "date": "2026-12-15",
-        "home": "نادي الجونة",
-        "away": "أبو قير للأسمدة",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
-      },
-      "5996787": {
-        "date": "2026-12-15",
-        "home": "نادي القناة",
-        "away": "الاتحاد السكندري",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
-      },
-      "5996788": {
-        "date": "2026-12-15",
-        "home": "وادي دجلة",
-        "away": "سيراميكا كليوباترا",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
-      },
-      "6003676": {
-        "date": "2026-12-15",
-        "home": "بولونيا",
-        "away": "باليرمو",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
-      },
-      "6532338": {
-        "date": "2026-12-15",
-        "home": "مانشستر سيتي",
-        "away": "برادفورد سيتي",
+      "401874973": {
+        "date": "2026-12-19",
+        "home": "ساسولو",
+        "away": "بارما",
         "status": "scheduled",
         "score": "0 - 0",
         "eventKeys": [],
@@ -3062,6 +3050,15 @@
           }
         ]
       },
+      "401875044": {
+        "date": "2026-12-19",
+        "home": "ميلان",
+        "away": "كومو",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
       "401875503": {
         "date": "2026-12-18",
         "home": "تيلستار",
@@ -3126,6 +3123,69 @@
             "text": "🏁 نهاية المباراة\n\nتيلستار — ويلم الثاني\n🏆 🇳🇱 الدوري الهولندي\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875503"
           }
         ]
+      },
+      "401875508": {
+        "date": "2026-12-19",
+        "home": "فورتونا سيتارد",
+        "away": "سبارتا روتردام",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401875510": {
+        "date": "2026-12-19",
+        "home": "اوتريخت",
+        "away": "هيرينفين",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401875511": {
+        "date": "2026-12-19",
+        "home": "اكسيلسيور",
+        "away": "إي زد ألكمار",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401878740": {
+        "date": "2026-12-19",
+        "home": "بورنموث",
+        "away": "كوفنتري سيتي",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401878911": {
+        "date": "2026-12-19",
+        "home": "لوميل",
+        "away": "راال لواليفر",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401878912": {
+        "date": "2026-12-19",
+        "home": "شارلروا",
+        "away": "جينك",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401878913": {
+        "date": "2026-12-19",
+        "home": "سيركل بروج",
+        "away": "زولت فاريجيم",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
       },
       "401878914": {
         "date": "2026-12-18",
@@ -3232,6 +3292,132 @@
           }
         ]
       },
+      "401878915": {
+        "date": "2026-12-19",
+        "home": "بيفرين",
+        "away": "ميكلن",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401879199": {
+        "date": "2026-12-19",
+        "home": "مانشستر سيتي",
+        "away": "هال سيتي",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401879200": {
+        "date": "2026-12-19",
+        "home": "ليفربول",
+        "away": "توتنهام",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401879201": {
+        "date": "2026-12-19",
+        "home": "ليدز يونايتد",
+        "away": "فولهام",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401879203": {
+        "date": "2026-12-19",
+        "home": "برينتفورد",
+        "away": "نيوكاسل يونايتد",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401882757": {
+        "date": "2026-12-19",
+        "home": "فالنسيا",
+        "away": "إسبانيول",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401882758": {
+        "date": "2026-12-19",
+        "home": "إشبيلية",
+        "away": "راسينغ سانتاندر",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401882760": {
+        "date": "2026-12-19",
+        "home": "أوساسونا",
+        "away": "فياريال",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401882762": {
+        "date": "2026-12-19",
+        "home": "برشلونة",
+        "away": "ريال سوسيداد",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401884692": {
+        "date": "2026-12-19",
+        "home": "إلفيرسبرغ",
+        "away": "هامبورغ",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401884695": {
+        "date": "2026-12-19",
+        "home": "ماينز 05",
+        "away": "كولن",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401884696": {
+        "date": "2026-12-19",
+        "home": "أوغسبورغ",
+        "away": "بادربورن",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401884698": {
+        "date": "2026-12-19",
+        "home": "باير ليفركوزن",
+        "away": "آينتراخت فرانكفورت",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401884699": {
+        "date": "2026-12-19",
+        "home": "لايبزيغ",
+        "away": "بوروسيا دورتموند",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
       "401884700": {
         "date": "2026-12-18",
         "home": "بايرن ميونخ",
@@ -3286,6 +3472,51 @@
             "text": "🏁 نهاية المباراة\n\nبايرن ميونخ — فيردر بريمن\n🏆 🇩🇪 الدوري الألماني\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401884700"
           }
         ]
+      },
+      "401885364": {
+        "date": "2026-12-19",
+        "home": "اروكا",
+        "away": "كاسا بيا",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401885366": {
+        "date": "2026-12-19",
+        "home": "الفيركا",
+        "away": "جيل فيسنتي",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401888216": {
+        "date": "2026-12-19",
+        "home": "غلطة سراي",
+        "away": "ألانيا سبور",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401888217": {
+        "date": "2026-12-19",
+        "home": "قونيا سبور",
+        "away": "ايوب سبور",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401888218": {
+        "date": "2026-12-19",
+        "home": "إسطنبول باشاك شهير",
+        "away": "أرضروم سبور",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
       },
       "401888219": {
         "date": "2026-12-18",
@@ -3598,54 +3829,6 @@
           "39bcbe885260220248bd"
         ],
         "pending": [
-          {
-            "key": "start:0 - 2",
-            "text": "🔴 بداية المباراة\n\nالخليج — الدرعية\n🏆 🇸🇦 الدوري السعودي\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900849"
-          },
-          {
-            "key": "event:b6641073e4ff4ceeec2a",
-            "text": "⚽ غوووووول!\n\nالخليج — الدرعية\n🏆 🇸🇦 الدوري السعودي\n⏱️ 2'\n👤 إنزو ميلوت\n🏳️ الدرعية\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900849"
-          },
-          {
-            "key": "event:7474b8337a14ca35eaaa",
-            "text": "⚽ غوووووول!\n\nالخليج — الدرعية\n🏆 🇸🇦 الدوري السعودي\n⏱️ 37'\n👤 داروين نونيز\n🏳️ الدرعية\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900849"
-          },
-          {
-            "key": "event:490226569aa52a50d4a4",
-            "text": "🟨 بطاقة صفراء\n\nالخليج — الدرعية\n🏆 🇸🇦 الدوري السعودي\n⏱️ 4'\n👤 أهماد أسيري\n🏳️ الخليج\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900849"
-          },
-          {
-            "key": "event:59401df6448dfbcecb30",
-            "text": "🟥 بطاقة حمراء\n\nالخليج — الدرعية\n🏆 🇸🇦 الدوري السعودي\n⏱️ 15'\n👤 ماجيد كاناباه\n🏳️ الخليج\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900849"
-          },
-          {
-            "key": "event:7ea5820e68e58e505f2c",
-            "text": "🟨 بطاقة صفراء\n\nالخليج — الدرعية\n🏆 🇸🇦 الدوري السعودي\n⏱️ 17'\n👤 إنزو ميلوت\n🏳️ الدرعية\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900849"
-          },
-          {
-            "key": "event:754750533e7c480705c7",
-            "text": "🟨 بطاقة صفراء\n\nالخليج — الدرعية\n🏆 🇸🇦 الدوري السعودي\n⏱️ 31'\n👤 جوشوا كينغ\n🏳️ الخليج\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900849"
-          },
-          {
-            "key": "event:f2a7f15b404f13a5585e",
-            "text": "⚽ غوووووول!\n\nالخليج — الدرعية\n🏆 🇸🇦 الدوري السعودي\n⏱️ 39'\n👤 داروين نونيز\n🏳️ الدرعية\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900849"
-          },
-          {
-            "key": "event:44a906d7aab5e853cd0a",
-            "text": "⚽ غوووووول!\n\nالخليج — الدرعية\n🏆 🇸🇦 الدوري السعودي\n⏱️ 53'\n👤 جوشوا كينغ\n🏳️ الخليج\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900849"
-          },
-          {
-            "key": "event:dbcb3e6f76bd9ee663f7",
-            "text": "⚽ غوووووول!\n\nالخليج — الدرعية\n🏆 🇸🇦 الدوري السعودي\n⏱️ 59'\n👤 إدريسا غي\n🏳️ الدرعية\n📊 1 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900849"
-          },
-          {
-            "key": "event:06b4b33b1e66bc4a88d8",
-            "text": "⚽ غوووووول!\n\nالخليج — الدرعية\n🏆 🇸🇦 الدوري السعودي\n⏱️ 64'\n👤 داروين نونيز\n🏳️ الدرعية\n📊 1 - 5\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900849"
-          },
-          {
-            "key": "event:3c2745c7eff9c219b688",
-            "text": "🟨 بطاقة صفراء\n\nالخليج — الدرعية\n🏆 🇸🇦 الدوري السعودي\n⏱️ 67'\n👤 ماتيو بينيغاس\n🏳️ الخليج\n📊 1 - 5\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900849"
-          },
           {
             "key": "event:e22ff75eb64611e5c47c",
             "text": "🟨 بطاقة صفراء\n\nالخليج — الدرعية\n🏆 🇸🇦 الدوري السعودي\n⏱️ 74'\n👤 مانسور هامزي\n🏳️ الخليج\n📊 1 - 5\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900849"
@@ -5651,10 +5834,28 @@
         "eventKeys": [],
         "pending": []
       },
+      "401937560": {
+        "date": "2026-12-19",
+        "home": "ست باول إين جاريز",
+        "away": "تروا",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401937561": {
+        "date": "2026-12-19",
+        "home": "مونبلييه",
+        "away": "لا تامبوننايس",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
       "401937562": {
         "date": "2026-12-18",
-        "home": "نيم",
-        "away": "نادي كان",
+        "home": "نيميس",
+        "away": "أس كاننيس",
         "status": "finished",
         "score": "1 - 1",
         "eventKeys": [
@@ -5859,6 +6060,15 @@
           }
         ]
       },
+      "401937564": {
+        "date": "2026-12-19",
+        "home": "أونيون كوسنويس",
+        "away": "أوكسير",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
       "401937565": {
         "date": "2026-12-18",
         "home": "نيس",
@@ -5943,9 +6153,18 @@
           }
         ]
       },
+      "401937567": {
+        "date": "2026-12-19",
+        "home": "ساينت-بريف ساينت هيلاير",
+        "away": "أورليانس",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
       "401937569": {
         "date": "2026-12-18",
-        "home": "بيونة",
+        "home": "بايونن",
         "away": "أنجيه",
         "status": "finished",
         "score": "3 - 0",
@@ -6156,9 +6375,45 @@
           }
         ]
       },
+      "401937572": {
+        "date": "2026-12-19",
+        "home": "شاتوبريانت",
+        "away": "بريست",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401937575": {
+        "date": "2026-12-19",
+        "home": "إف سي ليمونيست",
+        "away": "أننيسي",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401937576": {
+        "date": "2026-12-19",
+        "home": "لاننيون",
+        "away": "لومان",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401937577": {
+        "date": "2026-12-19",
+        "home": "ساينت-بير ميليزاك",
+        "away": "باريس سان جيرمان",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
       "401937579": {
         "date": "2026-12-18",
-        "home": "الملعب البوردولي",
+        "home": "ستاد بورديلايس",
         "away": "لوريان",
         "status": "finished",
         "score": "1 - 5",
@@ -6263,7 +6518,7 @@
       },
       "401937581": {
         "date": "2026-12-18",
-        "home": "أوبرلاوتيرباتش",
+        "home": "أوبيرلاوتيرباش",
         "away": "ستراسبورغ",
         "status": "finished",
         "score": "0 - 8",
@@ -6355,6 +6610,15 @@
             "text": "🏁 نهاية المباراة\n\nأوبرلاوتيرباتش — ستراسبورغ\n🏆 🇫🇷 كأس فرنسا\n📊 0 - 8\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937581"
           }
         ]
+      },
+      "401937582": {
+        "date": "2026-12-19",
+        "home": "راسينغ نادي دي فرنسا",
+        "away": "لوهافر",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
       },
       "401937593": {
         "date": "2026-12-18",
@@ -6456,9 +6720,27 @@
           }
         ]
       },
+      "401937594": {
+        "date": "2026-12-19",
+        "home": "إيس ثاون",
+        "away": "أوس كيفيلي",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
+      "401937595": {
+        "date": "2026-12-19",
+        "home": "إف سي شامبلي",
+        "away": "إيبينال",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
+      },
       "401937597": {
         "date": "2026-12-18",
-        "home": "ستاد ريمس",
+        "home": "ستاد دي رايمس",
         "away": "روين",
         "status": "finished",
         "score": "2 - 2",
@@ -6554,6 +6836,15 @@
             "text": "🏁 نهاية المباراة\n\nستاد ريمس — روين\n🏆 🇫🇷 كأس فرنسا\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937597"
           }
         ]
+      },
+      "401937598": {
+        "date": "2026-12-19",
+        "home": "ليس أوليس",
+        "away": "ست-أوين لاومون",
+        "status": "scheduled",
+        "score": "0 - 0",
+        "eventKeys": [],
+        "pending": []
       },
       "401938067": {
         "date": "2026-12-16",
@@ -6822,64 +7113,10 @@
         "eventKeys": [],
         "pending": []
       },
-      "1000021495": {
-        "date": "2026-12-15",
-        "home": "الأهلي",
-        "away": "الاتفاق",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
-      },
-      "1000021498": {
-        "date": "2026-12-15",
-        "home": "الحزم",
-        "away": "القادسية",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
-      },
-      "1000025097": {
-        "date": "2026-12-15",
-        "home": "أنتقيرة",
-        "away": "فياريال",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
-      },
-      "1000025099": {
-        "date": "2026-12-15",
-        "home": "قرطاجنة",
-        "away": "إشبيلية",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
-      },
-      "1000025101": {
-        "date": "2026-12-15",
-        "home": "ريال زاراغوزا",
-        "away": "برشلونة",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
-      },
-      "1000025107": {
-        "date": "2026-12-15",
-        "home": "نادي أوروبا",
-        "away": "مالقة",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
-      },
-      "1000025108": {
-        "date": "2026-12-15",
-        "home": "سمورة",
-        "away": "ريال بيتيس",
+      "401938809": {
+        "date": "2026-12-19",
+        "home": "فانكوفر وايت كابس",
+        "away": "نيو إنغلاند ريفوليوشن",
         "status": "scheduled",
         "score": "0 - 0",
         "eventKeys": [],
@@ -7237,6 +7474,11 @@
       "at": "2026-12-18T18:39:32.953Z",
       "status": "sent",
       "postId": "122148210093457191"
+    },
+    "401938809": {
+      "at": "2026-12-19T01:54:54.503Z",
+      "status": "sent",
+      "postId": "122148260523457191"
     },
     "1000019627": {
       "at": "2026-11-07T00:27:45.343Z",
