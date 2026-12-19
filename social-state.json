@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "3342325567824318161": {
+          "at": "2026-12-19T21:53:14.010Z",
+          "status": "sent",
+          "messageId": 17161,
+          "postId": null
+        },
+        "9026395607023867859": {
+          "at": "2026-12-19T21:53:13.465Z",
+          "status": "sent",
+          "messageId": 17160,
+          "postId": null
+        },
         "3565531983228903668": {
           "at": "2026-12-19T18:06:09.087Z",
           "status": "sent",
@@ -1422,6 +1434,18 @@
     "facebook": {
       "initialized": true,
       "sent": {
+        "3342325567824318161": {
+          "at": "2026-12-19T21:53:29.593Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122148473571457191"
+        },
+        "9026395607023867859": {
+          "at": "2026-12-19T21:53:23.258Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122148473523457191"
+        },
         "3565531983228903668": {
           "at": "2026-12-19T18:06:25.255Z",
           "status": "sent",
@@ -2860,10 +2884,101 @@
         "date": "2026-12-19",
         "home": "روما",
         "away": "يوفنتوس",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "0 - 3",
+        "eventKeys": [
+          "d8a7fd1087d4c0383bb8",
+          "edac7aa0389cdf92c244",
+          "08b1bdf264c5d27e0f6d",
+          "e2845b1ca9dd2f3b4310",
+          "215d318cf83219512bf3",
+          "0b3097332e46de9c323d",
+          "88f92b4ab8103ab7ad30",
+          "3c7b6f2c77decc4144f1",
+          "affb7c1f8cec7df486c3",
+          "5a831ec46d1c29c3f8bd",
+          "b6e316021b2d4ad01f52",
+          "97a98f384e4b8e227c9b",
+          "e50283944388a992e941",
+          "f15ef2050fa45303fc7c",
+          "e466ef84313f408d90c8",
+          "d41cb488b89f7cb50f30",
+          "c7a2d15486b92688fc11"
+        ],
+        "pending": [
+          {
+            "key": "event:d8a7fd1087d4c0383bb8",
+            "text": "⚽ غوووووول!\n\nروما — يوفنتوس\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 18'\n👤 راندا كولو مواني\n🎯 تمريرة حاسمة: جهون لوكومي\n🏳️ يوفنتوس\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401874813"
+          },
+          {
+            "key": "event:edac7aa0389cdf92c244",
+            "text": "⚽🥅 غول من ضربة جزاء!\n\nروما — يوفنتوس\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 42'\n👤 نيك فولتمادي\n🏳️ يوفنتوس\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401874813"
+          },
+          {
+            "key": "event:08b1bdf264c5d27e0f6d",
+            "text": "⚽ غوووووول!\n\nروما — يوفنتوس\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 79'\n👤 فرانسيسكو كونساكاو\n🏳️ يوفنتوس\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401874813"
+          },
+          {
+            "key": "event:e2845b1ca9dd2f3b4310",
+            "text": "🟨 بطاقة صفراء\n\nروما — يوفنتوس\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 39'\n👤 ماتياس سولي\n🏳️ روما\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401874813"
+          },
+          {
+            "key": "event:215d318cf83219512bf3",
+            "text": "🟨 بطاقة صفراء\n\nروما — يوفنتوس\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 44'\n👤 مارتين دي رون\n🏳️ روما\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401874813"
+          },
+          {
+            "key": "event:0b3097332e46de9c323d",
+            "text": "🟨 بطاقة صفراء\n\nروما — يوفنتوس\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 63'\n👤 إفان نديكا\n🏳️ روما\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401874813"
+          },
+          {
+            "key": "event:88f92b4ab8103ab7ad30",
+            "text": "🟨 بطاقة صفراء\n\nروما — يوفنتوس\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 67'\n👤 توين كوبمينيرز\n🏳️ يوفنتوس\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401874813"
+          },
+          {
+            "key": "event:3c7b6f2c77decc4144f1",
+            "text": "🔁 تبديل\n\nروما — يوفنتوس\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 45'\n🔁 نيكولو بيسيلي يدخل / ديفين رينش يخرج\n🏳️ روما\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401874813"
+          },
+          {
+            "key": "event:affb7c1f8cec7df486c3",
+            "text": "🔁 تبديل\n\nروما — يوفنتوس\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 45'\n🔁 مانو كوني يدخل / مارتين دي رون يخرج\n🏳️ روما\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401874813"
+          },
+          {
+            "key": "event:5a831ec46d1c29c3f8bd",
+            "text": "🔁 تبديل\n\nروما — يوفنتوس\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 66'\n🔁 فرانسيسكو كونساكاو يدخل / نيكو غونزاليس يخرج\n🏳️ يوفنتوس\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401874813"
+          },
+          {
+            "key": "event:b6e316021b2d4ad01f52",
+            "text": "🔁 تبديل\n\nروما — يوفنتوس\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 67'\n🔁 دانيل غيلاردي يدخل / إيمانويل لولي يخرج\n🏳️ روما\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401874813"
+          },
+          {
+            "key": "event:97a98f384e4b8e227c9b",
+            "text": "🔁 تبديل\n\nروما — يوفنتوس\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 76'\n🔁 رودريغو مورا يدخل / باولو ديبالا يخرج\n🏳️ روما\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401874813"
+          },
+          {
+            "key": "event:e50283944388a992e941",
+            "text": "🔁 تبديل\n\nروما — يوفنتوس\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 80'\n🔁 سانتياغو كاسترو يدخل / دونيلول مالين يخرج\n🏳️ روما\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401874813"
+          },
+          {
+            "key": "event:f15ef2050fa45303fc7c",
+            "text": "🔁 تبديل\n\nروما — يوفنتوس\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 80'\n🔁 باب ماتار سار يدخل / فستون ماكني يخرج\n🏳️ يوفنتوس\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401874813"
+          },
+          {
+            "key": "event:e466ef84313f408d90c8",
+            "text": "🔁 تبديل\n\nروما — يوفنتوس\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 80'\n🔁 فيدريكو غاتي يدخل / أندريا كامبيازو يخرج\n🏳️ يوفنتوس\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401874813"
+          },
+          {
+            "key": "event:d41cb488b89f7cb50f30",
+            "text": "🔁 تبديل\n\nروما — يوفنتوس\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 88'\n🔁 لويد كلي يدخل / جهون لوكومي يخرج\n🏳️ يوفنتوس\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401874813"
+          },
+          {
+            "key": "event:c7a2d15486b92688fc11",
+            "text": "🔁 تبديل\n\nروما — يوفنتوس\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 88'\n🔁 كريم ألاجبيغوفيس يدخل / راندا كولو مواني يخرج\n🏳️ يوفنتوس\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401874813"
+          },
+          {
+            "key": "finish:0 - 3",
+            "text": "🏁 نهاية المباراة\n\nروما — يوفنتوس\n🏆 🇮🇹 الدوري الإيطالي\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401874813"
+          }
+        ]
       },
       "401874973": {
         "date": "2026-12-19",
@@ -3187,11 +3302,21 @@
         "date": "2026-12-19",
         "home": "ميلان",
         "away": "كومو",
-        "status": "live",
-        "score": "1 - 0",
+        "status": "finished",
+        "score": "1 - 1",
         "eventKeys": [
           "4ea23f9a12f0c0b2960d",
-          "6d6be85d7db51df41461"
+          "07ef664854155f2a5e3f",
+          "6d6be85d7db51df41461",
+          "28d0cd09bf7c162eab56",
+          "cd79a47e84f0135b318b",
+          "0847ff9ae3881ff57b23",
+          "1a22ca690ffc1d901d71",
+          "8f833546a925c71ef9ba",
+          "ef18d01cb30b02c8099e",
+          "e11911c34a0d0f5a6511",
+          "347ec071daaf12ed3b0d",
+          "db0fd2efa6f5375c09b9"
         ],
         "pending": [
           {
@@ -3205,6 +3330,50 @@
           {
             "key": "event:6d6be85d7db51df41461",
             "text": "🔁 تبديل\n\nميلان — كومو\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 27'\n🔁 فيكايو توموري يدخل / ماريو جيلا يخرج\n🏳️ ميلان\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875044"
+          },
+          {
+            "key": "event:07ef664854155f2a5e3f",
+            "text": "⚽ غوووووول!\n\nميلان — كومو\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 62'\n👤 نيكو باز\n🏳️ كومو\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875044"
+          },
+          {
+            "key": "event:28d0cd09bf7c162eab56",
+            "text": "🔁 تبديل\n\nميلان — كومو\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 60'\n🔁 يان كوتو يدخل / ماكسنسي كاكوريت يخرج\n🏳️ كومو\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875044"
+          },
+          {
+            "key": "event:cd79a47e84f0135b318b",
+            "text": "🔁 تبديل\n\nميلان — كومو\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 60'\n🔁 لويس ميلا يدخل / مارك أوليفر كمبف يخرج\n🏳️ كومو\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875044"
+          },
+          {
+            "key": "event:0847ff9ae3881ff57b23",
+            "text": "🔁 تبديل\n\nميلان — كومو\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 66'\n🔁 أردون جاشاري يدخل / دافيدي بارتساغي يخرج\n🏳️ ميلان\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875044"
+          },
+          {
+            "key": "event:1a22ca690ffc1d901d71",
+            "text": "🔁 تبديل\n\nميلان — كومو\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 78'\n🔁 إفان سمولسيس يدخل / أساني دياو يخرج\n🏳️ كومو\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875044"
+          },
+          {
+            "key": "event:8f833546a925c71ef9ba",
+            "text": "🔁 تبديل\n\nميلان — كومو\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 85'\n🔁 سانخون دياوارا يدخل / ستراهينيا بافلوفيتش يخرج\n🏳️ ميلان\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875044"
+          },
+          {
+            "key": "event:ef18d01cb30b02c8099e",
+            "text": "🔁 تبديل\n\nميلان — كومو\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 85'\n🔁 أوماري هوتشينسون يدخل / ألفادجو سيسيه يخرج\n🏳️ ميلان\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875044"
+          },
+          {
+            "key": "event:e11911c34a0d0f5a6511",
+            "text": "🔁 تبديل\n\nميلان — كومو\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 85'\n🔁 فرانسسكو كاماردا يدخل / غونكالو راموس يخرج\n🏳️ ميلان\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875044"
+          },
+          {
+            "key": "event:347ec071daaf12ed3b0d",
+            "text": "🔁 تبديل\n\nميلان — كومو\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 86'\n🔁 سامولي ريكي يدخل / ماكسيمو بروني يخرج\n🏳️ كومو\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875044"
+          },
+          {
+            "key": "event:db0fd2efa6f5375c09b9",
+            "text": "🔁 تبديل\n\nميلان — كومو\n🏆 🇮🇹 الدوري الإيطالي\n⏱️ 86'\n🔁 كاكي يدخل / ألكس فالي يخرج\n🏳️ كومو\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875044"
+          },
+          {
+            "key": "finish:1 - 1",
+            "text": "🏁 نهاية المباراة\n\nميلان — كومو\n🏆 🇮🇹 الدوري الإيطالي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875044"
           }
         ]
       },
@@ -3277,10 +3446,25 @@
         "date": "2026-12-19",
         "home": "فورتونا سيتارد",
         "away": "سبارتا روتردام",
-        "status": "live",
-        "score": "0 - 0",
+        "status": "finished",
+        "score": "1 - 2",
         "eventKeys": [
-          "2cbd890ae101429952ea"
+          "41f8388162bf901735c6",
+          "b378186541e0dadd541f",
+          "1093d564d13b3e00671d",
+          "2cbd890ae101429952ea",
+          "42bc192f0d726983ba68",
+          "2a83dd4c399606971a4b",
+          "dd6e0685a1390a3a625b",
+          "d5b62c1751ce95805e21",
+          "56af26000bbe56f3548f",
+          "b29cafcc64631fbd8933",
+          "1e3ad7203cc103587321",
+          "9d1c5a52e2797699c3b1",
+          "2722ccae03441d5e787a",
+          "999006aeaa3487676916",
+          "384bc67eca0eae6aa70b",
+          "85ff4fb232264d5fb98c"
         ],
         "pending": [
           {
@@ -3290,6 +3474,70 @@
           {
             "key": "event:2cbd890ae101429952ea",
             "text": "🟨 بطاقة صفراء\n\nفورتونا سيتارد — سبارتا روتردام\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 9'\n👤 داليي سينكغرافين\n🏳️ فورتونا سيتارد\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875508"
+          },
+          {
+            "key": "event:41f8388162bf901735c6",
+            "text": "⚽ غوووووول!\n\nفورتونا سيتارد — سبارتا روتردام\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 36'\n👤 سيب فان أوتيل\n🎯 تمريرة حاسمة: داليي سينكغرافين\n🏳️ فورتونا سيتارد\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875508"
+          },
+          {
+            "key": "event:b378186541e0dadd541f",
+            "text": "⚽🥅 غول من ضربة جزاء!\n\nفورتونا سيتارد — سبارتا روتردام\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 64'\n👤 ميلان زوننفيلد\n🏳️ سبارتا روتردام\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875508"
+          },
+          {
+            "key": "event:1093d564d13b3e00671d",
+            "text": "⚽ غوووووول!\n\nفورتونا سيتارد — سبارتا روتردام\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 78'\n👤 شونسوكي ميتو\n🎯 تمريرة حاسمة: جول إدهو\n🏳️ سبارتا روتردام\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875508"
+          },
+          {
+            "key": "event:42bc192f0d726983ba68",
+            "text": "🟨 بطاقة صفراء\n\nفورتونا سيتارد — سبارتا روتردام\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 56'\n👤 محمد إيهاتارين\n🏳️ فورتونا سيتارد\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875508"
+          },
+          {
+            "key": "event:2a83dd4c399606971a4b",
+            "text": "🟨 بطاقة صفراء\n\nفورتونا سيتارد — سبارتا روتردام\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 90+3'\n👤 ميلان زوننفيلد\n🏳️ سبارتا روتردام\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875508"
+          },
+          {
+            "key": "event:dd6e0685a1390a3a625b",
+            "text": "🔁 تبديل\n\nفورتونا سيتارد — سبارتا روتردام\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 45'\n🔁 جاسبر داهلهاوس يدخل / داليي سينكغرافين يخرج\n🏳️ فورتونا سيتارد\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875508"
+          },
+          {
+            "key": "event:d5b62c1751ce95805e21",
+            "text": "🔁 تبديل\n\nفورتونا سيتارد — سبارتا روتردام\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 58'\n🔁 لوشيندري مارتيس يدخل / بويد رايث يخرج\n🏳️ سبارتا روتردام\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875508"
+          },
+          {
+            "key": "event:56af26000bbe56f3548f",
+            "text": "🔁 تبديل\n\nفورتونا سيتارد — سبارتا روتردام\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 58'\n🔁 جول إدهو يدخل / نيك فرشورن يخرج\n🏳️ سبارتا روتردام\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875508"
+          },
+          {
+            "key": "event:b29cafcc64631fbd8933",
+            "text": "🔁 تبديل\n\nفورتونا سيتارد — سبارتا روتردام\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 70'\n🔁 ياسين أوكيلي يدخل / كريستوفير بيتيرسون يخرج\n🏳️ فورتونا سيتارد\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875508"
+          },
+          {
+            "key": "event:1e3ad7203cc103587321",
+            "text": "🔁 تبديل\n\nفورتونا سيتارد — سبارتا روتردام\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 70'\n🔁 سيب ويلين يدخل / إفو بينتو يخرج\n🏳️ فورتونا سيتارد\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875508"
+          },
+          {
+            "key": "event:9d1c5a52e2797699c3b1",
+            "text": "🔁 تبديل\n\nفورتونا سيتارد — سبارتا روتردام\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 75'\n🔁 ميتشل فان برجن يدخل / إساك بابادي يخرج\n🏳️ سبارتا روتردام\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875508"
+          },
+          {
+            "key": "event:2722ccae03441d5e787a",
+            "text": "🔁 تبديل\n\nفورتونا سيتارد — سبارتا روتردام\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 80'\n🔁 إدوارد ميشوت يدخل / موسا غبيمو يخرج\n🏳️ فورتونا سيتارد\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875508"
+          },
+          {
+            "key": "event:999006aeaa3487676916",
+            "text": "🔁 تبديل\n\nفورتونا سيتارد — سبارتا روتردام\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 83'\n🔁 غانني بويوخان يدخل / نيك دي غروت يخرج\n🏳️ فورتونا سيتارد\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875508"
+          },
+          {
+            "key": "event:384bc67eca0eae6aa70b",
+            "text": "🔁 تبديل\n\nفورتونا سيتارد — سبارتا روتردام\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 90'\n🔁 جومار جيرسثوف يدخل / روبين فان كرويجسن يخرج\n🏳️ سبارتا روتردام\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875508"
+          },
+          {
+            "key": "event:85ff4fb232264d5fb98c",
+            "text": "🔁 تبديل\n\nفورتونا سيتارد — سبارتا روتردام\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 90'\n🔁 جوليان باس يدخل / شونسوكي ميتو يخرج\n🏳️ سبارتا روتردام\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875508"
+          },
+          {
+            "key": "finish:1 - 2",
+            "text": "🏁 نهاية المباراة\n\nفورتونا سيتارد — سبارتا روتردام\n🏆 🇳🇱 الدوري الهولندي\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875508"
           }
         ]
       },
@@ -3297,10 +3545,71 @@
         "date": "2026-12-19",
         "home": "اوتريخت",
         "away": "هيرينفين",
-        "status": "scheduled",
+        "status": "live",
         "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "eventKeys": [
+          "d3a718b276f8fcd6c256",
+          "3739310168d7f52426ea",
+          "5d31be1cb6939947173e",
+          "ef174a5e18903d777e01",
+          "f6cdfd276eefc4ac1e4c",
+          "e199b6128cd25b11af4d",
+          "0049a3bfccccc5637ddd",
+          "c8159cbe77a59afba4b9",
+          "c4ec9605c8ef3de869dc",
+          "cb9e742cbe71e4049493",
+          "bc333bdb1c912bdfaa5e"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 0",
+            "text": "🔴 بداية المباراة\n\nاوتريخت — هيرينفين\n🏆 🇳🇱 الدوري الهولندي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875510"
+          },
+          {
+            "key": "event:d3a718b276f8fcd6c256",
+            "text": "🟨 بطاقة صفراء\n\nاوتريخت — هيرينفين\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 86'\n👤 كيفن باريديس\n🏳️ اوتريخت\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875510"
+          },
+          {
+            "key": "event:3739310168d7f52426ea",
+            "text": "🔁 تبديل\n\nاوتريخت — هيرينفين\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 61'\n🔁 ماركو فارجي يدخل / ماكسنسي ريفرا يخرج\n🏳️ هيرينفين\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875510"
+          },
+          {
+            "key": "event:5d31be1cb6939947173e",
+            "text": "🔁 تبديل\n\nاوتريخت — هيرينفين\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 61'\n🔁 نيكلاس فسترلوند يدخل / سيب هوريمانس يخرج\n🏳️ اوتريخت\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875510"
+          },
+          {
+            "key": "event:ef174a5e18903d777e01",
+            "text": "🔁 تبديل\n\nاوتريخت — هيرينفين\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 62'\n🔁 أنجيل ألاركون يدخل / نوردين أمرابات يخرج\n🏳️ اوتريخت\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875510"
+          },
+          {
+            "key": "event:f6cdfd276eefc4ac1e4c",
+            "text": "🔁 تبديل\n\nاوتريخت — هيرينفين\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 62'\n🔁 أرتم ستيبانوف يدخل / سيم فان دويجن يخرج\n🏳️ اوتريخت\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875510"
+          },
+          {
+            "key": "event:e199b6128cd25b11af4d",
+            "text": "🔁 تبديل\n\nاوتريخت — هيرينفين\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 70'\n🔁 ألونزو إنغواندا يدخل / جوريس فان أوفيريم يخرج\n🏳️ اوتريخت\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875510"
+          },
+          {
+            "key": "event:0049a3bfccccc5637ddd",
+            "text": "🔁 تبديل\n\nاوتريخت — هيرينفين\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 80'\n🔁 كيفن باريديس يدخل / دافي فان دن برغ يخرج\n🏳️ اوتريخت\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875510"
+          },
+          {
+            "key": "event:c8159cbe77a59afba4b9",
+            "text": "🔁 تبديل\n\nاوتريخت — هيرينفين\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 81'\n🔁 هريستييان بيتروف يدخل / سام كرستن يخرج\n🏳️ هيرينفين\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875510"
+          },
+          {
+            "key": "event:c4ec9605c8ef3de869dc",
+            "text": "🔁 تبديل\n\nاوتريخت — هيرينفين\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 82'\n🔁 روبرتس أولدريكيس يدخل / ديلان فنتي يخرج\n🏳️ هيرينفين\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875510"
+          },
+          {
+            "key": "event:cb9e742cbe71e4049493",
+            "text": "🔁 تبديل\n\nاوتريخت — هيرينفين\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 88'\n🔁 ديرك بروبر يدخل / نولهان كورتنس يخرج\n🏳️ هيرينفين\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875510"
+          },
+          {
+            "key": "event:bc333bdb1c912bdfaa5e",
+            "text": "🔁 تبديل\n\nاوتريخت — هيرينفين\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 88'\n🔁 لوكا أوين يدخل / لفي سمانس يخرج\n🏳️ هيرينفين\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875510"
+          }
+        ]
       },
       "401875511": {
         "date": "2026-12-19",
@@ -3476,31 +3785,207 @@
         "date": "2026-12-19",
         "home": "لوميل",
         "away": "راال لواليفر",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "3 - 3",
+        "eventKeys": [
+          "4d9c3a879dc794e7c136",
+          "6aa47ce4ca5972c207fb",
+          "d3c78f4571c76ab66014",
+          "362ac139cdd6000ab75d",
+          "c41e8728797525c70d52",
+          "daa2650f847bfa040bbf",
+          "873d7fb39a40b0a23241",
+          "95fcd71d0628521e05c5",
+          "7354caf9d7f20549bd67",
+          "a7e8974c4459a52f73de",
+          "5616d4fac92dc3f15f12",
+          "8852c25bc8cb3cadbf89",
+          "d11c600ed0d1e0926a63",
+          "d80a47dd5ac11c2fb9a3",
+          "d6bec04e09348a7599b6",
+          "3e6b6a93ecf643c53fa1"
+        ],
+        "pending": [
+          {
+            "key": "event:4d9c3a879dc794e7c136",
+            "text": "⚽ غوووووول!\n\nلوميل — راال لواليفر\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 39'\n👤 دون أنجلو كونادو\n🏳️ لوميل\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878911"
+          },
+          {
+            "key": "event:6aa47ce4ca5972c207fb",
+            "text": "⚽ غوووووول!\n\nلوميل — راال لواليفر\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 45+1'\n👤 زسومبور غروبر\n🏳️ راال لواليفر\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878911"
+          },
+          {
+            "key": "event:d3c78f4571c76ab66014",
+            "text": "⚽ غوووووول!\n\nلوميل — راال لواليفر\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 48'\n👤 لوكاس شوفس\n🏳️ لوميل\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878911"
+          },
+          {
+            "key": "event:362ac139cdd6000ab75d",
+            "text": "⚽ غوووووول!\n\nلوميل — راال لواليفر\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 80'\n👤 إلياس فيليت\n🏳️ راال لواليفر\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878911"
+          },
+          {
+            "key": "event:c41e8728797525c70d52",
+            "text": "⚽ غوووووول!\n\nلوميل — راال لواليفر\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 88'\n👤 إلياس فيليت\n🏳️ راال لواليفر\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878911"
+          },
+          {
+            "key": "event:daa2650f847bfa040bbf",
+            "text": "⚽ غوووووول!\n\nلوميل — راال لواليفر\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 90+6'\n👤 رالف سونتجنس\n🏳️ لوميل\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878911"
+          },
+          {
+            "key": "event:873d7fb39a40b0a23241",
+            "text": "🟨 بطاقة صفراء\n\nلوميل — راال لواليفر\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 29'\n👤 نولان جيلوت\n🏳️ راال لواليفر\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878911"
+          },
+          {
+            "key": "event:95fcd71d0628521e05c5",
+            "text": "🟨 بطاقة صفراء\n\nلوميل — راال لواليفر\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 72'\n👤 دون أنجلو كونادو\n🏳️ لوميل\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878911"
+          },
+          {
+            "key": "event:7354caf9d7f20549bd67",
+            "text": "🔁 تبديل\n\nلوميل — راال لواليفر\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 25'\n🔁 تريستان غويجير يدخل / شاون أديووي يخرج\n🏳️ لوميل\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878911"
+          },
+          {
+            "key": "event:a7e8974c4459a52f73de",
+            "text": "🔁 تبديل\n\nلوميل — راال لواليفر\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 45'\n🔁 ثيري لوتوندا يدخل / نولان جيلوت يخرج\n🏳️ راال لواليفر\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878911"
+          },
+          {
+            "key": "event:5616d4fac92dc3f15f12",
+            "text": "🔁 تبديل\n\nلوميل — راال لواليفر\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 61'\n🔁 توم راينرس يدخل / جوهو تالفيتي يخرج\n🏳️ لوميل\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878911"
+          },
+          {
+            "key": "event:8852c25bc8cb3cadbf89",
+            "text": "🔁 تبديل\n\nلوميل — راال لواليفر\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 70'\n🔁 مام ندياغا واد يدخل / ماريوس كوركول يخرج\n🏳️ راال لواليفر\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878911"
+          },
+          {
+            "key": "event:d11c600ed0d1e0926a63",
+            "text": "🔁 تبديل\n\nلوميل — راال لواليفر\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 70'\n🔁 أناس تاجاوارت يدخل / زسومبور غروبر يخرج\n🏳️ راال لواليفر\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878911"
+          },
+          {
+            "key": "event:d80a47dd5ac11c2fb9a3",
+            "text": "🔁 تبديل\n\nلوميل — راال لواليفر\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 70'\n🔁 إلياس فيليت يدخل / لياندرو روسو يخرج\n🏳️ راال لواليفر\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878911"
+          },
+          {
+            "key": "event:d6bec04e09348a7599b6",
+            "text": "🔁 تبديل\n\nلوميل — راال لواليفر\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 77'\n🔁 رالف سونتجنس يدخل / ستريدار أبواه يخرج\n🏳️ لوميل\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878911"
+          },
+          {
+            "key": "event:3e6b6a93ecf643c53fa1",
+            "text": "🔁 تبديل\n\nلوميل — راال لواليفر\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 90+1'\n🔁 كينتين بينايتس يدخل / موستافا أوباندوما يخرج\n🏳️ راال لواليفر\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878911"
+          },
+          {
+            "key": "finish:3 - 3",
+            "text": "🏁 نهاية المباراة\n\nلوميل — راال لواليفر\n🏆 🇧🇪 الدوري البلجيكي\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878911"
+          }
+        ]
       },
       "401878912": {
         "date": "2026-12-19",
         "home": "شارلروا",
         "away": "جينك",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "2 - 3",
+        "eventKeys": [
+          "07cd68caa2e1243dcb54",
+          "3589e204b38e82b37a57",
+          "c63c9b8add7c6528af1a",
+          "d37229c166192e8e81fa",
+          "eb11a1d2a40f220364bd",
+          "46da5260738598a45ac5",
+          "26aa62e2e926b941078f",
+          "1d6b1726928fcfde4ccf",
+          "967bade733ac26ed989e",
+          "eb3a5c6d9b101731fc22",
+          "51695d4cb8c346e8b18f",
+          "3a8dde38c17f03ca94e4",
+          "20ba8dcbda10d8e32a6c",
+          "893b74c8da9c6108330c"
+        ],
+        "pending": [
+          {
+            "key": "event:07cd68caa2e1243dcb54",
+            "text": "⚽ غوووووول!\n\nشارلروا — جينك\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 34'\n👤 كيفن أمارو\n🏳️ جينك\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878912"
+          },
+          {
+            "key": "event:3589e204b38e82b37a57",
+            "text": "⚽ غوووووول!\n\nشارلروا — جينك\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 41'\n👤 جاكوب رومسااس\n🏳️ شارلروا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878912"
+          },
+          {
+            "key": "event:c63c9b8add7c6528af1a",
+            "text": "⚽ غوووووول!\n\nشارلروا — جينك\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 47'\n👤 بريان هاينن\n🏳️ جينك\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878912"
+          },
+          {
+            "key": "event:d37229c166192e8e81fa",
+            "text": "⚽ غوووووول!\n\nشارلروا — جينك\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 56'\n👤 آرون بيبوت\n🏳️ جينك\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878912"
+          },
+          {
+            "key": "event:eb11a1d2a40f220364bd",
+            "text": "⚽ غوووووول!\n\nشارلروا — جينك\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 90'\n👤 أداما بوجانغ\n🏳️ شارلروا\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878912"
+          },
+          {
+            "key": "event:46da5260738598a45ac5",
+            "text": "🔁 تبديل\n\nشارلروا — جينك\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 23'\n🔁 آرون بيبوت يدخل / رافيو دوروسينمي يخرج\n🏳️ جينك\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878912"
+          },
+          {
+            "key": "event:26aa62e2e926b941078f",
+            "text": "🔁 تبديل\n\nشارلروا — جينك\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 45'\n🔁 أيومو يوكوياما يدخل / نواه أديدجي سترنبرغ يخرج\n🏳️ جينك\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878912"
+          },
+          {
+            "key": "event:1d6b1726928fcfde4ccf",
+            "text": "🔁 تبديل\n\nشارلروا — جينك\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 63'\n🔁 إساك سيسي يدخل / أمين بوكامير يخرج\n🏳️ شارلروا\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878912"
+          },
+          {
+            "key": "event:967bade733ac26ed989e",
+            "text": "🔁 تبديل\n\nشارلروا — جينك\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 63'\n🔁 أنتوين بيرنير يدخل / باتريك بفلوكي يخرج\n🏳️ شارلروا\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878912"
+          },
+          {
+            "key": "event:eb3a5c6d9b101731fc22",
+            "text": "🔁 تبديل\n\nشارلروا — جينك\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 76'\n🔁 أنتويني كولاسين يدخل / جاكوب رومسااس يخرج\n🏳️ شارلروا\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878912"
+          },
+          {
+            "key": "event:51695d4cb8c346e8b18f",
+            "text": "🔁 تبديل\n\nشارلروا — جينك\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 77'\n🔁 إيبراهيما بانغورا يدخل / بنجامين تاهيروفيس يخرج\n🏳️ جينك\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878912"
+          },
+          {
+            "key": "event:3a8dde38c17f03ca94e4",
+            "text": "🔁 تبديل\n\nشارلروا — جينك\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 83'\n🔁 أداما بوجانغ يدخل / ياسين خاليفي يخرج\n🏳️ شارلروا\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878912"
+          },
+          {
+            "key": "event:20ba8dcbda10d8e32a6c",
+            "text": "🔁 تبديل\n\nشارلروا — جينك\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 83'\n🔁 غاكو ناواتا يدخل / فريدي مبمبا يخرج\n🏳️ شارلروا\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878912"
+          },
+          {
+            "key": "event:893b74c8da9c6108330c",
+            "text": "🔁 تبديل\n\nشارلروا — جينك\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 90+5'\n🔁 شريستيان رافيش يدخل / جوريس كاييمب يخرج\n🏳️ جينك\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878912"
+          },
+          {
+            "key": "finish:2 - 3",
+            "text": "🏁 نهاية المباراة\n\nشارلروا — جينك\n🏆 🇧🇪 الدوري البلجيكي\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878912"
+          }
+        ]
       },
       "401878913": {
         "date": "2026-12-19",
         "home": "سيركل بروج",
         "away": "زولت فاريجيم",
-        "status": "live",
-        "score": "1 - 1",
+        "status": "finished",
+        "score": "3 - 3",
         "eventKeys": [
           "b410063c1946d20a90a5",
           "28fc6f5756223c7d8e38",
+          "91cd4e1dc119efcc3e4d",
+          "e0e531b5d3acaf9d1f13",
+          "52e1c0f2105c4cbc8d24",
+          "d223538b8aad3b5af07c",
           "c08f10970b7fae16a45b",
-          "39e7ca596efd98b07805"
+          "39e7ca596efd98b07805",
+          "d7510139b444245cc54c",
+          "23d3767b1d027a39a41c",
+          "38c0bf612f651444f373",
+          "205f5485a2dbf5ceef35",
+          "2de61a22d521dcea319c",
+          "8cfdeb0fe1bd53697d20",
+          "92ce532580dc0eaf0af3",
+          "d10919e02a8df3a70287",
+          "8a2399f150506ff9d38b",
+          "20dd2b41ea4012b910a3"
         ],
         "pending": [
           {
@@ -3522,6 +4007,66 @@
           {
             "key": "event:39e7ca596efd98b07805",
             "text": "🟨 بطاقة صفراء\n\nسيركل بروج — زولت فاريجيم\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 21'\n👤 ديرك أسار\n🏳️ زولت فاريجيم\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878913"
+          },
+          {
+            "key": "event:91cd4e1dc119efcc3e4d",
+            "text": "⚽ غوووووول!\n\nسيركل بروج — زولت فاريجيم\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 48'\n👤 باباتوند أكينسولا\n🏳️ سيركل بروج\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878913"
+          },
+          {
+            "key": "event:e0e531b5d3acaf9d1f13",
+            "text": "⚽ غوووووول!\n\nسيركل بروج — زولت فاريجيم\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 54'\n👤 توبياس هيدل\n🏳️ زولت فاريجيم\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878913"
+          },
+          {
+            "key": "event:52e1c0f2105c4cbc8d24",
+            "text": "⚽ غوووووول!\n\nسيركل بروج — زولت فاريجيم\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 56'\n👤 توبياس هيدل\n🏳️ زولت فاريجيم\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878913"
+          },
+          {
+            "key": "event:d223538b8aad3b5af07c",
+            "text": "⚽ غوووووول!\n\nسيركل بروج — زولت فاريجيم\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 90+3'\n👤 إمانويل كاكو\n🏳️ سيركل بروج\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878913"
+          },
+          {
+            "key": "event:d7510139b444245cc54c",
+            "text": "🟨 بطاقة صفراء\n\nسيركل بروج — زولت فاريجيم\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 65'\n👤 غاري ماغني\n🏳️ سيركل بروج\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878913"
+          },
+          {
+            "key": "event:23d3767b1d027a39a41c",
+            "text": "🟨 بطاقة صفراء\n\nسيركل بروج — زولت فاريجيم\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 90+6'\n👤 سركسهو أوجكا\n🏳️ زولت فاريجيم\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878913"
+          },
+          {
+            "key": "event:38c0bf612f651444f373",
+            "text": "🔁 تبديل\n\nسيركل بروج — زولت فاريجيم\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 45'\n🔁 لاورينت ليموين يدخل / بينويت دي جايجير يخرج\n🏳️ زولت فاريجيم\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878913"
+          },
+          {
+            "key": "event:205f5485a2dbf5ceef35",
+            "text": "🔁 تبديل\n\nسيركل بروج — زولت فاريجيم\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 61'\n🔁 أبدولي ماننيه يدخل / أبدول أواتارا يخرج\n🏳️ سيركل بروج\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878913"
+          },
+          {
+            "key": "event:2de61a22d521dcea319c",
+            "text": "🔁 تبديل\n\nسيركل بروج — زولت فاريجيم\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 61'\n🔁 تشارلز هيرمانن يدخل / دانتي فانزار يخرج\n🏳️ سيركل بروج\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878913"
+          },
+          {
+            "key": "event:8cfdeb0fe1bd53697d20",
+            "text": "🔁 تبديل\n\nسيركل بروج — زولت فاريجيم\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 69'\n🔁 ويلغوينس باوغاين يدخل / يانيك كابلي يخرج\n🏳️ زولت فاريجيم\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878913"
+          },
+          {
+            "key": "event:92ce532580dc0eaf0af3",
+            "text": "🔁 تبديل\n\nسيركل بروج — زولت فاريجيم\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 75'\n🔁 سركسهو أوجكا يدخل / ديرك أسار يخرج\n🏳️ زولت فاريجيم\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878913"
+          },
+          {
+            "key": "event:d10919e02a8df3a70287",
+            "text": "🔁 تبديل\n\nسيركل بروج — زولت فاريجيم\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 76'\n🔁 لوكاس ميشيل يدخل / باباتوند أكينسولا يخرج\n🏳️ سيركل بروج\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878913"
+          },
+          {
+            "key": "event:8a2399f150506ff9d38b",
+            "text": "🔁 تبديل\n\nسيركل بروج — زولت فاريجيم\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 83'\n🔁 لوكاس موندلي يدخل / هاننيس فان دير بروغجين يخرج\n🏳️ سيركل بروج\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878913"
+          },
+          {
+            "key": "event:20dd2b41ea4012b910a3",
+            "text": "🔁 تبديل\n\nسيركل بروج — زولت فاريجيم\n🏆 🇧🇪 الدوري البلجيكي\n⏱️ 83'\n🔁 ياغو لينكولن روشا سانتوس يدخل / رويير كايسيدو يخرج\n🏳️ سيركل بروج\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878913"
+          },
+          {
+            "key": "finish:3 - 3",
+            "text": "🏁 نهاية المباراة\n\nسيركل بروج — زولت فاريجيم\n🏆 🇧🇪 الدوري البلجيكي\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401878913"
           }
         ]
       },
@@ -3804,13 +4349,109 @@
         "date": "2026-12-19",
         "home": "ليفربول",
         "away": "توتنهام",
-        "status": "live",
-        "score": "0 - 0",
-        "eventKeys": [],
+        "status": "finished",
+        "score": "2 - 1",
+        "eventKeys": [
+          "6ebb1b3d233ad50b396e",
+          "d7e38f0cc4cf5800829c",
+          "f7b6832cf5bc91bec7d7",
+          "974626f1834d43a25368",
+          "6158a7641a29ab7ba0c7",
+          "efab4d3b6efd135f3425",
+          "15a43cd6643f994820fe",
+          "3a3cdefa8e3e7bc759ff",
+          "f3c4ef4c9ba4ce54bff1",
+          "c373a64afa7c785b3af7",
+          "a7d75365fa5a13de1e6f",
+          "e465e6c5d06e70ff93e4",
+          "86fe20bc9c888c002174",
+          "5162614a171c970f2925",
+          "b63dc32bcf87a7e09660",
+          "83839fb42735b122fea7",
+          "0ebb297803d1fa7f47a3",
+          "5b8c0d1eb00176476d22",
+          "e1a76d88911ae771e097"
+        ],
         "pending": [
           {
             "key": "start:0 - 0",
             "text": "🔴 بداية المباراة\n\nليفربول — توتنهام\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879200"
+          },
+          {
+            "key": "event:6ebb1b3d233ad50b396e",
+            "text": "⚽ غوووووول!\n\nليفربول — توتنهام\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 37'\n👤 كودي خاكبو\n🎯 تمريرة حاسمة: فلوريان فيرتز\n🏳️ ليفربول\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879200"
+          },
+          {
+            "key": "event:d7e38f0cc4cf5800829c",
+            "text": "⚽ غوووووول!\n\nليفربول — توتنهام\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 55'\n👤 جيمس ماديسون\n🎯 تمريرة حاسمة: محمد كودوس\n🏳️ توتنهام\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879200"
+          },
+          {
+            "key": "event:f7b6832cf5bc91bec7d7",
+            "text": "⚽ غوووووول!\n\nليفربول — توتنهام\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 83'\n👤 كودي خاكبو\n🎯 تمريرة حاسمة: برادلاي باركولا\n🏳️ ليفربول\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879200"
+          },
+          {
+            "key": "event:974626f1834d43a25368",
+            "text": "🟨 بطاقة صفراء\n\nليفربول — توتنهام\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 35'\n👤 ميلوس كركيز\n🏳️ ليفربول\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879200"
+          },
+          {
+            "key": "event:6158a7641a29ab7ba0c7",
+            "text": "🟨 بطاقة صفراء\n\nليفربول — توتنهام\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 48'\n👤 جرمي جاككويت\n🏳️ ليفربول\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879200"
+          },
+          {
+            "key": "event:efab4d3b6efd135f3425",
+            "text": "🟨 بطاقة صفراء\n\nليفربول — توتنهام\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 59'\n👤 محمد كودوس\n🏳️ توتنهام\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879200"
+          },
+          {
+            "key": "event:15a43cd6643f994820fe",
+            "text": "🟨 بطاقة صفراء\n\nليفربول — توتنهام\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 61'\n👤 ماتيوس فيرنانديس\n🏳️ توتنهام\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879200"
+          },
+          {
+            "key": "event:3a3cdefa8e3e7bc759ff",
+            "text": "🟨 بطاقة صفراء\n\nليفربول — توتنهام\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 70'\n👤 ماثيس تيل\n🏳️ توتنهام\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879200"
+          },
+          {
+            "key": "event:f3c4ef4c9ba4ce54bff1",
+            "text": "🟨 بطاقة صفراء\n\nليفربول — توتنهام\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 76'\n👤 أليسون بيكر\n🏳️ ليفربول\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879200"
+          },
+          {
+            "key": "event:c373a64afa7c785b3af7",
+            "text": "🟨 بطاقة صفراء\n\nليفربول — توتنهام\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 77'\n👤 رونالد أراوجو\n🏳️ ليفربول\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879200"
+          },
+          {
+            "key": "event:a7d75365fa5a13de1e6f",
+            "text": "🔁 تبديل\n\nليفربول — توتنهام\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 71'\n🔁 أومار مارموش يدخل / ماثيس تيل يخرج\n🏳️ توتنهام\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879200"
+          },
+          {
+            "key": "event:e465e6c5d06e70ff93e4",
+            "text": "🔁 تبديل\n\nليفربول — توتنهام\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 71'\n🔁 ديستيني أودوجي يدخل / أندي روبيرتسون يخرج\n🏳️ توتنهام\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879200"
+          },
+          {
+            "key": "event:86fe20bc9c888c002174",
+            "text": "🔁 تبديل\n\nليفربول — توتنهام\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 77'\n🔁 فيكتور مونوز يدخل / ألكسندر إيساك يخرج\n🏳️ ليفربول\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879200"
+          },
+          {
+            "key": "event:5162614a171c970f2925",
+            "text": "🔁 تبديل\n\nليفربول — توتنهام\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 78'\n🔁 جيريمي فريمبونغ يدخل / دومينيك شوبوسولاير يخرج\n🏳️ ليفربول\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879200"
+          },
+          {
+            "key": "event:b63dc32bcf87a7e09660",
+            "text": "🔁 تبديل\n\nليفربول — توتنهام\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 88'\n🔁 ريو نجوموها يدخل / كودي خاكبو يخرج\n🏳️ ليفربول\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879200"
+          },
+          {
+            "key": "event:83839fb42735b122fea7",
+            "text": "🔁 تبديل\n\nليفربول — توتنهام\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 88'\n🔁 جو غوميز يدخل / برادلاي باركولا يخرج\n🏳️ ليفربول\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879200"
+          },
+          {
+            "key": "event:0ebb297803d1fa7f47a3",
+            "text": "🔁 تبديل\n\nليفربول — توتنهام\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 89'\n🔁 ديجان كولوسيفسكي يدخل / دومينيك سولانك يخرج\n🏳️ توتنهام\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879200"
+          },
+          {
+            "key": "event:5b8c0d1eb00176476d22",
+            "text": "🔁 تبديل\n\nليفربول — توتنهام\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 89'\n🔁 لوكاس برغفال يدخل / بيدرو بورو يخرج\n🏳️ توتنهام\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879200"
+          },
+          {
+            "key": "event:e1a76d88911ae771e097",
+            "text": "🔁 تبديل\n\nليفربول — توتنهام\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 90+6'\n🔁 جيمس مكوننيل يدخل / فلوريان فيرتز يخرج\n🏳️ ليفربول\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879200"
           }
         ]
       },
@@ -4254,15 +4895,32 @@
         "date": "2026-12-19",
         "home": "أوساسونا",
         "away": "فياريال",
-        "status": "live",
-        "score": "1 - 2",
+        "status": "finished",
+        "score": "1 - 3",
         "eventKeys": [
           "119801916e7356661328",
           "9b2635e77b83da2edcf7",
           "7484448b446efd3712ab",
+          "3809b667244cb9b95fd9",
           "2856e0356ca9d492a3fd",
           "2b48239dc8862263eb31",
-          "bd929a3e958ffcf2c8c7"
+          "bd929a3e958ffcf2c8c7",
+          "f47c34fc5d22df6ed408",
+          "f80c26d57510da737d73",
+          "de5b987e7e68891a2f68",
+          "3cdc918e0bb0e56bf9fb",
+          "0da66b15c40be405a570",
+          "f9249bff6848ca47e390",
+          "a2572d9eec5855fd6537",
+          "c38cc30144389703861d",
+          "abd9d09ad53b425e9df5",
+          "9ad45727ddd644450c9a",
+          "d70824d6838980f0ca99",
+          "f393e2f94d4833a4f33c",
+          "838262d05be6c37c10a5",
+          "bd6884e8d88e68199e3e",
+          "9c2ad53f8809884870e5",
+          "f275aceb19ef90b4d586"
         ],
         "pending": [
           {
@@ -4292,6 +4950,58 @@
           {
             "key": "event:bd929a3e958ffcf2c8c7",
             "text": "🟨 بطاقة صفراء\n\nأوساسونا — فياريال\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 30'\n👤 لوغان كوستا\n🏳️ فياريال\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882760"
+          },
+          {
+            "key": "event:3809b667244cb9b95fd9",
+            "text": "⚽ غوووووول!\n\nأوساسونا — فياريال\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 35'\n👤 جورجس ميكاوتادزه\n🎯 تمريرة حاسمة: سرجي كاردونا\n🏳️ فياريال\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882760"
+          },
+          {
+            "key": "event:f47c34fc5d22df6ed408",
+            "text": "🟨 بطاقة صفراء\n\nأوساسونا — فياريال\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 45'\n👤 أيمار أوروز\n🏳️ أوساسونا\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882760"
+          },
+          {
+            "key": "event:f80c26d57510da737d73",
+            "text": "🟥 بطاقة حمراء\n\nأوساسونا — فياريال\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 45+5'\n👤 إنزو بويومو\n🏳️ أوساسونا\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882760"
+          },
+          {
+            "key": "event:de5b987e7e68891a2f68",
+            "text": "🟨 بطاقة صفراء\n\nأوساسونا — فياريال\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 45+8'\n👤 نيكولاس بيبي\n🏳️ فياريال\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882760"
+          },
+          {
+            "key": "event:3cdc918e0bb0e56bf9fb",
+            "text": "🟨 بطاقة صفراء\n\nأوساسونا — فياريال\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 45+8'\n👤 جون مونكايولا\n🏳️ أوساسونا\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882760"
+          },
+          {
+            "key": "event:0da66b15c40be405a570",
+            "text": "🟨 بطاقة صفراء\n\nأوساسونا — فياريال\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 69'\n👤 ألكس فريمان\n🏳️ فياريال\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882760"
+          },
+          {
+            "key": "event:f9249bff6848ca47e390",
+            "text": "🟨 بطاقة صفراء\n\nأوساسونا — فياريال\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 69'\n👤 دييغو ريكو\n🏳️ أوساسونا\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882760"
+          },
+          {
+            "key": "event:a2572d9eec5855fd6537",
+            "text": "🔁 تبديل\n\nأوساسونا — فياريال\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 45'\n🔁 جورج هيراندو يدخل / موي غوميز يخرج\n🏳️ أوساسونا\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882760"
+          },
+          {
+            "key": "event:c38cc30144389703861d",
+            "text": "🔁 تبديل\n\nأوساسونا — فياريال\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 58'\n🔁 جرارد مورنو يدخل / نيكولاس بيبي يخرج\n🏳️ فياريال\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882760"
+          },
+          {
+            "key": "event:abd9d09ad53b425e9df5",
+            "text": "🔁 تبديل\n\nأوساسونا — فياريال\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 58'\n🔁 أيوزي بريز يدخل / كارلوس رومرو يخرج\n🏳️ فياريال\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882760"
+          },
+          {
+            "key": "event:9ad45727ddd644450c9a",
+            "text": "🔁 تبديل\n\nأوساسونا — فياريال\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 67'\n🔁 نيزار الجميلي يدخل / أليخاندرو موليرو يخرج\n🏳️ فياريال\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882760"
+          },
+          {
+            "key": "event:d70824d6838980f0ca99",
+            "text": "🔁 تبديل\n\nأوساسونا — فياريال\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 67'\n🔁 كارلوس ماسيا يدخل / سانتي كوميسانيا يخرج\n🏳️ فياريال\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882760"
+          },
+          {
+            "key": "event:f393e2f94d4833a4f33c",
+            "text": "🔁 تبديل\n\nأوساسونا — فياريال\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 71'\n🔁 إينيكيو بارخا يدخل / راول مورو يخرج\n🏳️ أوساسونا\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882760"
           }
         ]
       },
@@ -4299,10 +5009,86 @@
         "date": "2026-12-19",
         "home": "برشلونة",
         "away": "ريال سوسيداد",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "live",
+        "score": "3 - 0",
+        "eventKeys": [
+          "6099a36d5316be26aa17",
+          "5fb71f4a7bc68f55d39a",
+          "f9e7db106c4c0b745647",
+          "c1fc8906ed9456e947fe",
+          "aa09f6176261bc6d9345",
+          "a39c2dd67e1a53cc00d5",
+          "42c45093d061ba0c7149",
+          "600e541a843ab1616098",
+          "eb8c00190dc790241012",
+          "abe30db1f5699727e0ec",
+          "908b40eb80412e90f966",
+          "f56ef3a9425befde6ea8",
+          "68bc8210e6397f318983",
+          "2c8a09dd545d6c0a5672"
+        ],
+        "pending": [
+          {
+            "key": "start:3 - 0",
+            "text": "🔴 بداية المباراة\n\nبرشلونة — ريال سوسيداد\n🏆 🇪🇸 الدوري الإسباني\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882762"
+          },
+          {
+            "key": "event:6099a36d5316be26aa17",
+            "text": "⚽ غوووووول!\n\nبرشلونة — ريال سوسيداد\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 1'\n👤 رافينيا\n🎯 تمريرة حاسمة: رودري\n🏳️ برشلونة\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882762"
+          },
+          {
+            "key": "event:5fb71f4a7bc68f55d39a",
+            "text": "⚽ غوووووول!\n\nبرشلونة — ريال سوسيداد\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 5'\n👤 رافينيا\n🏳️ برشلونة\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882762"
+          },
+          {
+            "key": "event:f9e7db106c4c0b745647",
+            "text": "⚽ غوووووول!\n\nبرشلونة — ريال سوسيداد\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 51'\n👤 جواو كانسلو\n🎯 تمريرة حاسمة: رافينيا\n🏳️ برشلونة\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882762"
+          },
+          {
+            "key": "event:c1fc8906ed9456e947fe",
+            "text": "🟥 بطاقة حمراء\n\nبرشلونة — ريال سوسيداد\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 38'\n👤 جيرارد مارتين\n🏳️ برشلونة\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882762"
+          },
+          {
+            "key": "event:aa09f6176261bc6d9345",
+            "text": "🟨 بطاقة صفراء\n\nبرشلونة — ريال سوسيداد\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 67'\n👤 جون مارتين\n🏳️ ريال سوسيداد\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882762"
+          },
+          {
+            "key": "event:a39c2dd67e1a53cc00d5",
+            "text": "🔁 تبديل\n\nبرشلونة — ريال سوسيداد\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 45'\n🔁 جواو كانسلو يدخل / كاريم أدايمي يخرج\n🏳️ برشلونة\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882762"
+          },
+          {
+            "key": "event:42c45093d061ba0c7149",
+            "text": "🔁 تبديل\n\nبرشلونة — ريال سوسيداد\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 45'\n🔁 يانغل هيريرا يدخل / جون غوروتكساتيجي يخرج\n🏳️ ريال سوسيداد\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882762"
+          },
+          {
+            "key": "event:600e541a843ab1616098",
+            "text": "🔁 تبديل\n\nبرشلونة — ريال سوسيداد\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 56'\n🔁 أوري أوسكارسون يدخل / تاكفوسا كوبو يخرج\n🏳️ ريال سوسيداد\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882762"
+          },
+          {
+            "key": "event:eb8c00190dc790241012",
+            "text": "🔁 تبديل\n\nبرشلونة — ريال سوسيداد\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 63'\n🔁 دومينيك ليفاكوفيس يدخل / جوان غارسيا يخرج\n🏳️ برشلونة\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882762"
+          },
+          {
+            "key": "event:abe30db1f5699727e0ec",
+            "text": "🔁 تبديل\n\nبرشلونة — ريال سوسيداد\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 72'\n🔁 كسافي إسبارت يدخل / رافينيا يخرج\n🏳️ برشلونة\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882762"
+          },
+          {
+            "key": "event:908b40eb80412e90f966",
+            "text": "🔁 تبديل\n\nبرشلونة — ريال سوسيداد\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 72'\n🔁 بيدري يدخل / داني أولمو يخرج\n🏳️ برشلونة\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882762"
+          },
+          {
+            "key": "event:f56ef3a9425befde6ea8",
+            "text": "🔁 تبديل\n\nبرشلونة — ريال سوسيداد\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 72'\n🔁 أرسن زاخاريان يدخل / بنات تورينتس يخرج\n🏳️ ريال سوسيداد\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882762"
+          },
+          {
+            "key": "event:68bc8210e6397f318983",
+            "text": "🔁 تبديل\n\nبرشلونة — ريال سوسيداد\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 79'\n🔁 دانيل دياز يدخل / غونكالو غويدس يخرج\n🏳️ ريال سوسيداد\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882762"
+          },
+          {
+            "key": "event:2c8a09dd545d6c0a5672",
+            "text": "🔁 تبديل\n\nبرشلونة — ريال سوسيداد\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 82'\n🔁 غابريل جسوس يدخل / فيرمين لوبيز يخرج\n🏳️ برشلونة\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882762"
+          }
+        ]
       },
       "401884692": {
         "date": "2026-12-19",
@@ -4723,10 +5509,24 @@
         "date": "2026-12-19",
         "home": "لايبزيغ",
         "away": "بوروسيا دورتموند",
-        "status": "live",
-        "score": "1 - 0",
+        "status": "finished",
+        "score": "2 - 0",
         "eventKeys": [
-          "b5234697cd226ea30162"
+          "b5234697cd226ea30162",
+          "0f7fac8fa59dd8c422c0",
+          "4718407f95516580e990",
+          "d75c1600a41f3b126456",
+          "db593575dbd8d452ae9d",
+          "f6c4a1bacd9389b02ffe",
+          "0e7992f9c4fcc2ee38b6",
+          "3d641a87f7d82f90c7a1",
+          "70a697d0ccd61f5cb429",
+          "82e7e78fbafadd150b53",
+          "eb7d2718d581ce9fc0eb",
+          "5b63716ced917dda4592",
+          "afd37fba2fdceae02830",
+          "85dc1c44e2142220638d",
+          "8bcf50f3d49888488638"
         ],
         "pending": [
           {
@@ -4736,6 +5536,66 @@
           {
             "key": "event:b5234697cd226ea30162",
             "text": "⚽ غوووووول!\n\nلايبزيغ — بوروسيا دورتموند\n🏆 🇩🇪 الدوري الألماني\n⏱️ 10'\n👤 كريستوفر نكونكو\n🎯 تمريرة حاسمة: أنطونيو نوسا\n🏳️ لايبزيغ\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401884699"
+          },
+          {
+            "key": "event:0f7fac8fa59dd8c422c0",
+            "text": "⚽ غوووووول!\n\nلايبزيغ — بوروسيا دورتموند\n🏆 🇩🇪 الدوري الألماني\n⏱️ 81'\n👤 كريستوفر نكونكو\n🎯 تمريرة حاسمة: شريستوف باومغارتنير\n🏳️ لايبزيغ\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401884699"
+          },
+          {
+            "key": "event:4718407f95516580e990",
+            "text": "🟥 بطاقة حمراء\n\nلايبزيغ — بوروسيا دورتموند\n🏆 🇩🇪 الدوري الألماني\n⏱️ 36'\n👤 فالدمار أنتون\n🏳️ بوروسيا دورتموند\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401884699"
+          },
+          {
+            "key": "event:d75c1600a41f3b126456",
+            "text": "🟨 بطاقة صفراء\n\nلايبزيغ — بوروسيا دورتموند\n🏆 🇩🇪 الدوري الألماني\n⏱️ 43'\n👤 إزيشيل بانزوزي\n🏳️ لايبزيغ\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401884699"
+          },
+          {
+            "key": "event:db593575dbd8d452ae9d",
+            "text": "🟨 بطاقة صفراء\n\nلايبزيغ — بوروسيا دورتموند\n🏆 🇩🇪 الدوري الألماني\n⏱️ 65'\n👤 جوليان ريرسون\n🏳️ بوروسيا دورتموند\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401884699"
+          },
+          {
+            "key": "event:f6c4a1bacd9389b02ffe",
+            "text": "🟨 بطاقة صفراء\n\nلايبزيغ — بوروسيا دورتموند\n🏆 🇩🇪 الدوري الألماني\n⏱️ 67'\n👤 دافيد راوم\n🏳️ لايبزيغ\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401884699"
+          },
+          {
+            "key": "event:0e7992f9c4fcc2ee38b6",
+            "text": "🟥 بطاقة حمراء\n\nلايبزيغ — بوروسيا دورتموند\n🏆 🇩🇪 الدوري الألماني\n⏱️ 79'\n👤 جوليان ريرسون\n🏳️ بوروسيا دورتموند\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401884699"
+          },
+          {
+            "key": "event:3d641a87f7d82f90c7a1",
+            "text": "🔁 تبديل\n\nلايبزيغ — بوروسيا دورتموند\n🏆 🇩🇪 الدوري الألماني\n⏱️ 62'\n🔁 ماثيس ألبيرت يدخل / سرهو غيراسي يخرج\n🏳️ بوروسيا دورتموند\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401884699"
+          },
+          {
+            "key": "event:70a697d0ccd61f5cb429",
+            "text": "🔁 تبديل\n\nلايبزيغ — بوروسيا دورتموند\n🏆 🇩🇪 الدوري الألماني\n⏱️ 72'\n🔁 روكو راتس يدخل / إزيشيل بانزوزي يخرج\n🏳️ لايبزيغ\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401884699"
+          },
+          {
+            "key": "event:82e7e78fbafadd150b53",
+            "text": "🔁 تبديل\n\nلايبزيغ — بوروسيا دورتموند\n🏆 🇩🇪 الدوري الألماني\n⏱️ 75'\n🔁 كونستانتينوس كاريتساس يدخل / كارناي شوكوميكا يخرج\n🏳️ بوروسيا دورتموند\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401884699"
+          },
+          {
+            "key": "event:eb7d2718d581ce9fc0eb",
+            "text": "🔁 تبديل\n\nلايبزيغ — بوروسيا دورتموند\n🏆 🇩🇪 الدوري الألماني\n⏱️ 84'\n🔁 جان-لوكا ريدل يدخل / فيبو سيلفا يخرج\n🏳️ بوروسيا دورتموند\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401884699"
+          },
+          {
+            "key": "event:5b63716ced917dda4592",
+            "text": "🔁 تبديل\n\nلايبزيغ — بوروسيا دورتموند\n🏆 🇩🇪 الدوري الألماني\n⏱️ 84'\n🔁 دانيل سفنسون يدخل / ماكسيميليان باير يخرج\n🏳️ بوروسيا دورتموند\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401884699"
+          },
+          {
+            "key": "event:afd37fba2fdceae02830",
+            "text": "🔁 تبديل\n\nلايبزيغ — بوروسيا دورتموند\n🏆 🇩🇪 الدوري الألماني\n⏱️ 84'\n🔁 تيديان غوميز يدخل / أنطونيو نوسا يخرج\n🏳️ لايبزيغ\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401884699"
+          },
+          {
+            "key": "event:85dc1c44e2142220638d",
+            "text": "🔁 تبديل\n\nلايبزيغ — بوروسيا دورتموند\n🏆 🇩🇪 الدوري الألماني\n⏱️ 85'\n🔁 ماكسيمي إستفي يدخل / كاستيلو لوكيبا يخرج\n🏳️ لايبزيغ\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401884699"
+          },
+          {
+            "key": "event:8bcf50f3d49888488638",
+            "text": "🔁 تبديل\n\nلايبزيغ — بوروسيا دورتموند\n🏆 🇩🇪 الدوري الألماني\n⏱️ 85'\n🔁 رومولو يدخل / كريستوفر نكونكو يخرج\n🏳️ لايبزيغ\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401884699"
+          },
+          {
+            "key": "finish:2 - 0",
+            "text": "🏁 نهاية المباراة\n\nلايبزيغ — بوروسيا دورتموند\n🏆 🇩🇪 الدوري الألماني\n📊 2 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401884699"
           }
         ]
       },
@@ -4798,22 +5658,118 @@
         "date": "2026-12-19",
         "home": "اروكا",
         "away": "كاسا بيا",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "live",
+        "score": "1 - 1",
+        "eventKeys": [
+          "6c8f7cdaf8cce1fd481b",
+          "d2491fcc0791d290a46a",
+          "897f09cb4b04155669fd"
+        ],
+        "pending": [
+          {
+            "key": "start:1 - 1",
+            "text": "🔴 بداية المباراة\n\nاروكا — كاسا بيا\n🏆 🇵🇹 الدوري البرتغالي\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885364"
+          },
+          {
+            "key": "event:6c8f7cdaf8cce1fd481b",
+            "text": "⚽🥅 غول من ضربة جزاء!\n\nاروكا — كاسا بيا\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 4'\n👤 جيريمي ليفولانت\n🏳️ كاسا بيا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885364"
+          },
+          {
+            "key": "event:d2491fcc0791d290a46a",
+            "text": "⚽🥅 غول من ضربة جزاء!\n\nاروكا — كاسا بيا\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 14'\n👤 باربرو\n🏳️ اروكا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885364"
+          },
+          {
+            "key": "event:897f09cb4b04155669fd",
+            "text": "🟨 بطاقة صفراء\n\nاروكا — كاسا بيا\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 28'\n👤 أندري جرالدس\n🏳️ كاسا بيا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885364"
+          }
+        ]
       },
       "401885366": {
         "date": "2026-12-19",
         "home": "الفيركا",
         "away": "جيل فيسنتي",
-        "status": "live",
-        "score": "0 - 0",
-        "eventKeys": [],
+        "status": "finished",
+        "score": "0 - 1",
+        "eventKeys": [
+          "436e6645ea556a3372c5",
+          "c8fa99add628a4134f80",
+          "20de7fd119b14b743eae",
+          "393c59ce7a2df979c2a9",
+          "910f0b06017497f18e35",
+          "3ddb438530c3224cf49c",
+          "a18e3fdf19c340c5a3ba",
+          "132403519e76975565ed",
+          "2613c6870eaf3020725a",
+          "9e415f7f324ae1f524ec",
+          "1f7eac3d97c3897d8eb8",
+          "327e0faa4c6039959b13",
+          "75abe4a0b577648a3be6",
+          "1730c425749714cb370e"
+        ],
         "pending": [
           {
             "key": "start:0 - 0",
             "text": "🔴 بداية المباراة\n\nالفيركا — جيل فيسنتي\n🏆 🇵🇹 الدوري البرتغالي\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885366"
+          },
+          {
+            "key": "event:436e6645ea556a3372c5",
+            "text": "⚽ غوووووول!\n\nالفيركا — جيل فيسنتي\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 90+2'\n👤 أندرياس لاوسين\n🎯 تمريرة حاسمة: موريلو\n🏳️ جيل فيسنتي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885366"
+          },
+          {
+            "key": "event:c8fa99add628a4134f80",
+            "text": "🟨 بطاقة صفراء\n\nالفيركا — جيل فيسنتي\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 45+1'\n👤 دافي غوي\n🏳️ الفيركا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885366"
+          },
+          {
+            "key": "event:20de7fd119b14b743eae",
+            "text": "🟨 بطاقة صفراء\n\nالفيركا — جيل فيسنتي\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 62'\n👤 ديفيد مورايرا\n🏳️ جيل فيسنتي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885366"
+          },
+          {
+            "key": "event:393c59ce7a2df979c2a9",
+            "text": "🟨 بطاقة صفراء\n\nالفيركا — جيل فيسنتي\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 84'\n👤 ياهيا بوجانغ\n🏳️ الفيركا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885366"
+          },
+          {
+            "key": "event:910f0b06017497f18e35",
+            "text": "🔁 تبديل\n\nالفيركا — جيل فيسنتي\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 45'\n🔁 ويفيرسون يدخل / أنطونيو إسبيغاريس يخرج\n🏳️ جيل فيسنتي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885366"
+          },
+          {
+            "key": "event:3ddb438530c3224cf49c",
+            "text": "🔁 تبديل\n\nالفيركا — جيل فيسنتي\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 59'\n🔁 رايان لوكاس يدخل / دافي غوي يخرج\n🏳️ الفيركا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885366"
+          },
+          {
+            "key": "event:a18e3fdf19c340c5a3ba",
+            "text": "🔁 تبديل\n\nالفيركا — جيل فيسنتي\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 60'\n🔁 لوكاس فيغواريدو يدخل / أندريه فيديغال يخرج\n🏳️ الفيركا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885366"
+          },
+          {
+            "key": "event:132403519e76975565ed",
+            "text": "🔁 تبديل\n\nالفيركا — جيل فيسنتي\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 67'\n🔁 أندرياس لاوسين يدخل / أغوستين مورايرا يخرج\n🏳️ جيل فيسنتي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885366"
+          },
+          {
+            "key": "event:2613c6870eaf3020725a",
+            "text": "🔁 تبديل\n\nالفيركا — جيل فيسنتي\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 69'\n🔁 شيسومبا يدخل / إساك جامس يخرج\n🏳️ الفيركا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885366"
+          },
+          {
+            "key": "event:9e415f7f324ae1f524ec",
+            "text": "🔁 تبديل\n\nالفيركا — جيل فيسنتي\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 76'\n🔁 جويلسون مينديس يدخل / زي كارلوس يخرج\n🏳️ جيل فيسنتي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885366"
+          },
+          {
+            "key": "event:1f7eac3d97c3897d8eb8",
+            "text": "🔁 تبديل\n\nالفيركا — جيل فيسنتي\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 76'\n🔁 ديوغو بريوست يدخل / جيل مارتينس يخرج\n🏳️ جيل فيسنتي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885366"
+          },
+          {
+            "key": "event:327e0faa4c6039959b13",
+            "text": "🔁 تبديل\n\nالفيركا — جيل فيسنتي\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 77'\n🔁 ماثيوس فرانكا يدخل / شيكوينهو يخرج\n🏳️ الفيركا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885366"
+          },
+          {
+            "key": "event:75abe4a0b577648a3be6",
+            "text": "🔁 تبديل\n\nالفيركا — جيل فيسنتي\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 78'\n🔁 ياهيا بوجانغ يدخل / ستيفن باسييا يخرج\n🏳️ الفيركا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885366"
+          },
+          {
+            "key": "event:1730c425749714cb370e",
+            "text": "🔁 تبديل\n\nالفيركا — جيل فيسنتي\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 86'\n🔁 هيكتور هرنانديز يدخل / والاس فرانكا يخرج\n🏳️ جيل فيسنتي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885366"
+          },
+          {
+            "key": "finish:0 - 1",
+            "text": "🏁 نهاية المباراة\n\nالفيركا — جيل فيسنتي\n🏆 🇵🇹 الدوري البرتغالي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885366"
           }
         ]
       },
@@ -7244,13 +8200,28 @@
         "date": "2026-12-19",
         "home": "ست باول إين جاريز",
         "away": "تروا",
-        "status": "live",
-        "score": "0 - 4",
+        "status": "finished",
+        "score": "0 - 7",
         "eventKeys": [
           "0198323eaa5e7e29ad3e",
           "e3678d2116a864c61476",
           "8d8d762e214a3be4d3f6",
-          "2fb51112f592b66fc927"
+          "2fb51112f592b66fc927",
+          "25faa4935f6bdce155f6",
+          "87fafb6fe375aa47c020",
+          "03b3cc429037796ef003",
+          "a0e3ae36e5b968f64c13",
+          "3b40baf038c05f2bd909",
+          "798b70ba76e3105158f4",
+          "a59d59781a842797329c",
+          "976d4c149f453e281c2c",
+          "53ea87d54c535ca56037",
+          "cc49e232d78f25fae19d",
+          "fd02a04bd77b36dd46ff",
+          "b58abb68831c69ab6b6b",
+          "c9240944627fb8747672",
+          "04863455fcc7a9abcbb4",
+          "81f3651b500083a32f52"
         ],
         "pending": [
           {
@@ -7272,6 +8243,66 @@
           {
             "key": "event:2fb51112f592b66fc927",
             "text": "⚽ غوووووول!\n\nست باول إين جاريز — تروا\n🏆 🇫🇷 كأس فرنسا\n⏱️ 47'\n👤 إيدريسا سوكونا\n🏳️ تروا\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937560"
+          },
+          {
+            "key": "event:25faa4935f6bdce155f6",
+            "text": "⚽ غوووووول!\n\nست باول إين جاريز — تروا\n🏆 🇫🇷 كأس فرنسا\n⏱️ 51'\n👤 إيدريسا سوكونا\n🏳️ تروا\n📊 0 - 5\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937560"
+          },
+          {
+            "key": "event:87fafb6fe375aa47c020",
+            "text": "⚽ غوووووول!\n\nست باول إين جاريز — تروا\n🏆 🇫🇷 كأس فرنسا\n⏱️ 61'\n👤 شريست باتولا\n🏳️ تروا\n📊 0 - 6\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937560"
+          },
+          {
+            "key": "event:03b3cc429037796ef003",
+            "text": "⚽ غوووووول!\n\nست باول إين جاريز — تروا\n🏆 🇫🇷 كأس فرنسا\n⏱️ 75'\n👤 شريست باتولا\n🏳️ تروا\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937560"
+          },
+          {
+            "key": "event:a0e3ae36e5b968f64c13",
+            "text": "🟨 بطاقة صفراء\n\nست باول إين جاريز — تروا\n🏆 🇫🇷 كأس فرنسا\n⏱️ 55'\n👤 لاسانا سيماخا\n🏳️ تروا\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937560"
+          },
+          {
+            "key": "event:3b40baf038c05f2bd909",
+            "text": "🟨 بطاقة صفراء\n\nست باول إين جاريز — تروا\n🏆 🇫🇷 كأس فرنسا\n⏱️ 69'\n👤 نايل-باديس بيتكا\n🏳️ تروا\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937560"
+          },
+          {
+            "key": "event:798b70ba76e3105158f4",
+            "text": "🔁 تبديل\n\nست باول إين جاريز — تروا\n🏆 🇫🇷 كأس فرنسا\n⏱️ 52'\n🔁 نايل-باديس بيتكا يدخل / أنيس أوزنادجي يخرج\n🏳️ تروا\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937560"
+          },
+          {
+            "key": "event:a59d59781a842797329c",
+            "text": "🔁 تبديل\n\nست باول إين جاريز — تروا\n🏆 🇫🇷 كأس فرنسا\n⏱️ 52'\n🔁 إينيسيو كارنايرو يدخل / لوكاس مارونير يخرج\n🏳️ تروا\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937560"
+          },
+          {
+            "key": "event:976d4c149f453e281c2c",
+            "text": "🔁 تبديل\n\nست باول إين جاريز — تروا\n🏆 🇫🇷 كأس فرنسا\n⏱️ 62'\n🔁 يانيس خاربوش يدخل / موهاميد ديوب يخرج\n🏳️ تروا\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937560"
+          },
+          {
+            "key": "event:53ea87d54c535ca56037",
+            "text": "🔁 تبديل\n\nست باول إين جاريز — تروا\n🏆 🇫🇷 كأس فرنسا\n⏱️ 62'\n🔁 أنتويني ميلي يدخل / ميروان إيفناووي يخرج\n🏳️ تروا\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937560"
+          },
+          {
+            "key": "event:cc49e232d78f25fae19d",
+            "text": "🔁 تبديل\n\nست باول إين جاريز — تروا\n🏆 🇫🇷 كأس فرنسا\n⏱️ 66'\n🔁 أندريه إيل أدا يدخل / كورينتين دوشامب يخرج\n🏳️ ست باول إين جاريز\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937560"
+          },
+          {
+            "key": "event:fd02a04bd77b36dd46ff",
+            "text": "🔁 تبديل\n\nست باول إين جاريز — تروا\n🏆 🇫🇷 كأس فرنسا\n⏱️ 66'\n🔁 إنزو مايو يدخل / ريمي جيفيي يخرج\n🏳️ ست باول إين جاريز\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937560"
+          },
+          {
+            "key": "event:b58abb68831c69ab6b6b",
+            "text": "🔁 تبديل\n\nست باول إين جاريز — تروا\n🏆 🇫🇷 كأس فرنسا\n⏱️ 72'\n🔁 تيموث نكادا يدخل / هوغو بيكارد يخرج\n🏳️ تروا\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937560"
+          },
+          {
+            "key": "event:c9240944627fb8747672",
+            "text": "🔁 تبديل\n\nست باول إين جاريز — تروا\n🏆 🇫🇷 كأس فرنسا\n⏱️ 82'\n🔁 توني فارجيتاس يدخل / أليكسيس دوبون يخرج\n🏳️ ست باول إين جاريز\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937560"
+          },
+          {
+            "key": "event:04863455fcc7a9abcbb4",
+            "text": "🔁 تبديل\n\nست باول إين جاريز — تروا\n🏆 🇫🇷 كأس فرنسا\n⏱️ 87'\n🔁 إيفانن ليباب يدخل / ماتثياس لوات يخرج\n🏳️ ست باول إين جاريز\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937560"
+          },
+          {
+            "key": "event:81f3651b500083a32f52",
+            "text": "🔁 تبديل\n\nست باول إين جاريز — تروا\n🏆 🇫🇷 كأس فرنسا\n⏱️ 88'\n🔁 ريدان ريماز يدخل / سيباستين ترويلير يخرج\n🏳️ ست باول إين جاريز\n📊 0 - 7\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937560"
           }
         ]
       },
@@ -7592,10 +8623,18 @@
         "date": "2026-12-19",
         "home": "أونيون كوسنويس",
         "away": "أوكسير",
-        "status": "live",
+        "status": "finished",
         "score": "0 - 0",
         "eventKeys": [
-          "287bea5d7c28b4ed42a7"
+          "287bea5d7c28b4ed42a7",
+          "f97447c14d898323b7a1",
+          "f8fb4469746beb33f501",
+          "b7c013d6ad726d1be905",
+          "7203dcc5186872e6436d",
+          "d33c04e40c39b1d3c523",
+          "6d1b510ece218cbb72b2",
+          "982f3464397df680bf4e",
+          "49133caec893a3e9b756"
         ],
         "pending": [
           {
@@ -7605,6 +8644,42 @@
           {
             "key": "event:287bea5d7c28b4ed42a7",
             "text": "🟨 بطاقة صفراء\n\nأونيون كوسنويس — أوكسير\n🏆 🇫🇷 كأس فرنسا\n⏱️ 41'\n👤 نوا هورتاولت\n🏳️ أونيون كوسنويس\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937564"
+          },
+          {
+            "key": "event:f97447c14d898323b7a1",
+            "text": "🟨 بطاقة صفراء\n\nأونيون كوسنويس — أوكسير\n🏆 🇫🇷 كأس فرنسا\n⏱️ 57'\n👤 رايان ماندنجوي\n🏳️ أوكسير\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937564"
+          },
+          {
+            "key": "event:f8fb4469746beb33f501",
+            "text": "🔁 تبديل\n\nأونيون كوسنويس — أوكسير\n🏆 🇫🇷 كأس فرنسا\n⏱️ 59'\n🔁 مامودو سيسوخو يدخل / لامفيا ديوباتي يخرج\n🏳️ أوكسير\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937564"
+          },
+          {
+            "key": "event:b7c013d6ad726d1be905",
+            "text": "🔁 تبديل\n\nأونيون كوسنويس — أوكسير\n🏆 🇫🇷 كأس فرنسا\n⏱️ 59'\n🔁 مارفين سينايا يدخل / بريان أوكوه يخرج\n🏳️ أوكسير\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937564"
+          },
+          {
+            "key": "event:7203dcc5186872e6436d",
+            "text": "🔁 تبديل\n\nأونيون كوسنويس — أوكسير\n🏆 🇫🇷 كأس فرنسا\n⏱️ 71'\n🔁 فريدريك أوبيغارد يدخل / رايان ماندنجوي يخرج\n🏳️ أوكسير\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937564"
+          },
+          {
+            "key": "event:d33c04e40c39b1d3c523",
+            "text": "🔁 تبديل\n\nأونيون كوسنويس — أوكسير\n🏆 🇫🇷 كأس فرنسا\n⏱️ 71'\n🔁 علي يوسوف يدخل / راوول بروسارد يخرج\n🏳️ أونيون كوسنويس\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937564"
+          },
+          {
+            "key": "event:6d1b510ece218cbb72b2",
+            "text": "🔁 تبديل\n\nأونيون كوسنويس — أوكسير\n🏆 🇫🇷 كأس فرنسا\n⏱️ 79'\n🔁 يوسف خودا يدخل / أريستيد زوسو يخرج\n🏳️ أوكسير\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937564"
+          },
+          {
+            "key": "event:982f3464397df680bf4e",
+            "text": "🔁 تبديل\n\nأونيون كوسنويس — أوكسير\n🏆 🇫🇷 كأس فرنسا\n⏱️ 81'\n🔁 كيفن بالاكيسا يدخل / نوا هورتاولت يخرج\n🏳️ أونيون كوسنويس\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937564"
+          },
+          {
+            "key": "event:49133caec893a3e9b756",
+            "text": "🔁 تبديل\n\nأونيون كوسنويس — أوكسير\n🏆 🇫🇷 كأس فرنسا\n⏱️ 90+2'\n🔁 ويليام أمالينسي يدخل / أنتوين ديسميرجي يخرج\n🏳️ أونيون كوسنويس\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937564"
+          },
+          {
+            "key": "finish:0 - 0",
+            "text": "🏁 نهاية المباراة\n\nأونيون كوسنويس — أوكسير\n🏆 🇫🇷 كأس فرنسا\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937564"
           }
         ]
       },
@@ -7630,58 +8705,6 @@
           "17dd36afc404d0e268c7"
         ],
         "pending": [
-          {
-            "key": "start:2 - 1",
-            "text": "🔴 بداية المباراة\n\nنيس — تولوز\n🏆 🇫🇷 كأس فرنسا\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937565"
-          },
-          {
-            "key": "event:12adf2ad5b233f3ed6ac",
-            "text": "⚽ غوووووول!\n\nنيس — تولوز\n🏆 🇫🇷 كأس فرنسا\n⏱️ 41'\n👤 سوفياني ديوب\n🏳️ نيس\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937565"
-          },
-          {
-            "key": "event:d332ffa815913056278d",
-            "text": "⚽ غوووووول!\n\nنيس — تولوز\n🏆 🇫🇷 كأس فرنسا\n⏱️ 69'\n👤 سيون أوبونغ\n🏳️ تولوز\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937565"
-          },
-          {
-            "key": "event:0cf729a01e6447da64df",
-            "text": "⚽ غوووووول!\n\nنيس — تولوز\n🏆 🇫🇷 كأس فرنسا\n⏱️ 71'\n👤 علي أبدي\n🏳️ نيس\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937565"
-          },
-          {
-            "key": "event:9b3a4028c61553ec27be",
-            "text": "🔁 تبديل\n\nنيس — تولوز\n🏆 🇫🇷 كأس فرنسا\n⏱️ 45'\n🔁 رافيك ميسالي يدخل / إسمايل ديالو يخرج\n🏳️ تولوز\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937565"
-          },
-          {
-            "key": "event:e4e41d5f34302a7222ee",
-            "text": "🔁 تبديل\n\nنيس — تولوز\n🏆 🇫🇷 كأس فرنسا\n⏱️ 60'\n🔁 ماثيس أموغو يدخل / أليكسيس فوساه يخرج\n🏳️ تولوز\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937565"
-          },
-          {
-            "key": "event:ed18eef3788825aba69b",
-            "text": "🔁 تبديل\n\nنيس — تولوز\n🏆 🇫🇷 كأس فرنسا\n⏱️ 60'\n🔁 سيون أوبونغ يدخل / سانتياغو هيدالغو يخرج\n🏳️ تولوز\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937565"
-          },
-          {
-            "key": "event:25f1c3d6cdfe10e2cf49",
-            "text": "🔁 تبديل\n\nنيس — تولوز\n🏆 🇫🇷 كأس فرنسا\n⏱️ 68'\n🔁 أكسل فيتسل يدخل / مورغان سانسون يخرج\n🏳️ نيس\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937565"
-          },
-          {
-            "key": "event:55767b5ce5a3b1f9e737",
-            "text": "🔁 تبديل\n\nنيس — تولوز\n🏆 🇫🇷 كأس فرنسا\n⏱️ 70'\n🔁 جاسن روسل روي يدخل / أرون دوننوم يخرج\n🏳️ تولوز\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937565"
-          },
-          {
-            "key": "event:b8c75a67ed58beb8b738",
-            "text": "🔁 تبديل\n\nنيس — تولوز\n🏆 🇫🇷 كأس فرنسا\n⏱️ 76'\n🔁 نيلس نكونكو يدخل / علي أبدي يخرج\n🏳️ نيس\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937565"
-          },
-          {
-            "key": "event:dc2f4ab097e003d9dd12",
-            "text": "🔁 تبديل\n\nنيس — تولوز\n🏆 🇫🇷 كأس فرنسا\n⏱️ 77'\n🔁 غاوثير هان يدخل / سوفياني ديوب يخرج\n🏳️ نيس\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937565"
-          },
-          {
-            "key": "event:627983453db29a2fc31d",
-            "text": "⚽ غوووووول!\n\nنيس — تولوز\n🏆 🇫🇷 كأس فرنسا\n⏱️ 90+3'\n👤 ناثان نجومو\n🏳️ نيس\n📊 3 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937565"
-          },
-          {
-            "key": "event:c06b0d6cecad241cbc74",
-            "text": "🔁 تبديل\n\nنيس — تولوز\n🏆 🇫🇷 كأس فرنسا\n⏱️ 83'\n🔁 حمزة كوتوني يدخل / أليدو سادو يخرج\n🏳️ نيس\n📊 3 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937565"
-          },
           {
             "key": "event:17dd36afc404d0e268c7",
             "text": "🔁 تبديل\n\nنيس — تولوز\n🏆 🇫🇷 كأس فرنسا\n⏱️ 83'\n🔁 ناثان نجومو يدخل / إلي فاهي يخرج\n🏳️ نيس\n📊 3 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937565"
@@ -8009,10 +9032,23 @@
         "date": "2026-12-19",
         "home": "شاتوبريانت",
         "away": "بريست",
-        "status": "live",
-        "score": "0 - 0",
+        "status": "finished",
+        "score": "0 - 1",
         "eventKeys": [
-          "405a144b3fb1b45d2c9a"
+          "7f1e78eec393af213d47",
+          "405a144b3fb1b45d2c9a",
+          "8e67e1bdf2ad0f264ba2",
+          "7e590f63a21506eda300",
+          "4f0cb66369851e02dbb7",
+          "a43b80c3a6c5e02bd5ea",
+          "48bdd7b186435147d9ec",
+          "41c2c29517e7f6def7a2",
+          "639169c41e8b430c9bf0",
+          "009a464cc88e2e070d73",
+          "cc50fa9a05c644816cc2",
+          "dda63d24374215066a02",
+          "1edc956ffea5ef8b5ee3",
+          "56e223f09b68aaec9d41"
         ],
         "pending": [
           {
@@ -8022,6 +9058,62 @@
           {
             "key": "event:405a144b3fb1b45d2c9a",
             "text": "🟨 بطاقة صفراء\n\nشاتوبريانت — بريست\n🏆 🇫🇷 كأس فرنسا\n⏱️ 17'\n👤 ليمويا غوديابي\n🏳️ شاتوبريانت\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937572"
+          },
+          {
+            "key": "event:7f1e78eec393af213d47",
+            "text": "⚽ غوووووول!\n\nشاتوبريانت — بريست\n🏆 🇫🇷 كأس فرنسا\n⏱️ 90+1'\n👤 ماما بالدي\n🏳️ بريست\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937572"
+          },
+          {
+            "key": "event:8e67e1bdf2ad0f264ba2",
+            "text": "🟨 بطاقة صفراء\n\nشاتوبريانت — بريست\n🏆 🇫🇷 كأس فرنسا\n⏱️ 60'\n👤 لوكاس توسارت\n🏳️ بريست\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937572"
+          },
+          {
+            "key": "event:7e590f63a21506eda300",
+            "text": "🟨 بطاقة صفراء\n\nشاتوبريانت — بريست\n🏆 🇫🇷 كأس فرنسا\n⏱️ 69'\n👤 شايك أبدو خادري كونات\n🏳️ شاتوبريانت\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937572"
+          },
+          {
+            "key": "event:4f0cb66369851e02dbb7",
+            "text": "🟥 بطاقة حمراء\n\nشاتوبريانت — بريست\n🏆 🇫🇷 كأس فرنسا\n⏱️ 75'\n👤 باثي مبوب\n🏳️ بريست\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937572"
+          },
+          {
+            "key": "event:a43b80c3a6c5e02bd5ea",
+            "text": "🟨 بطاقة صفراء\n\nشاتوبريانت — بريست\n🏆 🇫🇷 كأس فرنسا\n⏱️ 76'\n👤 بريندان شاردوننيت\n🏳️ بريست\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937572"
+          },
+          {
+            "key": "event:48bdd7b186435147d9ec",
+            "text": "🟨 بطاقة صفراء\n\nشاتوبريانت — بريست\n🏆 🇫🇷 كأس فرنسا\n⏱️ 87'\n👤 كليمينت ميلون\n🏳️ شاتوبريانت\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937572"
+          },
+          {
+            "key": "event:41c2c29517e7f6def7a2",
+            "text": "🟨 بطاقة صفراء\n\nشاتوبريانت — بريست\n🏆 🇫🇷 كأس فرنسا\n⏱️ 90+1'\n👤 نواه غريغوير\n🏳️ شاتوبريانت\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937572"
+          },
+          {
+            "key": "event:639169c41e8b430c9bf0",
+            "text": "🔁 تبديل\n\nشاتوبريانت — بريست\n🏆 🇫🇷 كأس فرنسا\n⏱️ 69'\n🔁 ماما بالدي يدخل / دجيليان نجوسان يخرج\n🏳️ بريست\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937572"
+          },
+          {
+            "key": "event:009a464cc88e2e070d73",
+            "text": "🔁 تبديل\n\nشاتوبريانت — بريست\n🏆 🇫🇷 كأس فرنسا\n⏱️ 71'\n🔁 أساديلاهي أهامادا يدخل / كلارينس كيغونغو يخرج\n🏳️ شاتوبريانت\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937572"
+          },
+          {
+            "key": "event:cc50fa9a05c644816cc2",
+            "text": "🔁 تبديل\n\nشاتوبريانت — بريست\n🏆 🇫🇷 كأس فرنسا\n⏱️ 82'\n🔁 إبراهيم كانتي يدخل / جيوفاني فرسيني يخرج\n🏳️ بريست\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937572"
+          },
+          {
+            "key": "event:dda63d24374215066a02",
+            "text": "🔁 تبديل\n\nشاتوبريانت — بريست\n🏆 🇫🇷 كأس فرنسا\n⏱️ 82'\n🔁 سامبا هان ديوب يدخل / نواه إيجوما يخرج\n🏳️ بريست\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937572"
+          },
+          {
+            "key": "event:1edc956ffea5ef8b5ee3",
+            "text": "🔁 تبديل\n\nشاتوبريانت — بريست\n🏆 🇫🇷 كأس فرنسا\n⏱️ 82'\n🔁 غودوين-كوبي بينتيل يدخل / باباكار غويي سين يخرج\n🏳️ شاتوبريانت\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937572"
+          },
+          {
+            "key": "event:56e223f09b68aaec9d41",
+            "text": "🔁 تبديل\n\nشاتوبريانت — بريست\n🏆 🇫🇷 كأس فرنسا\n⏱️ 88'\n🔁 لوك زوغب يدخل / جوستين بورغاولت يخرج\n🏳️ بريست\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937572"
+          },
+          {
+            "key": "finish:0 - 1",
+            "text": "🏁 نهاية المباراة\n\nشاتوبريانت — بريست\n🏆 🇫🇷 كأس فرنسا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937572"
           }
         ]
       },
@@ -8094,10 +9186,23 @@
         "date": "2026-12-19",
         "home": "لاننيون",
         "away": "لومان",
-        "status": "live",
-        "score": "0 - 0",
+        "status": "finished",
+        "score": "0 - 2",
         "eventKeys": [
-          "ba0ef215d181a5b14f75"
+          "13ce588490c79063b69d",
+          "bd2a3d244b878d79f6b4",
+          "ba0ef215d181a5b14f75",
+          "089ae977d48cbd4c62b1",
+          "326a8289ed1cdf686a16",
+          "d0f15bfbfc39149b91a4",
+          "9a81681b547981fefd4b",
+          "34765f84bdfb44bb323f",
+          "71a37df9d3d27fdd6845",
+          "6f4cfdc37cdb8a4f1b84",
+          "123b8a59367994d14c47",
+          "a92c64254fadaa993741",
+          "7807b572f7981f91517e",
+          "39a99c5fb8915f057a6b"
         ],
         "pending": [
           {
@@ -8107,6 +9212,62 @@
           {
             "key": "event:ba0ef215d181a5b14f75",
             "text": "🟨 بطاقة صفراء\n\nلاننيون — لومان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 37'\n👤 إنزو هيرب\n🏳️ لاننيون\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937576"
+          },
+          {
+            "key": "event:13ce588490c79063b69d",
+            "text": "⚽ غوووووول!\n\nلاننيون — لومان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 52'\n👤 ويليام هارهوز\n🏳️ لومان\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937576"
+          },
+          {
+            "key": "event:bd2a3d244b878d79f6b4",
+            "text": "⚽ غوووووول!\n\nلاننيون — لومان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 78'\n👤 دامي غي\n🏳️ لومان\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937576"
+          },
+          {
+            "key": "event:089ae977d48cbd4c62b1",
+            "text": "🟨 بطاقة صفراء\n\nلاننيون — لومان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 88'\n👤 داوودا تراور\n🏳️ لومان\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937576"
+          },
+          {
+            "key": "event:326a8289ed1cdf686a16",
+            "text": "🔁 تبديل\n\nلاننيون — لومان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 73'\n🔁 دامي غي يدخل / هابيب ديالو يخرج\n🏳️ لومان\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937576"
+          },
+          {
+            "key": "event:d0f15bfbfc39149b91a4",
+            "text": "🔁 تبديل\n\nلاننيون — لومان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 73'\n🔁 داوودا تراور يدخل / أنطوان رابيارد يخرج\n🏳️ لومان\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937576"
+          },
+          {
+            "key": "event:9a81681b547981fefd4b",
+            "text": "🔁 تبديل\n\nلاننيون — لومان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 73'\n🔁 جان ڤيركرويس يدخل / أدنان حمزة خاروبي يخرج\n🏳️ لومان\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937576"
+          },
+          {
+            "key": "event:34765f84bdfb44bb323f",
+            "text": "🔁 تبديل\n\nلاننيون — لومان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 73'\n🔁 سوليان بوها يدخل / روماين لي ميهاوت يخرج\n🏳️ لاننيون\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937576"
+          },
+          {
+            "key": "event:71a37df9d3d27fdd6845",
+            "text": "🔁 تبديل\n\nلاننيون — لومان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 74'\n🔁 أريستيد بورو يدخل / ستيف ديفاوكس يخرج\n🏳️ لاننيون\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937576"
+          },
+          {
+            "key": "event:6f4cfdc37cdb8a4f1b84",
+            "text": "🔁 تبديل\n\nلاننيون — لومان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 79'\n🔁 أليكساندر نورماند يدخل / إنزو هيرب يخرج\n🏳️ لاننيون\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937576"
+          },
+          {
+            "key": "event:123b8a59367994d14c47",
+            "text": "🔁 تبديل\n\nلاننيون — لومان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 79'\n🔁 أليكسي بوكاود يدخل / كينتين تاميك يخرج\n🏳️ لاننيون\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937576"
+          },
+          {
+            "key": "event:a92c64254fadaa993741",
+            "text": "🔁 تبديل\n\nلاننيون — لومان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 83'\n🔁 ماتيو مورين يدخل / ثيو بوكاود يخرج\n🏳️ لاننيون\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937576"
+          },
+          {
+            "key": "event:7807b572f7981f91517e",
+            "text": "🔁 تبديل\n\nلاننيون — لومان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 85'\n🔁 لينني فيدايرا يدخل / أليكساندر لاوراي يخرج\n🏳️ لومان\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937576"
+          },
+          {
+            "key": "event:39a99c5fb8915f057a6b",
+            "text": "🔁 تبديل\n\nلاننيون — لومان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 85'\n🔁 محمد إيديمان يدخل / لوكاس بواديس يخرج\n🏳️ لومان\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937576"
+          },
+          {
+            "key": "finish:0 - 2",
+            "text": "🏁 نهاية المباراة\n\nلاننيون — لومان\n🏆 🇫🇷 كأس فرنسا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937576"
           }
         ]
       },
@@ -8114,10 +9275,86 @@
         "date": "2026-12-19",
         "home": "ساينت-بير ميليزاك",
         "away": "باريس سان جيرمان",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "finished",
+        "score": "0 - 6",
+        "eventKeys": [
+          "d588a673753c916993a3",
+          "e33afbedbf0effb10813",
+          "180eac262ad25a6b85e0",
+          "5631422c92eb76d6dfea",
+          "9b4dd54aeb206707d15e",
+          "2ee8aaa977621b565b17",
+          "0a8b2c89b13ee3606ce7",
+          "476b125328cbd1e6b68b",
+          "e62687ed86030cbc0fdb",
+          "2fdd611ddc733b7981c6",
+          "dd279bee4955a241cf14",
+          "20f7f4df3661c4b4c540",
+          "c5f950397dfe459c0ff4",
+          "fd43e1d3330fb25c7775"
+        ],
+        "pending": [
+          {
+            "key": "event:d588a673753c916993a3",
+            "text": "⚽ غوووووول!\n\nساينت-بير ميليزاك — باريس سان جيرمان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 15'\n👤 ماغنس أكليوشي\n🏳️ باريس سان جيرمان\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937577"
+          },
+          {
+            "key": "event:e33afbedbf0effb10813",
+            "text": "⚽ غوووووول!\n\nساينت-بير ميليزاك — باريس سان جيرمان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 36'\n👤 ماغنس أكليوشي\n🏳️ باريس سان جيرمان\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937577"
+          },
+          {
+            "key": "event:180eac262ad25a6b85e0",
+            "text": "⚽ غوووووول!\n\nساينت-بير ميليزاك — باريس سان جيرمان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 54'\n👤 كينتين نجانتو\n🏳️ باريس سان جيرمان\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937577"
+          },
+          {
+            "key": "event:5631422c92eb76d6dfea",
+            "text": "⚽ غوووووول!\n\nساينت-بير ميليزاك — باريس سان جيرمان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 82'\n👤 فيران توريس\n🏳️ باريس سان جيرمان\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937577"
+          },
+          {
+            "key": "event:9b4dd54aeb206707d15e",
+            "text": "⚽ غوووووول!\n\nساينت-بير ميليزاك — باريس سان جيرمان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 86'\n👤 يونيس إيدير\n🏳️ باريس سان جيرمان\n📊 0 - 5\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937577"
+          },
+          {
+            "key": "event:2ee8aaa977621b565b17",
+            "text": "⚽ غوووووول!\n\nساينت-بير ميليزاك — باريس سان جيرمان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 89'\n👤 سني مايولو\n🏳️ باريس سان جيرمان\n📊 0 - 6\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937577"
+          },
+          {
+            "key": "event:0a8b2c89b13ee3606ce7",
+            "text": "🔁 تبديل\n\nساينت-بير ميليزاك — باريس سان جيرمان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 45'\n🔁 يانيس هيري يدخل / نزابا لونجيتوكا يخرج\n🏳️ ساينت-بير ميليزاك\n📊 0 - 6\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937577"
+          },
+          {
+            "key": "event:476b125328cbd1e6b68b",
+            "text": "🔁 تبديل\n\nساينت-بير ميليزاك — باريس سان جيرمان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 56'\n🔁 سني مايولو يدخل / فارن زاري إمري يخرج\n🏳️ باريس سان جيرمان\n📊 0 - 6\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937577"
+          },
+          {
+            "key": "event:e62687ed86030cbc0fdb",
+            "text": "🔁 تبديل\n\nساينت-بير ميليزاك — باريس سان جيرمان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 64'\n🔁 ماثيس ديلانناي يدخل / ماكسيم داغورن يخرج\n🏳️ ساينت-بير ميليزاك\n📊 0 - 6\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937577"
+          },
+          {
+            "key": "event:2fdd611ddc733b7981c6",
+            "text": "🔁 تبديل\n\nساينت-بير ميليزاك — باريس سان جيرمان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 64'\n🔁 ناثان روجيل يدخل / إيلان إتوري يخرج\n🏳️ ساينت-بير ميليزاك\n📊 0 - 6\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937577"
+          },
+          {
+            "key": "event:dd279bee4955a241cf14",
+            "text": "🔁 تبديل\n\nساينت-بير ميليزاك — باريس سان جيرمان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 64'\n🔁 فيران توريس يدخل / درو فرنانديز يخرج\n🏳️ باريس سان جيرمان\n📊 0 - 6\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937577"
+          },
+          {
+            "key": "event:20f7f4df3661c4b4c540",
+            "text": "🔁 تبديل\n\nساينت-بير ميليزاك — باريس سان جيرمان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 67'\n🔁 روماين توانين يدخل / شايخ دياو سيريغن يخرج\n🏳️ ساينت-بير ميليزاك\n📊 0 - 6\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937577"
+          },
+          {
+            "key": "event:c5f950397dfe459c0ff4",
+            "text": "🔁 تبديل\n\nساينت-بير ميليزاك — باريس سان جيرمان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 75'\n🔁 تيتوان كيليك يدخل / يوانن فاردين يخرج\n🏳️ ساينت-بير ميليزاك\n📊 0 - 6\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937577"
+          },
+          {
+            "key": "event:fd43e1d3330fb25c7775",
+            "text": "🔁 تبديل\n\nساينت-بير ميليزاك — باريس سان جيرمان\n🏆 🇫🇷 كأس فرنسا\n⏱️ 78'\n🔁 يونيس إيدير يدخل / كينتين نجانتو يخرج\n🏳️ باريس سان جيرمان\n📊 0 - 6\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937577"
+          },
+          {
+            "key": "finish:0 - 6",
+            "text": "🏁 نهاية المباراة\n\nساينت-بير ميليزاك — باريس سان جيرمان\n🏆 🇫🇷 كأس فرنسا\n📊 0 - 6\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937577"
+          }
+        ]
       },
       "401937579": {
         "date": "2026-12-18",
@@ -8323,14 +9560,27 @@
         "date": "2026-12-19",
         "home": "راسينغ نادي دي فرنسا",
         "away": "لوهافر",
-        "status": "live",
-        "score": "0 - 0",
+        "status": "finished",
+        "score": "1 - 2",
         "eventKeys": [
+          "334d0b7231f55af46dae",
+          "58fcb7e6d246607721ab",
+          "0fb0ebc47a953256b97d",
           "a52812b9b89b29b22fe1",
           "bbdd292e988376ff3612",
           "502fcf6a2739c8ef1f49",
           "79d073b529a8a6fbb6ff",
-          "62a3b3c51a50c5283c1e"
+          "0e14cb96c2d554de46f5",
+          "62a3b3c51a50c5283c1e",
+          "0c86bbfd81c5545247a3",
+          "834db05d2d268da6cf69",
+          "40f2d50af3a05719310c",
+          "f573cca595a7fca3e9b1",
+          "38b5ac5edf1de74f960b",
+          "571861f5a660ea738977",
+          "c78499350bfe92fc0235",
+          "74f2c53b6c372e9b8a7b",
+          "491537e223dee593b817"
         ],
         "pending": [
           {
@@ -8356,6 +9606,62 @@
           {
             "key": "event:62a3b3c51a50c5283c1e",
             "text": "🔁 تبديل\n\nراسينغ نادي دي فرنسا — لوهافر\n🏆 🇫🇷 كأس فرنسا\n⏱️ 45'\n🔁 كايتو ميزوتا يدخل / جوان تينكريس يخرج\n🏳️ لوهافر\n📊 0 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937582"
+          },
+          {
+            "key": "event:334d0b7231f55af46dae",
+            "text": "⚽ غوووووول!\n\nراسينغ نادي دي فرنسا — لوهافر\n🏆 🇫🇷 كأس فرنسا\n⏱️ 60'\n👤 كايتو ميزوتا\n🏳️ لوهافر\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937582"
+          },
+          {
+            "key": "event:58fcb7e6d246607721ab",
+            "text": "⚽ غوووووول!\n\nراسينغ نادي دي فرنسا — لوهافر\n🏆 🇫🇷 كأس فرنسا\n⏱️ 61'\n👤 شايكن ساماسا\n🏳️ راسينغ نادي دي فرنسا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937582"
+          },
+          {
+            "key": "event:0fb0ebc47a953256b97d",
+            "text": "⚽🥅 غول من ضربة جزاء!\n\nراسينغ نادي دي فرنسا — لوهافر\n🏆 🇫🇷 كأس فرنسا\n⏱️ 89'\n👤 جوش ماجا\n🏳️ لوهافر\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937582"
+          },
+          {
+            "key": "event:0e14cb96c2d554de46f5",
+            "text": "🟨 بطاقة صفراء\n\nراسينغ نادي دي فرنسا — لوهافر\n🏆 🇫🇷 كأس فرنسا\n⏱️ 90+3'\n👤 جوش ماجا\n🏳️ لوهافر\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937582"
+          },
+          {
+            "key": "event:0c86bbfd81c5545247a3",
+            "text": "🔁 تبديل\n\nراسينغ نادي دي فرنسا — لوهافر\n🏆 🇫🇷 كأس فرنسا\n⏱️ 63'\n🔁 جاماال مولين يدخل / إيدريس فاريس يخرج\n🏳️ راسينغ نادي دي فرنسا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937582"
+          },
+          {
+            "key": "event:834db05d2d268da6cf69",
+            "text": "🔁 تبديل\n\nراسينغ نادي دي فرنسا — لوهافر\n🏆 🇫🇷 كأس فرنسا\n⏱️ 63'\n🔁 لويس موسير يدخل / أيومو سيكو يخرج\n🏳️ لوهافر\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937582"
+          },
+          {
+            "key": "event:40f2d50af3a05719310c",
+            "text": "🔁 تبديل\n\nراسينغ نادي دي فرنسا — لوهافر\n🏆 🇫🇷 كأس فرنسا\n⏱️ 63'\n🔁 سيمون إيبونوغ يدخل / راسول ندياي يخرج\n🏳️ لوهافر\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937582"
+          },
+          {
+            "key": "event:f573cca595a7fca3e9b1",
+            "text": "🔁 تبديل\n\nراسينغ نادي دي فرنسا — لوهافر\n🏆 🇫🇷 كأس فرنسا\n⏱️ 73'\n🔁 لوكاس دوارش يدخل / لوكمان بينتشاكال يخرج\n🏳️ راسينغ نادي دي فرنسا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937582"
+          },
+          {
+            "key": "event:38b5ac5edf1de74f960b",
+            "text": "🔁 تبديل\n\nراسينغ نادي دي فرنسا — لوهافر\n🏆 🇫🇷 كأس فرنسا\n⏱️ 73'\n🔁 محمد سعيد كامارا يدخل / شايكن ساماسا يخرج\n🏳️ راسينغ نادي دي فرنسا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937582"
+          },
+          {
+            "key": "event:571861f5a660ea738977",
+            "text": "🔁 تبديل\n\nراسينغ نادي دي فرنسا — لوهافر\n🏆 🇫🇷 كأس فرنسا\n⏱️ 80'\n🔁 هينري-فيليب غاسو يدخل / يوهان سوم يخرج\n🏳️ راسينغ نادي دي فرنسا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937582"
+          },
+          {
+            "key": "event:c78499350bfe92fc0235",
+            "text": "🔁 تبديل\n\nراسينغ نادي دي فرنسا — لوهافر\n🏆 🇫🇷 كأس فرنسا\n⏱️ 80'\n🔁 إلتون وومبا أوسينغا يدخل / دامين مايايا مباندزولو يخرج\n🏳️ راسينغ نادي دي فرنسا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937582"
+          },
+          {
+            "key": "event:74f2c53b6c372e9b8a7b",
+            "text": "🔁 تبديل\n\nراسينغ نادي دي فرنسا — لوهافر\n🏆 🇫🇷 كأس فرنسا\n⏱️ 83'\n🔁 رايان فوفانا يدخل / إسمايل بونيب يخرج\n🏳️ لوهافر\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937582"
+          },
+          {
+            "key": "event:491537e223dee593b817",
+            "text": "🔁 تبديل\n\nراسينغ نادي دي فرنسا — لوهافر\n🏆 🇫🇷 كأس فرنسا\n⏱️ 90+1'\n🔁 بوكار واد يدخل / إيلياس جيليرت يخرج\n🏳️ لوهافر\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937582"
+          },
+          {
+            "key": "finish:1 - 2",
+            "text": "🏁 نهاية المباراة\n\nراسينغ نادي دي فرنسا — لوهافر\n🏆 🇫🇷 كأس فرنسا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401937582"
           }
         ]
       },
@@ -8777,7 +10083,7 @@
       },
       "401937598": {
         "date": "2026-12-19",
-        "home": "ليس أوليس",
+        "home": "ليز أوليس",
         "away": "ست-أوين لاومون",
         "status": "finished",
         "score": "1 - 0",
