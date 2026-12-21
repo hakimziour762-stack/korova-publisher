@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "3990150392058734476": {
+          "at": "2026-12-21T16:38:16.162Z",
+          "status": "sent",
+          "messageId": 17273,
+          "postId": null
+        },
+        "8128400966941493334": {
+          "at": "2026-12-21T16:38:15.658Z",
+          "status": "sent",
+          "messageId": 17272,
+          "postId": null
+        },
         "2280407938276552017": {
           "at": "2026-12-21T06:52:43.181Z",
           "status": "sent",
@@ -1428,36 +1440,24 @@
           "status": "sent",
           "messageId": 5079,
           "postId": null
-        },
-        "943268603045244656": {
-          "at": "2026-11-06T14:57:23.041Z",
-          "status": "sent",
-          "messageId": 5066,
-          "postId": null
-        },
-        "5142174719600547388": {
-          "at": "2026-11-06T14:57:22.519Z",
-          "status": "sent",
-          "messageId": 5065,
-          "postId": null
-        },
-        "720225302862406216": {
-          "at": "2026-11-06T06:57:55.853Z",
-          "status": "sent",
-          "messageId": 5052,
-          "postId": null
-        },
-        "6897117828717855218": {
-          "at": "2026-11-06T06:57:55.286Z",
-          "status": "sent",
-          "messageId": 5051,
-          "postId": null
         }
       }
     },
     "facebook": {
       "initialized": true,
       "sent": {
+        "3990150392058734476": {
+          "at": "2026-12-21T16:38:34.082Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122148948399457191"
+        },
+        "8128400966941493334": {
+          "at": "2026-12-21T16:38:25.602Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122148948351457191"
+        },
         "2280407938276552017": {
           "at": "2026-12-21T06:52:54.647Z",
           "status": "sent",
@@ -2897,30 +2897,6 @@
           "status": "sent",
           "messageId": null,
           "postId": "1276725425525015_122136517767457191"
-        },
-        "943268603045244656": {
-          "at": "2026-11-06T14:57:39.072Z",
-          "status": "sent",
-          "messageId": null,
-          "postId": "1276725425525015_122136459495457191"
-        },
-        "5142174719600547388": {
-          "at": "2026-11-06T14:57:32.174Z",
-          "status": "sent",
-          "messageId": null,
-          "postId": "1276725425525015_122136459471457191"
-        },
-        "720225302862406216": {
-          "at": "2026-11-06T06:58:18.379Z",
-          "status": "sent",
-          "messageId": null,
-          "postId": "1276725425525015_122136351777457191"
-        },
-        "6897117828717855218": {
-          "at": "2026-11-06T06:58:05.300Z",
-          "status": "sent",
-          "messageId": null,
-          "postId": "1276725425525015_122136351717457191"
         }
       }
     }
@@ -4160,64 +4136,7 @@
           "bbfc68a831ea34833777",
           "3972e39c1b00eaaff703"
         ],
-        "pending": [
-          {
-            "key": "event:08867114b9e3c122c534",
-            "text": "🟨 بطاقة صفراء\n\nإن إي سي نيميخن — أدو دن هاغ\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 21'\n👤 ميلان هوكي\n🏳️ أدو دن هاغ\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875506"
-          },
-          {
-            "key": "event:087e0ab991f258fccff5",
-            "text": "🟨 بطاقة صفراء\n\nإن إي سي نيميخن — أدو دن هاغ\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 32'\n👤 ميتشيل باكير\n🏳️ إن إي سي نيميخن\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875506"
-          },
-          {
-            "key": "event:13f2ef98a8dbbdd0fa8e",
-            "text": "🟥 بطاقة حمراء\n\nإن إي سي نيميخن — أدو دن هاغ\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 36'\n👤 جوهو كيلو\n🏳️ أدو دن هاغ\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875506"
-          },
-          {
-            "key": "event:7d745420c103f55de52b",
-            "text": "🔁 تبديل\n\nإن إي سي نيميخن — أدو دن هاغ\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 45'\n🔁 جسي بال يدخل / يانيك إدواردو يخرج\n🏳️ أدو دن هاغ\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875506"
-          },
-          {
-            "key": "event:10e930f634feb48134c4",
-            "text": "🔁 تبديل\n\nإن إي سي نيميخن — أدو دن هاغ\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 45'\n🔁 سيكو سيلا يدخل / إلايجه دي رويجتير يخرج\n🏳️ أدو دن هاغ\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875506"
-          },
-          {
-            "key": "event:d3e4efe7192f79394436",
-            "text": "🔁 تبديل\n\nإن إي سي نيميخن — أدو دن هاغ\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 55'\n🔁 كاج سيرهويس يدخل / أدام تاهاوي يخرج\n🏳️ إن إي سي نيميخن\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875506"
-          },
-          {
-            "key": "event:61f5318744e65491a104",
-            "text": "🔁 تبديل\n\nإن إي سي نيميخن — أدو دن هاغ\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 55'\n🔁 كيفن كيرس يدخل / نو ليبريتون يخرج\n🏳️ إن إي سي نيميخن\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875506"
-          },
-          {
-            "key": "event:ea9031679d7dfd5906c7",
-            "text": "🔁 تبديل\n\nإن إي سي نيميخن — أدو دن هاغ\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 74'\n🔁 نيجل ثوماس يدخل / كاميرون بيوبيون يخرج\n🏳️ أدو دن هاغ\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875506"
-          },
-          {
-            "key": "event:c83bd99980e1dbc8c1b2",
-            "text": "🔁 تبديل\n\nإن إي سي نيميخن — أدو دن هاغ\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 79'\n🔁 جان زامبوريك يدخل / ميليان جيمينيز يخرج\n🏳️ أدو دن هاغ\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875506"
-          },
-          {
-            "key": "event:01bf099e576f7ffea9b2",
-            "text": "🔁 تبديل\n\nإن إي سي نيميخن — أدو دن هاغ\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 80'\n🔁 باشان ليون إينوه يدخل / كلمنت بيشوف يخرج\n🏳️ إن إي سي نيميخن\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875506"
-          },
-          {
-            "key": "event:c88e6b49ca93df719f6a",
-            "text": "🔁 تبديل\n\nإن إي سي نيميخن — أدو دن هاغ\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 80'\n🔁 ألموجيرا كابار يدخل / ديفيرون فونفيل يخرج\n🏳️ إن إي سي نيميخن\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875506"
-          },
-          {
-            "key": "event:bbfc68a831ea34833777",
-            "text": "🔁 تبديل\n\nإن إي سي نيميخن — أدو دن هاغ\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 88'\n🔁 ياسين موسليه يدخل / بريان لينسن يخرج\n🏳️ إن إي سي نيميخن\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875506"
-          },
-          {
-            "key": "event:3972e39c1b00eaaff703",
-            "text": "🔁 تبديل\n\nإن إي سي نيميخن — أدو دن هاغ\n🏆 🇳🇱 الدوري الهولندي\n⏱️ 90+2'\n🔁 لاس ويلهيلم يدخل / باسكال مولدير يخرج\n🏳️ أدو دن هاغ\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875506"
-          },
-          {
-            "key": "finish:3 - 0",
-            "text": "🏁 نهاية المباراة\n\nإن إي سي نيميخن — أدو دن هاغ\n🏆 🇳🇱 الدوري الهولندي\n📊 3 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401875506"
-          }
-        ]
+        "pending": []
       },
       "401875507": {
         "date": "2026-12-20",
@@ -9369,10 +9288,106 @@
         "date": "2026-12-21",
         "home": "الرياض",
         "away": "الهلال",
-        "status": "scheduled",
-        "score": "0 - 0",
-        "eventKeys": [],
-        "pending": []
+        "status": "live",
+        "score": "0 - 4",
+        "eventKeys": [
+          "ffad6d566eab181f3d0e",
+          "bc6440cfb2ebf853983d",
+          "bc2efe1aa6445733d9e8",
+          "c1b67b63aca7ff359a55",
+          "6f02f2261ed6978e9aca",
+          "d98f95e60bb144459bc4",
+          "a39387b174064abc1254",
+          "03d81f4e8ae76151b177",
+          "32fa502f9d583b26491c",
+          "872920f3d2725b6fc63e",
+          "1d6168fb581c1db03cfa",
+          "fbbc4df26c46c0408cbb",
+          "33b744a9d0ed89402028",
+          "a1e2ff78c98b7875fcfc",
+          "ebf5019d8cfea75cfc46",
+          "69d921cc4a9f870ff84b",
+          "e97d9f914dfa11d56815",
+          "231cd0ebbfa0fb42cabd"
+        ],
+        "pending": [
+          {
+            "key": "start:0 - 4",
+            "text": "🔴 بداية المباراة\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
+          },
+          {
+            "key": "event:ffad6d566eab181f3d0e",
+            "text": "⚽ غوووووول!\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 26'\n👤 محمد كانو\n🏳️ الهلال\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
+          },
+          {
+            "key": "event:bc6440cfb2ebf853983d",
+            "text": "⚽ غوووووول!\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 43'\n👤 غابرييل مارتينيلي\n🏳️ الهلال\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
+          },
+          {
+            "key": "event:bc2efe1aa6445733d9e8",
+            "text": "⚽ غوووووول!\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 45+1'\n👤 أولي واتكينز\n🏳️ الهلال\n📊 0 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
+          },
+          {
+            "key": "event:c1b67b63aca7ff359a55",
+            "text": "⚽ غوووووول!\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 60'\n👤 ثيو هيرنانديز\n🏳️ الهلال\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
+          },
+          {
+            "key": "event:6f02f2261ed6978e9aca",
+            "text": "🟨 بطاقة صفراء\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 37'\n👤 عبد كايتا\n🏳️ الرياض\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
+          },
+          {
+            "key": "event:d98f95e60bb144459bc4",
+            "text": "🟨 بطاقة صفراء\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 67'\n👤 غابرييل مارتينيلي\n🏳️ الهلال\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
+          },
+          {
+            "key": "event:a39387b174064abc1254",
+            "text": "🟨 بطاقة صفراء\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 82'\n👤 محمد كانو\n🏳️ الهلال\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
+          },
+          {
+            "key": "event:03d81f4e8ae76151b177",
+            "text": "🟨 بطاقة صفراء\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 86'\n👤 محمد ال-أوايس\n🏳️ الهلال\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
+          },
+          {
+            "key": "event:32fa502f9d583b26491c",
+            "text": "🔁 تبديل\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 45'\n🔁 هوسام ماجراشي يدخل / عبد كايتا يخرج\n🏳️ الرياض\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
+          },
+          {
+            "key": "event:872920f3d2725b6fc63e",
+            "text": "🔁 تبديل\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 45'\n🔁 علي لاجامي يدخل / حسن ال-تامباكتي يخرج\n🏳️ الهلال\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
+          },
+          {
+            "key": "event:1d6168fb581c1db03cfa",
+            "text": "🔁 تبديل\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 45'\n🔁 إسام باهري يدخل / هوساين الشورافاا يخرج\n🏳️ الرياض\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
+          },
+          {
+            "key": "event:fbbc4df26c46c0408cbb",
+            "text": "🔁 تبديل\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 45'\n🔁 سولتان أليسا يدخل / تيدي أوكو يخرج\n🏳️ الرياض\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
+          },
+          {
+            "key": "event:33b744a9d0ed89402028",
+            "text": "🔁 تبديل\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 72'\n🔁 هاماد ال-يامي يدخل / محمد ماهزاري يخرج\n🏳️ الهلال\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
+          },
+          {
+            "key": "event:a1e2ff78c98b7875fcfc",
+            "text": "🔁 تبديل\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 72'\n🔁 محمد ال-أوايس يدخل / ياسين بونو يخرج\n🏳️ الهلال\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
+          },
+          {
+            "key": "event:ebf5019d8cfea75cfc46",
+            "text": "🔁 تبديل\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 72'\n🔁 موتيب ال-هاربي يدخل / ثيو هيرنانديز يخرج\n🏳️ الهلال\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
+          },
+          {
+            "key": "event:69d921cc4a9f870ff84b",
+            "text": "🔁 تبديل\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 81'\n🔁 سابري أبدو داهال يدخل / غابرييل مارتينيلي يخرج\n🏳️ الهلال\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
+          },
+          {
+            "key": "event:e97d9f914dfa11d56815",
+            "text": "🔁 تبديل\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 81'\n🔁 أبدوليلاه التال يدخل / أواد داهال يخرج\n🏳️ الرياض\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
+          },
+          {
+            "key": "event:231cd0ebbfa0fb42cabd",
+            "text": "🔁 تبديل\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 87'\n🔁 باتال الهارثي يدخل / لياندرو أنتونس يخرج\n🏳️ الرياض\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
+          }
+        ]
       },
       "401900903": {
         "date": "2026-12-21",
@@ -11374,7 +11389,7 @@
       },
       "401937574": {
         "date": "2026-12-20",
-        "home": "أوس مارسايل إندوم",
+        "home": "مرسيليا إندوم",
         "away": "بورغ-بيرونناس",
         "status": "finished",
         "score": "1 - 0",
@@ -11872,7 +11887,7 @@
       "401937580": {
         "date": "2026-12-20",
         "home": "لانس",
-        "away": "رايبيرتسويلير",
+        "away": "ريبيرتسويلير",
         "status": "finished",
         "score": "2 - 0",
         "eventKeys": [
@@ -13320,6 +13335,16 @@
       "at": "2026-12-20T20:28:22.671Z",
       "status": "sent",
       "postId": "122148753513457191"
+    },
+    "401888220": {
+      "at": "2026-12-21T16:38:57.070Z",
+      "status": "sent",
+      "postId": "122148948597457191"
+    },
+    "401900903": {
+      "at": "2026-12-21T16:38:51.479Z",
+      "status": "sent",
+      "postId": "122148948477457191"
     },
     "401932111": {
       "at": "2026-12-18T18:39:40.679Z",
