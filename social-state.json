@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "8755438430562488902": {
+          "at": "2026-12-22T05:32:39.710Z",
+          "status": "sent",
+          "messageId": 17301,
+          "postId": null
+        },
+        "1547018723774451374": {
+          "at": "2026-12-22T05:32:39.308Z",
+          "status": "sent",
+          "messageId": 17300,
+          "postId": null
+        },
         "4961751456293328577": {
           "at": "2026-12-21T23:27:23.133Z",
           "status": "sent",
@@ -1428,24 +1440,24 @@
           "status": "sent",
           "messageId": 5107,
           "postId": null
-        },
-        "8964068073153822045": {
-          "at": "2026-11-07T00:27:00.700Z",
-          "status": "sent",
-          "messageId": 5094,
-          "postId": null
-        },
-        "1250550229289934810": {
-          "at": "2026-11-07T00:27:00.304Z",
-          "status": "sent",
-          "messageId": 5093,
-          "postId": null
         }
       }
     },
     "facebook": {
       "initialized": true,
       "sent": {
+        "8755438430562488902": {
+          "at": "2026-12-22T05:32:52.757Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122149085817457191"
+        },
+        "1547018723774451374": {
+          "at": "2026-12-22T05:32:47.191Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122149085793457191"
+        },
         "4961751456293328577": {
           "at": "2026-12-21T23:27:39.569Z",
           "status": "sent",
@@ -2885,18 +2897,6 @@
           "status": "sent",
           "messageId": null,
           "postId": "1276725425525015_122136621681457191"
-        },
-        "8964068073153822045": {
-          "at": "2026-11-07T00:27:12.975Z",
-          "status": "sent",
-          "messageId": null,
-          "postId": "1276725425525015_122136546741457191"
-        },
-        "1250550229289934810": {
-          "at": "2026-11-07T00:27:07.926Z",
-          "status": "sent",
-          "messageId": null,
-          "postId": "1276725425525015_122136546717457191"
         }
       }
     }
@@ -9128,40 +9128,7 @@
           "e97d9f914dfa11d56815",
           "231cd0ebbfa0fb42cabd"
         ],
-        "pending": [
-          {
-            "key": "event:fbbc4df26c46c0408cbb",
-            "text": "🔁 تبديل\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 45'\n🔁 سولتان أليسا يدخل / تيدي أوكو يخرج\n🏳️ الرياض\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
-          },
-          {
-            "key": "event:33b744a9d0ed89402028",
-            "text": "🔁 تبديل\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 72'\n🔁 هاماد ال-يامي يدخل / محمد ماهزاري يخرج\n🏳️ الهلال\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
-          },
-          {
-            "key": "event:a1e2ff78c98b7875fcfc",
-            "text": "🔁 تبديل\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 72'\n🔁 محمد ال-أوايس يدخل / ياسين بونو يخرج\n🏳️ الهلال\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
-          },
-          {
-            "key": "event:ebf5019d8cfea75cfc46",
-            "text": "🔁 تبديل\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 72'\n🔁 موتيب ال-هاربي يدخل / ثيو هيرنانديز يخرج\n🏳️ الهلال\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
-          },
-          {
-            "key": "event:69d921cc4a9f870ff84b",
-            "text": "🔁 تبديل\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 81'\n🔁 سابري أبدو داهال يدخل / غابرييل مارتينيلي يخرج\n🏳️ الهلال\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
-          },
-          {
-            "key": "event:e97d9f914dfa11d56815",
-            "text": "🔁 تبديل\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 81'\n🔁 أبدوليلاه التال يدخل / أواد داهال يخرج\n🏳️ الرياض\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
-          },
-          {
-            "key": "event:231cd0ebbfa0fb42cabd",
-            "text": "🔁 تبديل\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n⏱️ 87'\n🔁 باتال الهارثي يدخل / لياندرو أنتونس يخرج\n🏳️ الرياض\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
-          },
-          {
-            "key": "finish:0 - 4",
-            "text": "🏁 نهاية المباراة\n\nالرياض — الهلال\n🏆 🇸🇦 الدوري السعودي\n📊 0 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900900"
-          }
-        ]
+        "pending": []
       },
       "401900903": {
         "date": "2026-12-21",
@@ -9194,22 +9161,6 @@
           "6c8099da474617febb14"
         ],
         "pending": [
-          {
-            "key": "event:79ce49c45f725033ab7d",
-            "text": "⚽ غوووووول!\n\nالاتحاد — الشباب\n🏆 🇸🇦 الدوري السعودي\n⏱️ 4'\n👤 جوش برونهيل\n🏳️ الشباب\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900903"
-          },
-          {
-            "key": "event:ac758ab08f985a6e697b",
-            "text": "⚽ غوووووول!\n\nالاتحاد — الشباب\n🏆 🇸🇦 الدوري السعودي\n⏱️ 13'\n👤 ستيفان برغوين\n🏳️ الاتحاد\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900903"
-          },
-          {
-            "key": "event:cf75546a4e7946f639a3",
-            "text": "⚽🥅 غول من ضربة جزاء!\n\nالاتحاد — الشباب\n🏆 🇸🇦 الدوري السعودي\n⏱️ 29'\n👤 يانيك كاراسكو\n🏳️ الشباب\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900903"
-          },
-          {
-            "key": "event:53b545582ff6955368eb",
-            "text": "⚽ غوووووول!\n\nالاتحاد — الشباب\n🏆 🇸🇦 الدوري السعودي\n⏱️ 32'\n👤 يوسف النصيري\n🏳️ الاتحاد\n📊 2 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900903"
-          },
           {
             "key": "event:55fcd463acbfbd001a8f",
             "text": "⚽ غوووووول!\n\nالاتحاد — الشباب\n🏆 🇸🇦 الدوري السعودي\n⏱️ 44'\n👤 روجر مارتينيز\n🏳️ الشباب\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401900903"
@@ -12184,16 +12135,6 @@
       "at": "2026-12-19T01:54:54.503Z",
       "status": "sent",
       "postId": "122148260523457191"
-    },
-    "1000019627": {
-      "at": "2026-11-07T00:27:45.343Z",
-      "status": "sent",
-      "postId": "122136546885457191"
-    },
-    "1000019629": {
-      "at": "2026-11-07T00:27:54.042Z",
-      "status": "sent",
-      "postId": "122136546981457191"
     },
     "1000021478": {
       "at": "2026-12-05T11:30:51.096Z",
