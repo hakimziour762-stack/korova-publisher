@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { matchEditorialRank, matchPriority, runBeyondFootballAuto } from './beyond-football-auto.mjs';
+import { checkFotmob, createFotmobSource } from './korova-fotmob.mjs';
+import { validateBeyondFootballArticle } from './beyond-football-guard.mjs';
 
 const NOW = new Date('2026-11-01T21:00:00.000Z');
 const json = data => new Response(JSON.stringify(data), { status: 200, headers: { 'Content-Type': 'application/json' } });
@@ -260,4 +262,88 @@ test('old and draft issues do not consume an angle', async () => {
     {status:'DRAFT',published:'2026-10-31T10:00:00Z',content:'<!-- KOROVA_BEYOND_ANGLE:bench; -->'}
   ]);
   assert.equal((await runBeyondFootballAuto(f.options)).published,1);
+});
+
+// ── Statistics completed from FotMob's public match pages ──
+const LINEUP = side => Array.from({ length: 11 }, (_, i) => ({ player: `لاعب ${side} ${i + 1}`, player_latin: `${side}player${i + 1} Surname${side}${i + 1}`, player_number: String(i + 1) }));
+function espnMatch(id) {
+  const match = strongMatch(id);
+  match.statistics = [stat('Ball possession', 49, 51), stat('Total shots', 18, 8), stat('Shots on target', 4, 1), stat('Corners', 13, 4)];
+  match.league_key = '55';
+  match.lineups = { home_team: { starting_lineups: LINEUP('home') }, away_team: { starting_lineups: LINEUP('away') } };
+  return match;
+}
+const nextData = pageProps => new Response(`<html><script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props: { pageProps } })}</script></html>`);
+function fotmobPages({ lineup = side => side, status = 200 } = {}) {
+  const starters = side => Array.from({ length: 11 }, (_, i) => ({ name: `${lineup(side)}player${i + 1} Surname${lineup(side)}${i + 1}`, shirtNumber: String(i + 1) }));
+  const row = (key, home, away) => ({ key, stats: [home, away], type: 'text' });
+  return async url => {
+    if (status !== 200) return new Response('blocked', { status });
+    const path = new URL(String(url)).pathname;
+    // Kickoff 19:00 UTC = the Worker's 20:00 Algiers time.
+    if (path === '/leagues/55/fixtures/x') return nextData({ fixtures: { allMatches: [{ id: '777', status: { utcTime: '2026-11-01T19:00:00Z', finished: true, scoreStr: '2 - 0' } }] } });
+    if (path === '/match/777') return nextData({ general: { matchRound: '10' }, content: {
+      lineup: { homeTeam: { starters: starters('home') }, awayTeam: { starters: starters('away') } },
+      stats: { Periods: { All: { stats: [{ stats: [row('BallPossesion', 49, 51), row('expected_goals', '0.79', '0.52'), row('total_shots', 18, 8), row('ShotsOnTarget', 4, 1), row('touches_opp_box', 36, 11), row('big_chance', 0, 0), row('corners', 13, 4)] }] } } } } });
+    throw new Error('Unexpected FotMob request ' + url);
+  };
+}
+function fotmobOptions(match, pages) {
+  const f = options({ [match.id]: match });
+  const worker = f.options.fetchImpl;
+  f.options.statsImpl = createFotmobSource({ fetchImpl: url => String(url).startsWith('https://www.fotmob.com/') ? pages(url) : worker(url), pauseMs: 0, waitImpl: async () => {} });
+  return f;
+}
+
+test('completes missing statistics from FotMob and names FotMob as their source', async () => {
+  const f = fotmobOptions(espnMatch(8), fotmobPages());
+  let input;
+  f.options.publishImpl = async ({ prefix }) => {
+    input = JSON.parse(await fs.readFile(`${prefix}-input.json`, 'utf8'));
+    return { ok: true, published: true, id: 'p', url: 'https://korova.blogspot.com/8', title: input.title };
+  };
+  const result = await runBeyondFootballAuto(f.options);
+  assert.equal(result.reason, 'published');
+  assert.equal(result.statsProvider, 'fotmob');
+  assert.equal(input.match.statsMatchId, '777');
+  assert.ok(input.statistics.every(item => item.provider === 'fotmob' && input.sources[item.sourceIndex].url === 'https://www.fotmob.com/match/777'));
+  assert.match(input.bodyHtml, /مصدر الإحصائيات:<\/b> <a href="https:\/\/www\.fotmob\.com\/match\/777"/);
+  assert.doesNotMatch(input.bodyHtml, /لم تُضف إحصائيات من مزود آخر/);
+  assert.equal(validateBeyondFootballArticle(input, { now: NOW }).ok, true);
+  input.sources.pop();
+  assert.ok(validateBeyondFootballArticle(input, { now: NOW }).errors.some(error => error.code === 'FOTMOB_SOURCE_MISSING'));
+});
+
+test('never uses a FotMob page whose line-ups differ from the Worker match', async () => {
+  const f = fotmobOptions(espnMatch(9), fotmobPages({ lineup: side => 'other' + side }));
+  const result = await runBeyondFootballAuto(f.options);
+  assert.equal(result.reason, 'no_eligible_match');
+  assert.deepEqual([result.rejected[0].reason, result.rejected[0].stats], ['INSUFFICIENT_MATCH_DATA', 'FOTMOB_PLAYERS_MISMATCH']);
+  assert.equal(f.publishCalls.length, 0);
+});
+
+test('a blocked FotMob fails the run instead of passing silently', async () => {
+  const f = fotmobOptions(espnMatch(10), fotmobPages({ status: 403 }));
+  const result = await runBeyondFootballAuto(f.options);
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, 'stats_source_unavailable');
+  assert.equal(result.rejected[0].stats, 'FOTMOB_HTTP_403');
+  assert.equal(f.publishCalls.length, 0);
+});
+
+test('a match already analysed by الأرقام تحكي is not analysed again', async () => {
+  const match = espnMatch(11);
+  const f = fotmobOptions(match, fotmobPages());
+  f.options.listNumbersPostsImpl = async () => ({ posts: [{ content: '<!-- KOROVA_CONTENT_TYPE:numbers_tell;KOROVA_BEYOND_MATCH_ID:11; -->' }] });
+  const result = await runBeyondFootballAuto(f.options);
+  assert.equal(result.attempted, 0);
+  assert.equal(f.publishCalls.length, 0);
+});
+
+test('the FotMob check passes on readable pages and reports a block', async () => {
+  const options = { fetchImpl: async url => new URL(url).pathname.startsWith('/leagues/')
+    ? nextData({ fixtures: { allMatches: [{ id: '5', home: { name: 'A' }, away: { name: 'B' }, status: { utcTime: '2026-11-01T19:00:00Z', finished: true, scoreStr: '2 - 0' } }] } })
+    : fotmobPages()('https://www.fotmob.com/match/777'), pauseMs: 0, waitImpl: async () => {} };
+  assert.deepEqual(await checkFotmob(options), { matchId: '5', match: 'A 2 - 0 B', statistics: 7 });
+  await assert.rejects(checkFotmob({ ...options, fetchImpl: fotmobPages({ status: 403 }) }), /FOTMOB_HTTP_403/);
 });

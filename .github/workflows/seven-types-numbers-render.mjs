@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { beyondFootballConfig, validateBeyondFootballArticle } from './seven-types-numbers-guard.mjs';
+import { createFotmobSource } from './korova-fotmob.mjs';
 
 export const WORKER_DETAILS = 'https://api.korova.dpdns.org/?type=details&matchId=';
 const CORE_STATS = [
@@ -345,6 +346,10 @@ export async function renderMatchArticle(inputMatch, options = {}) {
   const matchId = String(m.id || m.event_key || '');
   if (!matchId) throw new Error('MATCH_ID_REQUIRED');
   const url = WORKER_DETAILS + encodeURIComponent(matchId);
+  // Set when the statistics were completed from FotMob's public match page.
+  const fotmob = m.stats_source?.provider === 'fotmob' ? m.stats_source : null;
+  const statsProvider = fotmob ? 'fotmob' : 'worker';
+  const statsIndex = fotmob ? 1 : 0;
   const css = options.css || await fs.readFile(new URL('./seven-types-numbers-theme.css', import.meta.url), 'utf8');
   const pass = passText(s.passes);
   const sections = [];
@@ -352,8 +357,8 @@ export async function renderMatchArticle(inputMatch, options = {}) {
   const statistics = [];
   const addStats = (name, data, unit) => {
     if (!data) return;
-    statistics.push({ name: `${name} — ${m.home}`, value: data.home, ...(unit ? { unit } : {}), provider: 'worker', sourceIndex: 0 });
-    statistics.push({ name: `${name} — ${m.away}`, value: data.away, ...(unit ? { unit } : {}), provider: 'worker', sourceIndex: 0 });
+    statistics.push({ name: `${name} — ${m.home}`, value: data.home, ...(unit ? { unit } : {}), provider: statsProvider, sourceIndex: statsIndex });
+    statistics.push({ name: `${name} — ${m.away}`, value: data.away, ...(unit ? { unit } : {}), provider: statsProvider, sourceIndex: statsIndex });
   };
   addStats(LABELS.possession, s.possession, '%');
   addStats(LABELS.xg, s.xg);
@@ -366,10 +371,10 @@ export async function renderMatchArticle(inputMatch, options = {}) {
   addStats('التسديدات خارج المنطقة', s.outside);
   addStats(LABELS.corners, s.corners);
   if (pass) {
-    statistics.push({ name: `التمريرات الدقيقة — ${m.home}`, value: pass.home, provider: 'worker', sourceIndex: 0 });
-    statistics.push({ name: `التمريرات الدقيقة — ${m.away}`, value: pass.away, provider: 'worker', sourceIndex: 0 });
-    if (pass.homeAccuracy !== null) statistics.push({ name: `دقة التمرير — ${m.home}`, value: Number(pass.homeAccuracy), unit: '%', provider: 'worker', sourceIndex: 0 });
-    if (pass.awayAccuracy !== null) statistics.push({ name: `دقة التمرير — ${m.away}`, value: Number(pass.awayAccuracy), unit: '%', provider: 'worker', sourceIndex: 0 });
+    statistics.push({ name: `التمريرات الدقيقة — ${m.home}`, value: pass.home, provider: statsProvider, sourceIndex: statsIndex });
+    statistics.push({ name: `التمريرات الدقيقة — ${m.away}`, value: pass.away, provider: statsProvider, sourceIndex: statsIndex });
+    if (pass.homeAccuracy !== null) statistics.push({ name: `دقة التمرير — ${m.home}`, value: Number(pass.homeAccuracy), unit: '%', provider: statsProvider, sourceIndex: statsIndex });
+    if (pass.awayAccuracy !== null) statistics.push({ name: `دقة التمرير — ${m.away}`, value: Number(pass.awayAccuracy), unit: '%', provider: statsProvider, sourceIndex: statsIndex });
   }
 
   let index = 1;
@@ -385,10 +390,10 @@ export async function renderMatchArticle(inputMatch, options = {}) {
   sections.push(`<section class="block" id="quality">${sectionHead(String(index++).padStart(2, '0'), a.angle === 'wasted' ? 'صناعة الفرص لم تكن كافية للفوز' : `${a.totalShots} تسديدة، لكن ما جودتها؟`, 'التسديد وحده لا يشرح قيمة المحاولة')}
     <div class="big-finding">${finding(a.totalShots, 'تسديدة في المباراة')}${finding(a.totalBigChances, 'فرصة محققة للفريقين', true)}${finding(fmt(a.totalXg), 'مجموع الأهداف المتوقعة')}</div>
     <div class="prose"><p>سدد ${esc(m.home)} ${esc(fmt(s.shots.home))} مرات وبلغ ${esc(fmt(s.xg.home))} xG، بينما سدد ${esc(m.away)} ${esc(fmt(s.shots.away))} مرات وبلغ ${esc(fmt(s.xg.away))} xG. وسجل تصنيف البيانات ${esc(fmt(s.bigChances.home))} فرص محققة لأصحاب الأرض و${esc(fmt(s.bigChances.away))} للضيوف.</p><p>الأهداف المتوقعة تقيس جودة الفرص قبل التسديد؛ <strong>لا تخبرنا بنتيجة كان يجب أن تحدث</strong>، لكنها تساعد على فصل حجم المحاولات عن وضوحها.</p>${outsideText}${qualityExtra}</div>
-    ${formulaRows ? `<div class="formula"><b>متوسط حسابي تقريبي:</b> ${formulaRows}.<small>القيم محسوبة من أرقام Worker المعروضة، وليست مقاييس مستقلة أو بيانات من مزود آخر.</small></div>` : ''}
+    ${formulaRows ? `<div class="formula"><b>متوسط حسابي تقريبي:</b> ${formulaRows}.<small>القيم محسوبة من أرقام ${fotmob ? 'FotMob' : 'Worker'} المعروضة، وليست مقاييس مستقلة${fotmob ? '' : ' أو بيانات من مزود آخر'}.</small></div>` : ''}
   </section>`);
-  claims.push({ kind: 'fact', text: `سجلت المباراة ${a.totalShots} تسديدة و${fmt(a.totalXg)} xG و${a.totalBigChances} فرص محققة.`, evidence: { sourceIndex: 0, locator: 'match.statistics: Total shots; Expected goals (xG); Big chances' } });
-  claims.push({ kind: 'analysis', text: 'تُقرأ كثافة التسديد مع جودة الفرص، لا كبديل عنها.', evidence: { sourceIndex: 0, locator: 'match.statistics: Total shots; Expected goals (xG); Big chances' } });
+  claims.push({ kind: 'fact', text: `سجلت المباراة ${a.totalShots} تسديدة و${fmt(a.totalXg)} xG و${a.totalBigChances} فرص محققة.`, evidence: { sourceIndex: statsIndex, locator: 'match.statistics: Total shots; Expected goals (xG); Big chances' } });
+  claims.push({ kind: 'analysis', text: 'تُقرأ كثافة التسديد مع جودة الفرص، لا كبديل عنها.', evidence: { sourceIndex: statsIndex, locator: 'match.statistics: Total shots; Expected goals (xG); Big chances' } });
 
   const possessionLeader = s.possession.home === s.possession.away ? null : s.possession.home > s.possession.away ? 'home' : 'away';
   const touchesLeader = s.touches.home === s.touches.away ? null : s.touches.home > s.touches.away ? 'home' : 'away';
@@ -404,8 +409,8 @@ export async function renderMatchArticle(inputMatch, options = {}) {
     <div class="duels" aria-label="مقارنة إحصائيات الفريقين">${duel(m, LABELS.possession, s.possession, '%')}${duel(m, LABELS.shots, s.shots)}${duel(m, LABELS.touches, s.touches)}${duel(m, LABELS.onTarget, s.onTarget)}</div>
     <div class="prose">${passParagraph}<p>${esc(territoryReading)}</p><p>الأرقام تحدد أين ظهر الفارق، لكنها لا تثبت وحدها سبب أسلوب اللعب أو نية المدرب. لذلك نبقي الاستنتاج على العلاقة بين الاستحواذ والعمق والترجمة إلى تسديد.</p></div>
   </section>`);
-  claims.push({ kind: 'fact', text: `الاستحواذ ${s.possession.home}-${s.possession.away}، واللمسات داخل المنطقة ${s.touches.home}-${s.touches.away}، والتسديدات على المرمى ${s.onTarget.home}-${s.onTarget.away}.`, evidence: { sourceIndex: 0, locator: 'match.statistics: Ball possession; Touches in opposition box; Shots on target' } });
-  claims.push({ kind: 'analysis', text: territoryReading, evidence: { sourceIndex: 0, locator: 'match.statistics: Ball possession; Touches in opposition box; Shots on target' } });
+  claims.push({ kind: 'fact', text: `الاستحواذ ${s.possession.home}-${s.possession.away}، واللمسات داخل المنطقة ${s.touches.home}-${s.touches.away}، والتسديدات على المرمى ${s.onTarget.home}-${s.onTarget.away}.`, evidence: { sourceIndex: statsIndex, locator: 'match.statistics: Ball possession; Touches in opposition box; Shots on target' } });
+  claims.push({ kind: 'analysis', text: territoryReading, evidence: { sourceIndex: statsIndex, locator: 'match.statistics: Ball possession; Touches in opposition box; Shots on target' } });
 
   if (a.contributions.length) {
     const cards = a.contributions.map(item => `<article class="impact" data-watermark="${item.delta}"><span class="role">${item.role === 'score' ? 'تسجيل' : 'صناعة'} • ${esc(item.team)}</span><h3>${esc(item.player)}</h3><div class="impact-route"><span>دخل ${esc(minuteLabel(item.entry))}</span><i></i><span>${item.role === 'score' ? 'سجل' : 'صنع'} ${esc(minuteLabel(item.eventMinute))}</span></div><strong>${esc(durationPhrase(item.delta))}</strong></article>`).join('');
@@ -448,8 +453,8 @@ export async function renderMatchArticle(inputMatch, options = {}) {
     </header>
     <div class="layout"><div class="main-col"><section class="quick"><p class="eyebrow">الفكرة التي تقود التحليل</p><p>${esc(n.quick)}</p></section><nav class="chips" aria-label="أقسام التحليل">${nav.map(([id, label]) => `<a href="#${id}">${esc(label)}</a>`).join('')}</nav>${sections.join('')}
       <section class="takeaway" id="conclusion"><p class="eyebrow">الفكرة التي تبقى</p><h2>${esc(n.title.split(':').slice(-1)[0].trim())}</h2><p>${esc(n.conclusion)}</p></section>
-      <details class="method"><summary>منهجية الحساب والمصادر</summary><div>كل أرقام المباراة والأحداث والتبديلات من Worker الموقع فقط. مجموع التسديدات ومجموع xG ومتوسطات xG للتسديدة وفترات تأثير البدلاء قيم حسابية مشتقة من السجل، ومُعلنة كذلك. لم تُضف إحصائيات من مزود آخر ولم تُستكمل البيانات الناقصة بالتخمين.</div></details>
-      <footer class="source"><b>مصدر المباراة:</b> Worker الموقع، <span dir="ltr">matchId: ${esc(matchId)}</span>${m.round ? ` • الجولة ${esc(m.round)}` : ''}.<br>تاريخ المباراة: ${esc(arabicDate(m.date || ''))} • آخر جلب: ${esc(arabicDate(retrievedAt))}.<br><a href="${esc(url)}" target="_blank" rel="noopener">فتح سجل المباراة والإحصائيات ↗</a></footer>
+      <details class="method"><summary>منهجية الحساب والمصادر</summary><div>${fotmob ? 'إحصائيات المباراة (الاستحواذ والتسديدات وxG وغيرها) من صفحة المباراة العامة في FotMob، والنتيجة والأهداف والتبديلات والبطاقات والأسماء من Worker الموقع. مجموع التسديدات ومجموع xG ومتوسطات xG للتسديدة وفترات تأثير البدلاء قيم حسابية مشتقة من السجل، ومُعلنة كذلك. لم تُخلط إحصائيات مزودين ولم تُستكمل البيانات الناقصة بالتخمين.' : 'كل أرقام المباراة والأحداث والتبديلات من Worker الموقع فقط. مجموع التسديدات ومجموع xG ومتوسطات xG للتسديدة وفترات تأثير البدلاء قيم حسابية مشتقة من السجل، ومُعلنة كذلك. لم تُضف إحصائيات من مزود آخر ولم تُستكمل البيانات الناقصة بالتخمين.'}</div></details>
+      <footer class="source"><b>مصدر المباراة:</b> Worker الموقع، <span dir="ltr">matchId: ${esc(matchId)}</span>${m.round ? ` • الجولة ${esc(m.round)}` : ''}.<br>تاريخ المباراة: ${esc(arabicDate(m.date || ''))} • آخر جلب: ${esc(arabicDate(retrievedAt))}.${fotmob ? `<br><b>مصدر الإحصائيات:</b> <a href="${esc(fotmob.url)}" target="_blank" rel="noopener">FotMob ↗</a>` : ''}<br><a href="${esc(url)}" target="_blank" rel="noopener">فتح سجل المباراة والإحصائيات ↗</a></footer>
     </div>
     <aside class="rail" aria-label="بطاقة الأرقام الجانبية"><div class="rail-inner"><section class="rail-card gold"><h2>القراءة في رقم</h2><div class="rail-hero-number">${esc(n.railNumber)}</div><p class="rail-hero-text">${esc(n.railText)}</p></section><section class="rail-card"><h2>بطاقة المباراة</h2><ul class="rail-list">${railRows.map(([label, value]) => `<li><span>${esc(label)}</span><b>${esc(value)}</b></li>`).join('')}</ul></section><section class="rail-card"><h2>مفتاح القراءة</h2><p class="rail-note"><b>xG</b> يقيس جودة الفرص قبل التسديد. لا يعيد حساب النتيجة ولا يحكم على ما كان يجب أن يحدث؛ يضع جودة المحاولات بجانب عددها.</p></section></div></aside>
     </div>
@@ -467,10 +472,10 @@ export async function renderMatchArticle(inputMatch, options = {}) {
     question: n.question,
     bodyHtml: article,
     scope: { mode: 'current', season: beyondFootballConfig.currentSeason, dataAsOf: retrievedAt },
-    sources: [{ type: 'worker', url, retrievedAt }],
+    sources: [{ type: 'worker', url, retrievedAt }, ...(fotmob ? [{ type: 'fotmob', url: fotmob.url, retrievedAt }] : [])],
     claims,
     statistics,
-    match: { matchId, home: m.home, away: m.away, homeScore: Number(m.home_score), awayScore: Number(m.away_score), provider: 'worker', statsProvider: 'worker', fetchedAt: retrievedAt, url, substitutions: a.substitutions },
+    match: { matchId, home: m.home, away: m.away, homeScore: Number(m.home_score), awayScore: Number(m.away_score), provider: 'worker', statsProvider, ...(fotmob ? { statsMatchId: fotmob.matchId, statsUrl: fotmob.url } : {}), fetchedAt: retrievedAt, url, substitutions: a.substitutions },
     seo: { description, labels: ['الأرقام تحكي', 'تحليل مباريات', m.home, m.away] },
     editorial: { angle: a.angle, modules: a.modules, generatedAt: retrievedAt, publication: 'manual-review-only' }
   };
@@ -513,6 +518,9 @@ async function cli() {
   if (!response.ok) throw new Error(`WORKER_HTTP_${response.status}`);
   const raw = await response.json();
   if (!raw?.success || !raw.match) throw new Error('WORKER_MATCH_NOT_FOUND');
+  const stats = await createFotmobSource()(raw.match);
+  if (stats.ok) raw.match = stats.match;
+  else console.error(`FotMob statistics not used: ${stats.reason}`);
   const rendered = await renderMatchArticle(raw.match, { retrievedAt });
   let preview = rendered.preview;
   if (args.includes('--embed-logos')) preview = await embedPreviewLogos(preview, raw.match);

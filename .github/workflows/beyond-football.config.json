@@ -59,7 +59,7 @@
     "algerian_memory": { "historical": true },
     "analytics": { "historical": false, "maxDataAgeDays": 31 },
     "talents": { "historical": false, "maxDataAgeDays": 31 },
-    "match_file": { "historical": false, "maxDataAgeDays": 14, "workerOnly": true },
+    "match_file": { "historical": false, "maxDataAgeDays": 14, "workerOnly": true, "statsProviders": ["worker", "fotmob"] },
     "clip_breakdown": { "historical": false, "maxDataAgeDays": 31 },
     "laws": { "historical": false, "maxDataAgeDays": 62 },
     "glossary": { "historical": false, "maxDataAgeDays": 62 }
@@ -68,6 +68,10 @@
     "worker": {
       "approved": true,
       "hosts": ["korovasa.hakimziour762.workers.dev"]
+    },
+    "fotmob": {
+      "approved": true,
+      "hosts": ["www.fotmob.com"]
     },
     "fifa": {
       "approved": true,

@@ -334,6 +334,41 @@ test('independent Numbers preview retries a temporary Worker read and renders wi
   assert.match(result.html,/الأرقام تحكي/);assert.doesNotMatch(result.html,/ما وراء كرة القدم/);
 });
 
+const lineup = side => Array.from({ length: 11 }, (_, i) => ({ name: `${side}player Surname${side}${i + 1}`, shirtNumber: String(i + 1) }));
+const nextData = pageProps => new Response(`<script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props: { pageProps } })}</script>`);
+function espnNumbersFixture(id) {
+  const match = strongNumbersFixture(id);
+  match.league_key = '55';
+  match.statistics = [stat('Ball possession', 49, 51), stat('Total shots', 18, 8), stat('Shots on target', 4, 1)];
+  match.lineups = Object.fromEntries(['home', 'away'].map(side => [`${side}_team`, { starting_lineups: lineup(side).map(p => ({ player: 'لاعب', player_latin: p.name, player_number: p.shirtNumber })) }]));
+  return match;
+}
+function numbersSources(match) {
+  return async url => {
+    const target = new URL(url);
+    if (target.hostname !== 'www.fotmob.com') return Response.json(target.searchParams.get('type') === 'matches' ? { matches: [match] } : { match });
+    if (target.pathname === '/leagues/55/fixtures/x') return nextData({ fixtures: { allMatches: [{ id: '777', status: { utcTime: '2026-11-01T19:00:00Z', finished: true, scoreStr: '2 - 0' } }] } });
+    const row = (key, home, away) => ({ key, stats: [home, away] });
+    return nextData({ content: { lineup: { homeTeam: { starters: lineup('home') }, awayTeam: { starters: lineup('away') } },
+      stats: { Periods: { All: { stats: [{ stats: [row('BallPossesion', 49, 51), row('expected_goals', '0.79', '0.52'), row('total_shots', 18, 8), row('ShotsOnTarget', 4, 1), row('touches_opp_box', 36, 11), row('big_chance', 0, 0)] }] } } } } });
+  };
+}
+
+test('Numbers completes missing statistics from FotMob and cites it', async () => {
+  const result = await runNumbers({ preview: true, env: {}, now: new Date('2026-11-01T22:00:00Z'), summaryPath: null,
+    publishImpl: async () => assert.fail('preview does not write'), waitImpl: async () => {}, fetchImpl: numbersSources(espnNumbersFixture(72)) });
+  assert.equal(result.reason, 'preview');
+  assert.match(result.html, /مصدر الإحصائيات:<\/b> <a href="https:\/\/www\.fotmob\.com\/match\/777"/);
+});
+
+test('Numbers does not repeat a match already analysed by Beyond Football', async () => {
+  const result = await runNumbers({ env: {}, now: new Date('2026-11-01T22:00:00Z'), summaryPath: null,
+    listPostsImpl: async () => ({ posts: [] }), listBeyondPostsImpl: async () => ({ posts: [{ content: '<!-- KOROVA_BEYOND_MATCH_ID:73; -->' }] }),
+    publishImpl: async () => assert.fail('must not publish'), waitImpl: async () => {}, fetchImpl: numbersSources(espnNumbersFixture(73)) });
+  assert.equal(result.reason, 'no_eligible_match');
+  assert.equal(result.attempted, 0);
+});
+
 test('Seven preview creates the Numbers artifact and never enables live publishing', async () => {
   const files=[];
   const result=await runSevenTypes({env:{SEVEN_NUMBERS_LIVE:'true'},now:NOW,typeId:'numbers_tell',runNumbersImpl:async options=>{

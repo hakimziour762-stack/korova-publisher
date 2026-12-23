@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { analyzeMatch, renderMatchArticle } from './beyond-football-render.mjs';
 import { listBeyondFootballPosts, publishBeyondFootball } from './beyond-football-publish.mjs';
 import { beyondFootballConfig } from './beyond-football-guard.mjs';
+import { createFotmobSource } from './korova-fotmob.mjs';
 
 const WORKER = 'https://korovasa.hakimziour762.workers.dev/';
 const STRONG_ANGLES = new Set(['bench', 'efficiency', 'wasted', 'territory', 'low_quality']);
@@ -129,14 +130,26 @@ function numberSetting(value, fallback, max) {
   if (!Number.isFinite(number)) return fallback;
   return Math.max(0, Math.min(max, Math.floor(number)));
 }
+// Shows in the run summary why matches were skipped, so a silent source failure is visible.
+function rejectionCounts(rejected) {
+  const counts = new Map();
+  for (const item of rejected || []) {
+    const key = item.stats ? `${item.reason} (${item.stats})` : item.reason;
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  return [...counts].map(([key, count]) => `${key} ×${count}`).join('، ');
+}
 async function writeSummary(summaryPath, result) {
   const lines = ['\n## KOROVA – الاختيار التلقائي\n'];
   if (result.reason === 'daily_limit') lines.push(`توقف دون نشر: بلوغ الحد اليومي (${result.todayCount}/${result.dailyLimit}).`);
   else if (result.reason === 'no_eligible_match') lines.push(`توقف دون نشر: لا توجد مباراة حديثة بزاوية قوية وبيانات كاملة. فُحصت ${result.attempted || 0} مباراة.`);
+  else if (result.reason === 'stats_source_unavailable') lines.push('**تعذّر جلب الإحصائيات من FotMob** (محجوب أو متوقف أو تغيّرت صفحته). لم يحدث نشر.');
   else {
     lines.push(`- **المباراة:** ${result.home} × ${result.away}`, `- **matchId:** \`${result.matchId}\``, `- **زاوية التحليل:** \`${result.angle}\``, `- **[فتح التدوينة](${result.url})**`);
     if (result.seoDescription) lines.push(`- **وصف SEO للنسخ اليدوي:** ${result.seoDescription}`);
+    if (result.statsProvider === 'fotmob') lines.push('- **الإحصائيات:** من صفحة المباراة في FotMob.');
   }
+  if (!result.url && result.rejected?.length) lines.push(`- أسباب التخطي: ${rejectionCounts(result.rejected)}`);
   const repeats = (result.rejected || []).filter(item => item.reason === 'RECENT_EDITORIAL_ANGLE');
   if (repeats.length) lines.push(`- استبعاد زوايا مكررة خلال 72 ساعة: ${repeats.map(item => `${item.id} (${item.angle})`).join('، ')}.`);
   if (result.ordinaryFallback) {
@@ -154,6 +167,7 @@ export async function runBeyondFootballAuto(options = {}) {
   const listPosts = options.listPostsImpl || listBeyondFootballPosts;
   const render = options.renderImpl || renderMatchArticle;
   const publish = options.publishImpl || publishBeyondFootball;
+  const completeStats = options.statsImpl || createFotmobSource({ fetchImpl });
   // An explicit null disables summaries in tests; only undefined falls back to GitHub.
   const summaryPath = options.summaryPath === undefined ? process.env.GITHUB_STEP_SUMMARY : options.summaryPath;
   const dailyLimit = numberSetting(env.BEYOND_FOOTBALL_DAILY_LIMIT, 5, 10);
@@ -161,6 +175,9 @@ export async function runBeyondFootballAuto(options = {}) {
   const state = await listPosts({ env, fetchImpl });
   const posts = state.posts || [];
   const publishedIds = publishedMatchIds(posts);
+  // الأرقام تحكي uses the same analysis: a match it covered is not analysed a second time.
+  const listNumbers = options.listNumbersPostsImpl || (options.listPostsImpl ? null : args => listBeyondFootballPosts({ ...args, label: 'الأرقام تحكي' }));
+  const coveredByNumbers = publishedMatchIds(listNumbers ? (await listNumbers({ env, fetchImpl })).posts : []);
   const blockedAngles = recentAngles(posts, now);
   const today = dayKey(now);
   const todayCount = posts.filter(post => post.published && dayKey(post.published) === today && publishedMatchIds([post]).size).length;
@@ -198,7 +215,7 @@ export async function runBeyondFootballAuto(options = {}) {
     for (const match of matches) {
       const id = idOf(match);
       const time = matchTime(match);
-      if (!id || seen.has(id) || publishedIds.has(id) || !finished(match) || removedFromSchedule(match) || !time) continue;
+      if (!id || seen.has(id) || publishedIds.has(id) || coveredByNumbers.has(id) || !finished(match) || removedFromSchedule(match) || !time) continue;
       const age = now - time;
       if (age < 0 || age > 60 * 3600000) continue;
       const day = dayKey(time);
@@ -212,6 +229,8 @@ export async function runBeyondFootballAuto(options = {}) {
   const shortlisted = candidates.slice(0, maxCandidates);
   const eligible = [];
   const rejected = [];
+  let completedFromFotmob = 0;
+  let sourceErrors = 0;
   for (const candidate of shortlisted) {
     try {
       const detail = await fetchJson(fetchImpl, `${WORKER}?type=details&matchId=${encodeURIComponent(candidate.id)}`);
@@ -222,12 +241,16 @@ export async function runBeyondFootballAuto(options = {}) {
         rejected.push({ id: candidate.id, reason: 'STALE_SCORE_MISMATCH' });
         continue;
       }
-      const analysis = analyzeMatch(detail.match);
-      if (!analysis.eligible) { rejected.push({ id: candidate.id, reason: analysis.code }); continue; }
+      const completion = await completeStats(detail.match);
+      if (completion.sourceError) sourceErrors += 1;
+      if (completion.ok && completion.provider === 'fotmob') completedFromFotmob += 1;
+      const match = completion.ok ? completion.match : detail.match;
+      const analysis = analyzeMatch(match);
+      if (!analysis.eligible) { rejected.push({ id: candidate.id, reason: analysis.code, ...(completion.ok ? {} : { stats: completion.reason }) }); continue; }
       if (!STRONG_ANGLES.has(analysis.angle)) { rejected.push({ id: candidate.id, reason: 'WEAK_ANGLE', angle: analysis.angle }); continue; }
       if (blockedAngles.has(analysis.angle)) { rejected.push({ id: candidate.id, reason: 'RECENT_EDITORIAL_ANGLE', angle: analysis.angle }); continue; }
-      const score = (ANGLE_WEIGHT[analysis.angle] || 0) + Math.min(8, (detail.match.statistics || []).length / 5) + Math.min(8, analysis.contributions.length * 3);
-      eligible.push({ ...candidate, detail, analysis, score });
+      const score = (ANGLE_WEIGHT[analysis.angle] || 0) + Math.min(8, (match.statistics || []).length / 5) + Math.min(8, analysis.contributions.length * 3);
+      eligible.push({ ...candidate, detail: { ...detail, match }, analysis, score });
     } catch (error) {
       rejected.push({ id: candidate.id, reason: String(error.message || error).slice(0, 140) });
     }
@@ -235,7 +258,8 @@ export async function runBeyondFootballAuto(options = {}) {
   eligible.sort(compareCandidates);
   const selected = eligible[0];
   if (!selected) {
-    const result = { ok: true, published: 0, reason: 'no_eligible_match', attempted: shortlisted.length, rejected, ordinaryFallback };
+    const outage = sourceErrors > 0 && completedFromFotmob === 0;
+    const result = { ok: !outage, published: 0, reason: outage ? 'stats_source_unavailable' : 'no_eligible_match', attempted: shortlisted.length, rejected, ordinaryFallback };
     await writeSummary(summaryPath, result);
     return result;
   }
@@ -260,6 +284,7 @@ export async function runBeyondFootballAuto(options = {}) {
     home: selected.detail.match.home,
     away: selected.detail.match.away,
     angle: selected.analysis.angle,
+    statsProvider: rendered.input.match.statsProvider,
     matchDay: selected.day,
     editorialPriority: ['normal', 'priority_team', 'algeria'][selected.priority],
     priorityHeadToHead: selected.spotlight,
@@ -278,7 +303,7 @@ export async function runBeyondFootballAuto(options = {}) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  runBeyondFootballAuto().catch(error => {
+  runBeyondFootballAuto().then(result => { if (result?.ok === false) process.exitCode = 1; }).catch(error => {
     console.error(JSON.stringify({ ok: false, code: error.code || 'AUTO_PUBLISH_FAILED', message: error.message }, null, 2));
     process.exitCode = 1;
   });

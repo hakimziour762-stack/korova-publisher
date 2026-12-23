@@ -75,7 +75,7 @@ function hasMatchMarker(content, matchId) {
   const escapedId = String(matchId).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return html.includes(`KOROVA_BEYOND_MATCH_ID:${matchId};`) || new RegExp(`matchId:\\s*${escapedId}(?:\\D|$)`).test(html);
 }
-export async function listBeyondFootballPosts({ env = process.env, fetchImpl = fetch } = {}) {
+export async function listBeyondFootballPosts({ env = process.env, fetchImpl = fetch, label = SERIES_LABEL } = {}) {
   const token = await accessToken(env, fetchImpl);
   const blogId = String(env.BEYOND_FOOTBALL_BLOG_ID || env.BLOG_ID || DEFAULT_BLOG_ID).trim();
   const base = `https://www.googleapis.com/blogger/v3/blogs/${encodeURIComponent(blogId)}/posts`;
@@ -83,7 +83,7 @@ export async function listBeyondFootballPosts({ env = process.env, fetchImpl = f
   const posts = [];
   let pageToken = '';
   for (let page = 0; page < 5; page += 1) {
-    const query = new URLSearchParams({ labels: SERIES_LABEL, maxResults: '100', fetchBodies: 'true' });
+    const query = new URLSearchParams({ labels: label, maxResults: '100', fetchBodies: 'true' });
     if (pageToken) query.set('pageToken', pageToken);
     const data = await api(fetchImpl, `${base}?${query}`, { headers: auth, timeoutMs: 25000 }, 'Blogger series state');
     posts.push(...(data.items || []));

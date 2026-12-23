@@ -172,8 +172,8 @@ export function validateBeyondFootballArticle(article, options = {}) {
     if (provider === 'opta_definitions') {
       add(errors, 'DEFINITIONS_NOT_DATA', `Statistic ${index}: a definitions page is not a match-data source.`);
     }
-    if (categoryRule?.workerOnly && provider !== 'worker') {
-      add(errors, 'WORKER_STATS_ONLY', `Statistic ${index}: match files must use Worker statistics only.`);
+    if (categoryRule?.workerOnly && !(categoryRule.statsProviders || ['worker']).includes(provider)) {
+      add(errors, 'WORKER_STATS_ONLY', `Statistic ${index}: match files must use Worker or approved match-page statistics only.`);
     }
   });
   if (statisticProviders.size > 1) {
@@ -188,8 +188,19 @@ export function validateBeyondFootballArticle(article, options = {}) {
     if (!text(match.home) || !text(match.away) || match.home === match.away) {
       add(errors, 'MATCH_TEAMS_REQUIRED', 'Distinct home and away teams are required.');
     }
-    if (match.provider !== 'worker' || match.statsProvider !== 'worker') {
-      add(errors, 'WORKER_MATCH_ONLY', 'match.provider and match.statsProvider must both be worker.');
+    const statsProvider = match.statsProvider;
+    if (match.provider !== 'worker' || !(categoryRule?.statsProviders || ['worker']).includes(statsProvider)) {
+      add(errors, 'WORKER_MATCH_ONLY', 'match.provider must be worker and match.statsProvider an approved statistics provider.');
+    }
+    if (statistics.some(stat => stat?.provider !== statsProvider)) {
+      add(errors, 'STATS_PROVIDER_MISMATCH', 'Every statistic must come from match.statsProvider.');
+    }
+    if (statsProvider === 'fotmob') {
+      const statsUrl = `https://www.fotmob.com/match/${match.statsMatchId}`;
+      if (!/^\d+$/.test(String(match.statsMatchId || '')) || match.statsUrl !== statsUrl ||
+          !sources.some(source => source?.type === 'fotmob' && source.url === statsUrl)) {
+        add(errors, 'FOTMOB_SOURCE_MISSING', 'FotMob statistics need the FotMob match page among the sources.');
+      }
     }
     const matchUrl = httpsUrl(match.url);
     if (!matchUrl || !(config.sources.worker.hosts.includes(matchUrl.hostname)) || matchUrl.searchParams.get('type') !== 'details' || matchUrl.searchParams.get('matchId') !== matchId) {

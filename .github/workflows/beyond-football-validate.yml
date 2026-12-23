@@ -4,9 +4,11 @@ on:
   push:
     paths:
       - '.github/workflows/beyond-football-*'
+      - '.github/workflows/korova-fotmob.mjs'
   pull_request:
     paths:
       - '.github/workflows/beyond-football-*'
+      - '.github/workflows/korova-fotmob.mjs'
   workflow_dispatch:
 
 concurrency:
@@ -26,3 +28,5 @@ jobs:
           node-version: '22'
       - name: Run editorial guard, renderer, publisher, and automation tests
         run: node --test .github/workflows/beyond-football-guard.test.mjs .github/workflows/beyond-football-render.test.mjs .github/workflows/beyond-football-publish.test.mjs .github/workflows/beyond-football-auto.test.mjs
+      - name: Check that FotMob match statistics are readable from GitHub
+        run: node .github/workflows/korova-fotmob.mjs --check

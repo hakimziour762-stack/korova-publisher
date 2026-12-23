@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { analyzeMatch, renderMatchArticle, WORKER_DETAILS } from './seven-types-numbers-render.mjs';
 import { listBeyondFootballPosts, publishBeyondFootball } from './seven-types-numbers-publish.mjs';
+import { createFotmobSource } from './korova-fotmob.mjs';
 
 const WORKER = `${new URL(WORKER_DETAILS).origin}/`;
 const STRONG_ANGLES = new Set(['bench', 'efficiency', 'wasted', 'territory', 'low_quality']);
@@ -120,6 +121,7 @@ export async function runBeyondFootballAuto(options = {}) {
   const listPosts = options.listPostsImpl || listBeyondFootballPosts;
   const render = options.renderImpl || renderMatchArticle;
   const publish = options.publishImpl || publishBeyondFootball;
+  const completeStats = options.statsImpl || createFotmobSource({ fetchImpl, waitImpl: wait });
   // An explicit null disables summaries in tests; only undefined falls back to GitHub.
   const summaryPath = options.summaryPath === undefined ? process.env.GITHUB_STEP_SUMMARY : options.summaryPath;
   const dailyLimit = numberSetting(env.BEYOND_FOOTBALL_DAILY_LIMIT, 5, 10);
@@ -128,6 +130,9 @@ export async function runBeyondFootballAuto(options = {}) {
   const state = preview ? { posts: options.posts || [] } : await listPosts({ env, fetchImpl });
   const posts = state.posts || [];
   const publishedIds = publishedMatchIds(posts);
+  // ما وراء كرة القدم uses the same analysis: a match it covered is not analysed a second time.
+  const listBeyond = preview ? null : options.listBeyondPostsImpl || (options.listPostsImpl ? null : args => listBeyondFootballPosts({ ...args, label: 'ما وراء كرة القدم' }));
+  const coveredByBeyond = publishedMatchIds(listBeyond ? (await listBeyond({ env, fetchImpl })).posts : []);
   const today = dayKey(now);
   const todayCount = posts.filter(post => post.published && dayKey(post.published) === today && publishedMatchIds([post]).size).length;
   if (!preview && todayCount >= dailyLimit) {
@@ -147,7 +152,7 @@ export async function runBeyondFootballAuto(options = {}) {
     for (const match of data.matches || []) {
       const id = idOf(match);
       const time = matchTime(match);
-      if (!id || seen.has(id) || publishedIds.has(id) || !finished(match) || !readyScore(match.home_score) || !readyScore(match.away_score) || !time) continue;
+      if (!id || seen.has(id) || publishedIds.has(id) || coveredByBeyond.has(id) || !finished(match) || !readyScore(match.home_score) || !readyScore(match.away_score) || !time) continue;
       const age = now - time;
       if (age < 0 || age > 60 * 3600000) continue;
       seen.add(id);
@@ -164,11 +169,14 @@ export async function runBeyondFootballAuto(options = {}) {
       const detail = await fetchJson(fetchImpl, `${WORKER}?type=details&matchId=${encodeURIComponent(candidate.id)}`, wait);
       if (detail?.success === false || !detail?.match || idOf(detail.match) !== candidate.id) { blockedReads++; rejected.push({ id: candidate.id, reason: 'NO_DETAILS' }); continue; }
       if (!detailsAgree(candidate.match,detail.match)) { blockedReads++; rejected.push({id:candidate.id,reason:'FIXTURE_FACTS_MISMATCH'});continue; }
-      const analysis = analyzeMatch(detail.match);
-      if (!analysis.eligible) { rejected.push({ id: candidate.id, reason: analysis.code }); continue; }
+      const completion = await completeStats(detail.match);
+      if (completion.sourceError) blockedReads++;
+      const match = completion.ok ? completion.match : detail.match;
+      const analysis = analyzeMatch(match);
+      if (!analysis.eligible) { rejected.push({ id: candidate.id, reason: analysis.code, ...(completion.ok ? {} : { stats: completion.reason }) }); continue; }
       if (!STRONG_ANGLES.has(analysis.angle)) { rejected.push({ id: candidate.id, reason: 'WEAK_ANGLE', angle: analysis.angle }); continue; }
-      const score = candidate.base + (ANGLE_WEIGHT[analysis.angle] || 0) + Math.min(8, (detail.match.statistics || []).length / 5) + Math.min(8, analysis.contributions.length * 3);
-      eligible.push({ ...candidate, detail, analysis, score });
+      const score = candidate.base + (ANGLE_WEIGHT[analysis.angle] || 0) + Math.min(8, (match.statistics || []).length / 5) + Math.min(8, analysis.contributions.length * 3);
+      eligible.push({ ...candidate, detail: { ...detail, match }, analysis, score });
     } catch (error) {
       blockedReads++;
       rejected.push({ id: candidate.id, reason: String(error.message || error).slice(0, 140) });
