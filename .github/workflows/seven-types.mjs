@@ -886,5 +886,18 @@ export async function runSevenTypes(options = {}) {
   const result = { ok: errors.length === 0, published: results.filter(x => x.reason === 'published').length, reason: 'completed', results, errors };
   await writeSummary(options.summaryPath, result); return result;
 }
-async function main() { const args = process.argv.slice(2), index = args.indexOf('--type'); const result = await runSevenTypes({ publish: args.includes('--publish'), typeId: index >= 0 ? args[index + 1] : 'auto', summaryPath: process.env.GITHUB_STEP_SUMMARY }); console.log(JSON.stringify(result, null, 2)); if (!result.ok) process.exitCode = 1; }
+async function main() {
+  const args = process.argv.slice(2), index = args.indexOf('--type');
+  const result = await runSevenTypes({ publish: args.includes('--publish'), typeId: index >= 0 ? args[index + 1] : 'auto', summaryPath: process.env.GITHUB_STEP_SUMMARY });
+  console.log(JSON.stringify(result, null, 2));
+  if (result.ok) return;
+  /* فشل صنف واحد لا يعني فشل الدورة كلها: الأحمر فقط حين لم يُنتج أي صنف شيئًا. */
+  const results = Array.isArray(result.results) ? result.results : [];
+  const failed = results.filter(x => x.ok === false);
+  const produced = results.filter(x => x.ok === true || x.reason === 'published').length;
+  const hard = failed.length > 0 && produced === 0;
+  const message = 'published=' + result.published + ' produced=' + produced + ' failed=' + failed.map(x => x.typeId + ':' + x.reason).join(',') + ' errors=' + (result.errors || []).join(' | ').slice(0, 700);
+  console.log((hard ? '::error title=seven-types::' : '::warning title=seven-types-partial::') + message);
+  if (hard) process.exitCode = 1;
+}
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch(error => { console.error(JSON.stringify({ ok: false, error: String(error.message || error) }, null, 2)); process.exitCode = 1; });

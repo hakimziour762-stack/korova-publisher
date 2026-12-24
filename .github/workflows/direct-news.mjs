@@ -5,7 +5,7 @@
  * بلا Worker، بلا KV، بلا طابور مسودات، وبلا backlog.
  */
 
-import { writeFile } from 'node:fs/promises';
+import { appendFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
 export const NEWS_SOURCES = [
@@ -81,14 +81,43 @@ export function parseRss(source, xml, now = Date.now(), maxAgeHours = 6) {
   return out;
 }
 
-async function fetchText(fetchImpl, url, timeoutMs = 12000, accept = 'text/html,application/xhtml+xml,application/rss+xml,application/xml;q=0.9,*/*;q=0.5', maxChars = 1600000) {
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), timeoutMs);
-  try {
-    const res = await fetchImpl(url, { redirect: 'follow', signal: ctl.signal, headers: { Accept: accept, 'User-Agent': 'KorovaDirectNews/1.0', 'Accept-Language': 'ar,en;q=0.8' } });
-    const text = String(await res.text());
-    return { ok: res.ok, status: res.status, url: res.url || url, text: text.slice(0, maxChars) };
-  } finally { clearTimeout(timer); }
+/* بعض المواقع تحجب UA متصفح من سيرفرات البيانات (Guardian 403) وأخرى تحجب UA روبوتي؛
+   لذلك نُنوّع الهوية بين المحاولات ونعيد المحاولة على 403/408/429/5xx. */
+const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const BOT_UA = 'Mozilla/5.0 (compatible; KorovaDirectNews/1.0; +https://korovasa.blogspot.com)';
+function fetchHeaders(accept, referer, userAgent) {
+  const headers = {
+    Accept: accept,
+    'Accept-Language': 'ar,fr;q=0.9,en;q=0.8',
+    'User-Agent': userAgent || BROWSER_UA,
+    'Cache-Control': 'no-cache',
+    Pragma: 'no-cache'
+  };
+  if (referer) headers.Referer = referer;
+  return headers;
+}
+async function fetchText(fetchImpl, url, timeoutMs = 12000, accept = 'text/html,application/xhtml+xml,application/rss+xml,application/xml;q=0.9,*/*;q=0.5', maxChars = 1600000, referer = '', mode = 'page') {
+  const attempts = num(process.env, 'NEWS_FETCH_ATTEMPTS', 3, 1, 4);
+  const forced = cleanText(process.env.NEWS_FETCH_UA || '');
+  const uaList = forced ? [forced] : (mode === 'feed' ? [BOT_UA, BROWSER_UA] : [BROWSER_UA, BOT_UA]);
+  let last = { ok: false, status: 0, url, text: '', error: 'لم تُنفَّذ أي محاولة' };
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    const userAgent = uaList[(attempt - 1) % uaList.length];
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), timeoutMs);
+    try {
+      const res = await fetchImpl(url, { redirect: 'follow', signal: ctl.signal, headers: fetchHeaders(accept, referer, userAgent) });
+      const text = String(await res.text());
+      last = { ok: res.ok, status: res.status, url: res.url || url, text: text.slice(0, maxChars), attempts: attempt, userAgent };
+      if (res.ok) return last;
+      const retriable = [403, 408, 425, 429].includes(res.status) || res.status >= 500;
+      if (!retriable) return last;
+    } catch (e) {
+      last = { ok: false, status: 0, url, text: '', error: cleanText(e && e.message || e).slice(0, 180), attempts: attempt, userAgent };
+    } finally { clearTimeout(timer); }
+    if (attempt < attempts) await new Promise(r => setTimeout(r, 1200 * attempt));
+  }
+  return last;
 }
 
 async function fetchWithTimeout(fetchImpl, url, options = {}, timeoutMs = 20000) {
@@ -100,7 +129,7 @@ async function fetchWithTimeout(fetchImpl, url, options = {}, timeoutMs = 20000)
 async function isValidNewsImage(fetchImpl, url) {
   for (const method of ['HEAD', 'GET']) {
     try {
-      const res = await fetchWithTimeout(fetchImpl, url, { method, headers: { Accept: 'image/avif,image/webp,image/png,image/jpeg,image/*,*/*;q=0.3', 'User-Agent': 'Mozilla/5.0 (compatible; KorovaDirectNews/1.0)' } }, 12000);
+      const res = await fetchWithTimeout(fetchImpl, url, { method, headers: { Accept: 'image/avif,image/webp,image/png,image/jpeg,image/*,*/*;q=0.3', 'User-Agent': BROWSER_UA } }, 12000);
       const type = String(res.headers.get('content-type') || '').toLowerCase();
       const valid = res.ok && /^image\/(?:jpe?g|png|webp|gif|avif)(?:\s*;|$)/.test(type);
       if (res.body) await res.body.cancel().catch(() => {});
@@ -114,7 +143,7 @@ export async function collectCandidates(env = {}, fetchImpl = fetch) {
   const maxAgeHours = num(env, 'NEWS_MAX_AGE_HOURS', 6, 1, 24);
   const now = Date.now();
   const results = await Promise.allSettled(NEWS_SOURCES.map(async source => {
-    const page = await fetchText(fetchImpl, source.url, 11000, 'application/rss+xml,application/atom+xml,application/xml,text/xml;q=0.9,*/*;q=0.4');
+    const page = await fetchText(fetchImpl, source.url, 11000, 'application/rss+xml,application/atom+xml,application/xml,text/xml;q=0.9,*/*;q=0.4', 1600000, '', 'feed');
     if (!page.ok) throw new Error(source.name + ' HTTP ' + page.status);
     return parseRss(source, page.text, now, maxAgeHours);
   }));
@@ -188,7 +217,7 @@ function localDay(date = new Date()) {
 }
 export async function readBloggerState(env = {}, fetchImpl = fetch) {
   const url = env.NEWS_BLOG_FEED || DEFAULT_FEED;
-  const page = await fetchText(fetchImpl, url, 20000, 'application/json', 8000000);
+  const page = await fetchText(fetchImpl, url, 20000, 'application/json', 8000000, '', 'feed');
   if (!page.ok) throw new Error('تعذر قراءة حالة Blogger: HTTP ' + page.status);
   let data;
   try { data = JSON.parse(page.text); } catch { throw new Error('رد Blogger feed غير صالح'); }
@@ -437,8 +466,9 @@ export async function runDirectNews(env = process.env, options = {}) {
   let publishAttempted = false, oauthFailure = null;
   for (const item of fresh.slice(0, maxCandidates)) {
     try {
-      const page = await fetchText(fetchImpl, item.link, 16000);
-      if (!page.ok || !hostMatches(page.url, NEWS_SOURCES.find(s => s.id === item.sourceId).hosts)) throw new Error('صفحة المصدر غير متاحة');
+      const page = await fetchText(fetchImpl, item.link, 16000, undefined, 1600000, item.link);
+      if (!page.ok) throw new Error('صفحة المصدر غير متاحة: HTTP ' + (page.status || '0') + (page.error ? ' (' + page.error + ')' : ''));
+      if (!hostMatches(page.url, NEWS_SOURCES.find(s => s.id === item.sourceId).hosts)) throw new Error('صفحة المصدر غيّرت النطاق: ' + String(page.url).slice(0, 90));
       const sourceText = extractArticleText(page.text);
       if (sourceText.length < 300) throw new Error('نص المصدر قصير: ' + sourceText.length);
       let image = '';
@@ -468,11 +498,123 @@ export async function runDirectNews(env = process.env, options = {}) {
   return { ok: false, published: false, reason: oauthFailure ? 'فشل توثيق Google قبل إرسال أي طلب نشر إلى Blogger' : publishAttempted ? 'تعذر تأكيد نشر Blogger؛ توقفت الدورة لمنع التكرار' : 'لا يوجد خبر جديد صالح في هذه الدورة', ...(oauthFailure ? { oauth: oauthFailure } : {}), candidates: candidates.length, fresh: fresh.length, feeds, imageRepair, publishAttempted, errors: errors.slice(0, 8) };
 }
 
+function annotationText(result) {
+  const bits = [];
+  if (result.reason) bits.push('reason=' + result.reason);
+  if (result.skipped) bits.push('skipped=' + result.skipped);
+  if (result.published) bits.push('published=' + result.title);
+  if (Number.isFinite(result.candidates)) bits.push('candidates=' + result.candidates);
+  if (Number.isFinite(result.fresh)) bits.push('fresh=' + result.fresh);
+  if (result.oauth) bits.push('oauth=' + JSON.stringify(result.oauth));
+  const badFeeds = (result.feeds || []).filter(f => !f.ok).map(f => f.id + ':' + (f.error || 'HTTP?'));
+  if (badFeeds.length) bits.push('feeds_failed=' + badFeeds.join(' | '));
+  const errs = (result.errors || []).map(e => (e && e.title ? e.title + ' -> ' : '') + (e && e.error || e));
+  if (errs.length) bits.push('errors=' + errs.join(' | '));
+  return bits.join(' ; ');
+}
+async function appendStepSummary(markdown) {
+  const file = process.env.GITHUB_STEP_SUMMARY;
+  if (!file) return;
+  try { await appendFile(file, markdown + '\n'); } catch { /* لا نُفشل التشغيل بسبب الملخص */ }
+}
+async function writeStepSummary(result) {
+  const lines = ['## KOROVA – الأخبار المباشرة', ''];
+  const status = result.ok ? (result.published ? '✅ نُشر خبر واحد' : '⏭️ بلا نشر (طبيعي)') : '❌ لم يُنشر';
+  lines.push('- **النتيجة:** ' + status);
+  lines.push('- **السبب:** ' + (result.reason || result.skipped || (result.published ? 'published' : '—')));
+  if (Number.isFinite(result.candidates)) lines.push('- **مرشحون:** ' + result.candidates + ' — **جدد:** ' + (Number.isFinite(result.fresh) ? result.fresh : '—'));
+  if (result.title) lines.push('- **العنوان:** ' + result.title + (result.url ? ' — [فتح](' + result.url + ')' : ''));
+  if (Array.isArray(result.feeds) && result.feeds.length) lines.push('- **المصادر:** ' + result.feeds.map(f => f.id + (f.ok ? ' ✅' + f.items : ' ❌ ' + (f.error || '?'))).join(' · '));
+  if (result.imageRepair && result.imageRepair.ok === false) lines.push('- **إصلاح صورة فاشل:** ' + result.imageRepair.error);
+  if (Array.isArray(result.errors) && result.errors.length) {
+    lines.push('', '### أخطاء المرشحين (أول ' + result.errors.length + ')');
+    for (const e of result.errors) lines.push('- ' + (e && e.title ? '**' + e.title + '** → ' : '') + String(e && e.error || e));
+  }
+  lines.push('', '<details><summary>JSON الكامل</summary>', '', '```json', JSON.stringify(result, null, 2).slice(0, 14000), '```', '', '</details>', '');
+  await appendStepSummary(lines.join('\n'));
+}
+export async function diagnose(env = process.env, fetchImpl = fetch) {
+  const report = { at: new Date().toISOString(), node: process.version, live: String(env.NEWS_PUBLISH_LIVE || '0'), ai: {}, oauth: null, state: null, feeds: [], candidates: 0, probes: [] };
+  for (const provider of ['nvidia', 'groq', 'gemini']) {
+    const key = String(provider === 'nvidia' ? env.NVIDIA_API_KEY : provider === 'groq' ? env.GROQ_API_KEY : env.GEMINI_API_KEY || '').trim();
+    if (!key) { report.ai[provider] = { key: false }; continue; }
+    const started = Date.now();
+    try {
+      await callProvider(provider, env, 'ردّ بكلمة واحدة فقط: حسناً', fetchImpl);
+      report.ai[provider] = { key: true, ok: true, ms: Date.now() - started };
+    } catch (e) { report.ai[provider] = { key: true, ok: false, ms: Date.now() - started, error: cleanText(e && e.message || e).slice(0, 200) }; }
+  }
+  try {
+    const state = await readBloggerState(env, fetchImpl);
+    report.state = { ok: true, lastPublishAt: state.lastPublishAt ? new Date(state.lastPublishAt).toISOString() : null, todayCount: state.todayCount, knownSources: state.sources.size, knownTitles: state.titles.size, missingImages: state.missingImages.length };
+  } catch (e) { report.state = { ok: false, error: cleanText(e && e.message || e).slice(0, 200) }; }
+  try { await bloggerAccessToken(env, fetchImpl); report.oauth = { ok: true }; }
+  catch (e) { report.oauth = { ok: false, error: cleanText(e && e.message || e).slice(0, 200) }; }
+  try {
+    const { candidates, feeds } = await collectCandidates(env, fetchImpl);
+    report.feeds = feeds;
+    report.candidates = candidates.length;
+    for (const item of candidates.slice(0, 3)) {
+      const probe = { source: item.sourceId, title: item.title.slice(0, 80), page: null, textLength: 0, images: [], image: '' };
+      try {
+        const page = await fetchText(fetchImpl, item.link, 16000, undefined, 1600000, item.link);
+        probe.page = { ok: page.ok, status: page.status, url: page.url, attempts: page.attempts || 1, error: page.error || '' };
+        probe.textLength = extractArticleText(page.text).length;
+        probe.images = extractArticleImages(page.text, page.url).slice(0, 3);
+        for (const candidate of probe.images) { if (await isValidNewsImage(fetchImpl, candidate)) { probe.image = candidate; break; } }
+      } catch (e) { probe.error = cleanText(e && e.message || e).slice(0, 200); }
+      report.probes.push(probe);
+    }
+  } catch (e) { report.candidatesError = cleanText(e && e.message || e).slice(0, 200); }
+  report.verdict = diagnoseVerdict(report);
+  return report;
+}
+function diagnoseVerdict(report) {
+  const out = [];
+  if (!report.state || !report.state.ok) out.push('قراءة Blogger فاشلة: ' + (report.state && report.state.error || '?'));
+  if (!report.oauth || !report.oauth.ok) out.push('توكن Google فاشل: ' + (report.oauth && report.oauth.error || '?'));
+  const aiOk = Object.values(report.ai).filter(v => v.ok).length;
+  if (!aiOk) out.push('لا يوجد مزوّد ذكاء اصطناعي شغّال: ' + JSON.stringify(report.ai));
+  for (const feed of report.feeds.filter(f => !f.ok)) out.push('مصدر ساقط ' + feed.id + ': ' + feed.error);
+  if (!report.candidates) out.push('لا مرشحين من كل المصادر');
+  for (const probe of report.probes) {
+    if (!probe.page || !probe.page.ok) out.push('صفحة خبر غير متاحة (' + probe.source + '): HTTP ' + (probe.page && probe.page.status || '0') + ' ' + (probe.page && probe.page.error || ''));
+    else if (probe.textLength < 300) out.push('نص الخبر قصير (' + probe.source + '): ' + probe.textLength);
+    else if (!probe.image) out.push('بلا صورة صالحة (' + probe.source + ')');
+  }
+  return out.length ? out : ['كل شيء سليم: المصادر والتوكن ومزوّدو الذكاء يعملون'];
+}
 async function main() {
-  const preview = process.argv.includes('--preview') || process.argv.includes('--dry-run');
+  const argv = process.argv;
+  const preview = argv.includes('--preview') || argv.includes('--dry-run');
   const env = { ...process.env, NEWS_PUBLISH_LIVE: preview ? '0' : (process.env.NEWS_PUBLISH_LIVE || '1') };
-  const result = await runDirectNews(env, { previewPath: preview ? 'direct-news-preview.html' : '' });
+  if (argv.includes('--diagnose')) {
+    const report = await diagnose(env);
+    console.log(JSON.stringify(report, null, 2));
+    await appendStepSummary('## KOROVA – تشخيص بلا نشر\n\n' + report.verdict.map(v => '- ' + v).join('\n') + '\n\n```json\n' + JSON.stringify(report, null, 2).slice(0, 20000) + '\n```\n');
+    return;
+  }
+  let result;
+  try {
+    result = await runDirectNews(env, { previewPath: preview ? 'direct-news-preview.html' : '' });
+  } catch (error) {
+    const message = cleanText(error && error.message || error).slice(0, 900);
+    const transient = /HTTP (?:408|429|5\d\d)|fetch failed|ETIMEDOUT|ENOTFOUND|aborted|timeout/i.test(message);
+    console.log((transient ? '::warning title=direct-news-transient::' : '::error title=direct-news::') + message);
+    await appendStepSummary('## KOROVA – الأخبار المباشرة\n\n- **توقف قبل التشغيل:** `' + message.replace(/`/g, '') + '`\n- **التصنيف:** ' + (transient ? 'مؤقت (شبكة أو 429) — لا يحتاج تدخلًا' : 'خطأ حقيقي — يحتاج تدخلًا'));
+    process.exitCode = transient ? 0 : 1;
+    return;
+  }
   console.log(JSON.stringify(result, null, 2));
-  if (!result.ok) process.exitCode = 2;
+  await writeStepSummary(result);
+  if (result.ok) {
+    if (result.skipped) console.log('::notice title=direct-news-skip::' + annotationText(result).slice(0, 900));
+    return;
+  }
+  /* فشل دلالي: لا خبر صالح في هذه الدورة = ليس عطبًا في الكود. */
+  const strict = String(env.NEWS_STRICT_EXIT || '') === '1';
+  const soft = !result.oauth && !result.publishAttempted && !strict;
+  console.log((soft ? '::warning title=direct-news-skip::' : '::error title=direct-news::') + annotationText(result).slice(0, 900));
+  if (!soft) process.exitCode = 2;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
