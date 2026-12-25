@@ -1,8 +1,7 @@
 name: Korova Direct Arabic News
 
 on:
-  schedule:
-    - cron: '12 * * * *'
+  # ⏱️ الجدولة كتدار عبر Korova Dispatcher (Cloudflare Worker) — ما تزيدش cron هنا
   workflow_dispatch:
     inputs:
       diagnose:

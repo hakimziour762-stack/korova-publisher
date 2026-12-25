@@ -1,8 +1,7 @@
 name: Fix tactical articles
 
 on:
-  schedule:
-    - cron: '55 3,13,23 * * *'  # maintenance only; three windows per day
+  # ⏱️ الجدولة كتدار عبر Korova Dispatcher (Cloudflare Worker) — ما تزيدش cron هنا
   workflow_dispatch:
     inputs:
       mode:

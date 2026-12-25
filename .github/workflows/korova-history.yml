@@ -12,9 +12,7 @@ on:
           - publish
           - repair
           - preview
-  schedule:
-    # 06:23 in Algeria/Lagos (UTC+1). Scheduled runs need KOROVA_HISTORY_ENABLED=1.
-    - cron: "23 5 * * *"
+  # ⏱️ الجدولة كتدار عبر Korova Dispatcher (Cloudflare Worker) — ما تزيدش cron هنا
 
 permissions:
   contents: read

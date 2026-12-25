@@ -14,8 +14,7 @@ on:
         type: choice
         options: ["yes", "no"]
         default: "yes"
-  schedule:
-    - cron: '13 4 * * *'
+  # ⏱️ الجدولة كتدار عبر Korova Dispatcher (Cloudflare Worker) — ما تزيدش cron هنا
 
 permissions:
   contents: read

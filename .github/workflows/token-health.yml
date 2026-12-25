@@ -1,6 +1,6 @@
 name: Google token health
 on:
-  schedule: [{ cron: '17 5 * * *' }]
+  # ⏱️ الجدولة كتدار عبر Korova Dispatcher (Cloudflare Worker) — ما تزيدش cron هنا
   workflow_dispatch:
 
 jobs:

@@ -1,10 +1,7 @@
 name: Publish tactical analysis
 
 on:
-  schedule:
-    # Legacy hourly writes are disabled via KOROVA_TACTICAL_REVIEW_REQUIRED='1';
-    # keep only the 4-hour schedule that runs the upgrade pass.
-    - cron: '35 */4 * * *'
+  # ⏱️ الجدولة كتدار عبر Korova Dispatcher (Cloudflare Worker) — ما تزيدش cron هنا
   workflow_dispatch:
     inputs:
       mode:

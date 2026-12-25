@@ -1,8 +1,7 @@
 name: Dedup posts
 
 on:
-  schedule:
-    - cron: "25 */3 * * *"  # كل 3 سوايع — يمنع رجوع المعاوَدة
+  # ⏱️ الجدولة كتدار عبر Korova Dispatcher (Cloudflare Worker) — ما تزيدش cron هنا
   workflow_dispatch:
     inputs:
       mode:

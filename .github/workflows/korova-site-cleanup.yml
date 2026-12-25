@@ -1,8 +1,7 @@
 name: Site cleanup
 
 on:
-  schedule:
-    - cron: "20 */6 * * *"
+  # ⏱️ الجدولة كتدار عبر Korova Dispatcher (Cloudflare Worker) — ما تزيدش cron هنا
   workflow_dispatch:
     inputs:
       mode:

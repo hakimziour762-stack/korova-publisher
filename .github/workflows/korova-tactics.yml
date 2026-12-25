@@ -1,8 +1,7 @@
 name: KOROVA TACTICS — Upgrade & Publish
 
 on:
-  schedule:
-    - cron: '5 * * * *'
+  # ⏱️ الجدولة كتدار عبر Korova Dispatcher (Cloudflare Worker) — ما تزيدش cron هنا
   workflow_dispatch:
     inputs:
       mode:

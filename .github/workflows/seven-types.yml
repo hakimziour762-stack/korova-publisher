@@ -1,11 +1,7 @@
 name: Korova Seven Content Types
 
 on:
-  schedule:
-    # One eligible article per type per day; already-published types are skipped (already_covered).
-    # Afternoon run acts as a backup retry if a single type fails or GitHub drops/delays the morning cron.
-    - cron: '41 6 * * *'
-    - cron: '17 14 * * *'
+  # ⏱️ الجدولة كتدار عبر Korova Dispatcher (Cloudflare Worker) — ما تزيدش cron هنا
   workflow_dispatch:
     inputs:
       mode:
@@ -30,6 +26,11 @@ on:
           - algerian_memory
           - numbers_tell
           - future_talents
+      types:
+        description: 'لائحة أصناف مفصولة بفاصلة (batch) — كتغلّب على type. مثال: tactical_secrets,algerian_memory'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -52,6 +53,7 @@ jobs:
       - name: Build grounded previews or publish eligible daily types
         env:
           CONTENT_TYPE: ${{ inputs.type || 'auto' }}
+          CONTENT_TYPES_BATCH: ${{ inputs.types || '' }}
           CONTENT_AI_PROVIDER: ${{ vars.CONTENT_AI_PROVIDER || vars.HISTORY_AI_PROVIDER }}
           CONTENT_AI_MODEL: ${{ vars.CONTENT_AI_MODEL || vars.HISTORY_AI_MODEL }}
           HISTORY_AI_PROVIDER: ${{ vars.HISTORY_AI_PROVIDER }}
@@ -66,11 +68,32 @@ jobs:
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
           PUBLISH_MODE: ${{ inputs.mode || 'publish' }}
         run: |
-          set -euo pipefail
-          if [ "$PUBLISH_MODE" = "preview" ]; then
-            node .github/workflows/seven-types.mjs --type "$CONTENT_TYPE"
+          set +e -uo pipefail
+          batch="$(printf '%s' "${CONTENT_TYPES_BATCH}" | tr -d '[:space:]')"
+          if [ -n "$batch" ]; then
+            IFS=',' read -r -a list <<< "$batch"      # نهار بـ3 أصناف، نهار بـ3، نهار بـ1
           else
-            node .github/workflows/seven-types.mjs --publish --type "$CONTENT_TYPE"
+            list=("$CONTENT_TYPE")                     # تشغيل يدوي عادي
+          fi
+          ok=0; failed=""
+          for t in "${list[@]}"; do
+            [ -z "$t" ] && continue
+            echo "::group::seven-types · $t"
+            if [ "$PUBLISH_MODE" = "preview" ]; then
+              node .github/workflows/seven-types.mjs --type "$t"
+            else
+              node .github/workflows/seven-types.mjs --publish --type "$t"
+            fi
+            if [ $? -eq 0 ]; then ok=$((ok + 1)); else failed="$failed $t"; fi
+            echo "::endgroup::"
+          done
+          echo "### seven-types · $ok صنف نجح${failed:+ — فشل:$failed}" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$ok" -eq 0 ]; then
+            echo "::error title=seven-types::ما نشر حتى صنف ($failed)"
+            exit 1
+          fi
+          if [ -n "$failed" ]; then
+            echo "::warning title=seven-types::صنف ولا أكثر فشل:$failed (الباقي نشر)"
           fi
       - name: Upload preview only when preview was requested
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'preview' && hashFiles('seven-types-preview-*.html') != '' }}

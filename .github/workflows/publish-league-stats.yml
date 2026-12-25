@@ -1,8 +1,7 @@
 name: Publish league scorers and stars
 
 on:
-  schedule:
-    - cron: "0 7 * * *"  # 08:00 بتوقيت الجزائر
+  # ⏱️ الجدولة كتدار عبر Korova Dispatcher (Cloudflare Worker) — ما تزيدش cron هنا
   workflow_dispatch:
     inputs:
       mode:
