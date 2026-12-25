@@ -4,6 +4,18 @@
     "telegram": {
       "initialized": true,
       "sent": {
+        "4525935866790201172": {
+          "at": "2026-12-25T02:10:15.873Z",
+          "status": "sent",
+          "messageId": 17397,
+          "postId": null
+        },
+        "1211940115170229869": {
+          "at": "2026-12-25T02:10:15.550Z",
+          "status": "sent",
+          "messageId": 17396,
+          "postId": null
+        },
         "7463589550397401428": {
           "at": "2026-12-24T21:50:39.460Z",
           "status": "sent",
@@ -1428,6 +1440,18 @@
     "facebook": {
       "initialized": true,
       "sent": {
+        "4525935866790201172": {
+          "at": "2026-12-25T02:10:29.376Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122149789689457191"
+        },
+        "1211940115170229869": {
+          "at": "2026-12-25T02:10:23.672Z",
+          "status": "sent",
+          "messageId": null,
+          "postId": "1276725425525015_122149789653457191"
+        },
         "7463589550397401428": {
           "at": "2026-12-24T21:50:52.115Z",
           "status": "sent",
@@ -2862,211 +2886,6 @@
   "matches": {
     "initialized": true,
     "items": {
-      "401879202": {
-        "date": "2026-12-21",
-        "home": "تشيلسي",
-        "away": "أستون فيلا",
-        "status": "finished",
-        "score": "0 - 2",
-        "eventKeys": [
-          "1bf5d7f306ba6c36e12f",
-          "31e56f592ad57b69e9ba",
-          "5e9d744b307618ee7753",
-          "0d8d26bda2cce1d31f04",
-          "77b85b6e2059f54bf780",
-          "19939802adac95c4865c",
-          "65ba0307b96d5e1548ba",
-          "d8efe06e79e37d86ed1d",
-          "e5bc0ea2ab032b32ab3f",
-          "eede72018c1a9d87bcb3",
-          "2f16a55b8ce83cd1c2ab",
-          "419a61231a7a57d3f198",
-          "526dcadd4a45f46bfae6",
-          "dbdcb45ccf04b60859ba",
-          "26b624b31d2c0eb11dd5",
-          "80b4ec59ed796febe862",
-          "addb66669ebb05449f11"
-        ],
-        "pending": [
-          {
-            "key": "event:1bf5d7f306ba6c36e12f",
-            "text": "⚽ غوووووول!\n\nتشيلسي — أستون فيلا\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 9'\n👤 أليسون\n🎯 تمريرة حاسمة: جوهان مانزامبي\n🏳️ أستون فيلا\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879202"
-          },
-          {
-            "key": "event:31e56f592ad57b69e9ba",
-            "text": "⚽ غوووووول!\n\nتشيلسي — أستون فيلا\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 37'\n👤 أليسون\n🎯 تمريرة حاسمة: جوهان مانزامبي\n🏳️ أستون فيلا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879202"
-          },
-          {
-            "key": "event:5e9d744b307618ee7753",
-            "text": "🟨 بطاقة صفراء\n\nتشيلسي — أستون فيلا\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 21'\n👤 جون ماغن\n🏳️ أستون فيلا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879202"
-          },
-          {
-            "key": "event:0d8d26bda2cce1d31f04",
-            "text": "🟨 بطاقة صفراء\n\nتشيلسي — أستون فيلا\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 36'\n👤 ليفي كولويل\n🏳️ تشيلسي\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879202"
-          },
-          {
-            "key": "event:77b85b6e2059f54bf780",
-            "text": "🟨 بطاقة صفراء\n\nتشيلسي — أستون فيلا\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 36'\n👤 زيون سوزوكي\n🏳️ أستون فيلا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879202"
-          },
-          {
-            "key": "event:19939802adac95c4865c",
-            "text": "🟨 بطاقة صفراء\n\nتشيلسي — أستون فيلا\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 42'\n👤 جواو غوميز\n🏳️ أستون فيلا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879202"
-          },
-          {
-            "key": "event:65ba0307b96d5e1548ba",
-            "text": "🟥 بطاقة حمراء\n\nتشيلسي — أستون فيلا\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 55'\n👤 جواو غوميز\n🏳️ أستون فيلا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879202"
-          },
-          {
-            "key": "event:d8efe06e79e37d86ed1d",
-            "text": "🟨 بطاقة صفراء\n\nتشيلسي — أستون فيلا\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 68'\n👤 أليسون\n🏳️ أستون فيلا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879202"
-          },
-          {
-            "key": "event:e5bc0ea2ab032b32ab3f",
-            "text": "🟨 بطاقة صفراء\n\nتشيلسي — أستون فيلا\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 90+7'\n👤 فالينتين باركو\n🏳️ تشيلسي\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879202"
-          },
-          {
-            "key": "event:eede72018c1a9d87bcb3",
-            "text": "🔁 تبديل\n\nتشيلسي — أستون فيلا\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 62'\n🔁 كول بالمر يدخل / مالو غوستو يخرج\n🏳️ تشيلسي\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879202"
-          },
-          {
-            "key": "event:2f16a55b8ce83cd1c2ab",
-            "text": "🔁 تبديل\n\nتشيلسي — أستون فيلا\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 62'\n🔁 جواو بيدرو يدخل / روميو لافيا يخرج\n🏳️ تشيلسي\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879202"
-          },
-          {
-            "key": "event:419a61231a7a57d3f198",
-            "text": "🔁 تبديل\n\nتشيلسي — أستون فيلا\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 73'\n🔁 إبراهيم مبايي يدخل / أليسون يخرج\n🏳️ أستون فيلا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879202"
-          },
-          {
-            "key": "event:526dcadd4a45f46bfae6",
-            "text": "🔁 تبديل\n\nتشيلسي — أستون فيلا\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 78'\n🔁 تيرون مينغس يدخل / ماتي كاش يخرج\n🏳️ أستون فيلا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879202"
-          },
-          {
-            "key": "event:dbdcb45ccf04b60859ba",
-            "text": "🔁 تبديل\n\nتشيلسي — أستون فيلا\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 78'\n🔁 إميليانو بونديا يدخل / جوهان مانزامبي يخرج\n🏳️ أستون فيلا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879202"
-          },
-          {
-            "key": "event:26b624b31d2c0eb11dd5",
-            "text": "🔁 تبديل\n\nتشيلسي — أستون فيلا\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 80'\n🔁 فالينتين باركو يدخل / بيب شافاريا يخرج\n🏳️ تشيلسي\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879202"
-          },
-          {
-            "key": "event:80b4ec59ed796febe862",
-            "text": "🔁 تبديل\n\nتشيلسي — أستون فيلا\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 88'\n🔁 روس باركليي يدخل / جون ماغن يخرج\n🏳️ أستون فيلا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879202"
-          },
-          {
-            "key": "event:addb66669ebb05449f11",
-            "text": "🔁 تبديل\n\nتشيلسي — أستون فيلا\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n⏱️ 88'\n🔁 آرون فان بيساكا يدخل / نيكولاس جاكسون يخرج\n🏳️ أستون فيلا\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879202"
-          },
-          {
-            "key": "finish:0 - 2",
-            "text": "🏁 نهاية المباراة\n\nتشيلسي — أستون فيلا\n🏆 🏴󠁧󠁢󠁥󠁮󠁧󠁿 الدوري الإنجليزي الممتاز\n📊 0 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401879202"
-          }
-        ]
-      },
-      "401882765": {
-        "date": "2026-12-21",
-        "home": "أتلتيك بلباو",
-        "away": "ريال بيتيس",
-        "status": "finished",
-        "score": "2 - 1",
-        "eventKeys": [
-          "54df72d8038b0d06dd80",
-          "53d4f39f3d6862ed10a2",
-          "51ed6177a74f05bcf976",
-          "207859b610026ce764b8",
-          "0224edea6d83e5591478",
-          "eeba58b9ed031c560ca4",
-          "bc38550abe86053c2b24",
-          "4e8d9cf429f0b6ea1368",
-          "b5e8ccdf814280c82437",
-          "c8c65c12134194350876",
-          "dca606f1e48631b7f05e",
-          "58c191bbd2f24dfd2187",
-          "a55731b363f79ef0ae61",
-          "6ec4f73dc944efab496e",
-          "c8ef7f5448923151aee8",
-          "2c334d75e7fb7f213d8b",
-          "95bfd9293e24013b4a24",
-          "95eb16db11d75385031b"
-        ],
-        "pending": [
-          {
-            "key": "event:54df72d8038b0d06dd80",
-            "text": "⚽ غوووووول!\n\nأتلتيك بلباو — ريال بيتيس\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 10'\n👤 نلسون داوسا\n🎯 تمريرة حاسمة: أيتور رويبال\n🏳️ ريال بيتيس\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882765"
-          },
-          {
-            "key": "event:53d4f39f3d6862ed10a2",
-            "text": "⚽ غوووووول!\n\nأتلتيك بلباو — ريال بيتيس\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 49'\n👤 روبرت نافارو\n🎯 تمريرة حاسمة: أويهان سانسيت\n🏳️ أتلتيك بلباو\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882765"
-          },
-          {
-            "key": "event:51ed6177a74f05bcf976",
-            "text": "⚽ غوووووول!\n\nأتلتيك بلباو — ريال بيتيس\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 66'\n👤 نيكو ويليامز\n🏳️ أتلتيك بلباو\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882765"
-          },
-          {
-            "key": "event:207859b610026ce764b8",
-            "text": "🟥 بطاقة حمراء\n\nأتلتيك بلباو — ريال بيتيس\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 44'\n👤 إناكي فيليامس\n🏳️ أتلتيك بلباو\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882765"
-          },
-          {
-            "key": "event:0224edea6d83e5591478",
-            "text": "🟨 بطاقة صفراء\n\nأتلتيك بلباو — ريال بيتيس\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 45+4'\n👤 أيميريك لابورت\n🏳️ أتلتيك بلباو\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882765"
-          },
-          {
-            "key": "event:eeba58b9ed031c560ca4",
-            "text": "🟨 بطاقة صفراء\n\nأتلتيك بلباو — ريال بيتيس\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 51'\n👤 جونيور فيربو\n🏳️ ريال بيتيس\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882765"
-          },
-          {
-            "key": "event:bc38550abe86053c2b24",
-            "text": "🟨 بطاقة صفراء\n\nأتلتيك بلباو — ريال بيتيس\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 90+7'\n👤 ناتان\n🏳️ ريال بيتيس\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882765"
-          },
-          {
-            "key": "event:4e8d9cf429f0b6ea1368",
-            "text": "🟨 بطاقة صفراء\n\nأتلتيك بلباو — ريال بيتيس\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 90+7'\n👤 نلسون داوسا\n🏳️ ريال بيتيس\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882765"
-          },
-          {
-            "key": "event:b5e8ccdf814280c82437",
-            "text": "🔁 تبديل\n\nأتلتيك بلباو — ريال بيتيس\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 27'\n🔁 بايو كاناليس يدخل / إنيغو رويز دي غالاريتا يخرج\n🏳️ أتلتيك بلباو\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882765"
-          },
-          {
-            "key": "event:c8c65c12134194350876",
-            "text": "🔁 تبديل\n\nأتلتيك بلباو — ريال بيتيس\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 56'\n🔁 بينيات برادوس يدخل / بينيات جيرينابارينا يخرج\n🏳️ أتلتيك بلباو\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882765"
-          },
-          {
-            "key": "event:dca606f1e48631b7f05e",
-            "text": "🔁 تبديل\n\nأتلتيك بلباو — ريال بيتيس\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 57'\n🔁 جيسوس أريسو يدخل / هوغو رينكون يخرج\n🏳️ أتلتيك بلباو\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882765"
-          },
-          {
-            "key": "event:58c191bbd2f24dfd2187",
-            "text": "🔁 تبديل\n\nأتلتيك بلباو — ريال بيتيس\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 61'\n🔁 ألفارو فيدالغو يدخل / إسكو يخرج\n🏳️ ريال بيتيس\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882765"
-          },
-          {
-            "key": "event:a55731b363f79ef0ae61",
-            "text": "🔁 تبديل\n\nأتلتيك بلباو — ريال بيتيس\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 61'\n🔁 خوسيه مورانت يدخل / هيكتور بلرين يخرج\n🏳️ ريال بيتيس\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882765"
-          },
-          {
-            "key": "event:6ec4f73dc944efab496e",
-            "text": "🔁 تبديل\n\nأتلتيك بلباو — ريال بيتيس\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 72'\n🔁 رودريغو ريكولمي يدخل / أبد إيزالزولي يخرج\n🏳️ ريال بيتيس\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882765"
-          },
-          {
-            "key": "event:c8ef7f5448923151aee8",
-            "text": "🔁 تبديل\n\nأتلتيك بلباو — ريال بيتيس\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 72'\n🔁 تروي باروت يدخل / كوشو هيرنانديز يخرج\n🏳️ ريال بيتيس\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882765"
-          },
-          {
-            "key": "event:2c334d75e7fb7f213d8b",
-            "text": "🔁 تبديل\n\nأتلتيك بلباو — ريال بيتيس\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 80'\n🔁 ميكيل جاوريجيزار يدخل / روبرت نافارو يخرج\n🏳️ أتلتيك بلباو\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882765"
-          },
-          {
-            "key": "event:95bfd9293e24013b4a24",
-            "text": "🔁 تبديل\n\nأتلتيك بلباو — ريال بيتيس\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 80'\n🔁 أليخاندرو ريغو يدخل / بايو كاناليس يخرج\n🏳️ أتلتيك بلباو\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882765"
-          },
-          {
-            "key": "event:95eb16db11d75385031b",
-            "text": "🔁 تبديل\n\nأتلتيك بلباو — ريال بيتيس\n🏆 🇪🇸 الدوري الإسباني\n⏱️ 81'\n🔁 فران غارسيا يدخل / جونيور فيربو يخرج\n🏳️ ريال بيتيس\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882765"
-          },
-          {
-            "key": "finish:2 - 1",
-            "text": "🏁 نهاية المباراة\n\nأتلتيك بلباو — ريال بيتيس\n🏆 🇪🇸 الدوري الإسباني\n📊 2 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401882765"
-          }
-        ]
-      },
       "401885358": {
         "date": "2026-12-22",
         "home": "سبورتينغ لشبونة",
@@ -3098,223 +2917,6 @@
         ],
         "pending": []
       },
-      "401885360": {
-        "date": "2026-12-21",
-        "home": "ريو افي",
-        "away": "بنفيكا",
-        "status": "finished",
-        "score": "2 - 5",
-        "eventKeys": [
-          "098d996979f5a06be053",
-          "03145c34c28bf3644660",
-          "3badc0250ed0c1dd426c",
-          "fb68eb6f97ab6d1a2f61",
-          "6e0751e63326f2cd9ed0",
-          "ddc4720f1867dc831ac8",
-          "8a897b35a916109baeb9",
-          "0d64902a43c11432ea20",
-          "6dd58dec211a3f285465",
-          "53ab7da02f97194b600f",
-          "372cb12d4c40ef615191",
-          "a91f6d2d29c15469820c",
-          "fbeed78a47fc68d8933a",
-          "15eb8caed1d5f61a4cf0",
-          "695d197876235bf7f45e",
-          "359187329ec1f5100abf",
-          "dad785072e1b861ca28a"
-        ],
-        "pending": [
-          {
-            "key": "event:098d996979f5a06be053",
-            "text": "⚽ غوووووول!\n\nريو افي — بنفيكا\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 11'\n👤 تامبل\n🏳️ ريو افي\n📊 1 - 0\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885360"
-          },
-          {
-            "key": "event:03145c34c28bf3644660",
-            "text": "⚽ غوووووول!\n\nريو افي — بنفيكا\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 19'\n👤 ألكساندر باه\n🏳️ بنفيكا\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885360"
-          },
-          {
-            "key": "event:3badc0250ed0c1dd426c",
-            "text": "⚽🥅 غول من ضربة جزاء!\n\nريو افي — بنفيكا\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 32'\n👤 فانغيليس بافليديس\n🏳️ بنفيكا\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885360"
-          },
-          {
-            "key": "event:fb68eb6f97ab6d1a2f61",
-            "text": "⚽🥅 غول من ضربة جزاء!\n\nريو افي — بنفيكا\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 58'\n👤 فانغيليس بافليديس\n🏳️ بنفيكا\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885360"
-          },
-          {
-            "key": "event:6e0751e63326f2cd9ed0",
-            "text": "⚽ غوووووول!\n\nريو افي — بنفيكا\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 65'\n👤 كلاوديو إشفري\n🎯 تمريرة حاسمة: فانغيليس بافليديس\n🏳️ بنفيكا\n📊 1 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885360"
-          },
-          {
-            "key": "event:ddc4720f1867dc831ac8",
-            "text": "⚽ غوووووول!\n\nريو افي — بنفيكا\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 84'\n👤 ماليك سيلوكي\n🎯 تمريرة حاسمة: داريو سبيكيك\n🏳️ ريو افي\n📊 2 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885360"
-          },
-          {
-            "key": "event:8a897b35a916109baeb9",
-            "text": "⚽ غوووووول!\n\nريو افي — بنفيكا\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 86'\n👤 جاورجيي سوداكوف\n🏳️ بنفيكا\n📊 2 - 5\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885360"
-          },
-          {
-            "key": "event:0d64902a43c11432ea20",
-            "text": "🔁 تبديل\n\nريو افي — بنفيكا\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 68'\n🔁 ماليك سيلوكي يدخل / سيباستيان كليمينسين يخرج\n🏳️ ريو افي\n📊 2 - 5\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885360"
-          },
-          {
-            "key": "event:6dd58dec211a3f285465",
-            "text": "🔁 تبديل\n\nريو افي — بنفيكا\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 68'\n🔁 داريو سبيكيك يدخل / ديوغو بيزرا يخرج\n🏳️ ريو افي\n📊 2 - 5\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885360"
-          },
-          {
-            "key": "event:53ab7da02f97194b600f",
-            "text": "🔁 تبديل\n\nريو افي — بنفيكا\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 68'\n🔁 جاورجيي سوداكوف يدخل / كلاوديو إشفري يخرج\n🏳️ بنفيكا\n📊 2 - 5\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885360"
-          },
-          {
-            "key": "event:372cb12d4c40ef615191",
-            "text": "🔁 تبديل\n\nريو افي — بنفيكا\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 77'\n🔁 جاكوب كامينسكي يدخل / جيانلوكا برستياني يخرج\n🏳️ بنفيكا\n📊 2 - 5\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885360"
-          },
-          {
-            "key": "event:a91f6d2d29c15469820c",
-            "text": "🔁 تبديل\n\nريو افي — بنفيكا\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 77'\n🔁 دودي لوكيباكيو يدخل / أندراس شجلدروب يخرج\n🏳️ بنفيكا\n📊 2 - 5\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885360"
-          },
-          {
-            "key": "event:fbeed78a47fc68d8933a",
-            "text": "🔁 تبديل\n\nريو افي — بنفيكا\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 80'\n🔁 جالن بلسا يدخل / تامبل يخرج\n🏳️ ريو افي\n📊 2 - 5\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885360"
-          },
-          {
-            "key": "event:15eb8caed1d5f61a4cf0",
-            "text": "🔁 تبديل\n\nريو افي — بنفيكا\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 80'\n🔁 ميغيل باتريسيو يدخل / نيلسون أبيي يخرج\n🏳️ ريو افي\n📊 2 - 5\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885360"
-          },
-          {
-            "key": "event:695d197876235bf7f45e",
-            "text": "🔁 تبديل\n\nريو افي — بنفيكا\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 85'\n🔁 أنيسيو كابرال يدخل / فانغيليس بافليديس يخرج\n🏳️ بنفيكا\n📊 2 - 5\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885360"
-          },
-          {
-            "key": "event:359187329ec1f5100abf",
-            "text": "🔁 تبديل\n\nريو افي — بنفيكا\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 85'\n🔁 إنزو بارنيشا يدخل / فريدريك أورسنس يخرج\n🏳️ بنفيكا\n📊 2 - 5\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885360"
-          },
-          {
-            "key": "event:dad785072e1b861ca28a",
-            "text": "🔁 تبديل\n\nريو افي — بنفيكا\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 85'\n🔁 سيمون غارسيا يدخل / جواو توم يخرج\n🏳️ ريو افي\n📊 2 - 5\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885360"
-          },
-          {
-            "key": "finish:2 - 5",
-            "text": "🏁 نهاية المباراة\n\nريو افي — بنفيكا\n🏆 🇵🇹 الدوري البرتغالي\n📊 2 - 5\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885360"
-          }
-        ]
-      },
-      "401885362": {
-        "date": "2026-12-21",
-        "home": "فاماليكاو",
-        "away": "نادي بورتو",
-        "status": "finished",
-        "score": "3 - 4",
-        "eventKeys": [
-          "a02668c89b7d1356507a",
-          "c5bcf80322c45b4e879b",
-          "345292fe05138253cc6b",
-          "6a2f2dc9b037c658eadf",
-          "b79febff9a1ceab636f2",
-          "2bd33487c29e2d58f4c5",
-          "313529a9329e3ead76e9",
-          "685458f4f44e935b7bab",
-          "2cf4c0bb130993cf1859",
-          "8a5a4d88afab3c8144c8",
-          "3e6ef946b8e42016cba0",
-          "cee0fda0804d04d3e0f7",
-          "6476827c3e0974821266",
-          "751b656f7e40727944cd",
-          "40a1d5fd574853bb94dc",
-          "b943344fc1d8d6f41376",
-          "8aaf16047ad228bd6ee9",
-          "9162560448e5296f32cb",
-          "e66c6f50290835829692",
-          "531cef981a210ca82c54",
-          "dfe4daeebfc22f9a1036",
-          "6f47e910546620b666d7",
-          "5d3252c4e0534d31c5af",
-          "c4e27b83b78368d0ec89",
-          "97d7fae6bdd9bfd78ef5",
-          "a45cda650e8011a7c104"
-        ],
-        "pending": [
-          {
-            "key": "event:a02668c89b7d1356507a",
-            "text": "⚽ غوووووول!\n\nفاماليكاو — نادي بورتو\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 15'\n👤 سامو أغيهاوا\n🎯 تمريرة حاسمة: غابري فايغا\n🏳️ نادي بورتو\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885362"
-          },
-          {
-            "key": "event:c5bcf80322c45b4e879b",
-            "text": "⚽ غوووووول!\n\nفاماليكاو — نادي بورتو\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 26'\n👤 أوسكار أراندا\n🎯 تمريرة حاسمة: ماثياس دي أموريم\n🏳️ فاماليكاو\n📊 1 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885362"
-          },
-          {
-            "key": "event:345292fe05138253cc6b",
-            "text": "⚽ غوووووول!\n\nفاماليكاو — نادي بورتو\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 30'\n👤 سامو أغيهاوا\n🎯 تمريرة حاسمة: ألبرتو كوستا\n🏳️ نادي بورتو\n📊 1 - 2\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885362"
-          },
-          {
-            "key": "event:6a2f2dc9b037c658eadf",
-            "text": "⚽ غوووووول!\n\nفاماليكاو — نادي بورتو\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 45+2'\n👤 بورجا سانز\n🏳️ نادي بورتو\n📊 1 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885362"
-          },
-          {
-            "key": "event:b79febff9a1ceab636f2",
-            "text": "⚽ غوووووول!\n\nفاماليكاو — نادي بورتو\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 50'\n👤 أوسكار أراندا\n🏳️ فاماليكاو\n📊 2 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885362"
-          },
-          {
-            "key": "event:2bd33487c29e2d58f4c5",
-            "text": "⚽ غوووووول!\n\nفاماليكاو — نادي بورتو\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 60'\n👤 أوسكار أراندا\n🎯 تمريرة حاسمة: رودريغو بينهايرو\n🏳️ فاماليكاو\n📊 3 - 3\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885362"
-          },
-          {
-            "key": "event:313529a9329e3ead76e9",
-            "text": "⚽ غوووووول!\n\nفاماليكاو — نادي بورتو\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 66'\n👤 بابلو روساريو\n🎯 تمريرة حاسمة: بيبي\n🏳️ نادي بورتو\n📊 3 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885362"
-          },
-          {
-            "key": "event:685458f4f44e935b7bab",
-            "text": "🟨 بطاقة صفراء\n\nفاماليكاو — نادي بورتو\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 19'\n👤 بيبي\n🏳️ نادي بورتو\n📊 3 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885362"
-          },
-          {
-            "key": "event:2cf4c0bb130993cf1859",
-            "text": "🟨 بطاقة صفراء\n\nفاماليكاو — نادي بورتو\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 21'\n👤 توم فان دي لوي\n🏳️ فاماليكاو\n📊 3 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885362"
-          },
-          {
-            "key": "event:8a5a4d88afab3c8144c8",
-            "text": "🟨 بطاقة صفراء\n\nفاماليكاو — نادي بورتو\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 34'\n👤 جاكوب كيويور\n🏳️ نادي بورتو\n📊 3 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885362"
-          },
-          {
-            "key": "event:3e6ef946b8e42016cba0",
-            "text": "🟨 بطاقة صفراء\n\nفاماليكاو — نادي بورتو\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 39'\n👤 فيكتور فروهولدت\n🏳️ نادي بورتو\n📊 3 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885362"
-          },
-          {
-            "key": "event:cee0fda0804d04d3e0f7",
-            "text": "🟨 بطاقة صفراء\n\nفاماليكاو — نادي بورتو\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 58'\n👤 ألبرتو كوستا\n🏳️ نادي بورتو\n📊 3 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885362"
-          },
-          {
-            "key": "event:6476827c3e0974821266",
-            "text": "🟨 بطاقة صفراء\n\nفاماليكاو — نادي بورتو\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 64'\n👤 بيدرو سانتوس\n🏳️ فاماليكاو\n📊 3 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885362"
-          },
-          {
-            "key": "event:751b656f7e40727944cd",
-            "text": "🟨 بطاقة صفراء\n\nفاماليكاو — نادي بورتو\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 80'\n👤 بيدرو بوندو\n🏳️ فاماليكاو\n📊 3 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885362"
-          },
-          {
-            "key": "event:40a1d5fd574853bb94dc",
-            "text": "🟨 بطاقة صفراء\n\nفاماليكاو — نادي بورتو\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 80'\n👤 فيليام غومس\n🏳️ نادي بورتو\n📊 3 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885362"
-          },
-          {
-            "key": "event:b943344fc1d8d6f41376",
-            "text": "🟨 بطاقة صفراء\n\nفاماليكاو — نادي بورتو\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 87'\n👤 جان بيدناريك\n🏳️ نادي بورتو\n📊 3 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885362"
-          },
-          {
-            "key": "event:8aaf16047ad228bd6ee9",
-            "text": "🟨 بطاقة صفراء\n\nفاماليكاو — نادي بورتو\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 90+4'\n👤 تاماس سزوكس\n🏳️ فاماليكاو\n📊 3 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885362"
-          },
-          {
-            "key": "event:9162560448e5296f32cb",
-            "text": "🔁 تبديل\n\nفاماليكاو — نادي بورتو\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 62'\n🔁 مورا يدخل / زايدو سانوسي يخرج\n🏳️ نادي بورتو\n📊 3 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885362"
-          },
-          {
-            "key": "event:e66c6f50290835829692",
-            "text": "🔁 تبديل\n\nفاماليكاو — نادي بورتو\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 69'\n🔁 فيليام غومس يدخل / بيبي يخرج\n🏳️ نادي بورتو\n📊 3 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885362"
-          },
-          {
-            "key": "event:531cef981a210ca82c54",
-            "text": "🔁 تبديل\n\nفاماليكاو — نادي بورتو\n🏆 🇵🇹 الدوري البرتغالي\n⏱️ 69'\n🔁 أوسكار بييتوسزوسكي يدخل / بورجا سانز يخرج\n🏳️ نادي بورتو\n📊 3 - 4\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401885362"
-          }
-        ]
-      },
       "401885363": {
         "date": "2026-12-22",
         "home": "سبورتينغ براغا",
@@ -3339,111 +2941,6 @@
           "09dc4fe73fa0eb5f7498",
           "7c1a81b6410f79672dc4",
           "8d8f9b045b2d96ab4a70"
-        ],
-        "pending": []
-      },
-      "401888220": {
-        "date": "2026-12-21",
-        "home": "طرابزون سبور",
-        "away": "قوجالي سبور",
-        "status": "finished",
-        "score": "0 - 1",
-        "eventKeys": [
-          "b17cc600a666c2af82cb",
-          "1e6b4458b1ffd171ac04",
-          "8dd39de19bf071beaa22",
-          "17f9fca63a8cbb3268d2",
-          "50fa3557c30beb59d760",
-          "70406dc89b499f410fa3",
-          "cd83c18df0270f84dadb",
-          "ba55e6180b4ead02cc15",
-          "af87f65fe96ef2e4fb0a",
-          "498e710eabeda49d5de0",
-          "c2f4adb31a68ad2a5d4e",
-          "b31be2c15017c53d2abc",
-          "32f127686b958ed5922b",
-          "d88a06f6e94171019dca"
-        ],
-        "pending": [
-          {
-            "key": "event:c2f4adb31a68ad2a5d4e",
-            "text": "🔁 تبديل\n\nطرابزون سبور — قوجالي سبور\n🏆 🇹🇷 الدوري التركي\n⏱️ 78'\n🔁 ميتهان ألتونباس يدخل / فلوريان أيي يخرج\n🏳️ قوجالي سبور\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401888220"
-          },
-          {
-            "key": "event:b31be2c15017c53d2abc",
-            "text": "🔁 تبديل\n\nطرابزون سبور — قوجالي سبور\n🏆 🇹🇷 الدوري التركي\n⏱️ 82'\n🔁 تانغوي زوكرو يدخل / غونكالو سانتوس سوسا يخرج\n🏳️ قوجالي سبور\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401888220"
-          },
-          {
-            "key": "event:32f127686b958ed5922b",
-            "text": "🔁 تبديل\n\nطرابزون سبور — قوجالي سبور\n🏆 🇹🇷 الدوري التركي\n⏱️ 82'\n🔁 إيمير أورتاكايا يدخل / ماتج ماغليكا يخرج\n🏳️ قوجالي سبور\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401888220"
-          },
-          {
-            "key": "event:d88a06f6e94171019dca",
-            "text": "🔁 تبديل\n\nطرابزون سبور — قوجالي سبور\n🏆 🇹🇷 الدوري التركي\n⏱️ 82'\n🔁 باول أونواشو يدخل / مليه كاباساكال يخرج\n🏳️ طرابزون سبور\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401888220"
-          },
-          {
-            "key": "finish:0 - 1",
-            "text": "🏁 نهاية المباراة\n\nطرابزون سبور — قوجالي سبور\n🏆 🇹🇷 الدوري التركي\n📊 0 - 1\n\n🔗 https://korovasa.blogspot.com/p/blog-page_27.html?m=401888220"
-          }
-        ]
-      },
-      "401900900": {
-        "date": "2026-12-21",
-        "home": "الرياض",
-        "away": "الهلال",
-        "status": "finished",
-        "score": "0 - 4",
-        "eventKeys": [
-          "ffad6d566eab181f3d0e",
-          "bc6440cfb2ebf853983d",
-          "bc2efe1aa6445733d9e8",
-          "c1b67b63aca7ff359a55",
-          "6f02f2261ed6978e9aca",
-          "d98f95e60bb144459bc4",
-          "a39387b174064abc1254",
-          "03d81f4e8ae76151b177",
-          "32fa502f9d583b26491c",
-          "872920f3d2725b6fc63e",
-          "1d6168fb581c1db03cfa",
-          "fbbc4df26c46c0408cbb",
-          "33b744a9d0ed89402028",
-          "a1e2ff78c98b7875fcfc",
-          "ebf5019d8cfea75cfc46",
-          "69d921cc4a9f870ff84b",
-          "e97d9f914dfa11d56815",
-          "231cd0ebbfa0fb42cabd"
-        ],
-        "pending": []
-      },
-      "401900903": {
-        "date": "2026-12-21",
-        "home": "الاتحاد",
-        "away": "الشباب",
-        "status": "finished",
-        "score": "4 - 4",
-        "eventKeys": [
-          "79ce49c45f725033ab7d",
-          "ac758ab08f985a6e697b",
-          "cf75546a4e7946f639a3",
-          "53b545582ff6955368eb",
-          "55fcd463acbfbd001a8f",
-          "624ca3e8ccf18c94eb05",
-          "c08f8d6fa8776f9b1b09",
-          "b22f1609675dc9f68a9b",
-          "c6bc117654dd5dc533b9",
-          "51b80cbf579eb3b2274a",
-          "5f415e31abe6e5fbbd95",
-          "3cb0e14ecbd2f64ffe30",
-          "02e6fee4903bbd08d44a",
-          "3631418915e7cd6da3fb",
-          "aaea190d86b49def2eaf",
-          "dfbe2f69bfa82b0b31a5",
-          "6738cdd27972760be546",
-          "19e54317e4ef7243148e",
-          "0479683963f7a2c749c0",
-          "df6528733085a20d48d7",
-          "082e918ad4c548f151c0",
-          "6c8099da474617febb14"
         ],
         "pending": []
       }
