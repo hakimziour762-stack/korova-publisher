@@ -1,0 +1,13 @@
+[
+  { "wf": "korova-tactics.yml",        "minutes": [5],  "hours": "*/2", "inputs": { "mode": "auto_finished" } },
+  { "wf": "direct-news-workflow.yml",  "minutes": [12], "hours": "*/2" },
+  { "wf": "beyond-football-auto.yml",  "minutes": [17], "hours": "*/3" },
+  { "wf": "seven-types.yml",           "minutes": [41], "hours": [10],  "inputs": { "mode": "publish", "types": "rotation" } },
+  { "wf": "korova-social.yml",         "minutes": [4],  "hours": "*/4", "inputs": { "mode": "run" } },
+  { "wf": "tactical-same-day-auto.yml","minutes": [11], "hours": [22],  "inputs": { "mode": "nightly" } },
+  { "wf": "tactical-same-day-auto.yml","minutes": [45], "hours": [9],   "inputs": { "mode": "nightly" } },
+  { "wf": "publish-league-stats.yml",  "minutes": [0],  "hours": [7],   "inputs": { "mode": "apply", "max_posts": "10" } },
+  { "wf": "dedup-posts.yml",           "minutes": [25], "hours": [4],   "inputs": { "mode": "apply", "max_del": "12" } },
+  { "wf": "token-doctor.yml",          "minutes": [13], "hours": [4] },
+  { "wf": "fix-tactical.yml",          "minutes": [55], "hours": [13],  "inputs": { "mode": "apply", "max_fix": "4" } }
+]

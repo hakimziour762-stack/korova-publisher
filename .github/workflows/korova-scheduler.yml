@@ -1,0 +1,27 @@
+name: Korova Scheduler
+
+# ⏱️ هادا الـworkflow الوحيد اللي عندو cron — وهو اللي كيطلق الباقي كامل.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write          # ضرورية باش gh workflow run يخدم بـGITHUB_TOKEN
+
+concurrency:
+  group: korova-scheduler
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fire due workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_REF: ${{ github.ref_name }}
+        run: python3 .github/scheduler.py
