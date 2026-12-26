@@ -8,7 +8,7 @@ import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 
-LOOKBACK_MIN = 25
+LOOKBACK_MIN = 25 if os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch" else int(os.environ.get("LOOKBACK_MIN", "240"))
 DEDUPE_TOLERANCE = timedelta(minutes=3)
 JOBS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scheduler-jobs.json")
 
