@@ -269,9 +269,15 @@ test('an uncertain Blogger POST stops the cycle instead of publishing a second a
   assert.equal(writes, 1);
 });
 
-test('hourly schedule at minute 12 keeps dedup safeguards', async () => {
+test('scheduler fires news at minute 12 of every even hour and keeps dedup safeguards', async () => {
   const workflow = await readFile(new URL('./direct-news-workflow.yml', import.meta.url), 'utf8');
-  assert.match(workflow, /cron: '12 \* \* \* \*'/);
+  assert.match(workflow, /workflow_dispatch/);
+  assert.doesNotMatch(workflow, /^\s+schedule:/m);
+  const scheduler = JSON.parse(await readFile(new URL('../scheduler-jobs.json', import.meta.url), 'utf8'));
+  const job = scheduler.find((entry) => entry.wf === 'direct-news-workflow.yml');
+  assert.ok(job, 'direct-news-workflow.yml must be listed in scheduler-jobs.json');
+  assert.deepEqual(job.minutes, [12]);
+  assert.equal(job.hours, '*/2');
   assert.match(workflow, /NEWS_MIN_INTERVAL_MIN: '25'/);
   assert.match(workflow, /NEWS_DAILY_CAP: '36'/);
   assert.match(workflow, /NEWS_MAX_CANDIDATES: '10'/);
